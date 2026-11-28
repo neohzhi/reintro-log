@@ -1,0 +1,28 @@
+<svg width="240" height="240" viewBox="0 0 240 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="bgOuter7" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#E6F3EA"/>
+      <stop offset="100%" stop-color="#E6F3EA" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <circle cx="120" cy="120" r="110" fill="url(#bgOuter7)"/>
+  <circle cx="120" cy="120" r="79" fill="#D7EEDF"/>
+
+  <!-- left sprig -->
+  <path d="M92 148 C78 138 68 124 66 106" stroke="#1F7A54" stroke-width="4" stroke-linecap="round" fill="none"/>
+  <ellipse cx="82" cy="136" rx="10" ry="6" fill="#6FCF97" stroke="#1F7A54" stroke-width="3" transform="rotate(-35 82 136)"/>
+  <ellipse cx="72" cy="120" rx="9" ry="5.5" fill="#6FCF97" stroke="#1F7A54" stroke-width="3" transform="rotate(-50 72 120)"/>
+  <ellipse cx="66" cy="102" rx="7" ry="4.5" fill="#6FCF97" stroke="#1F7A54" stroke-width="3" transform="rotate(-65 66 102)"/>
+
+  <!-- right sprig, mirrored -->
+  <path d="M148 148 C162 138 172 124 174 106" stroke="#1F7A54" stroke-width="4" stroke-linecap="round" fill="none"/>
+  <ellipse cx="158" cy="136" rx="10" ry="6" fill="#6FCF97" stroke="#1F7A54" stroke-width="3" transform="rotate(35 158 136)"/>
+  <ellipse cx="168" cy="120" rx="9" ry="5.5" fill="#6FCF97" stroke="#1F7A54" stroke-width="3" transform="rotate(50 168 120)"/>
+  <ellipse cx="174" cy="102" rx="7" ry="4.5" fill="#6FCF97" stroke="#1F7A54" stroke-width="3" transform="rotate(65 174 102)"/>
+
+  <!-- check badge -->
+  <circle cx="120" cy="120" r="38" fill="#1F7A54" stroke="#D7EEDF" stroke-width="5"/>
+  <path d="M104 120 L116 132 L138 106" stroke="#FFFFFF" stroke-width="7"
+        stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+</svg>

@@ -1,0 +1,29 @@
+<svg width="240" height="240" viewBox="0 0 240 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="bgOuterST" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#E6F3EA"/>
+      <stop offset="100%" stop-color="#E6F3EA" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <circle cx="120" cy="120" r="110" fill="url(#bgOuterST)"/>
+  <circle cx="120" cy="120" r="79" fill="#D7EEDF"/>
+
+  <!-- chart panel, hollow -->
+  <rect x="88" y="76" width="64" height="88" rx="10" fill="#D7EEDF" stroke="#1F7A54" stroke-width="6"/>
+
+  <!-- axis baseline: the chart exists, nothing plotted on it yet -->
+  <path d="M98 150 L142 150" stroke="#1F7A54" stroke-width="4" stroke-linecap="round"/>
+
+  <!-- ghost bars: dashed placeholder outlines, no trial data recorded yet -->
+  <rect x="98" y="134" width="10" height="16" rx="2" fill="none"
+        stroke="#1F7A54" stroke-width="3" stroke-dasharray="3 3" opacity="0.55"/>
+  <rect x="115" y="118" width="10" height="32" rx="2" fill="none"
+        stroke="#1F7A54" stroke-width="3" stroke-dasharray="3 3" opacity="0.55"/>
+  <rect x="132" y="102" width="10" height="48" rx="2" fill="none"
+        stroke="#1F7A54" stroke-width="3" stroke-dasharray="3 3" opacity="0.55"/>
+
+  <!-- leaf sprouting from the tallest bar: your trends grow in here -->
+  <path d="M137 102 C129 96 125 86 129 76 C139 78 145 88 137 102 Z"
+        fill="#6FCF97" stroke="#1F7A54" stroke-width="3.5" stroke-linejoin="round"/>
+</svg>

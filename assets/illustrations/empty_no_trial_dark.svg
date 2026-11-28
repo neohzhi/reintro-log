@@ -1,0 +1,29 @@
+<svg width="240" height="240" viewBox="0 0 240 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="bgOuter1d" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#1B4D3E"/>
+      <stop offset="100%" stop-color="#1B4D3E" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <circle cx="120" cy="120" r="110" fill="url(#bgOuter1d)"/>
+  <circle cx="120" cy="120" r="79" fill="#163B2E"/>
+
+  <circle cx="120" cy="46" r="5" fill="#2E9E6B"/>
+  <circle cx="72" cy="62" r="4" fill="#2E9E6B" opacity="0.75"/>
+  <circle cx="168" cy="62" r="4" fill="#2E9E6B" opacity="0.75"/>
+
+  <path d="M74 150 C74 150 78 190 120 190 C162 190 166 150 166 150"
+        stroke="#6FCF97" stroke-width="6" stroke-linecap="round"/>
+  <ellipse cx="120" cy="150" rx="46" ry="9" stroke="#6FCF97" stroke-width="6"/>
+
+  <path d="M120 150 C120 128 120 118 120 100"
+        stroke="#6FCF97" stroke-width="6" stroke-linecap="round"/>
+
+  <path d="M120 118 C104 116 92 104 92 88 C110 88 120 100 120 118 Z"
+        fill="#2E9E6B" stroke="#6FCF97" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M120 106 C136 104 148 92 148 76 C130 76 120 88 120 106 Z"
+        fill="#2E9E6B" stroke="#6FCF97" stroke-width="4" stroke-linejoin="round"/>
+
+  <ellipse cx="120" cy="94" rx="7" ry="10" fill="#2E9E6B" stroke="#6FCF97" stroke-width="3.5"/>
+</svg>

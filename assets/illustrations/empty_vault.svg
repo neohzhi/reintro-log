@@ -1,0 +1,33 @@
+<svg width="240" height="240" viewBox="0 0 240 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="bgOuter2" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#E6F3EA"/>
+      <stop offset="100%" stop-color="#E6F3EA" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <circle cx="120" cy="120" r="110" fill="url(#bgOuter2)"/>
+  <circle cx="120" cy="120" r="79" fill="#D7EEDF"/>
+
+  <!-- jar (glassmorphism-echo: outline only, no fill) -->
+  <path d="M92 96 L92 168 C92 179 100 188 112 188 L128 188 C140 188 148 179 148 168 L148 96"
+        stroke="#1F7A54" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M88 96 L152 96" stroke="#1F7A54" stroke-width="6" stroke-linecap="round"/>
+  <path d="M100 88 L100 96 M140 88 L140 96" stroke="#1F7A54" stroke-width="6" stroke-linecap="round"/>
+  <path d="M96 84 C96 78 102 74 120 74 C138 74 144 78 144 84 L144 88 L96 88 Z"
+        stroke="#1F7A54" stroke-width="5" stroke-linejoin="round" fill="none"/>
+
+  <!-- contents: herb sprig -->
+  <path d="M112 168 C112 150 110 138 104 126" stroke="#1F7A54" stroke-width="4" stroke-linecap="round"/>
+  <path d="M104 126 C98 126 92 122 90 116 C98 114 106 118 104 126 Z"
+        fill="#6FCF97" stroke="#1F7A54" stroke-width="3"/>
+  <path d="M107 138 C101 138 95 134 93 128 C101 126 109 130 107 138 Z"
+        fill="#6FCF97" stroke="#1F7A54" stroke-width="3"/>
+
+  <!-- contents: round produce -->
+  <circle cx="132" cy="152" r="15" fill="#BFE6CF" stroke="#1F7A54" stroke-width="4"/>
+  <path d="M132 137 C132 133 130 130 127 129" stroke="#1F7A54" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- small extra leaf -->
+  <ellipse cx="120" cy="176" rx="9" ry="5" fill="#6FCF97" stroke="#1F7A54" stroke-width="3" transform="rotate(-20 120 176)"/>
+</svg>

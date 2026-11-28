@@ -1,0 +1,277 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/animation/motion.dart';
+import '../../../core/constants/ui_copy.dart';
+import '../../../domain/entities/trial_stage.dart';
+import '../../../domain/entities/wellness_checkin.dart';
+import 'countdown_ring.dart';
+import '../../../core/widgets/glass_card.dart';
+import '../../../core/widgets/semantic_heading.dart';
+
+class TrialStageCard extends StatelessWidget {
+  final TrialStage stage;
+  final Duration remaining;
+  final Duration total;
+  final bool stageComplete;
+  final bool timerStarted;
+  final VoidCallback onStartTimer;
+  final VoidCallback onAdvance;
+  final VoidCallback onLogCheckIn;
+
+  final List<WellnessCheckIn> currentStageCheckIns;
+
+  const TrialStageCard({
+    super.key,
+    required this.stage,
+    required this.remaining,
+    required this.total,
+    required this.stageComplete,
+    required this.timerStarted,
+    required this.onStartTimer,
+    required this.onAdvance,
+    required this.onLogCheckIn,
+    required this.currentStageCheckIns,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
+
+    final hasTimer = total > Duration.zero;
+    final inProgress = hasTimer && timerStarted && !stageComplete;
+    final readyToAdvance = !hasTimer || (timerStarted && stageComplete);
+
+    final hasBadKeptActive = readyToAdvance &&
+        currentStageCheckIns
+            .any((c) => c.mood == CheckInMood.bad && !c.endedTrial);
+    final hasNotSure = readyToAdvance &&
+        currentStageCheckIns.any((c) => c.mood == CheckInMood.notSure);
+    final needsCaution = hasBadKeptActive || hasNotSure;
+
+    // Felt Bad (kept active) is the warning tier (error red); Not Sure alone is
+    // softer (tertiary). Shared by the ring, warning box and button so they
+    // agree.
+    final accentColor =
+        hasBadKeptActive ? colorScheme.error : colorScheme.tertiary;
+
+    final String buttonLabel;
+    final VoidCallback? onPressed;
+    final isFinalStage = stage.next == TrialStage.complete;
+    if (!hasTimer) {
+      buttonLabel = stage.buttonLabel;
+      onPressed = onAdvance;
+    } else if (!timerStarted) {
+      buttonLabel = stage.buttonLabel;
+      onPressed = onStartTimer;
+    } else if (!stageComplete) {
+      buttonLabel = '';
+      onPressed = null;
+    } else {
+      buttonLabel = needsCaution
+          ? UiCopy.proceedWithCautionCta
+          : (isFinalStage
+              ? UiCopy.finishTrialCta
+              : UiCopy.proceedToNextStageCta);
+      onPressed = onAdvance;
+    }
+
+    return GlassCard(
+      margin: const EdgeInsets.all(16),
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          children: [
+            SemanticHeading(
+              child: Text(
+                'STAGE OBSERVATION TIMER',
+                style: textTheme.labelLarge
+                    ?.copyWith(color: colorScheme.onSurfaceVariant),
+                textAlign: TextAlign.center,
+              ),
+            ),
+            const SizedBox(height: 24),
+            if (hasTimer)
+              CountdownRing(
+                // Before the timer starts, show the full duration at 0%
+                // progress.
+                remaining: timerStarted ? remaining : total,
+                total: total,
+                // Only Felt Bad moves the ring off green; Not Sure alone still
+                // reads as an ordinary countdown.
+                color: hasBadKeptActive ? accentColor : null,
+              ),
+            if (inProgress) ...[
+              const SizedBox(height: 16),
+              const _InProgressIndicator(),
+            ],
+            if (!inProgress && readyToAdvance && hasBadKeptActive) ...[
+              const SizedBox(height: 16),
+              _CautionWarning(accentColor: accentColor),
+            ],
+            if (!inProgress) ...[
+              const SizedBox(height: 24),
+              PressableScale(
+                enabled: onPressed != null,
+                // Width only: the theme guarantees a 56dp minimum, and a fixed
+                // 56 clipped labels that wrap at large text sizes.
+                child: SizedBox(
+                  width: double.infinity,
+                  child: needsCaution
+                      ? OutlinedButton(
+                          onPressed: onPressed,
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: accentColor,
+                            side: BorderSide(color: accentColor, width: 1.5),
+                            textStyle: const TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          child: Text(buttonLabel, textAlign: TextAlign.center),
+                        )
+                      : FilledButton(
+                          onPressed: onPressed,
+                          child: Text(buttonLabel, textAlign: TextAlign.center),
+                        ),
+                ),
+              ),
+            ],
+            const SizedBox(height: 12),
+            PressableScale(
+              child: SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: onLogCheckIn,
+                  icon: const Icon(Icons.add, size: 18),
+                  label: const Text('Log Check-In'),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(48),
+                    textStyle: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _CautionWarning extends StatelessWidget {
+  final Color accentColor;
+
+  const _CautionWarning({required this.accentColor});
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final backgroundColor = Color.alphaBlend(
+      accentColor.withValues(alpha: 0.14),
+      colorScheme.surface,
+    );
+    final textColor = Color.alphaBlend(
+      accentColor.withValues(alpha: 0.1),
+      colorScheme.onSurface,
+    );
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      decoration: BoxDecoration(
+        color: backgroundColor,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: accentColor.withValues(alpha: 0.5)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(Icons.warning_amber_rounded, color: accentColor, size: 22),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              UiCopy.feltBadCautionWarning,
+              style: Theme.of(context)
+                  .textTheme
+                  .bodyMedium
+                  ?.copyWith(color: textColor),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _InProgressIndicator extends StatefulWidget {
+  const _InProgressIndicator();
+
+  @override
+  State<_InProgressIndicator> createState() => _InProgressIndicatorState();
+}
+
+class _InProgressIndicatorState extends State<_InProgressIndicator>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 900),
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _controller.value = 1;
+      _controller.stop();
+    } else if (!_controller.isAnimating) {
+      _controller.repeat(reverse: true);
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final onSurfaceVariant = Theme.of(context).colorScheme.onSurfaceVariant;
+    final reducedMotion = MediaQuery.disableAnimationsOf(context);
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        reducedMotion
+            ? Container(
+                width: 8,
+                height: 8,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: onSurfaceVariant,
+                ),
+              )
+            : FadeTransition(
+                opacity: Tween<double>(begin: 0.25, end: 1).animate(
+                  CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
+                ),
+                child: Container(
+                  width: 8,
+                  height: 8,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: onSurfaceVariant,
+                  ),
+                ),
+              ),
+        const SizedBox(width: 8),
+        Text(
+          'In progress…',
+          style: textTheme.bodyMedium?.copyWith(color: onSurfaceVariant),
+        ),
+      ],
+    );
+  }
+}

@@ -1,0 +1,18 @@
+<svg width="160" height="160" viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+
+  <!-- food-picker tile, echoing the real food list just below this screen's header -->
+  <rect x="32" y="70" width="96" height="56" rx="12"
+        fill="#163B2E" stroke="#6FCF97" stroke-width="6"/>
+
+  <!-- leaf standing in for the food itself -->
+  <path d="M58 108 C48 105 42 96 45 86 C56 88 63 98 58 108 Z"
+        fill="#2E9E6B" stroke="#6FCF97" stroke-width="3.5" stroke-linejoin="round"/>
+
+  <!-- placeholder name/category lines -->
+  <rect x="71" y="87" width="44" height="6" rx="3" fill="#3D7A63"/>
+  <rect x="71" y="100" width="29" height="6" rx="3" fill="#3D7A63"/>
+
+  <!-- "start now" play badge -->
+  <circle cx="123" cy="44" r="17" fill="#2E9E6B" stroke="#6FCF97" stroke-width="4"/>
+  <path d="M117 37 L117 51 L130 44 Z" fill="#6FCF97"/>
+</svg>

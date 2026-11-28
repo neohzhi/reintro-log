@@ -1,0 +1,23 @@
+<svg width="240" height="240" viewBox="0 0 240 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="bgOuter9" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#E6F3EA"/>
+      <stop offset="100%" stop-color="#E6F3EA" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <circle cx="120" cy="120" r="110" fill="url(#bgOuter9)"/>
+  <circle cx="120" cy="120" r="79" fill="#D7EEDF"/>
+
+  <!-- folder -->
+  <path d="M66 108 L66 168 C66 173 70 177 75 177 L165 177 C170 177 174 173 174 168 L174 100 C174 95 170 91 165 91 L118 91 L108 78 L75 78 C70 78 66 82 66 87 Z"
+        stroke="#1F7A54" stroke-width="6" stroke-linejoin="round" fill="none"/>
+
+  <!-- three leaf-shaped category tags, mid-sort above the folder -->
+  <path d="M96 108 C96 108 82 102 82 90 C82 80 90 74 100 74 C102 86 100 98 96 108 Z"
+        fill="#6FCF97" stroke="#1F7A54" stroke-width="4" stroke-linejoin="round" transform="rotate(-18 96 108)"/>
+  <path d="M124 100 C124 100 110 94 110 82 C110 72 118 66 128 66 C130 78 128 90 124 100 Z"
+        fill="#BFE6CF" stroke="#1F7A54" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M152 108 C152 108 138 102 138 90 C138 80 146 74 156 74 C158 86 156 98 152 108 Z"
+        fill="#6FCF97" stroke="#1F7A54" stroke-width="4" stroke-linejoin="round" transform="rotate(18 152 108)"/>
+</svg>

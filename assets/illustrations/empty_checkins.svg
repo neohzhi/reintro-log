@@ -1,0 +1,24 @@
+<svg width="240" height="240" viewBox="0 0 240 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="bgOuterCI" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#E6F3EA"/>
+      <stop offset="100%" stop-color="#E6F3EA" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <circle cx="120" cy="120" r="110" fill="url(#bgOuterCI)"/>
+  <circle cx="120" cy="120" r="79" fill="#D7EEDF"/>
+
+  <!-- log page, hollow -->
+  <rect x="88" y="76" width="64" height="88" rx="10" fill="#D7EEDF" stroke="#1F7A54" stroke-width="6"/>
+
+  <!-- faint dashed entry lines: no check-ins recorded -->
+  <path d="M100 100 L140 100 M100 114 L136 114 M100 128 L132 128"
+        stroke="#1F7A54" stroke-width="4" stroke-linecap="round"
+        stroke-dasharray="2 6" opacity="0.5"/>
+
+  <!-- empty heart badge, check-ins are logged as hearts elsewhere in the app -->
+  <circle cx="150" cy="156" r="26" fill="#D7EEDF" stroke="#1F7A54" stroke-width="5"/>
+  <path d="M150 170 C150 170 134 158 134 146 C134 138 141 133 150 141 C159 133 166 138 166 146 C166 158 150 170 150 170 Z"
+        fill="none" stroke="#1F7A54" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,127 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/animation/motion.dart';
+import '../../../core/widgets/glass_card.dart';
+
+class DayProgressTimeline extends StatelessWidget {
+  final Duration remaining;
+  final Duration total;
+
+  const DayProgressTimeline({
+    super.key,
+    required this.remaining,
+    required this.total,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
+
+    final elapsedFraction = total.inMilliseconds == 0
+        ? 1.0
+        : (1 - (remaining.inMilliseconds / total.inMilliseconds).clamp(0, 1))
+            .toDouble();
+    final elapsedDays = (elapsedFraction * 5).floor().clamp(0, 5);
+    // 1-based current day, capped at 5 so a finished window reads "Day 5 of 5".
+    final currentDay = (elapsedDays + 1).clamp(1, 5);
+    final remainingDays = (5 - elapsedDays).clamp(0, 5);
+    final windowFinished = elapsedDays >= 5;
+
+    return GlassCard(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    windowFinished
+                        ? '5-Day Observation Complete'
+                        : 'Day $currentDay of 5',
+                    style: textTheme.labelLarge,
+                  ),
+                ),
+                Text(
+                  windowFinished
+                      ? 'All 5 days observed'
+                      : '$remainingDays day${remainingDays == 1 ? '' : 's'} left',
+                  style: textTheme.labelMedium
+                      ?.copyWith(color: colorScheme.onSurfaceVariant),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Semantics(
+              label: windowFinished
+                  ? 'All 5 observation days complete'
+                  : 'Day $currentDay of 5 in the observation window',
+              child: Row(
+                children: List.generate(5, (i) {
+                  final dayNumber = i + 1;
+                  final completed = dayNumber <= elapsedDays;
+                  final isToday = !windowFinished && dayNumber == currentDay;
+                  return Expanded(
+                    child: Padding(
+                      padding: EdgeInsets.only(right: i == 4 ? 0 : 8),
+                      child: _DayDot(
+                        completed: completed,
+                        isToday: isToday,
+                      ),
+                    ),
+                  );
+                }),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _DayDot extends StatelessWidget {
+  final bool completed;
+  final bool isToday;
+
+  const _DayDot({required this.completed, required this.isToday});
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final duration = AppMotion.resolve(context, AppMotion.normal);
+
+    final decoration = completed
+        ? BoxDecoration(
+            color: colorScheme.primary,
+            borderRadius: BorderRadius.circular(8),
+          )
+        : BoxDecoration(
+            color: isToday
+                ? colorScheme.primary.withValues(alpha: 0.16)
+                : colorScheme.surfaceContainerHighest,
+            borderRadius: BorderRadius.circular(8),
+            border: isToday
+                ? Border.all(color: colorScheme.primary, width: 1.5)
+                : null,
+          );
+
+    // The fill animates, then the checkmark scales in so it never shows over an
+    // empty dot.
+    return AnimatedContainer(
+      duration: duration,
+      curve: Curves.easeOut,
+      height: 28,
+      decoration: decoration,
+      alignment: Alignment.center,
+      child: AnimatedScale(
+        scale: completed ? 1.0 : 0.0,
+        duration: duration,
+        curve: completed ? Curves.easeOutBack : Curves.easeIn,
+        child: Icon(Icons.check, size: 16, color: colorScheme.onPrimary),
+      ),
+    );
+  }
+}

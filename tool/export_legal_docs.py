@@ -1,0 +1,88 @@
+#!/usr/bin/env python3
+"""Regenerates docs/legal/*.md and *.html from lib/core/constants/legal_copy.dart so the
+public (hosted) policy always matches the in-app text. Run from the project
+root:  python3 tool/export_legal_docs.py"""
+import html, re, pathlib
+
+root = pathlib.Path(__file__).resolve().parent.parent
+src = (root / 'lib/core/constants/legal_copy.dart').read_text(encoding='utf-8')
+ui = (root / 'lib/core/constants/ui_copy.dart').read_text(encoding='utf-8')
+
+lit = r"'((?:[^'\\]|\\.)*)'"
+
+def const(name, text):
+    m = re.search(r'static const ' + name + r"\s*=\s*((?:'(?:[^'\\]|\\.)*'\s*)+);", text, re.S)
+    return unescape(''.join(re.findall(lit, m.group(1), re.S)))
+
+def unescape(s):
+    return (s.replace('\\n', '\n').replace("\\'", "'").replace('\\$', '$')
+             .replace('\\"', '"').replace('\\\\', '\\'))
+
+vars_ = {'appName': const('homeTitle', ui), 'contactEmail': const('feedbackEmail', ui)}
+vars_['publisher'] = const('publisher', src).replace('$appName', vars_['appName'])
+last_updated = const('lastUpdated', src)
+
+def sub(t):
+    for k, v in vars_.items():
+        t = t.replace('$' + k, v)
+    return t
+
+def sections(list_name):
+    start = src.index('static const ' + list_name)
+    end = src.index('];', start)
+    block = src[start:end]
+    out = []
+    for m in re.finditer(r'LegalSection\(\s*((?:' + lit + r'\s*,?\s*)+)\)', block, re.S):
+        parts = re.findall(lit, m.group(1), re.S)
+        heading, body = parts[0], ''.join(parts[1:])
+        out.append((sub(unescape(heading)), sub(unescape(body))))
+    return out
+
+outdir = root / 'docs/legal'
+outdir.mkdir(parents=True, exist_ok=True)
+
+PAGE = """<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+<style>
+:root {{ color-scheme: light dark; --fg:#1c1b1f; --muted:#49454f; --bg:#fff; --link:#0b6b4f; }}
+@media (prefers-color-scheme: dark) {{ :root {{ --fg:#e6e1e5; --muted:#cac4d0; --bg:#141218; --link:#7fd8b6; }} }}
+body {{ margin:0; background:var(--bg); color:var(--fg); font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }}
+main {{ max-width:42rem; margin:0 auto; padding:1.5rem 1.25rem 4rem; }}
+h1 {{ font-size:1.75rem; margin:.5rem 0; }} h2 {{ font-size:1.15rem; margin:2rem 0 .5rem; }}
+p {{ margin:.5rem 0; color:var(--muted); white-space:pre-line; }} a {{ color:var(--link); }}
+.updated {{ color:var(--muted); font-size:.9rem; }}
+</style>
+</head>
+<body>
+<main>
+{body}
+</main>
+</body>
+</html>
+"""
+
+def page(title, body):
+    return PAGE.format(title=html.escape(title), body=body)
+
+links = []
+for fname, title, name in (('privacy-policy', 'Privacy Policy', 'privacyPolicy'),
+                           ('terms-of-service', 'Terms of Service', 'termsOfService')):
+    full = f"{vars_['appName']} \u2014 {title}"
+    md = [f'# {full}', '', f'_Last updated: {last_updated}_', '']
+    parts = [f'<h1>{html.escape(full)}</h1>', f'<p class="updated">Last updated: {html.escape(last_updated)}</p>']
+    for h, b in sections(name):
+        md += [f'## {h}', '', b, '']
+        parts += [f'<h2>{html.escape(h)}</h2>', f'<p>{html.escape(b)}</p>']
+    (outdir / f'{fname}.md').write_text('\n'.join(md), encoding='utf-8')
+    (outdir / f'{fname}.html').write_text(page(full, '\n'.join(parts)), encoding='utf-8')
+    links.append(f'<li><a href="{fname}.html">{html.escape(title)}</a></li>')
+    print('wrote', outdir / f'{fname}.md', 'and .html')
+
+(outdir / 'index.html').write_text(
+    page(vars_['appName'], f"<h1>{html.escape(vars_['appName'])}</h1>\n<ul>\n" + '\n'.join(links) + '\n</ul>'),
+    encoding='utf-8')
+print('wrote', outdir / 'index.html')

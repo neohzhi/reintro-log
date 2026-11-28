@@ -1,0 +1,30 @@
+<svg width="160" height="160" viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- basket handle -->
+  <path d="M54 92 C54 68 66 56 80 56 C94 56 106 68 106 92"
+        stroke="#6FCF97" stroke-width="5" stroke-linecap="round" fill="none"/>
+
+  <!-- basket body -->
+  <path d="M40 92 L120 92 L108 138 C107 143 103 146 98 146 L62 146 C57 146 53 143 52 138 Z"
+        fill="#163B2E" stroke="#6FCF97" stroke-width="6" stroke-linejoin="round"/>
+
+  <!-- woven texture -->
+  <path d="M47 108 L113 108" stroke="#6FCF97" stroke-width="3" stroke-linecap="round" opacity="0.5"/>
+  <path d="M50 124 L110 124" stroke="#6FCF97" stroke-width="3" stroke-linecap="round" opacity="0.5"/>
+  <path d="M63 92 L57 146" stroke="#6FCF97" stroke-width="2.5" opacity="0.35"/>
+  <path d="M97 92 L103 146" stroke="#6FCF97" stroke-width="2.5" opacity="0.35"/>
+
+  <!-- sample food: herb sprig peeking out -->
+  <path d="M70 92 C70 78 66 68 58 60" stroke="#6FCF97" stroke-width="4" stroke-linecap="round" fill="none"/>
+  <path d="M58 60 C52 60 46 56 44 50 C52 48 60 52 58 60 Z"
+        fill="#2E9E6B" stroke="#6FCF97" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M64 74 C58 74 52 70 50 64 C58 62 66 66 64 74 Z"
+        fill="#2E9E6B" stroke="#6FCF97" stroke-width="3" stroke-linejoin="round"/>
+
+  <!-- sample food: round produce peeking out -->
+  <circle cx="92" cy="80" r="14" fill="#2E9E6B" stroke="#6FCF97" stroke-width="4"/>
+  <path d="M92 66 C92 62 90 60 87 59" stroke="#6FCF97" stroke-width="2.5" stroke-linecap="round"/>
+
+  <!-- "create your own" plus badge -->
+  <circle cx="123" cy="44" r="17" fill="#2E9E6B" stroke="#6FCF97" stroke-width="4"/>
+  <path d="M123 37 L123 51 M116 44 L130 44" stroke="#6FCF97" stroke-width="4" stroke-linecap="round"/>
+</svg>

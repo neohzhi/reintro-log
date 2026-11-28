@@ -1,0 +1,30 @@
+<svg width="240" height="240" viewBox="0 0 240 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="bgOuterFT" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#E6F3EA"/>
+      <stop offset="100%" stop-color="#E6F3EA" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <circle cx="120" cy="120" r="110" fill="url(#bgOuterFT)"/>
+  <circle cx="120" cy="120" r="79" fill="#D7EEDF"/>
+
+  <!-- stopwatch body, hollow -->
+  <circle cx="120" cy="128" r="34" fill="#D7EEDF" stroke="#1F7A54" stroke-width="6"/>
+
+  <!-- hand resting at 12, nothing timed yet -->
+  <path d="M120 128 L120 104" stroke="#1F7A54" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="120" cy="128" r="4" fill="#1F7A54"/>
+
+  <!-- crown -->
+  <path d="M120 94 L120 84" stroke="#1F7A54" stroke-width="6" stroke-linecap="round"/>
+  <path d="M108 80 L132 80" stroke="#1F7A54" stroke-width="6" stroke-linecap="round"/>
+
+  <!-- leaf on the crown, ties the timer back to "food" -->
+  <path d="M120 84 C112 78 108 68 112 58 C122 60 128 70 120 84 Z"
+        fill="#6FCF97" stroke="#1F7A54" stroke-width="3.5" stroke-linejoin="round"/>
+
+  <!-- faint dashed baseline: no trial timeline recorded yet for this food -->
+  <path d="M82 178 C96 184 144 184 158 178" stroke="#1F7A54" stroke-width="4"
+        stroke-linecap="round" stroke-dasharray="2 8" opacity="0.5"/>
+</svg>

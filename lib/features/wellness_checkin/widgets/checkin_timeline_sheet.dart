@@ -1,0 +1,497 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter/semantics.dart' show CustomSemanticsAction;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/utils/display_format_utils.dart';
+import '../../../core/widgets/empty_state.dart';
+import '../../../core/widgets/state_views.dart';
+import '../../../core/widgets/swipe_to_delete_background.dart';
+import '../../../domain/entities/trial_history.dart';
+import '../../../domain/entities/trial_stage.dart';
+import '../../../domain/entities/wellness_checkin.dart';
+import '../../food_vault/application/food_vault_provider.dart';
+import '../../home/application/active_trial_provider.dart';
+import '../application/checkin_provider.dart';
+import 'confirm_delete_checkin.dart';
+import 'edit_checkin_dialog.dart';
+import '../../../core/widgets/glass_card.dart';
+import '../../../app/theme/app_theme.dart';
+import '../../../core/widgets/semantic_heading.dart';
+
+class CheckInTimelineSheet extends ConsumerWidget {
+  final String foodId;
+  final String foodName;
+
+  const CheckInTimelineSheet({
+    super.key,
+    required this.foodId,
+    required this.foodName,
+  });
+
+  static Future<void> show(
+    BuildContext context, {
+    required String foodId,
+    required String foodName,
+  }) {
+    return showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      builder: (context) => CheckInTimelineSheet(
+        foodId: foodId,
+        foodName: foodName,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final historyAsync = ref.watch(foodHistoryProvider(foodId));
+    final activeTrial = ref.watch(activeTrialProvider).value;
+    final hasLiveTrialForFood =
+        activeTrial != null && activeTrial.foodId == foodId;
+
+    return DraggableScrollableSheet(
+      initialChildSize: 0.7,
+      minChildSize: 0.4,
+      maxChildSize: 0.95,
+      expand: false,
+      builder: (context, scrollController) {
+        return historyAsync.when(
+          loading: () => const LoadingStateView(),
+          error: (e, st) => InlineErrorState(
+            error: e,
+            message: 'Check-in history couldn\'t be loaded.',
+            onRetry: () => ref.invalidate(foodHistoryProvider(foodId)),
+          ),
+          data: (pastEntries) {
+            final sortedPastEntries = [...pastEntries]
+              ..sort((a, b) => b.startedAt.compareTo(a.startedAt));
+
+            final isEmpty = !hasLiveTrialForFood && sortedPastEntries.isEmpty;
+
+            return Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: SemanticHeading(
+                          child: Text(
+                            '$foodName — Check-In History',
+                            style: Theme.of(context).textTheme.titleLarge,
+                          ),
+                        ),
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.close),
+                        tooltip: 'Close',
+                        onPressed: () => Navigator.of(context).pop(),
+                      ),
+                    ],
+                  ),
+                ),
+                const Divider(height: 1),
+                Expanded(
+                  child: isEmpty
+                      ? const EmptyStateView(
+                          icon: Icons.favorite_border,
+                          title: 'No check-ins logged yet',
+                          body: 'Check-ins for this food appear here.',
+                        )
+                      : ListView(
+                          controller: scrollController,
+                          padding: const EdgeInsets.all(16),
+                          children: [
+                            if (hasLiveTrialForFood)
+                              _CurrentTrialSection(
+                                foodId: foodId,
+                                title: 'Current Trial (Began '
+                                    '${DisplayFormat.date(activeTrial.trialStartedAt)})',
+                                checkIns: activeTrial.checkIns,
+                              ),
+                            for (final entry in sortedPastEntries)
+                              _PastTrialSection(
+                                foodId: foodId,
+                                entry: entry,
+                              ),
+                          ],
+                        ),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+  }
+}
+
+List<(String, List<WellnessCheckIn>)> groupCheckInsByStage(
+  List<WellnessCheckIn> checkIns,
+) {
+  final byStage = <TrialStage, List<WellnessCheckIn>>{};
+  final untagged = <WellnessCheckIn>[];
+  for (final c in checkIns) {
+    if (c.stage == null) {
+      untagged.add(c);
+    } else {
+      byStage.putIfAbsent(c.stage!, () => []).add(c);
+    }
+  }
+
+  final groups = <(String, List<WellnessCheckIn>)>[
+    for (final stage in TrialStage.values)
+      if (byStage[stage] != null)
+        ('Stage ${stage.ordinal}: ${stage.shortLabel}', byStage[stage]!),
+  ];
+  if (untagged.isNotEmpty) {
+    groups.add(('Other Check-Ins', untagged));
+  }
+  return groups;
+}
+
+/// The open trial's check-ins, always expanded at the top since it's what the
+/// person is logging against.
+class _CurrentTrialSection extends StatelessWidget {
+  final String foodId;
+  final String title;
+  final List<WellnessCheckIn> checkIns;
+
+  const _CurrentTrialSection({
+    required this.foodId,
+    required this.title,
+    required this.checkIns,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final stageGroups = groupCheckInsByStage(checkIns);
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
+            child: Text(
+              title,
+              style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                    color: Theme.of(context).colorScheme.primary,
+                    fontWeight: FontWeight.bold,
+                  ),
+            ),
+          ),
+          if (stageGroups.isEmpty)
+            const Padding(
+              padding: EdgeInsets.only(bottom: 8),
+              child: InlineEmptyState(
+                icon: Icons.favorite_border,
+                label: 'No check-ins logged for this trial yet.',
+              ),
+            )
+          else
+            for (final (label, groupCheckIns) in stageGroups)
+              StageGroup(foodId: foodId, label: label, checkIns: groupCheckIns),
+        ],
+      ),
+    );
+  }
+}
+
+/// A closed trial's check-ins in a collapsed accordion, keeping the current
+/// trial the focus.
+class _PastTrialSection extends StatelessWidget {
+  final String foodId;
+  final TrialHistoryEntry entry;
+
+  const _PastTrialSection({required this.foodId, required this.entry});
+
+  @override
+  Widget build(BuildContext context) {
+    final stageGroups = groupCheckInsByStage(entry.checkIns);
+    final textTheme = Theme.of(context).textTheme;
+
+    return GlassCard(
+      margin: const EdgeInsets.only(bottom: 12),
+      clipBehavior: Clip.antiAlias,
+      child: Theme(
+        // Drop ExpansionTile's default divider; it clashes with the Card edge.
+        data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+        child: ExpansionTile(
+          title: Text(
+            'Previous Trial (${DisplayFormat.date(entry.startedAt)} – '
+            '${DisplayFormat.date(entry.endedAt)})',
+            style: textTheme.titleSmall,
+          ),
+          subtitle: Text(
+            DisplayFormat.outcomeLabel(entry.outcome),
+            style: textTheme.bodySmall,
+          ),
+          childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+          children: [
+            if (stageGroups.isEmpty)
+              const InlineEmptyState(
+                icon: Icons.favorite_border,
+                label: 'No check-ins were logged during this trial.',
+              )
+            else
+              for (final (label, groupCheckIns) in stageGroups)
+                StageGroup(
+                    foodId: foodId, label: label, checkIns: groupCheckIns),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class StageGroup extends StatelessWidget {
+  final String foodId;
+  final String label;
+  final List<WellnessCheckIn> checkIns;
+
+  const StageGroup({
+    super.key,
+    required this.foodId,
+    required this.label,
+    required this.checkIns,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final sorted = [...checkIns]
+      ..sort((a, b) => b.timestamp.compareTo(a.timestamp));
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: SemanticHeading(
+              child: Text(
+                label,
+                style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+              ),
+            ),
+          ),
+          for (final checkIn in sorted)
+            CheckInCard(foodId: foodId, checkIn: checkIn),
+        ],
+      ),
+    );
+  }
+}
+
+class CheckInCard extends ConsumerWidget {
+  final String foodId;
+  final WellnessCheckIn checkIn;
+
+  const CheckInCard({super.key, required this.foodId, required this.checkIn});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
+    final (icon, color, label) =
+        _moodDisplay(colorScheme, checkIn.mood, checkIn.endedTrial);
+
+    Future<bool> confirmAndDelete() async {
+      final confirmed = await confirmDeleteCheckIn(context);
+      if (!confirmed) return false;
+      if (!context.mounted) return false;
+      await ref.read(checkInProvider.notifier).deleteCheckIn(
+            foodId: foodId,
+            checkInId: checkIn.id,
+          );
+      return true;
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Semantics(
+        onDismiss: () => confirmAndDelete(),
+        customSemanticsActions: {
+          const CustomSemanticsAction(label: 'Edit check-in'): () => showDialog(
+                context: context,
+                builder: (context) => EditCheckInDialog(
+                  foodId: foodId,
+                  checkIn: checkIn,
+                ),
+              ),
+          const CustomSemanticsAction(label: 'Delete check-in'): () =>
+              confirmAndDelete(),
+        },
+        child: Dismissible(
+          key: ValueKey(checkIn.id),
+          direction: DismissDirection.endToStart,
+          confirmDismiss: (_) => confirmAndDelete(),
+          background: const SwipeToDeleteBackground(margin: EdgeInsets.zero),
+          child: GlassCard(
+            margin: EdgeInsets.zero,
+            child: InkWell(
+              onTap: () => showDialog(
+                context: context,
+                builder: (context) => EditCheckInDialog(
+                  foodId: foodId,
+                  checkIn: checkIn,
+                ),
+              ),
+              borderRadius: BorderRadius.circular(12),
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(icon, color: color, size: 22),
+                        const SizedBox(width: 8),
+                        // Label and timestamp share a Wrap: side by side when
+                        // they fit, the date drops to its own line otherwise (a
+                        // Row overflowed at large text sizes).
+                        Expanded(
+                          child: Wrap(
+                            alignment: WrapAlignment.spaceBetween,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            spacing: 8,
+                            runSpacing: 2,
+                            children: [
+                              Text(label, style: textTheme.titleSmall),
+                              Text(
+                                DisplayFormat.dateTime(checkIn.timestamp),
+                                style: textTheme.bodySmall,
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        Icon(Icons.edit_outlined,
+                            size: 16,
+                            color: Theme.of(context).colorScheme.outline),
+                      ],
+                    ),
+                    if (checkIn.observationTags.isNotEmpty) ...[
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
+                        children: checkIn.observationTags
+                            .map((t) => Chip(
+                                  label: Text(t),
+                                  visualDensity: VisualDensity.compact,
+                                  materialTapTargetSize:
+                                      MaterialTapTargetSize.shrinkWrap,
+                                ))
+                            .toList(),
+                      ),
+                    ],
+                    if (checkIn.intensity != null ||
+                        checkIn.timeAfterEating != null) ...[
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          if (checkIn.intensity != null)
+                            _MetaBadge(
+                              icon: Icons.speed_outlined,
+                              label: 'Intensity ${checkIn.intensity}/5',
+                              color: color,
+                            ),
+                          if (checkIn.timeAfterEating != null)
+                            _MetaBadge(
+                              icon: Icons.schedule_outlined,
+                              label: checkIn.timeAfterEating!.displayLabel,
+                              color: colorScheme.onSurfaceVariant,
+                            ),
+                        ],
+                      ),
+                    ],
+                    if (checkIn.note != null && checkIn.note!.isNotEmpty) ...[
+                      const SizedBox(height: 8),
+                      Text(checkIn.note!, style: textTheme.bodyMedium),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  (IconData, Color, String) _moodDisplay(
+    ColorScheme colorScheme,
+    CheckInMood mood,
+    bool endedTrial,
+  ) {
+    final label = DisplayFormat.moodLabel(mood, endedTrial: endedTrial);
+    switch (mood) {
+      case CheckInMood.good:
+        return (
+          Icons.sentiment_satisfied_alt,
+          AppTheme.moodColor(colorScheme, mood),
+          label
+        );
+      case CheckInMood.notSure:
+        return (
+          Icons.sentiment_neutral,
+          AppTheme.moodColor(colorScheme, mood),
+          label
+        );
+      case CheckInMood.bad:
+        return (
+          Icons.sentiment_dissatisfied,
+          AppTheme.moodColor(colorScheme, mood),
+          label
+        );
+    }
+  }
+}
+
+/// Small icon + label pill for optional intensity/timing metadata, lighter than
+/// a tag chip so it doesn't compete with observations.
+class _MetaBadge extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final Color color;
+
+  const _MetaBadge({
+    required this.icon,
+    required this.label,
+    required this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: label,
+      child: ExcludeSemantics(
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 14, color: color),
+            const SizedBox(width: 4),
+            Flexible(
+              child: Text(
+                label,
+                style: Theme.of(context)
+                    .textTheme
+                    .bodySmall
+                    ?.copyWith(color: color, fontWeight: FontWeight.w600),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

@@ -1,0 +1,31 @@
+<svg width="240" height="240" viewBox="0 0 240 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="bgOuter3" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#E6F3EA"/>
+      <stop offset="100%" stop-color="#E6F3EA" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <circle cx="120" cy="120" r="110" fill="url(#bgOuter3)"/>
+  <circle cx="120" cy="120" r="79" fill="#D7EEDF"/>
+
+  <!-- open journal -->
+  <path d="M120 96 C108 88 92 84 78 86 L78 158 C92 156 108 160 120 168"
+        stroke="#1F7A54" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+  <path d="M120 96 C132 88 148 84 162 86 L162 158 C148 156 132 160 120 168"
+        stroke="#1F7A54" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+  <path d="M120 96 L120 168" stroke="#1F7A54" stroke-width="5" stroke-linecap="round"/>
+
+  <!-- entry lines, left page -->
+  <path d="M88 106 L108 108 M88 118 L106 120 M88 130 L104 132"
+        stroke="#BFE6CF" stroke-width="5" stroke-linecap="round"/>
+  <!-- entry lines, right page -->
+  <path d="M132 108 L152 106 M134 120 L152 118 M136 132 L152 130"
+        stroke="#BFE6CF" stroke-width="5" stroke-linecap="round"/>
+
+  <!-- leaf bookmark draped over the spine -->
+  <path d="M112 80 C112 92 112 102 112 118 L128 118 C128 102 128 92 128 80 Z"
+        fill="#6FCF97" stroke="#1F7A54" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M120 80 C118 68 122 58 130 52 C132 64 128 74 120 80 Z"
+        fill="#6FCF97" stroke="#1F7A54" stroke-width="3.5" stroke-linejoin="round"/>
+</svg>

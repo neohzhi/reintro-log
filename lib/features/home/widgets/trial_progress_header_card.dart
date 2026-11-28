@@ -1,0 +1,205 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../../domain/entities/trial_stage.dart';
+import '../../../core/animation/motion.dart';
+import '../../../core/widgets/glass_card.dart';
+
+class TrialProgressHeaderCard extends StatelessWidget {
+  final String foodName;
+  final TrialStage stage;
+
+  /// Whether all stages are finished. The header stays mounted in the complete
+  /// state so "which food, how far along" has one home.
+  final bool isComplete;
+
+  static const _stages = [
+    TrialStage.halfTeaspoon,
+    TrialStage.oneTeaspoon,
+    TrialStage.oneAndHalfTeaspoon,
+    TrialStage.fiveDayObservation,
+  ];
+
+  const TrialProgressHeaderCard({
+    super.key,
+    required this.foodName,
+    required this.stage,
+    this.isComplete = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
+    // [TrialStage.complete] has no stepper dot; once reached, every dot renders
+    // as done rather than falling through to "current".
+    final currentIndex = isComplete
+        ? _stages.length - 1
+        : _stages.indexOf(stage).clamp(0, _stages.length - 1);
+
+    return GlassCard(
+      margin: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Text(
+                    'CURRENT FOOD TRIAL',
+                    style: textTheme.labelLarge
+                        ?.copyWith(color: colorScheme.onSurfaceVariant),
+                  ),
+                ),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: colorScheme.primary.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text(
+                    isComplete
+                        ? 'Complete'
+                        : 'Stage ${currentIndex + 1} of ${_stages.length}',
+                    style: textTheme.labelSmall?.copyWith(
+                      color: colorScheme.primary,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            Text(
+              foodName,
+              style: textTheme.headlineMedium
+                  ?.copyWith(color: glassCardTextColor(context)),
+            ),
+            const SizedBox(height: 20),
+            // The visual below is excluded so each stage dot's number isn't
+            // read as a separate stop after this label.
+            Semantics(
+              label: isComplete
+                  ? 'All ${_stages.length} stages complete'
+                  : 'Stage ${currentIndex + 1} of ${_stages.length}: ${_stages[currentIndex].shortLabel}',
+              child: ExcludeSemantics(
+                child: Row(
+                  children: [
+                    for (var i = 0; i < _stages.length; i++) ...[
+                      if (i > 0)
+                        Expanded(
+                            child: _Connector(
+                                filled: isComplete || i <= currentIndex)),
+                      _StageDot(
+                        number: i + 1,
+                        state: isComplete
+                            ? _DotState.done
+                            : i < currentIndex
+                                ? _DotState.done
+                                : i == currentIndex
+                                    ? _DotState.current
+                                    : _DotState.upcoming,
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+            if (!isComplete) ...[
+              const SizedBox(height: 16),
+              Center(
+                child: Text(
+                  stage.prompt,
+                  style: textTheme.titleLarge?.copyWith(
+                    color: colorScheme.primary,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+enum _DotState { done, current, upcoming }
+
+class _StageDot extends StatelessWidget {
+  final int number;
+  final _DotState state;
+
+  const _StageDot({required this.number, required this.state});
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final filled = state != _DotState.upcoming;
+    final background =
+        filled ? colorScheme.primary : colorScheme.surfaceContainerHighest;
+    final foreground =
+        filled ? colorScheme.onPrimary : colorScheme.onSurfaceVariant;
+    final duration = AppMotion.resolve(context, AppMotion.normal);
+
+    return AnimatedContainer(
+      duration: duration,
+      curve: Curves.easeOut,
+      width: 28,
+      height: 28,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: background,
+        border: state == _DotState.current
+            ? Border.all(color: colorScheme.primary, width: 2)
+            : null,
+      ),
+      alignment: Alignment.center,
+      // Crossfades number to checkmark. Keyed on `state` only so it doesn't
+      // replay on every timer tick.
+      child: AnimatedSwitcher(
+        duration: duration,
+        switchInCurve: Curves.easeOut,
+        switchOutCurve: Curves.easeIn,
+        transitionBuilder: (child, animation) => FadeTransition(
+          opacity: animation,
+          child: ScaleTransition(scale: animation, child: child),
+        ),
+        child: state == _DotState.done
+            ? Icon(Icons.check,
+                key: const ValueKey('done'), size: 16, color: foreground)
+            : Text(
+                '$number',
+                key: ValueKey('num-$number'),
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      color: foreground,
+                      fontWeight: FontWeight.w700,
+                    ),
+              ),
+      ),
+    );
+  }
+}
+
+class _Connector extends StatelessWidget {
+  final bool filled;
+
+  const _Connector({required this.filled});
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return AnimatedContainer(
+      duration: AppMotion.resolve(context, AppMotion.normal),
+      curve: Curves.easeOut,
+      height: 2,
+      margin: const EdgeInsets.symmetric(horizontal: 4),
+      color: filled
+          ? colorScheme.primary.withValues(alpha: 0.6)
+          : colorScheme.outlineVariant.withValues(alpha: 0.5),
+    );
+  }
+}
