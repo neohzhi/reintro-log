@@ -64,6 +64,7 @@ class UiCopy {
   static const foodVaultTitle = 'Food Vault';
   static const settingsTitle = 'Settings';
   static const aboutTheAppTitle = 'About the App';
+  static const aboutSectionLabel = 'About';
 
   static const proceedToNextStageCta = 'Continue to Next Stage';
   static const finishTrialCta = 'Finish Food Trial';
@@ -90,7 +91,7 @@ class UiCopy {
       'of Health, or other regulatory body. It is a personal journaling tool. '
       'Please see the Terms of Service for full details.';
 
-  static const legalSectionLabel = 'Legal';
+  static const legalSectionLabel = 'Legal Information';
   static const termsOfServiceNavTitle = 'Terms of Service';
   static const privacyPolicyNavTitle = 'Privacy Policy';
   static const replayIntroTitle = 'Replay Intro';

@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -138,7 +138,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               child: _NotificationsSectionBody(),
             ),
             _SettingsSection(
-              label: 'About & Legal',
+              label: UiCopy.aboutSectionLabel,
               child: Column(
                 children: [
                   _ActionRow(
@@ -146,20 +146,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     title: UiCopy.aboutTheAppTitle,
                     navigatesToScreen: true,
                     onTap: () => context.push('/settings/about'),
-                  ),
-                  const _RowDivider(),
-                  _ActionRow(
-                    icon: Icons.privacy_tip_outlined,
-                    title: UiCopy.privacyPolicyNavTitle,
-                    navigatesToScreen: true,
-                    onTap: () => context.pushNamed(legalPrivacyRouteName),
-                  ),
-                  const _RowDivider(),
-                  _ActionRow(
-                    icon: Icons.description_outlined,
-                    title: UiCopy.termsOfServiceNavTitle,
-                    navigatesToScreen: true,
-                    onTap: () => context.pushNamed(legalTermsRouteName),
                   ),
                   const _RowDivider(),
                   _ActionRow(
