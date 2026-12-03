@@ -42,10 +42,10 @@ class UiCopy {
   static const checkInBadLabel = 'Felt Bad';
 
   static const checkInScreenTitle = 'Wellness Check-In';
-  static const checkInObservationsHeader = 'PERSONAL OBSERVATIONS (OPTIONAL)';
-  static const checkInIntensityHeader = 'INTENSITY (OPTIONAL)';
-  static const checkInTimeHeader = 'TIME AFTER EATING (OPTIONAL)';
-  static const checkInNotesHeader = 'PERSONAL NOTES';
+  static const checkInObservationsHeader = 'Personal observations (optional)';
+  static const checkInIntensityHeader = 'Intensity (optional)';
+  static const checkInTimeHeader = 'Time after eating (optional)';
+  static const checkInNotesHeader = 'Personal notes';
   static const checkInNotesLabel = 'Personal Notes (optional)';
   static const checkInNotesHint = 'Note any specific details or context...';
   static const checkInShowLess = 'Show less';
@@ -97,17 +97,17 @@ class UiCopy {
   static const replayIntroTitle = 'Replay Intro';
 
   // Notifications
-  static const stageCompleteTitle = "Stage complete! ⏰";
+  static const stageCompleteTitle = 'Stage complete';
   static const stageCompleteBodyFallback =
       "Your stage timer finished—time for a quick check-in!";
   static String stageCompleteBody(String stagePrompt) =>
       "$stagePrompt is done—time for a quick check-in!";
 
-  static const dailyReminderTitle = 'Time for your check-in! 🌿';
+  static const dailyReminderTitle = 'Time for your check-in';
   static const dailyReminderBody = "Take a moment to log how you feel today.";
 
   // Notification permission sheet
-  static const notificationPrimerTitle = 'Stay on track! ✨';
+  static const notificationPrimerTitle = 'Get a nudge when a stage ends';
   static const notificationPrimerBody =
       'Get stage updates and daily check-in reminders. You can change this '
       'anytime in Settings.';

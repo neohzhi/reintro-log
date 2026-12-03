@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 /// Drop-in [Card] replacement: an opaque fill (via [CardThemeData.color]) with
-/// a soft shadow over [AppBackground]'s gradient.
+/// a crisp hairline border over [AppBackground]'s quiet gradient.
 class GlassCard extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry? margin;
@@ -25,32 +25,16 @@ class GlassCard extends StatelessWidget {
     final shape = cardTheme.shape as RoundedRectangleBorder?;
     final radius = borderRadius ??
         shape?.borderRadius as BorderRadius? ??
-        BorderRadius.circular(20);
+        BorderRadius.circular(16);
     final borderSide = shape?.side ?? BorderSide.none;
     final fillColor = cardTheme.color ?? Theme.of(context).colorScheme.surface;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    return Container(
-      margin: resolvedMargin,
-      decoration: BoxDecoration(
-        borderRadius: radius,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.12 : 0.05),
-            blurRadius: 26,
-            offset: const Offset(0, 8),
-          ),
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.07 : 0.03),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
+    return Padding(
+      padding: resolvedMargin,
       child: ClipRRect(
         borderRadius: radius,
         clipBehavior: clipBehavior,
-        child: Container(
+        child: DecoratedBox(
           decoration: BoxDecoration(
             borderRadius: radius,
             border: Border.fromBorderSide(borderSide),

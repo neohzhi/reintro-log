@@ -41,34 +41,32 @@ class EndTrialPromptSheet extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             Text(
-              "You selected \"Felt Bad\". You may stop the trial now to "
-              'mark this food for review, or keep the trial active if you '
-              'wish to observe further.',
+              'You selected "Felt Bad". Ending the trial now saves this '
+              'check-in immediately and marks the food for review, or you can '
+              'keep the trial active to observe further.',
               style: textTheme.bodyLarge
                   ?.copyWith(color: colorScheme.onSurfaceVariant),
             ),
             const SizedBox(height: 24),
             SizedBox(
               width: double.infinity,
-              child: OutlinedButton(
+              child: FilledButton(
                 onPressed: () =>
                     Navigator.of(context).pop(EndTrialChoice.keepActive),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: colorScheme.onSurface,
-                  side: BorderSide(
-                      color: colorScheme.outlineVariant.withValues(alpha: 0.6)),
-                ),
                 child: Text(UiCopy.keepTrialActiveCta),
               ),
             ),
             const SizedBox(height: 12),
             SizedBox(
               width: double.infinity,
-              child: FilledButton(
+              child: OutlinedButton(
                 onPressed: () =>
                     Navigator.of(context).pop(EndTrialChoice.endNow),
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppTheme.destructive,
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: AppTheme.destructive,
+                  side: BorderSide(
+                    color: AppTheme.destructive.withValues(alpha: 0.6),
+                  ),
                 ),
                 child: Text(UiCopy.endTrialNowCta),
               ),

@@ -164,7 +164,7 @@ class _StageCheckInsSection extends StatelessWidget {
                   children: [
                     Expanded(
                       child:
-                          Text('STAGE CHECK-INS', style: textTheme.labelLarge),
+                          Text('Stage check-ins', style: textTheme.labelLarge),
                     ),
                     Text(
                       '${checkIns.length} logged',

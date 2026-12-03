@@ -7,6 +7,7 @@ class MoodOptionButton extends StatelessWidget {
   final String label;
   final bool selected;
   final Color? selectedColor;
+  final Color? selectedLabelColor;
   final VoidCallback onTap;
 
   const MoodOptionButton({
@@ -16,12 +17,14 @@ class MoodOptionButton extends StatelessWidget {
     required this.selected,
     required this.onTap,
     this.selectedColor,
+    this.selectedLabelColor,
   });
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final activeColor = selectedColor ?? colorScheme.primary;
+    final activeLabelColor = selectedLabelColor ?? activeColor;
     final reducedMotion = MediaQuery.disableAnimationsOf(context);
 
     return Semantics(
@@ -70,7 +73,7 @@ class MoodOptionButton extends StatelessWidget {
                     style: Theme.of(context).textTheme.titleSmall?.copyWith(
                           fontWeight:
                               selected ? FontWeight.bold : FontWeight.normal,
-                          color: selected ? activeColor : null,
+                          color: selected ? activeLabelColor : null,
                         ),
                     textAlign: TextAlign.center,
                   ),

@@ -201,7 +201,7 @@ class _OnboardingFirstTrialScreenState
       context.go('/');
     } catch (e) {
       if (!mounted) return;
-      AppSnackBar.error(context, 'Something went wrong. Please try again.',
+      AppSnackBar.error(context, "Couldn't finish setup. Please try again.",
           error: e);
       if (mounted) setState(() => _finishing = false);
     }

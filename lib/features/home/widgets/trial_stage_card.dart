@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/theme/app_theme.dart';
 import '../../../core/animation/motion.dart';
 import '../../../core/constants/ui_copy.dart';
 import '../../../domain/entities/trial_stage.dart';
@@ -78,13 +79,14 @@ class TrialStageCard extends StatelessWidget {
 
     return GlassCard(
       margin: const EdgeInsets.all(16),
+      borderRadius: BorderRadius.circular(AppTheme.radiusHero),
       child: Padding(
         padding: const EdgeInsets.all(24),
         child: Column(
           children: [
             SemanticHeading(
               child: Text(
-                'STAGE OBSERVATION TIMER',
+                'Stage observation timer',
                 style: textTheme.labelLarge
                     ?.copyWith(color: colorScheme.onSurfaceVariant),
                 textAlign: TextAlign.center,

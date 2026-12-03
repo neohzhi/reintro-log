@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/theme/app_theme.dart';
 import '../../../domain/entities/trial_stage.dart';
 import '../../../core/animation/motion.dart';
 import '../../../core/widgets/glass_card.dart';
@@ -38,6 +39,7 @@ class TrialProgressHeaderCard extends StatelessWidget {
 
     return GlassCard(
       margin: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+      borderRadius: BorderRadius.circular(AppTheme.radiusHero),
       child: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(
@@ -48,7 +50,7 @@ class TrialProgressHeaderCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    'CURRENT FOOD TRIAL',
+                    'Current food trial',
                     style: textTheme.labelLarge
                         ?.copyWith(color: colorScheme.onSurfaceVariant),
                   ),

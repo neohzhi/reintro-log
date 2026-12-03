@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/entities/food.dart';
+import '../../../core/widgets/app_popup_menu.dart';
 import '../../../core/widgets/glass_card.dart';
 import '../../../core/widgets/highlighted_text.dart';
 import '../../../core/widgets/status_pill.dart';
-import '../../../app/theme/app_theme.dart';
 
 class FoodListTile extends StatelessWidget {
   final Food food;
@@ -95,8 +95,7 @@ class FoodListTile extends StatelessWidget {
                 ),
               )
             else if (onEdit != null || onDelete != null)
-              PopupMenuButton<_FoodAction>(
-                icon: const Icon(Icons.more_vert),
+              AppPopupMenuButton<_FoodAction>(
                 tooltip: 'More options for ${food.name}',
                 onSelected: (action) {
                   switch (action) {
@@ -108,17 +107,18 @@ class FoodListTile extends StatelessWidget {
                 },
                 itemBuilder: (context) => [
                   if (onEdit != null)
-                    const PopupMenuItem(
+                    appMenuItem(
                       value: _FoodAction.edit,
-                      child: Text('Edit'),
+                      label: 'Edit',
+                      icon: Icons.edit_outlined,
                     ),
+                  if (onEdit != null && onDelete != null) appMenuDivider,
                   if (onDelete != null)
-                    const PopupMenuItem(
+                    appMenuItem(
                       value: _FoodAction.delete,
-                      child: Text(
-                        'Delete',
-                        style: TextStyle(color: AppTheme.destructive),
-                      ),
+                      label: 'Delete',
+                      icon: Icons.delete_outline,
+                      destructive: true,
                     ),
                 ],
               )

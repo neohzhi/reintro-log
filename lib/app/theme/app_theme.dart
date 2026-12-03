@@ -6,8 +6,37 @@ import '../../domain/entities/wellness_checkin.dart';
 class AppTheme {
   static const _seed = Color(0xFF1F7A54);
 
+  /// Corner radii by component role so hero cards, standard cards, and controls
+  /// have distinct visual hierarchy.
+  static const double radiusHero = 20;
+  static const double radiusCard = 16;
+  static const double radiusControl = 12;
+
   static const destructive = Color(0xFFDC3545);
   static const warning = Color(0xFFB8860B);
+
+  /// Accessible text color for [warning] status labels on tinted backgrounds,
+  /// meeting >= 4.5:1 contrast in light, dark, and high-contrast modes.
+  static Color warningText(Brightness brightness, {bool highContrast = false}) {
+    if (brightness == Brightness.light) {
+      return highContrast ? const Color(0xFF5C3D00) : const Color(0xFF7A5500);
+    }
+    return highContrast ? const Color(0xFFF5D576) : const Color(0xFFE5B842);
+  }
+
+  /// Accessible text/icon color for [destructive] labels on dark or light
+  /// surfaces. Raw [destructive] is ~3:1 on a dark popup surface, below the
+  /// 4.5:1 needed for body-size text; this meets it in light, dark, and
+  /// high-contrast modes.
+  static Color destructiveText(
+    Brightness brightness, {
+    bool highContrast = false,
+  }) {
+    if (brightness == Brightness.light) {
+      return highContrast ? const Color(0xFF8C1018) : const Color(0xFFB3202E);
+    }
+    return highContrast ? const Color(0xFFFFB3BA) : const Color(0xFFFF8A94);
+  }
 
   // Emerald for the "Successful" status, distinct from `primary` (buttons, nav)
   // so a status badge isn't mistaken for a button. Fixed across light and dark.
@@ -22,6 +51,19 @@ class AppTheme {
       case CheckInMood.bad:
         return destructive;
     }
+  }
+
+  /// Accessible text color for [mood], darkening/lightening [warning] as text.
+  static Color moodTextColor(
+    Brightness brightness,
+    ColorScheme colorScheme,
+    CheckInMood mood, {
+    bool highContrast = false,
+  }) {
+    if (mood == CheckInMood.notSure) {
+      return warningText(brightness, highContrast: highContrast);
+    }
+    return moodColor(colorScheme, mood);
   }
 
   static ThemeData light({bool highContrast = false}) =>
@@ -63,7 +105,6 @@ class AppTheme {
       ),
       labelLarge: base.textTheme.labelLarge?.copyWith(
         fontWeight: FontWeight.w700,
-        letterSpacing: 0.6,
       ),
       bodyLarge: base.textTheme.bodyLarge?.copyWith(height: 1.35),
       bodyMedium: base.textTheme.bodyMedium?.copyWith(height: 1.35),
@@ -134,15 +175,15 @@ class AppTheme {
         surfaceTintColor: Colors.transparent,
         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(radiusCard),
           side: highContrast
               ? BorderSide(color: colorScheme.outline, width: 1.5)
               // Dark mode uses a faint white hairline; a grey outline would
               // look flat against a near-black card.
               : brightness == Brightness.dark
-                  ? BorderSide(color: Colors.white.withValues(alpha: 0.05))
+                  ? BorderSide(color: Colors.white.withValues(alpha: 0.08))
                   : BorderSide(
-                      color: colorScheme.outlineVariant.withValues(alpha: 0.5)),
+                      color: colorScheme.outlineVariant.withValues(alpha: 0.6)),
         ),
       ),
       listTileTheme: ListTileThemeData(
@@ -189,6 +230,41 @@ class AppTheme {
           side: BorderSide(
               color: colorScheme.outlineVariant.withValues(alpha: 0.5)),
         ),
+      ),
+      popupMenuTheme: PopupMenuThemeData(
+        // Opaque (the scaffold is transparent, so text over content behind a
+        // translucent menu would be unreadable). Same faint primary tint the
+        // dialogs and sheets use, so menus read as part of the same family.
+        color: Color.alphaBlend(
+          colorScheme.primary.withValues(alpha: 0.06),
+          colorScheme.surfaceContainerHigh,
+        ),
+        surfaceTintColor: Colors.transparent,
+        shadowColor: Colors.black,
+        elevation: 8,
+        // The border carries the edge in dark mode, where shadows disappear.
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(radiusCard),
+          side: highContrast
+              ? BorderSide(color: colorScheme.outline, width: 1.5)
+              : brightness == Brightness.dark
+                  ? BorderSide(color: Colors.white.withValues(alpha: 0.10))
+                  : BorderSide(
+                      color: colorScheme.outlineVariant.withValues(alpha: 0.6),
+                    ),
+        ),
+        // Opens below the trigger like a dropdown instead of covering it.
+        position: PopupMenuPosition.under,
+        menuPadding: const EdgeInsets.symmetric(vertical: 8),
+        labelTextStyle: WidgetStateProperty.resolveWith(
+          (states) => textTheme.bodyLarge?.copyWith(
+            fontWeight: FontWeight.w600,
+            color: states.contains(WidgetState.disabled)
+                ? colorScheme.onSurface.withValues(alpha: 0.38)
+                : colorScheme.onSurface,
+          ),
+        ),
+        iconColor: colorScheme.onSurfaceVariant,
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: Color.alphaBlend(

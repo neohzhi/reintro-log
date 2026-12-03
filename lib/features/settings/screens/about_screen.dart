@@ -117,12 +117,12 @@ class AboutScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 28),
           _AboutSectionCard(
-            label: 'WHAT IT DOES',
+            label: 'What it does',
             child: Text(UiCopy.aboutWhatItDoes, style: textTheme.bodyLarge),
           ),
           const SizedBox(height: 16),
           _AboutSectionCard(
-            label: UiCopy.aboutDeveloperBioTitle.toUpperCase(),
+            label: UiCopy.aboutDeveloperBioTitle,
             child: Text(
               UiCopy.aboutDeveloperBio,
               style: textTheme.bodyMedium
@@ -133,7 +133,7 @@ class AboutScreen extends ConsumerWidget {
           Container(
             decoration: BoxDecoration(
               color: colorScheme.primary.withValues(alpha: 0.06),
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(16),
               border: Border.all(
                 color: colorScheme.primary.withValues(alpha: 0.25),
               ),
@@ -153,7 +153,7 @@ class AboutScreen extends ConsumerWidget {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'NOT A CERTIFIED MEDICAL DEVICE',
+                        'Not a certified medical device',
                         style: textTheme.labelLarge?.copyWith(
                           color: colorScheme.primary,
                           fontWeight: FontWeight.w700,
@@ -181,11 +181,9 @@ class AboutScreen extends ConsumerWidget {
           Padding(
             padding: const EdgeInsets.only(left: 4, bottom: 8),
             child: Text(
-              UiCopy.legalSectionLabel.toUpperCase(),
-              style: textTheme.labelSmall?.copyWith(
+              UiCopy.legalSectionLabel,
+              style: textTheme.labelLarge?.copyWith(
                 color: colorScheme.onSurfaceVariant,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.8,
               ),
             ),
           ),

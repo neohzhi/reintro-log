@@ -13,11 +13,25 @@ class StatusPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final (label, color) = switch (status) {
-      FoodStatus.successful => ('Successful', colorScheme.primary),
-      FoodStatus.needsReview => ('Needs Review', AppTheme.warning),
-      FoodStatus.untested => ('Untested', colorScheme.onSurfaceVariant),
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final highContrast = MediaQuery.highContrastOf(context);
+    final (label, tintColor, textColor) = switch (status) {
+      FoodStatus.successful => (
+          'Successful',
+          colorScheme.primary,
+          colorScheme.primary,
+        ),
+      FoodStatus.needsReview => (
+          'Needs Review',
+          AppTheme.warning,
+          AppTheme.warningText(theme.brightness, highContrast: highContrast),
+        ),
+      FoodStatus.untested => (
+          'Untested',
+          colorScheme.onSurfaceVariant,
+          colorScheme.onSurfaceVariant,
+        ),
     };
     final duration = AppMotion.resolve(context, AppMotion.fast);
 
@@ -29,7 +43,7 @@ class StatusPill extends StatelessWidget {
         curve: Curves.easeOut,
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.16),
+          color: tintColor.withValues(alpha: 0.16),
           borderRadius: BorderRadius.circular(999),
         ),
         child: AnimatedSwitcher(
@@ -46,10 +60,8 @@ class StatusPill extends StatelessWidget {
           child: Text(
             label,
             key: ValueKey(status),
-            style: Theme.of(context)
-                .textTheme
-                .labelSmall
-                ?.copyWith(color: color, fontWeight: FontWeight.w700),
+            style: theme.textTheme.labelSmall
+                ?.copyWith(color: textColor, fontWeight: FontWeight.w700),
           ),
         ),
       ),

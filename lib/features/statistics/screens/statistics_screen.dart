@@ -123,7 +123,7 @@ class _KpiGrid extends StatelessWidget {
         value: '${stats.totalTrials}',
       ),
       _KpiCard(
-        icon: Icons.trending_up,
+        icon: Icons.check_circle_outline,
         label: 'Success Rate',
         value: '${stats.successRatePercent.round()}%',
       ),

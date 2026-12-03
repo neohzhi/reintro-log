@@ -7,13 +7,13 @@ import '../../../core/constants/observation_tags.dart';
 import '../../../core/constants/ui_copy.dart';
 import '../../../core/utils/display_format_utils.dart';
 import '../../../core/widgets/app_snack_bar.dart';
+import '../../../core/widgets/confirm_dialog.dart';
 import '../../../core/widgets/section_label.dart';
 import '../../../domain/entities/trial_stage.dart';
 import '../../../domain/entities/wellness_checkin.dart';
 import '../../home/application/active_trial_provider.dart';
 import '../application/checkin_provider.dart';
 import '../widgets/checkin_action_bar.dart';
-import '../widgets/end_trial_prompt_sheet.dart';
 import '../widgets/intensity_selector.dart';
 import '../widgets/mood_option_button.dart';
 import '../widgets/mood_presentation.dart';
@@ -35,18 +35,54 @@ class _CheckInSheetState extends ConsumerState<CheckInSheet> {
   int? _intensity;
   TimeAfterEating? _timeAfterEating;
   final _noteController = TextEditingController();
+  bool _hasNote = false;
+  bool _endTrial = false;
   bool _submitting = false;
+
+  bool get _isDirty =>
+      _hasNote ||
+      _selectedTags.isNotEmpty ||
+      _intensity != null ||
+      _timeAfterEating != null ||
+      _endTrial;
+
+  @override
+  void initState() {
+    super.initState();
+    _noteController.addListener(_onNoteChanged);
+  }
+
+  void _onNoteChanged() {
+    final hasNote = _noteController.text.trim().isNotEmpty;
+    if (hasNote != _hasNote) {
+      setState(() => _hasNote = hasNote);
+    }
+  }
 
   @override
   void dispose() {
+    _noteController.removeListener(_onNoteChanged);
     _noteController.dispose();
     super.dispose();
   }
 
-  /// Drops focus (and the keyboard). This is a full screen reached by a
-  /// deliberate tap, so back and Cancel just cancel without confirmation; this
-  /// plus `keyboardDismissBehavior` is how the keyboard closes.
+  /// Drops focus (and the keyboard). This plus `keyboardDismissBehavior` is
+  /// how the keyboard closes.
   void _unfocus() => FocusManager.instance.primaryFocus?.unfocus();
+
+  Future<void> _confirmDiscard() async {
+    if (_submitting) return;
+    final confirmed = await confirmDestructiveAction(
+      context,
+      title: 'Discard check-in?',
+      message: 'Your notes and observations won\'t be saved.',
+      confirmLabel: 'Discard',
+      cancelLabel: 'Keep Editing',
+    );
+    if (confirmed == true && mounted) {
+      context.pop();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -62,8 +98,13 @@ class _CheckInSheetState extends ConsumerState<CheckInSheet> {
     final animDuration = AppMotion.resolve(context, AppMotion.normal);
 
     return PopScope(
-      // Block swipe-back during a save; IgnorePointer only stops touches.
-      canPop: !_submitting,
+      // Block swipe-back during a save or when unsaved details would be lost.
+      canPop: !_submitting && !_isDirty,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && !_submitting) {
+          _confirmDiscard();
+        }
+      },
       child: Scaffold(
         appBar: AppBar(title: const Text(UiCopy.checkInScreenTitle)),
         body: IgnorePointer(
@@ -95,7 +136,7 @@ class _CheckInSheetState extends ConsumerState<CheckInSheet> {
                   ),
                   const SizedBox(height: 20),
                 ],
-                const SectionLabel('HOW ARE YOU FEELING?'),
+                const SectionLabel('How are you feeling?'),
                 const SizedBox(height: 12),
                 Row(
                   children: [
@@ -108,11 +149,31 @@ class _CheckInSheetState extends ConsumerState<CheckInSheet> {
                           selected: mood == option,
                           selectedColor:
                               AppTheme.moodColor(colorScheme, option),
+                          selectedLabelColor: AppTheme.moodTextColor(
+                            Theme.of(context).brightness,
+                            colorScheme,
+                            option,
+                            highContrast: MediaQuery.highContrastOf(context),
+                          ),
                           onTap: () => _selectMood(option),
                         ),
                       ),
                     ],
                   ],
+                ),
+                AnimatedSize(
+                  duration: animDuration,
+                  curve: Curves.easeOutCubic,
+                  alignment: Alignment.topCenter,
+                  child: mood != CheckInMood.bad
+                      ? const SizedBox(width: double.infinity)
+                      : Padding(
+                          padding: const EdgeInsets.only(top: 20),
+                          child: _EndTrialSwitchCard(
+                            value: _endTrial,
+                            onChanged: (v) => setState(() => _endTrial = v),
+                          ),
+                        ),
                 ),
                 AnimatedSize(
                   duration: animDuration,
@@ -150,7 +211,7 @@ class _CheckInSheetState extends ConsumerState<CheckInSheet> {
                 const SizedBox(height: 32),
                 CheckInActionBar(
                   saving: _submitting,
-                  onCancel: () => context.pop(),
+                  onCancel: _isDirty ? _confirmDiscard : () => context.pop(),
                   onSave: mood == null ? null : _submit,
                 ),
               ],
@@ -171,11 +232,15 @@ class _CheckInSheetState extends ConsumerState<CheckInSheet> {
           _selectedTags.clear();
           _intensity = null;
           _timeAfterEating = null;
+          _endTrial = false;
         });
       case CheckInMood.notSure:
-        setState(() => _selectedMood = mood);
+        setState(() {
+          _selectedMood = mood;
+          _endTrial = false;
+        });
       case CheckInMood.bad:
-        _handleFeltBadTap();
+        setState(() => _selectedMood = mood);
     }
   }
 
@@ -189,23 +254,12 @@ class _CheckInSheetState extends ConsumerState<CheckInSheet> {
     });
   }
 
-  Future<void> _handleFeltBadTap() async {
-    final choice = await EndTrialPromptSheet.show(context);
-    if (!mounted) return;
-    if (choice == EndTrialChoice.keepActive) {
-      setState(() => _selectedMood = CheckInMood.bad);
-    } else if (choice == EndTrialChoice.endNow) {
-      await _endTrialNow();
-    }
-  }
-
   Future<void> _submit() async {
     if (_selectedMood == null) return;
-    await _performSubmission(mood: _selectedMood!, endTrial: false);
-  }
-
-  Future<void> _endTrialNow() async {
-    await _performSubmission(mood: CheckInMood.bad, endTrial: true);
+    await _performSubmission(
+      mood: _selectedMood!,
+      endTrial: _selectedMood == CheckInMood.bad && _endTrial,
+    );
   }
 
   Future<void> _performSubmission(
@@ -307,6 +361,46 @@ class _NotesSection extends StatelessWidget {
           hintText: UiCopy.checkInNotesHint,
         ),
       ],
+    );
+  }
+}
+
+class _EndTrialSwitchCard extends StatelessWidget {
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  const _EndTrialSwitchCard({
+    required this.value,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(AppTheme.radiusControl),
+      side: BorderSide(
+        color: AppTheme.destructive.withValues(alpha: value ? 0.6 : 0.25),
+      ),
+    );
+
+    // Material (not DecoratedBox) so the ListTile's ink/splash has a proper
+    // Material ancestor to paint on.
+    return Material(
+      color: AppTheme.destructive.withValues(alpha: 0.07),
+      shape: shape,
+      clipBehavior: Clip.antiAlias,
+      child: SwitchListTile.adaptive(
+        value: value,
+        onChanged: onChanged,
+        activeTrackColor: AppTheme.destructive,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+        shape: shape,
+        title: Text(
+          'End this trial and mark Needs Review',
+          style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+        ),
+      ),
     );
   }
 }

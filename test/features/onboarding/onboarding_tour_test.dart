@@ -50,21 +50,15 @@ void main() {
   };
 
   for (final entry in scenarios.entries) {
-    testWidgets('every slide builds without errors: ${entry.key}',
-        (tester) async {
+    testWidgets('overview builds without errors: ${entry.key}', (tester) async {
       final (theme, scale, size) = entry.value;
       await _pumpTour(tester, theme: theme, textScale: scale, size: size);
 
-      for (final (i, title) in titles.indexed) {
+      for (final title in titles) {
         expect(find.text(title), findsOneWidget);
-        expect(find.text('SAMPLE'), findsOneWidget);
-        expect(tester.takeException(), isNull);
-        if (i < titles.length - 1) {
-          await tester.fling(
-              find.byType(PageView), const Offset(-400, 0), 1000);
-          await tester.pumpAndSettle();
-        }
       }
+      expect(find.text('SAMPLE'), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
   }
 
@@ -84,21 +78,7 @@ void main() {
     handle.dispose();
   });
 
-  testWidgets('Back on a later slide goes to the previous slide',
-      (tester) async {
-    await _pumpTour(tester, theme: AppTheme.light());
-    await tester.fling(find.byType(PageView), const Offset(-400, 0), 1000);
-    await tester.pumpAndSettle();
-    expect(find.text('Wellness Check-Ins'), findsOneWidget);
-
-    await tester.binding.handlePopRoute();
-    await tester.pumpAndSettle();
-
-    expect(find.text('Guided Trials'), findsOneWidget);
-  });
-
-  testWidgets('Back on the first slide does not leave the first-run flow',
-      (tester) async {
+  testWidgets('Back does not leave the first-run flow', (tester) async {
     await _pumpTour(tester, theme: AppTheme.light());
 
     await tester.binding.handlePopRoute();
@@ -169,14 +149,9 @@ void main() {
       return router;
     }
 
-    testWidgets('last slide shows the agreed state and Done simply returns',
+    testWidgets('shows the agreed state and Done simply returns',
         (tester) async {
       await pumpReplay(tester);
-
-      await tester.fling(find.byType(PageView), const Offset(-400, 0), 1000);
-      await tester.pumpAndSettle();
-      await tester.fling(find.byType(PageView), const Offset(-400, 0), 1000);
-      await tester.pumpAndSettle();
 
       expect(find.textContaining('You agreed to the Terms of Service'),
           findsOneWidget);

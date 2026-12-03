@@ -118,7 +118,7 @@ class ErrorStateView extends StatelessWidget {
     super.key,
     required this.error,
     required this.onRetry,
-    this.title = 'Something went wrong',
+    this.title = "Couldn't load this",
     this.body = 'This couldn\'t be loaded. Please try again.',
   });
 

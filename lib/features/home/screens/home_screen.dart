@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/animation/motion.dart';
 import '../../../core/constants/ui_copy.dart';
 import '../../../core/providers/repository_providers.dart';
+import '../../../core/widgets/app_popup_menu.dart';
 import '../../../core/widgets/confirm_dialog.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../../domain/entities/food.dart';
@@ -14,7 +15,6 @@ import '../../trial_workflow/application/trial_workflow_provider.dart';
 import '../application/active_trial_provider.dart';
 import '../widgets/active_trial_dashboard.dart';
 import '../widgets/no_active_trial_view.dart';
-import '../../../app/theme/app_theme.dart';
 import '../../../core/widgets/app_snack_bar.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
@@ -70,19 +70,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         title: const Text(UiCopy.activeTrialScreenTitle),
         actions: [
           if (canDiscardTrial)
-            PopupMenuButton<String>(
+            AppPopupMenuButton<String>(
               tooltip: 'Trial options',
               enabled: !_trialActionInProgress,
               // A selected item whose `value` is null counts as the menu being
               // dismissed.
               onSelected: (_) => _confirmCancelTrial(),
               itemBuilder: (context) => [
-                PopupMenuItem<String>(
+                appMenuItem<String>(
                   value: 'discard',
-                  child: Text(
-                    UiCopy.discardTrialCta,
-                    style: TextStyle(color: AppTheme.destructive),
-                  ),
+                  label: UiCopy.discardTrialCta,
+                  icon: Icons.delete_outline,
+                  destructive: true,
                 ),
               ],
             ),
@@ -108,16 +107,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             }
 
             final foodsAsync = ref.watch(allFoodsProvider);
-            final foodName = foodsAsync.maybeWhen(
-                  data: (foods) {
-                    for (final f in foods) {
-                      if (f.id == trial.foodId) return f.name;
-                    }
-                    return null;
-                  },
-                  orElse: () => null,
-                ) ??
-                'Deleted Food';
+            final foods = foodsAsync.value;
+            final foodName = foods == null
+                ? (foodsAsync.hasError ? 'Food unavailable' : '…')
+                : foods.where((f) => f.id == trial.foodId).firstOrNull?.name ??
+                    'Deleted Food';
 
             return ActiveTrialDashboard(
               trial: trial,

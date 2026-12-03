@@ -152,11 +152,6 @@ class _OnboardingStarterKitScreenState
                                 ),
                               ],
                             ),
-                            const SizedBox(height: 8),
-                            _SuggestionProgressBar(
-                              added: suggestionAddedCount,
-                              total: totalSuggestions,
-                            ),
                             const SizedBox(height: 12),
                             Text(
                               UiCopy.starterKitSectionHint,
@@ -305,13 +300,31 @@ class _OnboardingStarterKitScreenState
           .toList();
 
       if (existingFood.isEmpty) {
-        await notifier.addFood(
+        final addedFood = await notifier.addFood(
           name: suggestion.foodName,
           categoryId: categoryId,
         );
+        if (mounted) {
+          setState(() => _addedKeys.add(key));
+          AppSnackBar.show(
+            context,
+            'Added ${suggestion.foodName} to your Food Vault.',
+            action: SnackBarAction(
+              label: 'Undo',
+              onPressed: () async {
+                await ref
+                    .read(foodVaultProvider.notifier)
+                    .deleteFood(addedFood.id);
+                if (mounted) {
+                  setState(() => _addedKeys.remove(key));
+                }
+              },
+            ),
+          );
+        }
+      } else if (mounted) {
+        setState(() => _addedKeys.add(key));
       }
-
-      if (mounted) setState(() => _addedKeys.add(key));
     } catch (e) {
       if (mounted) {
         AppSnackBar.error(context,
@@ -379,43 +392,10 @@ class _OnboardingStarterKitScreenState
       context.go('/');
     } catch (e) {
       if (!mounted) return;
-      AppSnackBar.error(context, 'Something went wrong. Please try again.',
+      AppSnackBar.error(context, "Couldn't finish setup. Please try again.",
           error: e);
     } finally {
       if (mounted) setState(() => _finishing = false);
     }
-  }
-}
-
-class _SuggestionProgressBar extends StatelessWidget {
-  final int added;
-  final int total;
-
-  const _SuggestionProgressBar({required this.added, required this.total});
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final progress = total == 0 ? 0.0 : (added / total).clamp(0, 1).toDouble();
-    final reducedMotion = MediaQuery.disableAnimationsOf(context);
-
-    return Semantics(
-      label: UiCopy.starterKitProgressLabel(added, total),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(4),
-        child: TweenAnimationBuilder<double>(
-          tween: Tween<double>(begin: 0, end: progress),
-          duration:
-              reducedMotion ? Duration.zero : const Duration(milliseconds: 300),
-          curve: Curves.easeOut,
-          builder: (context, value, _) => LinearProgressIndicator(
-            value: value,
-            minHeight: 6,
-            backgroundColor: colorScheme.surfaceContainerHighest,
-            valueColor: AlwaysStoppedAnimation(colorScheme.primary),
-          ),
-        ),
-      ),
-    );
   }
 }

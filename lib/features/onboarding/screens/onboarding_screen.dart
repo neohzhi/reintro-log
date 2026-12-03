@@ -1,4 +1,5 @@
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoPicker;
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -65,7 +66,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   Future<void> _pickBirthYear() async {
     final now = DateTime.now();
     final years = List<int>.generate(120, (i) => now.year - i);
-    final initialYear = _birthYear ?? now.year;
+    final initialYear = _birthYear ?? (now.year - 25);
     final initialMonth = _birthMonth ?? now.month;
     var selectedYear = initialYear;
     var selectedMonth = initialMonth;
@@ -179,6 +180,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
     return PopScope(
       canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) SystemNavigator.pop();
+      },
       child: Scaffold(
         body: SafeArea(
           child: Padding(
@@ -218,16 +222,6 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                               textAlign: TextAlign.center,
                             ),
                           ] else ...[
-                            Text(
-                              UiCopy.homeTitle,
-                              style: textTheme.labelLarge?.copyWith(
-                                color: colorScheme.primary,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: 1.1,
-                              ),
-                              textAlign: TextAlign.center,
-                            ),
-                            const SizedBox(height: 6),
                             SemanticHeading(
                               child: Text(
                                 UiCopy.onboardingTagline,
@@ -263,17 +257,6 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   beginOffset: const Offset(0, 0.03),
                   child: Column(
                     children: [
-                      if (!isReconsent) ...[
-                        Text(
-                          'Just your birth month & year and a quick terms check — then you\'re in.',
-                          style: textTheme.labelMedium?.copyWith(
-                            color: colorScheme.onSurfaceVariant,
-                            fontWeight: FontWeight.w600,
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-                        const SizedBox(height: 10),
-                      ],
                       GlassCard(
                         margin: EdgeInsets.zero,
                         child: InkWell(
@@ -305,17 +288,41 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                       ),
                       Padding(
                         padding: const EdgeInsets.only(top: 8, bottom: 4),
-                        child: Text(
-                          _yearChosen && !_isOldEnough
-                              ? UiCopy.onboardingAgeGateUnderageBody
-                              : UiCopy.onboardingAgeGateHint,
-                          style: textTheme.labelSmall?.copyWith(
-                            color: _yearChosen && !_isOldEnough
-                                ? colorScheme.error
-                                : colorScheme.onSurfaceVariant,
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
+                        child: _yearChosen && !_isOldEnough
+                            ? Semantics(
+                                liveRegion: true,
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Padding(
+                                      padding: const EdgeInsets.only(top: 2),
+                                      child: Icon(
+                                        Icons.error_outline,
+                                        size: 18,
+                                        color: colorScheme.error,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Flexible(
+                                      child: Text(
+                                        UiCopy.onboardingAgeGateUnderageBody,
+                                        style: textTheme.bodyMedium?.copyWith(
+                                          color: colorScheme.error,
+                                        ),
+                                        textAlign: TextAlign.center,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              )
+                            : Text(
+                                UiCopy.onboardingAgeGateHint,
+                                style: textTheme.labelSmall?.copyWith(
+                                  color: colorScheme.onSurfaceVariant,
+                                ),
+                                textAlign: TextAlign.center,
+                              ),
                       ),
                       const SizedBox(height: 8),
                       GlassCard(
@@ -431,7 +438,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       }
     } catch (e) {
       if (!mounted) return;
-      AppSnackBar.error(context, 'Something went wrong. Please try again.',
+      AppSnackBar.error(
+          context, "Couldn't save your consent. Please try again.",
           error: e);
     } finally {
       if (mounted) setState(() => _continuing = false);

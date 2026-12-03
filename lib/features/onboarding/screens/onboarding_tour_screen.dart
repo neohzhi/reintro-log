@@ -10,76 +10,52 @@ import '../../../core/widgets/semantic_heading.dart';
 import '../../settings/application/settings_provider.dart';
 import '../widgets/onboarding_previews.dart';
 
-class _TourSlide {
-  final Widget preview;
-  final String previewLabel;
+class _TourFeature {
+  final IconData icon;
   final String title;
   final String body;
 
-  const _TourSlide({
-    required this.preview,
-    required this.previewLabel,
+  const _TourFeature({
+    required this.icon,
     required this.title,
     required this.body,
   });
 }
 
-const _slides = [
-  _TourSlide(
-    preview: GuidedTrialsPreview(),
-    previewLabel: 'Sample of a trial in progress: the food, its stage '
-        'out of four, and a countdown to the next check-in',
+const _features = [
+  _TourFeature(
+    icon: Icons.timer_outlined,
     title: 'Guided Trials',
     body: 'Reintroduce one food at a time in staged portions, with timers '
         'that prompt your next check-in.',
   ),
-  _TourSlide(
-    preview: WellnessCheckInsPreview(),
-    previewLabel: 'Sample check-in: a mood choice and a few observation tags',
+  _TourFeature(
+    icon: Icons.edit_note_outlined,
     title: 'Wellness Check-Ins',
     body: 'Log how you feel in seconds: mood, observations, intensity and '
         'timing, all optional.',
   ),
-  _TourSlide(
-    preview: DiscoverPatternsPreview(),
-    previewLabel: 'Sample statistics: trial outcome counts and a bar chart '
-        'of the most logged observations',
+  _TourFeature(
+    icon: Icons.insights_outlined,
     title: 'Discover Patterns',
-    body: 'Statistics turn completed trials into outcomes and intensity '
-        'trends.',
+    body: 'Statistics turn completed trials into outcomes and average '
+        'intensity.',
   ),
 ];
 
-/// Swipeable tour between the consent gate and the starter-kit step, giving the
-/// whole picture (trials, check-ins, statistics) before asking the
+/// Single-screen overview between the consent gate and the starter-kit step,
+/// giving the whole picture (trials, check-ins, statistics) before asking the
 /// person to add a food.
 ///
 /// [replay] is used from Settings > Replay Intro: consent is not asked again,
-/// the last slide shows what was agreed, and Done / Skip / Back simply return
-/// to Settings.
-class OnboardingTourScreen extends StatefulWidget {
+/// the agreed state is shown, and Done / Skip / Back simply return to Settings.
+class OnboardingTourScreen extends StatelessWidget {
   const OnboardingTourScreen({super.key, this.replay = false});
 
   final bool replay;
 
-  @override
-  State<OnboardingTourScreen> createState() => _OnboardingTourScreenState();
-}
-
-class _OnboardingTourScreenState extends State<OnboardingTourScreen> {
-  final _controller = PageController();
-  int _page = 0;
-
-  bool get _isLastSlide => _page == _slides.length - 1;
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  void _finish() {
-    if (!widget.replay) {
+  void _finish(BuildContext context) {
+    if (!replay) {
       context.go('/onboarding/starter-kit');
     } else if (context.canPop()) {
       context.pop();
@@ -88,37 +64,13 @@ class _OnboardingTourScreenState extends State<OnboardingTourScreen> {
     }
   }
 
-  /// Back on the first slide leaves a replay but never exits the first-run
-  /// flow; on later slides it goes to the previous slide.
-  void _onBack() {
-    if (_page > 0) {
-      _controller.previousPage(
-        duration: AppMotion.resolve(context, AppMotion.normal),
-        curve: Curves.easeOutCubic,
-      );
-    }
-  }
-
-  void _next() {
-    if (_isLastSlide) {
-      _finish();
-      return;
-    }
-    _controller.nextPage(
-      duration: AppMotion.normal,
-      curve: Curves.easeOutCubic,
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
 
     return PopScope(
-      canPop: widget.replay && _page == 0,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _onBack();
-      },
+      canPop: replay,
       child: Scaffold(
         body: SafeArea(
           child: Column(
@@ -128,7 +80,7 @@ class _OnboardingTourScreenState extends State<OnboardingTourScreen> {
                 child: Padding(
                   padding: const EdgeInsets.only(right: 8, top: 4),
                   child: TextButton(
-                    onPressed: _finish,
+                    onPressed: () => _finish(context),
                     style: TextButton.styleFrom(
                       foregroundColor: colorScheme.onSurfaceVariant,
                     ),
@@ -137,65 +89,63 @@ class _OnboardingTourScreenState extends State<OnboardingTourScreen> {
                 ),
               ),
               Expanded(
-                child: PageView.builder(
-                  controller: _controller,
-                  itemCount: _slides.length,
-                  onPageChanged: (i) => setState(() => _page = i),
-                  itemBuilder: (context, index) => _TourSlideView(
-                    slide: _slides[index],
-                    showConsentNote:
-                        widget.replay && index == _slides.length - 1,
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
+                  child: EntranceFade(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        SemanticHeading(
+                          child: Text(
+                            'How Reintro Log works',
+                            style: textTheme.headlineMedium
+                                ?.copyWith(fontWeight: FontWeight.w700),
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        const Center(
+                          child: OnboardingPreview(
+                            label:
+                                'Sample of a trial in progress: the food, its '
+                                'stage out of four, and a countdown to the '
+                                'next check-in',
+                            child: GuidedTrialsPreview(),
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+                        GlassCard(
+                          margin: EdgeInsets.zero,
+                          child: Padding(
+                            padding: const EdgeInsets.all(16),
+                            child: Column(
+                              children: [
+                                for (final (i, feature)
+                                    in _features.indexed) ...[
+                                  if (i > 0) const SizedBox(height: 14),
+                                  _FeatureRow(feature: feature),
+                                ],
+                              ],
+                            ),
+                          ),
+                        ),
+                        if (replay) const _ReplayConsentNote(),
+                      ],
+                    ),
                   ),
                 ),
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
-                child: Column(
-                  children: [
-                    // liveRegion so screen readers announce "Step 2 of 4" as it
-                    // changes.
-                    Semantics(
-                      liveRegion: true,
-                      label: 'Step ${_page + 1} of ${_slides.length}',
-                      child: ExcludeSemantics(
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            for (var i = 0; i < _slides.length; i++)
-                              AnimatedContainer(
-                                duration:
-                                    AppMotion.resolve(context, AppMotion.fast),
-                                margin:
-                                    const EdgeInsets.symmetric(horizontal: 4),
-                                width: i == _page ? 22 : 8,
-                                height: 8,
-                                decoration: BoxDecoration(
-                                  color: i == _page
-                                      ? colorScheme.primary
-                                      : colorScheme.outlineVariant,
-                                  borderRadius: BorderRadius.circular(4),
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                    onPressed: () => _finish(context),
+                    child: Text(
+                      replay ? UiCopy.tourDoneCta : UiCopy.tourGetStartedCta,
+                      textAlign: TextAlign.center,
                     ),
-                    const SizedBox(height: 20),
-                    SizedBox(
-                      width: double.infinity,
-                      child: FilledButton(
-                        onPressed: _next,
-                        child: Text(
-                          !_isLastSlide
-                              ? UiCopy.tourNextCta
-                              : (widget.replay
-                                  ? UiCopy.tourDoneCta
-                                  : UiCopy.tourGetStartedCta),
-                          textAlign: TextAlign.center,
-                        ),
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ],
@@ -206,68 +156,43 @@ class _OnboardingTourScreenState extends State<OnboardingTourScreen> {
   }
 }
 
-class _TourSlideView extends StatelessWidget {
-  final _TourSlide slide;
-  final bool showConsentNote;
+class _FeatureRow extends StatelessWidget {
+  final _TourFeature feature;
 
-  const _TourSlideView({required this.slide, this.showConsentNote = false});
+  const _FeatureRow({required this.feature});
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
 
-    return LayoutBuilder(
-      builder: (context, constraints) => SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-        child: ConstrainedBox(
-          // Ensures at least viewport height so the Center can balance content
-          // vertically, while still scrolling if a slide needs more.
-          constraints: BoxConstraints(minHeight: constraints.maxHeight),
-          child: Center(
-            child: EntranceFade(
-              // Keyed by title so each swipe replays its entrance.
-              key: ValueKey(slide.title),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  OnboardingPreview(
-                    label: slide.previewLabel,
-                    child: slide.preview,
-                  ),
-                  const SizedBox(height: 28),
-                  GlassCard(
-                    margin: EdgeInsets.zero,
-                    child: Padding(
-                      padding: const EdgeInsets.all(20),
-                      child: Column(
-                        children: [
-                          SemanticHeading(
-                            child: Text(
-                              slide.title,
-                              style: textTheme.headlineSmall
-                                  ?.copyWith(fontWeight: FontWeight.w700),
-                              textAlign: TextAlign.center,
-                            ),
-                          ),
-                          const SizedBox(height: 10),
-                          Text(
-                            slide.body,
-                            style: textTheme.bodyMedium
-                                ?.copyWith(color: colorScheme.onSurfaceVariant),
-                            textAlign: TextAlign.center,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  if (showConsentNote) const _ReplayConsentNote(),
-                ],
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 2),
+          child: Icon(feature.icon, size: 22, color: colorScheme.primary),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                feature.title,
+                style:
+                    textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
               ),
-            ),
+              const SizedBox(height: 2),
+              Text(
+                feature.body,
+                style: textTheme.bodyMedium
+                    ?.copyWith(color: colorScheme.onSurfaceVariant),
+              ),
+            ],
           ),
         ),
-      ),
+      ],
     );
   }
 }
