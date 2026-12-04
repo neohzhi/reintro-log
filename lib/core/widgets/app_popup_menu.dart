@@ -1,13 +1,22 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/navigation_shell_provider.dart';
 import '../../app/theme/app_theme.dart';
 import '../animation/motion.dart';
 
 /// App-styled overflow ("more options") menu. Colors, shape, border and
 /// positioning come from `AppTheme`'s `popupMenuTheme`; this adds what a theme
-/// can't: the Reduced Motion-aware open/close animation and a required
-/// [tooltip], which is also the button's accessible name.
-class AppPopupMenuButton<T> extends StatelessWidget {
+/// can't: the Reduced Motion-aware open/close animation, a required [tooltip]
+/// (also the button's accessible name), and dismissal when the bottom-nav tab
+/// changes.
+///
+/// The menu is a route on the tab's own navigator, below the bottom bar, so
+/// tapping another tab never hits its barrier, and the tab stays alive
+/// offstage with the menu still open. Like `ClearsSelectionOnTabChange`, this
+/// listens to [activeShellBranchIndexProvider] (it fires for offstage tabs)
+/// and closes the menu itself. Requires a `ProviderScope` ancestor.
+class AppPopupMenuButton<T> extends ConsumerStatefulWidget {
   /// Accessible name of the trigger, e.g. 'More options for Almonds'.
   final String tooltip;
   final PopupMenuItemBuilder<T> itemBuilder;
@@ -27,16 +36,60 @@ class AppPopupMenuButton<T> extends StatelessWidget {
   });
 
   @override
+  ConsumerState<AppPopupMenuButton<T>> createState() =>
+      _AppPopupMenuButtonState<T>();
+}
+
+class _AppPopupMenuButtonState<T> extends ConsumerState<AppPopupMenuButton<T>> {
+  bool _isOpen = false;
+  ProviderSubscription<int>? _branchSubscription;
+
+  @override
+  void initState() {
+    super.initState();
+    // listenManual (not ref.listen in build): keeps firing while this tab is
+    // offstage and build doesn't run.
+    _branchSubscription = ref.listenManual<int>(
+      activeShellBranchIndexProvider,
+      (previous, next) {
+        if (previous != next) _dismissIfOpen();
+      },
+    );
+  }
+
+  @override
+  void dispose() {
+    _branchSubscription?.close();
+    super.dispose();
+  }
+
+  void _dismissIfOpen() {
+    if (!_isOpen || !mounted) return;
+    // Cleared before popping: on an offstage tab the exit animation can't run
+    // until the tab is shown again, and a second pop in the meantime would
+    // remove the page underneath the menu instead.
+    _isOpen = false;
+    Navigator.maybeOf(context)?.pop();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
 
     return PopupMenuButton<T>(
-      icon: Icon(icon),
-      tooltip: tooltip,
-      enabled: enabled,
-      onSelected: onSelected,
-      onCanceled: onCanceled,
-      itemBuilder: itemBuilder,
+      icon: Icon(widget.icon),
+      tooltip: widget.tooltip,
+      enabled: widget.enabled,
+      onOpened: () => _isOpen = true,
+      onSelected: (value) {
+        _isOpen = false;
+        widget.onSelected?.call(value);
+      },
+      onCanceled: () {
+        _isOpen = false;
+        widget.onCanceled?.call();
+      },
+      itemBuilder: widget.itemBuilder,
       constraints: const BoxConstraints(minWidth: 176, maxWidth: 280),
       popUpAnimationStyle: reduceMotion
           ? AnimationStyle.noAnimation
