@@ -376,7 +376,8 @@ class _EndTrialSwitchCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final theme = Theme.of(context);
+    final textTheme = theme.textTheme;
     final shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(AppTheme.radiusControl),
       side: BorderSide(
@@ -394,6 +395,10 @@ class _EndTrialSwitchCard extends StatelessWidget {
         value: value,
         onChanged: onChanged,
         activeTrackColor: AppTheme.destructive,
+        // The global switch theme paints the "on" thumb in the brand green,
+        // which clashes with this red destructive track. onError is the
+        // matching foreground for the error/destructive color.
+        activeThumbColor: theme.colorScheme.onError,
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
         shape: shape,
         title: Text(
