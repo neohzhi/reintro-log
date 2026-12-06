@@ -138,6 +138,11 @@ class UiCopy {
       'Couldn\'t start this trial. Please try again.';
   static const deletedFoodName = 'Deleted Food';
   static const clearSearchTooltip = 'Clear search';
+  static const statisticsNoTrialsInRangeTitle = 'No trials in this period';
+  static const statisticsNoTrialsInRangeBody =
+      'Nothing finished in the selected range. Try a longer one.';
+  static const statisticsShowAllTime = 'Show All Time';
+  static const statisticsShowingAllTime = 'Showing all time';
   static const cancelSelectionTooltip = 'Cancel selection';
   static const selectAllTooltip = 'Select all';
   static const deselectAllTooltip = 'Deselect all';

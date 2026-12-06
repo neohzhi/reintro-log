@@ -33,9 +33,9 @@ extension StatisticsDateRangeCopy on StatisticsDateRange {
   };
 }
 
-/// Ephemeral selected range; not persisted, so reopening Statistics defaults to
-/// All Time rather than a filter silently hiding new data. A [Notifier] because
-/// flutter_riverpod 3.x no longer ships StateProvider.
+/// Selected range. Not persisted: it resets to All Time on app restart, but
+/// survives tab switches because the Statistics tab stays mounted. A
+/// [Notifier] because flutter_riverpod 3.x no longer ships StateProvider.
 class StatisticsDateRangeNotifier extends Notifier<StatisticsDateRange> {
   @override
   StatisticsDateRange build() => StatisticsDateRange.allTime;
@@ -163,6 +163,13 @@ class TrialStatistics {
     categoryPerformance: [],
   );
 }
+
+/// Whether any completed trial exists, whatever range is selected. Lets the
+/// screen tell "nothing yet" from "nothing in this range", so a range with no
+/// trials never takes the range filter away.
+final hasTrialHistoryProvider = Provider<bool>(
+  (ref) => ref.watch(allHistoryWithFoodProvider).value?.isNotEmpty ?? false,
+);
 
 final trialStatisticsProvider = Provider<AsyncValue<TrialStatistics>>((ref) {
   final historyAsync = ref.watch(allHistoryWithFoodProvider);

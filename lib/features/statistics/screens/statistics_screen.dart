@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/animation/motion.dart';
+import '../../../core/constants/ui_copy.dart';
+import '../../../core/utils/a11y_announce.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/glass_card.dart';
 import '../../../core/widgets/state_views.dart';
@@ -24,6 +26,7 @@ class StatisticsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final statsAsync = ref.watch(trialStatisticsProvider);
+    final hasHistory = ref.watch(hasTrialHistoryProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -40,7 +43,7 @@ class StatisticsScreen extends ConsumerWidget {
         stateKey: statsAsync.when(
           loading: () => 'loading',
           error: (e, st) => 'error',
-          data: (stats) => stats.isEmpty ? 'empty' : 'data',
+          data: (_) => hasHistory ? 'data' : 'empty',
         ),
         child: statsAsync.when(
           loading: () => const LoadingStateView(),
@@ -49,7 +52,7 @@ class StatisticsScreen extends ConsumerWidget {
             onRetry: () => ref.invalidate(trialStatisticsProvider),
           ),
           data: (stats) {
-            if (stats.isEmpty) {
+            if (!hasHistory) {
               return const EmptyStateView(
                 icon: Icons.bar_chart_outlined,
                 illustrationAsset: 'empty_statistics',
@@ -67,40 +70,44 @@ class StatisticsScreen extends ConsumerWidget {
               children: [
                 const StatisticsDateRangeBar(),
                 const SizedBox(height: 16),
-                _KpiGrid(stats: stats),
-                const SizedBox(height: 16),
-                _SectionCard(
-                  title: 'Outcome Distribution',
-                  child: OutcomePieChart(
-                    slices: stats.outcomeDistribution,
-                    total: stats.totalTrials,
+                if (stats.isEmpty)
+                  const _NoTrialsInRange()
+                else ...[
+                  _KpiGrid(stats: stats),
+                  const SizedBox(height: 16),
+                  _SectionCard(
+                    title: 'Outcome Distribution',
+                    child: OutcomePieChart(
+                      slices: stats.outcomeDistribution,
+                      total: stats.totalTrials,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 16),
-                _SectionCard(
-                  title: 'Intensity by Outcome',
-                  subtitle: 'Average of 1–5 ratings',
-                  child: IntensityBarChart(data: stats.intensityByOutcome),
-                ),
-                const SizedBox(height: 16),
-                _SectionCard(
-                  title: 'Top Reported Observations',
-                  subtitle: 'From Needs Review trials',
-                  child: SymptomFrequencyChart(data: stats.topSymptoms),
-                ),
-                const SizedBox(height: 16),
-                _SectionCard(
-                  title: 'Reaction Timing',
-                  subtitle: 'Time after eating, Needs Review trials',
-                  child: ReactionTimingDonutChart(data: stats.reactionTiming),
-                ),
-                const SizedBox(height: 16),
-                _SectionCard(
-                  title: 'Category Performance',
-                  child: CategoryPerformanceChart(
-                    data: stats.categoryPerformance,
+                  const SizedBox(height: 16),
+                  _SectionCard(
+                    title: 'Intensity by Outcome',
+                    subtitle: 'Average of 1–5 ratings',
+                    child: IntensityBarChart(data: stats.intensityByOutcome),
                   ),
-                ),
+                  const SizedBox(height: 16),
+                  _SectionCard(
+                    title: 'Top Reported Observations',
+                    subtitle: 'From Needs Review trials',
+                    child: SymptomFrequencyChart(data: stats.topSymptoms),
+                  ),
+                  const SizedBox(height: 16),
+                  _SectionCard(
+                    title: 'Reaction Timing',
+                    subtitle: 'Time after eating, Needs Review trials',
+                    child: ReactionTimingDonutChart(data: stats.reactionTiming),
+                  ),
+                  const SizedBox(height: 16),
+                  _SectionCard(
+                    title: 'Category Performance',
+                    child: CategoryPerformanceChart(
+                      data: stats.categoryPerformance,
+                    ),
+                  ),
+                ],
               ],
             );
           },
@@ -263,6 +270,62 @@ class _SectionCard extends StatelessWidget {
             const SizedBox(height: 20),
             child,
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Shown in place of the charts when the selected range has no completed
+/// trials. The range pills stay above it, and the button is the way back.
+class _NoTrialsInRange extends ConsumerWidget {
+  const _NoTrialsInRange();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
+
+    // A live region, so a screen reader hears the result of pressing a range.
+    return Semantics(
+      liveRegion: true,
+      child: GlassCard(
+        margin: EdgeInsets.zero,
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            children: [
+              SemanticHeading(
+                child: Text(
+                  UiCopy.statisticsNoTrialsInRangeTitle,
+                  style: textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                UiCopy.statisticsNoTrialsInRangeBody,
+                style: textTheme.bodyMedium?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 16),
+              OutlinedButton(
+                onPressed: () {
+                  // This button disappears as the charts replace it, so say
+                  // what happened.
+                  announce(context, UiCopy.statisticsShowingAllTime);
+                  ref
+                      .read(statisticsDateRangeProvider.notifier)
+                      .select(StatisticsDateRange.allTime);
+                },
+                child: const Text(UiCopy.statisticsShowAllTime),
+              ),
+            ],
+          ),
         ),
       ),
     );
