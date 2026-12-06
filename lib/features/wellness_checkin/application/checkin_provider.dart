@@ -39,9 +39,9 @@ class CheckInNotifier extends Notifier<AsyncValue<void>> {
       endedTrial: endTrial,
     );
 
-    await ref.read(activeTrialProvider.notifier).save(
-          trial.copyWith(checkIns: [...trial.checkIns, checkIn]),
-        );
+    await ref
+        .read(activeTrialProvider.notifier)
+        .save(trial.copyWith(checkIns: [...trial.checkIns, checkIn]));
 
     if (endTrial) {
       await ref
@@ -99,15 +99,15 @@ class CheckInNotifier extends Notifier<AsyncValue<void>> {
     required String foodId,
     required String checkInId,
     required List<WellnessCheckIn> Function(List<WellnessCheckIn> checkIns)
-        apply,
+    apply,
   }) async {
     final activeTrial = ref.read(activeTrialProvider).value;
     if (activeTrial != null &&
         activeTrial.foodId == foodId &&
         activeTrial.checkIns.any((c) => c.id == checkInId)) {
-      await ref.read(activeTrialProvider.notifier).save(
-            activeTrial.copyWith(checkIns: apply(activeTrial.checkIns)),
-          );
+      await ref
+          .read(activeTrialProvider.notifier)
+          .save(activeTrial.copyWith(checkIns: apply(activeTrial.checkIns)));
       return;
     }
 

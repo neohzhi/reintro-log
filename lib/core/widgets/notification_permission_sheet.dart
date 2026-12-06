@@ -76,8 +76,9 @@ class _NotificationPrimerSheetState extends State<_NotificationPrimerSheet>
                   const SizedBox(height: 20),
                   Text(
                     UiCopy.notificationPrimerTitle,
-                    style: textTheme.headlineSmall
-                        ?.copyWith(fontWeight: FontWeight.w700),
+                    style: textTheme.headlineSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                   discardHintBanner,
                   const SizedBox(height: 12),
@@ -95,8 +96,9 @@ class _NotificationPrimerSheetState extends State<_NotificationPrimerSheet>
                       style: FilledButton.styleFrom(
                         minimumSize: const Size(64, 52),
                       ),
-                      onPressed: () => Navigator.of(context)
-                          .pop(NotificationPrimerChoice.enable),
+                      onPressed: () =>
+                          Navigator.of(context)
+                              .pop(NotificationPrimerChoice.enable),
                       child: const Text(
                         UiCopy.notificationPrimerEnableCta,
                         textAlign: TextAlign.center,
@@ -110,8 +112,9 @@ class _NotificationPrimerSheetState extends State<_NotificationPrimerSheet>
                       style: TextButton.styleFrom(
                         minimumSize: const Size(64, 44),
                       ),
-                      onPressed: () => Navigator.of(context)
-                          .pop(NotificationPrimerChoice.notNow),
+                      onPressed: () =>
+                          Navigator.of(context)
+                              .pop(NotificationPrimerChoice.notNow),
                       child: const Text(
                         UiCopy.notificationPrimerNotNowCta,
                         textAlign: TextAlign.center,

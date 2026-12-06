@@ -41,7 +41,9 @@ Future<ProviderContainer> _pumpMenu(
     ),
   );
 
-  tester.state<NavigatorState>(find.byType(Navigator)).push(
+  tester
+      .state<NavigatorState>(find.byType(Navigator))
+      .push(
         MaterialPageRoute<void>(
           builder: (_) => Scaffold(
             key: _buttonKey,
@@ -89,21 +91,27 @@ void main() {
       expect(find.text('Edit'), findsOneWidget);
       expect(find.text('Delete'), findsOneWidget);
 
-      final buttonBottom =
-          tester.getBottomLeft(find.byType(PopupMenuButton<_Action>)).dy;
+      final buttonBottom = tester
+          .getBottomLeft(find.byType(PopupMenuButton<_Action>))
+          .dy;
       expect(
-          tester.getTopLeft(find.text('Edit')).dy, greaterThan(buttonBottom));
+        tester.getTopLeft(find.text('Edit')).dy,
+        greaterThan(buttonBottom),
+      );
 
       for (final label in ['Edit', 'Delete']) {
         final row = find.widgetWithText(PopupMenuItem<_Action>, label);
-        expect(tester.getSize(row).height,
-            greaterThanOrEqualTo(kMinInteractiveDimension),
-            reason: '$label row tap target');
+        expect(
+          tester.getSize(row).height,
+          greaterThanOrEqualTo(kMinInteractiveDimension),
+          reason: '$label row tap target',
+        );
       }
     });
 
-    testWidgets('a destructive row carries an icon, not only a color',
-        (tester) async {
+    testWidgets('a destructive row carries an icon, not only a color', (
+      tester,
+    ) async {
       await _pumpMenu(tester);
       await _openMenu(tester);
 
@@ -111,8 +119,9 @@ void main() {
       expect(find.byIcon(Icons.edit_outlined), findsOneWidget);
     });
 
-    testWidgets('selecting a row reports it and closes the menu',
-        (tester) async {
+    testWidgets('selecting a row reports it and closes the menu', (
+      tester,
+    ) async {
       final selected = <_Action>[];
       await _pumpMenu(tester, onSelected: selected.add);
       await _openMenu(tester);
@@ -124,8 +133,9 @@ void main() {
       expect(find.text('Delete'), findsNothing);
     });
 
-    testWidgets('closes when the bottom-nav tab changes, keeping the page',
-        (tester) async {
+    testWidgets('closes when the bottom-nav tab changes, keeping the page', (
+      tester,
+    ) async {
       final container = await _pumpMenu(tester);
       await _openMenu(tester);
       expect(find.text('Edit'), findsOneWidget);
@@ -137,8 +147,9 @@ void main() {
       expect(find.byKey(_buttonKey), findsOneWidget);
     });
 
-    testWidgets('tab changes with no menu open do not pop the page',
-        (tester) async {
+    testWidgets('tab changes with no menu open do not pop the page', (
+      tester,
+    ) async {
       final container = await _pumpMenu(tester);
       final notifier = container.read(activeShellBranchIndexProvider.notifier);
 
@@ -150,22 +161,27 @@ void main() {
       expect(find.byKey(_buttonKey), findsOneWidget);
     });
 
-    testWidgets('a second tab change after auto-dismiss does not pop the page',
-        (tester) async {
-      final container = await _pumpMenu(tester);
-      final notifier = container.read(activeShellBranchIndexProvider.notifier);
-      await _openMenu(tester);
+    testWidgets(
+      'a second tab change after auto-dismiss does not pop the page',
+      (tester) async {
+        final container = await _pumpMenu(tester);
+        final notifier = container.read(
+          activeShellBranchIndexProvider.notifier,
+        );
+        await _openMenu(tester);
 
-      notifier.set(1); // dismisses the menu
-      await tester.pumpAndSettle();
-      notifier.set(0); // must not pop anything
-      await tester.pumpAndSettle();
+        notifier.set(1); // dismisses the menu
+        await tester.pumpAndSettle();
+        notifier.set(0); // must not pop anything
+        await tester.pumpAndSettle();
 
-      expect(find.byKey(_buttonKey), findsOneWidget);
-    });
+        expect(find.byKey(_buttonKey), findsOneWidget);
+      },
+    );
 
-    testWidgets('the menu can be reopened after a tab-change dismissal',
-        (tester) async {
+    testWidgets('the menu can be reopened after a tab-change dismissal', (
+      tester,
+    ) async {
       final container = await _pumpMenu(tester);
       await _openMenu(tester);
       container.read(activeShellBranchIndexProvider.notifier).set(1);
@@ -191,13 +207,17 @@ void main() {
         final highContrast = entry.key.contains('high contrast');
 
         expect(surface.a, 1.0, reason: 'menu surface must be opaque');
-        expect(_contrast(theme.colorScheme.onSurface, surface),
-            greaterThanOrEqualTo(4.5),
-            reason: 'normal row label');
+        expect(
+          _contrast(theme.colorScheme.onSurface, surface),
+          greaterThanOrEqualTo(4.5),
+          reason: 'normal row label',
+        );
         expect(
           _contrast(
-            AppTheme.destructiveText(theme.brightness,
-                highContrast: highContrast),
+            AppTheme.destructiveText(
+              theme.brightness,
+              highContrast: highContrast,
+            ),
             surface,
           ),
           greaterThanOrEqualTo(4.5),

@@ -61,15 +61,16 @@ String _foldAccents(String lower) {
 
 /// Lower-cases [input], strips accents and combining marks, and turns every
 /// run of punctuation or whitespace into a single space.
-String normalizeSearchText(String input) => _foldAccents(input.toLowerCase())
-    .replaceAll(_marks, '')
-    .replaceAll(_nonWord, ' ')
-    .trim();
+String normalizeSearchText(String input) =>
+    _foldAccents(input.toLowerCase())
+        .replaceAll(_marks, '')
+        .replaceAll(_nonWord, ' ')
+        .trim();
 
 class _Name {
   _Name._(this.normalized)
-      : words = normalized.split(' '),
-        compact = normalized.replaceAll(' ', '');
+    : words = normalized.split(' '),
+      compact = normalized.replaceAll(' ', '');
 
   /// Null when [text] has nothing searchable in it.
   static _Name? from(String text) {

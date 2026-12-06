@@ -17,7 +17,8 @@ class TimeAfterEatingPicker extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       container: true,
-      label: 'Time after eating, optional'
+      label:
+          'Time after eating, optional'
           '${value == null ? '' : ', currently ${value!.chipLabel}'}',
       child: Wrap(
         spacing: 8,

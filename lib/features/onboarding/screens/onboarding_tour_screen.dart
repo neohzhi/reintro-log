@@ -26,19 +26,22 @@ const _features = [
   _TourFeature(
     icon: Icons.timer_outlined,
     title: 'Guided Trials',
-    body: 'Reintroduce one food at a time in staged portions, with timers '
+    body:
+        'Reintroduce one food at a time in staged portions, with timers '
         'that prompt your next check-in.',
   ),
   _TourFeature(
     icon: Icons.edit_note_outlined,
     title: 'Wellness Check-Ins',
-    body: 'Log how you feel in seconds: mood, observations, intensity and '
+    body:
+        'Log how you feel in seconds: mood, observations, intensity and '
         'timing, all optional.',
   ),
   _TourFeature(
     icon: Icons.insights_outlined,
     title: 'Discover Patterns',
-    body: 'Statistics turn completed trials into outcomes and average '
+    body:
+        'Statistics turn completed trials into outcomes and average '
         'intensity.',
   ),
 ];
@@ -98,8 +101,9 @@ class OnboardingTourScreen extends StatelessWidget {
                         SemanticHeading(
                           child: Text(
                             'How Reintro Log works',
-                            style: textTheme.headlineMedium
-                                ?.copyWith(fontWeight: FontWeight.w700),
+                            style: textTheme.headlineMedium?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
                             textAlign: TextAlign.center,
                           ),
                         ),
@@ -180,14 +184,16 @@ class _FeatureRow extends StatelessWidget {
             children: [
               Text(
                 feature.title,
-                style:
-                    textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                style: textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
               ),
               const SizedBox(height: 2),
               Text(
                 feature.body,
-                style: textTheme.bodyMedium
-                    ?.copyWith(color: colorScheme.onSurfaceVariant),
+                style: textTheme.bodyMedium?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
+                ),
               ),
             ],
           ),
@@ -222,16 +228,20 @@ class _ReplayConsentNote extends ConsumerWidget {
         children: [
           Padding(
             padding: const EdgeInsets.only(top: 2),
-            child: Icon(Icons.verified_outlined,
-                size: 20, color: colorScheme.primary),
+            child: Icon(
+              Icons.verified_outlined,
+              size: 20,
+              color: colorScheme.primary,
+            ),
           ),
           const SizedBox(width: 8),
           Flexible(
             child: Text(
               'You agreed to the Terms of Service and Privacy Policy$when.',
               textAlign: TextAlign.center,
-              style: textTheme.bodyMedium
-                  ?.copyWith(color: colorScheme.onSurfaceVariant),
+              style: textTheme.bodyMedium?.copyWith(
+                color: colorScheme.onSurfaceVariant,
+              ),
             ),
           ),
         ],

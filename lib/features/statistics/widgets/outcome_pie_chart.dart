@@ -24,11 +24,7 @@ class OutcomePieChart extends StatelessWidget {
   final List<OutcomeSlice> slices;
   final int total;
 
-  const OutcomePieChart({
-    super.key,
-    required this.slices,
-    required this.total,
-  });
+  const OutcomePieChart({super.key, required this.slices, required this.total});
 
   @override
   Widget build(BuildContext context) {
@@ -62,8 +58,9 @@ class OutcomePieChart extends StatelessWidget {
                     progress: progress,
                     colorFor: (status) =>
                         _statusLabelAndColor(context, status).$2,
-                    trackColor:
-                        colorScheme.outlineVariant.withValues(alpha: 0.3),
+                    trackColor: colorScheme.outlineVariant.withValues(
+                      alpha: 0.3,
+                    ),
                     outlineColor: colorScheme.outline,
                   ),
                 ),
@@ -115,9 +112,7 @@ class _LegendEntry extends StatelessWidget {
         Flexible(
           child: Text(
             '$label ($count)',
-            style: Theme.of(context)
-                .textTheme
-                .bodySmall
+            style: Theme.of(context).textTheme.bodySmall
                 ?.copyWith(fontWeight: FontWeight.w600),
           ),
         ),

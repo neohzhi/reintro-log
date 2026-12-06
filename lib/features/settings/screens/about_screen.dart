@@ -8,9 +8,11 @@ import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../app/router.dart';
+import '../../../app/theme/app_theme.dart';
 import '../../../core/constants/ui_copy.dart';
 import '../../../core/providers/package_info_provider.dart';
 import '../../../core/widgets/confirm_dialog.dart';
+import '../../../core/widgets/app_snack_bar.dart';
 import '../../../core/widgets/glass_card.dart';
 import '../../../core/widgets/version_tap_unlock.dart';
 import '../application/settings_provider.dart';
@@ -53,21 +55,24 @@ class AboutScreen extends ConsumerWidget {
                   ),
                   error: (e, st) => Text(
                     'Version unavailable',
-                    style: textTheme.bodyMedium
-                        ?.copyWith(color: colorScheme.onSurfaceVariant),
+                    style: textTheme.bodyMedium?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
+                    ),
                   ),
                   // The dev-mode tap gesture lives on About's version label,
                   // not Settings', whose label sits where this gesture's
                   // countdown SnackBar renders.
                   data: (info) => VersionTapUnlock(
                     label: 'Version ${info.displayBuildNumber}',
-                    style: textTheme.bodyMedium
-                        ?.copyWith(color: colorScheme.onSurfaceVariant),
+                    style: textTheme.bodyMedium?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
+                    ),
                     onUnlock: () async {
                       final currentSettings = settingsAsync.value;
                       final developerMode =
                           currentSettings?.developerMode ?? false;
-                      final alreadyWarned = currentSettings
+                      final alreadyWarned =
+                          currentSettings
                               ?.hasAcknowledgedDeveloperModeWarning ??
                           false;
 
@@ -78,14 +83,11 @@ class AboutScreen extends ConsumerWidget {
                             .read(settingsProvider.notifier)
                             .setDeveloperMode(!developerMode);
                         if (context.mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                developerMode
-                                    ? 'Developer Mode disabled.'
-                                    : 'Developer Mode enabled.',
-                              ),
-                            ),
+                          AppSnackBar.show(
+                            context,
+                            developerMode
+                                ? 'Developer Mode disabled.'
+                                : 'Developer Mode enabled.',
                           );
                         }
                         return;
@@ -103,11 +105,7 @@ class AboutScreen extends ConsumerWidget {
                           .read(settingsProvider.notifier)
                           .enableDeveloperModeAfterWarning();
                       if (context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Developer Mode enabled.'),
-                          ),
-                        );
+                        AppSnackBar.show(context, 'Developer Mode enabled.');
                       }
                     },
                   ),
@@ -125,15 +123,17 @@ class AboutScreen extends ConsumerWidget {
             label: UiCopy.aboutDeveloperBioTitle,
             child: Text(
               UiCopy.aboutDeveloperBio,
-              style: textTheme.bodyMedium
-                  ?.copyWith(color: colorScheme.onSurfaceVariant, height: 1.5),
+              style: textTheme.bodyMedium?.copyWith(
+                color: colorScheme.onSurfaceVariant,
+                height: 1.5,
+              ),
             ),
           ),
           const SizedBox(height: 16),
           Container(
             decoration: BoxDecoration(
               color: colorScheme.primary.withValues(alpha: 0.06),
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(AppTheme.radiusCard),
               border: Border.all(
                 color: colorScheme.primary.withValues(alpha: 0.25),
               ),
@@ -147,8 +147,11 @@ class AboutScreen extends ConsumerWidget {
                   children: [
                     Padding(
                       padding: const EdgeInsets.only(top: 1),
-                      child: Icon(Icons.verified_outlined,
-                          size: 18, color: colorScheme.primary),
+                      child: Icon(
+                        Icons.verified_outlined,
+                        size: 18,
+                        color: colorScheme.primary,
+                      ),
                     ),
                     const SizedBox(width: 8),
                     Expanded(
@@ -165,14 +168,16 @@ class AboutScreen extends ConsumerWidget {
                 const SizedBox(height: 10),
                 Text(
                   UiCopy.aboutUncertifiedNotice,
-                  style: textTheme.bodyMedium
-                      ?.copyWith(color: colorScheme.onSurfaceVariant),
+                  style: textTheme.bodyMedium?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                  ),
                 ),
                 const SizedBox(height: 14),
                 Text(
                   UiCopy.wellnessDisclaimer,
-                  style: textTheme.bodyMedium
-                      ?.copyWith(color: colorScheme.onSurfaceVariant),
+                  style: textTheme.bodyMedium?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ],
             ),
@@ -216,7 +221,9 @@ class AboutScreen extends ConsumerWidget {
             width: double.infinity,
             child: OutlinedButton.icon(
               onPressed: () => _sendFeedback(
-                  context, packageInfoAsync.value?.displayVersion),
+                context,
+                packageInfoAsync.value?.displayVersion,
+              ),
               icon: const Icon(Icons.mail_outline),
               label: const Text('Send Feedback'),
             ),
@@ -235,7 +242,8 @@ class AboutScreen extends ConsumerWidget {
       path: UiCopy.feedbackEmail,
       query: _encodeQueryParameters({
         'subject': 'Reintro Log - Feedback / Issue Report',
-        'body': 'App Version: ${appVersion ?? 'unknown'}\n'
+        'body':
+            'App Version: ${appVersion ?? 'unknown'}\n'
             'Device OS: $platformName\n\n'
             'Describe your issue here (please don\'t include health details '
             'you\'d rather keep private):\n',
@@ -257,8 +265,10 @@ class AboutScreen extends ConsumerWidget {
 
   String? _encodeQueryParameters(Map<String, String> params) {
     return params.entries
-        .map((e) =>
-            '${Uri.encodeComponent(e.key)}=${Uri.encodeComponent(e.value)}')
+        .map(
+          (e) =>
+              '${Uri.encodeComponent(e.key)}=${Uri.encodeComponent(e.value)}',
+        )
         .join('&');
   }
 
@@ -274,15 +284,17 @@ class AboutScreen extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               SemanticHeading(
-                child: Text('Send Feedback',
-                    style: Theme.of(context).textTheme.titleLarge),
+                child: Text(
+                  'Send Feedback',
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
               ),
               const SizedBox(height: 8),
               Text(
                 'Reach out any time at:',
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
               ),
               const SizedBox(height: 12),
               Row(
@@ -301,9 +313,7 @@ class AboutScreen extends ConsumerWidget {
                         const ClipboardData(text: UiCopy.feedbackEmail),
                       );
                       if (context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Email copied.')),
-                        );
+                        AppSnackBar.success(context, 'Email copied.');
                       }
                     },
                   ),
@@ -337,8 +347,9 @@ class _AboutSectionCard extends StatelessWidget {
           children: [
             Text(
               label,
-              style: textTheme.labelLarge
-                  ?.copyWith(color: colorScheme.onSurfaceVariant),
+              style: textTheme.labelLarge?.copyWith(
+                color: colorScheme.onSurfaceVariant,
+              ),
             ),
             const SizedBox(height: 10),
             child,
@@ -376,8 +387,9 @@ class _LegalNavRow extends StatelessWidget {
             Expanded(
               child: Text(
                 title,
-                style: textTheme.titleMedium
-                    ?.copyWith(fontWeight: FontWeight.w600),
+                style: textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
             Icon(Icons.chevron_right, color: colorScheme.outline),

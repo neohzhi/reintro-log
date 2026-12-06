@@ -21,7 +21,7 @@ class DayProgressTimeline extends StatelessWidget {
     final elapsedFraction = total.inMilliseconds == 0
         ? 1.0
         : (1 - (remaining.inMilliseconds / total.inMilliseconds).clamp(0, 1))
-            .toDouble();
+              .toDouble();
     final elapsedDays = (elapsedFraction * 5).floor().clamp(0, 5);
     // 1-based current day, capped at 5 so a finished window reads "Day 5 of 5".
     final currentDay = (elapsedDays + 1).clamp(1, 5);
@@ -48,8 +48,9 @@ class DayProgressTimeline extends StatelessWidget {
                   windowFinished
                       ? 'All 5 days observed'
                       : '$remainingDays day${remainingDays == 1 ? '' : 's'} left',
-                  style: textTheme.labelMedium
-                      ?.copyWith(color: colorScheme.onSurfaceVariant),
+                  style: textTheme.labelMedium?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ],
             ),
@@ -66,10 +67,7 @@ class DayProgressTimeline extends StatelessWidget {
                   return Expanded(
                     child: Padding(
                       padding: EdgeInsets.only(right: i == 4 ? 0 : 8),
-                      child: _DayDot(
-                        completed: completed,
-                        isToday: isToday,
-                      ),
+                      child: _DayDot(completed: completed, isToday: isToday),
                     ),
                   );
                 }),

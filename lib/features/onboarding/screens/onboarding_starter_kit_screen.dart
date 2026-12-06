@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/animation/motion.dart';
 import '../../../core/constants/ui_copy.dart';
+import '../../../core/widgets/button_spinner.dart';
 import '../../../core/widgets/empty_state.dart' show illustrationAssetPath;
 import '../../../core/widgets/glass_card.dart';
 import '../../../core/widgets/selectable_pill.dart';
@@ -66,9 +68,11 @@ class _OnboardingStarterKitScreenState
         .toSet();
 
     final suggestionAddedCount = _foodSuggestions
-        .where((s) =>
-            _addedKeys.contains(_keyFor(s)) ||
-            liveFoodNames.contains(s.foodName.trim().toLowerCase()))
+        .where(
+          (s) =>
+              _addedKeys.contains(_keyFor(s)) ||
+              liveFoodNames.contains(s.foodName.trim().toLowerCase()),
+        )
         .length;
     final addedCount = suggestionAddedCount + _customAddedNames.length;
     final totalSuggestions = _foodSuggestions.length;
@@ -79,8 +83,6 @@ class _OnboardingStarterKitScreenState
         body: SafeArea(
           child: Column(
             children: [
-              // Skip sits up here, small and quiet: an escape hatch, not a
-              // competitor to Continue.
               Align(
                 alignment: Alignment.topRight,
                 child: Padding(
@@ -117,8 +119,9 @@ class _OnboardingStarterKitScreenState
                     const SizedBox(height: 8),
                     Text(
                       UiCopy.starterKitBody,
-                      style: textTheme.bodyMedium
-                          ?.copyWith(color: colorScheme.onSurfaceVariant),
+                      style: textTheme.bodyMedium?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 24),
@@ -165,9 +168,11 @@ class _OnboardingStarterKitScreenState
                               runSpacing: 8,
                               children: _foodSuggestions.map((suggestion) {
                                 final key = _keyFor(suggestion);
-                                final normalizedName =
-                                    suggestion.foodName.trim().toLowerCase();
-                                final added = _addedKeys.contains(key) ||
+                                final normalizedName = suggestion.foodName
+                                    .trim()
+                                    .toLowerCase();
+                                final added =
+                                    _addedKeys.contains(key) ||
                                     liveFoodNames.contains(normalizedName);
                                 final pending = _pendingKeys.contains(key);
 
@@ -190,7 +195,8 @@ class _OnboardingStarterKitScreenState
                                       width: 16,
                                       height: 16,
                                       child: CircularProgressIndicator(
-                                          strokeWidth: 2),
+                                        strokeWidth: 2,
+                                      ),
                                     ),
                                   ],
                                 );
@@ -211,7 +217,7 @@ class _OnboardingStarterKitScreenState
                     ),
                     const SizedBox(height: 16),
                     AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 200),
+                      duration: AppMotion.resolve(context, AppMotion.normal),
                       child: addedCount > 0
                           ? Padding(
                               key: const ValueKey('count'),
@@ -219,14 +225,18 @@ class _OnboardingStarterKitScreenState
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  Icon(Icons.check_circle,
-                                      size: 18, color: colorScheme.primary),
+                                  Icon(
+                                    Icons.check_circle,
+                                    size: 18,
+                                    color: colorScheme.primary,
+                                  ),
                                   const SizedBox(width: 8),
                                   Flexible(
                                     child: Text(
                                       UiCopy.starterKitCountLabel(addedCount),
                                       style: textTheme.bodyMedium?.copyWith(
-                                          color: colorScheme.primary),
+                                        color: colorScheme.primary,
+                                      ),
                                       textAlign: TextAlign.center,
                                     ),
                                   ),
@@ -234,7 +244,9 @@ class _OnboardingStarterKitScreenState
                               ),
                             )
                           : const SizedBox(
-                              key: ValueKey('no-count'), height: 0),
+                              key: ValueKey('no-count'),
+                              height: 0,
+                            ),
                     ),
                     const SizedBox(height: 12),
                     SizedBox(
@@ -242,18 +254,9 @@ class _OnboardingStarterKitScreenState
                       child: FilledButton(
                         onPressed: _finishing ? null : _finish,
                         child: _finishing
-                            // A spinner needs a label, or the disabled button
-                            // is announced with no name.
-                            ? Semantics(
-                                label: 'Finishing setup',
-                                child: ExcludeSemantics(
-                                  child: const SizedBox(
-                                    height: 24,
-                                    width: 24,
-                                    child: CircularProgressIndicator(
-                                        strokeWidth: 2),
-                                  ),
-                                ),
+                            ? const ButtonSpinner(
+                                semanticLabel: 'Finishing setup',
+                                size: 24,
                               )
                             : Text(
                                 UiCopy.starterKitContinueCta(addedCount),
@@ -283,8 +286,9 @@ class _OnboardingStarterKitScreenState
       // Reuse a category with the same name (case-insensitive), as JSON import
       // does, instead of creating a duplicate.
       final categories = await ref.read(allFoodCategoriesProvider.future);
-      final normalizedCategoryName =
-          suggestion.categoryName.trim().toLowerCase();
+      final normalizedCategoryName = suggestion.categoryName
+          .trim()
+          .toLowerCase();
       final existingCategory = categories
           .where((c) => c.name.trim().toLowerCase() == normalizedCategoryName)
           .toList();
@@ -306,7 +310,7 @@ class _OnboardingStarterKitScreenState
         );
         if (mounted) {
           setState(() => _addedKeys.add(key));
-          AppSnackBar.show(
+          AppSnackBar.success(
             context,
             'Added ${suggestion.foodName} to your Food Vault.',
             action: SnackBarAction(
@@ -327,9 +331,11 @@ class _OnboardingStarterKitScreenState
       }
     } catch (e) {
       if (mounted) {
-        AppSnackBar.error(context,
-            'Couldn\'t add "${suggestion.foodName}". Please try again.',
-            error: e);
+        AppSnackBar.error(
+          context,
+          'Couldn\'t add "${suggestion.foodName}". Please try again.',
+          error: e,
+        );
       }
     } finally {
       if (mounted) setState(() => _pendingKeys.remove(key));
@@ -352,12 +358,15 @@ class _OnboardingStarterKitScreenState
     // addFood invalidates [allFoodsProvider], so re-reading `.future` sees the
     // saved food, not a stale list.
     final afterFoods = await ref.read(allFoodsProvider.future);
-    final suggestionNames =
-        _foodSuggestions.map((s) => s.foodName.trim().toLowerCase()).toSet();
+    final suggestionNames = _foodSuggestions
+        .map((s) => s.foodName.trim().toLowerCase())
+        .toSet();
     final newNames = afterFoods
         .map((f) => f.name.trim().toLowerCase())
-        .where((name) =>
-            !beforeNames.contains(name) && !suggestionNames.contains(name))
+        .where(
+          (name) =>
+              !beforeNames.contains(name) && !suggestionNames.contains(name),
+        )
         .toSet();
 
     if (newNames.isNotEmpty && mounted) {
@@ -374,9 +383,11 @@ class _OnboardingStarterKitScreenState
           .map((f) => f.name.trim().toLowerCase())
           .toSet();
       final suggestionAddedCount = _foodSuggestions
-          .where((s) =>
-              _addedKeys.contains(_keyFor(s)) ||
-              liveFoodNames.contains(s.foodName.trim().toLowerCase()))
+          .where(
+            (s) =>
+                _addedKeys.contains(_keyFor(s)) ||
+                liveFoodNames.contains(s.foodName.trim().toLowerCase()),
+          )
           .length;
       final addedCount = suggestionAddedCount + _customAddedNames.length;
 
@@ -392,8 +403,11 @@ class _OnboardingStarterKitScreenState
       context.go('/');
     } catch (e) {
       if (!mounted) return;
-      AppSnackBar.error(context, "Couldn't finish setup. Please try again.",
-          error: e);
+      AppSnackBar.error(
+        context,
+        "Couldn't finish setup. Please try again.",
+        error: e,
+      );
     } finally {
       if (mounted) setState(() => _finishing = false);
     }

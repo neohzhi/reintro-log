@@ -82,9 +82,7 @@ class InlineEmptyState extends StatelessWidget {
           Expanded(
             child: Text(
               label,
-              style: Theme.of(context)
-                  .textTheme
-                  .bodyMedium
+              style: Theme.of(context).textTheme.bodyMedium
                   ?.copyWith(color: colorScheme.onSurfaceVariant),
             ),
           ),
@@ -126,8 +124,10 @@ class EmptyStateView extends StatelessWidget {
           child: ConstrainedBox(
             constraints: constraints.maxHeight.isFinite
                 ? BoxConstraints(
-                    minHeight:
-                        (constraints.maxHeight - 48).clamp(0, double.infinity),
+                    minHeight: (constraints.maxHeight - 48).clamp(
+                      0,
+                      double.infinity,
+                    ),
                   )
                 : const BoxConstraints(),
             child: Center(
@@ -140,7 +140,9 @@ class EmptyStateView extends StatelessWidget {
                             excludeSemantics: true,
                             child: SvgPicture.asset(
                               illustrationAssetPath(
-                                  context, illustrationAsset!),
+                                context,
+                                illustrationAsset!,
+                              ),
                               width: 160,
                               height: 160,
                             ),

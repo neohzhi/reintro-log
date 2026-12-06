@@ -38,8 +38,9 @@ Future<void> _pumpTile(
 }
 
 void main() {
-  testWidgets('overflow menu is named for the food and offers Edit/Delete',
-      (tester) async {
+  testWidgets('overflow menu is named for the food and offers Edit/Delete', (
+    tester,
+  ) async {
     await _pumpTile(tester, onEdit: () {}, onDelete: () {});
 
     await tester.tap(find.byTooltip('More options for Almonds'));
@@ -52,11 +53,7 @@ void main() {
   testWidgets('Edit and Delete call their callbacks', (tester) async {
     var edited = 0;
     var deleted = 0;
-    await _pumpTile(
-      tester,
-      onEdit: () => edited++,
-      onDelete: () => deleted++,
-    );
+    await _pumpTile(tester, onEdit: () => edited++, onDelete: () => deleted++);
 
     await tester.tap(find.byTooltip('More options for Almonds'));
     await tester.pumpAndSettle();
@@ -72,8 +69,9 @@ void main() {
     expect(deleted, 1);
   });
 
-  testWidgets('only the available actions are listed, with no divider',
-      (tester) async {
+  testWidgets('only the available actions are listed, with no divider', (
+    tester,
+  ) async {
     await _pumpTile(tester, onDelete: () {});
 
     await tester.tap(find.byTooltip('More options for Almonds'));
@@ -85,12 +83,7 @@ void main() {
   });
 
   testWidgets('multi-select mode hides the overflow menu', (tester) async {
-    await _pumpTile(
-      tester,
-      onEdit: () {},
-      onDelete: () {},
-      isSelecting: true,
-    );
+    await _pumpTile(tester, onEdit: () {}, onDelete: () {}, isSelecting: true);
 
     expect(find.byTooltip('More options for Almonds'), findsNothing);
   });

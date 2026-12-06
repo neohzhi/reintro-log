@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import 'semantic_heading.dart';
 
 class SectionLabel extends StatelessWidget {
@@ -12,8 +13,9 @@ class SectionLabel extends StatelessWidget {
     return SemanticHeading(
       child: Text(
         text,
-        style: theme.textTheme.labelLarge
-            ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+        style: theme.textTheme.labelLarge?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
+        ),
       ),
     );
   }

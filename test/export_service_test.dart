@@ -104,33 +104,37 @@ void main() {
   const category = FoodCategory(id: 'k1', name: 'Dairy');
 
   group('JSON round trip', () {
-    test('keeps intensity and time-after-eating, and writes a version',
-        () async {
-      final json = ExportService.buildJsonExport(
-        foods: [food],
-        categories: [category],
-        history: [entry],
-      );
-      expect(json, contains('"schemaVersion": 1'));
+    test(
+      'keeps intensity and time-after-eating, and writes a version',
+      () async {
+        final json = ExportService.buildJsonExport(
+          foods: [food],
+          categories: [category],
+          history: [entry],
+        );
+        expect(json, contains('"schemaVersion": 1'));
 
-      final summary = await service.importFromJsonString(json);
-      expect(summary.foodsImported, 1);
+        final summary = await service.importFromJsonString(json);
+        expect(summary.foodsImported, 1);
 
-      final c = trialRepo.history['h1']!.checkIns.single;
-      expect(c.intensity, 3);
-      expect(c.timeAfterEating, TimeAfterEating.values.first);
-    });
+        final c = trialRepo.history['h1']!.checkIns.single;
+        expect(c.intensity, 3);
+        expect(c.timeAfterEating, TimeAfterEating.values.first);
+      },
+    );
 
-    test('a backup with no schemaVersion (older export) still imports',
-        () async {
-      final json = ExportService.buildJsonExport(
-        foods: [food],
-        categories: [category],
-        history: const [],
-      ).replaceFirst(RegExp(r'"schemaVersion": 1,\s*'), '');
-      await service.importFromJsonString(json);
-      expect(foodRepo.foods.keys, ['f1']);
-    });
+    test(
+      'a backup with no schemaVersion (older export) still imports',
+      () async {
+        final json = ExportService.buildJsonExport(
+          foods: [food],
+          categories: [category],
+          history: const [],
+        ).replaceFirst(RegExp(r'"schemaVersion": 1,\s*'), '');
+        await service.importFromJsonString(json);
+        expect(foodRepo.foods.keys, ['f1']);
+      },
+    );
   });
 
   group('malformed files', () {
@@ -144,14 +148,20 @@ void main() {
     test('not JSON', () => expectRejected('definitely not json'));
     test('JSON but not a backup', () => expectRejected('{"hello": 1}'));
     test(
-        'newer schema version',
-        () => expectRejected('{"schemaVersion": 99, "foods": [], '
-            '"categories": [], "trialHistory": []}'));
+      'newer schema version',
+      () => expectRejected(
+        '{"schemaVersion": 99, "foods": [], '
+        '"categories": [], "trialHistory": []}',
+      ),
+    );
     test(
-        'wrong field type is a friendly error, not a TypeError',
-        () => expectRejected('{"foods": [{"id": 5, "name": "x", '
-            '"categoryId": "k", "status": "untested"}], '
-            '"categories": [], "trialHistory": []}'));
+      'wrong field type is a friendly error, not a TypeError',
+      () => expectRejected(
+        '{"foods": [{"id": 5, "name": "x", '
+        '"categoryId": "k", "status": "untested"}], '
+        '"categories": [], "trialHistory": []}',
+      ),
+    );
     test('out-of-range intensity', () async {
       final json = ExportService.buildJsonExport(
         foods: [food],
@@ -161,9 +171,9 @@ void main() {
       await expectRejected(json);
     });
 
-    test('a bad file writes NOTHING (valid food first, bad food second)',
-        () async {
-      const json = '{"categories": [{"id": "k1", "name": "Dairy"}], '
+    test('a bad file writes NOTHING (valid food first, bad food second)', () async {
+      const json =
+          '{"categories": [{"id": "k1", "name": "Dairy"}], '
           '"foods": ['
           '{"id": "f1", "name": "Cheese", "categoryId": "k1", "status": "untested"},'
           '{"id": "f2", "name": "Milk", "categoryId": "k1", "status": "bogus"}'
@@ -214,10 +224,11 @@ void main() {
       final csv = ExportService.buildCsvExport(
         foods: const [
           Food(
-              id: 'f1',
-              name: 'Cheese',
-              categoryId: 'k1',
-              status: FoodStatus.untested),
+            id: 'f1',
+            name: 'Cheese',
+            categoryId: 'k1',
+            status: FoodStatus.untested,
+          ),
         ],
         categories: const [FoodCategory(id: 'k1', name: 'Dairy')],
         history: [

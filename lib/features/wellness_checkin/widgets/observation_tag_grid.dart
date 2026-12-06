@@ -26,8 +26,9 @@ class _ObservationTagGridState extends State<ObservationTagGrid> {
 
   @override
   Widget build(BuildContext context) {
-    final hasHiddenSelection =
-        widget.selectedTags.any(widget.moreTags.contains);
+    final hasHiddenSelection = widget.selectedTags.any(
+      widget.moreTags.contains,
+    );
     final expanded = _expanded || hasHiddenSelection;
     // Collapsing would hide selected tags, so the list stays open (no "Show
     // less") while an extra tag is selected.

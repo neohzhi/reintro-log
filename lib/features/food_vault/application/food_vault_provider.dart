@@ -16,38 +16,11 @@ final allFoodCategoriesProvider = FutureProvider<List<FoodCategory>>((ref) {
 
 final foodHistoryProvider =
     FutureProvider.family<List<TrialHistoryEntry>, String>((ref, foodId) {
-  return ref.watch(trialRepositoryProvider).getHistoryForFood(foodId);
-});
+      return ref.watch(trialRepositoryProvider).getHistoryForFood(foodId);
+    });
 
 final foodByIdProvider = FutureProvider.family<Food?, String>((ref, foodId) {
   return ref.watch(foodRepositoryProvider).getFood(foodId);
-});
-
-class FoodBuckets {
-  final List<Food> successful;
-  final List<Food> needsReview;
-  final List<Food> untested;
-
-  const FoodBuckets({
-    required this.successful,
-    required this.needsReview,
-    required this.untested,
-  });
-}
-
-/// Computed from [allFoodsProvider], never stored, so buckets can't drift from
-/// each food's status.
-final foodBucketsProvider = Provider<AsyncValue<FoodBuckets>>((ref) {
-  return ref.watch(allFoodsProvider).whenData(
-        (foods) => FoodBuckets(
-          successful:
-              foods.where((f) => f.status == FoodStatus.successful).toList(),
-          needsReview:
-              foods.where((f) => f.status == FoodStatus.needsReview).toList(),
-          untested:
-              foods.where((f) => f.status == FoodStatus.untested).toList(),
-        ),
-      );
 });
 
 class FoodVaultNotifier extends Notifier<AsyncValue<void>> {
@@ -79,8 +52,9 @@ class FoodVaultNotifier extends Notifier<AsyncValue<void>> {
   /// Returns false without deleting if the food has an active trial, which
   /// would otherwise point at a missing food.
   Future<bool> deleteFood(String id) async {
-    final activeTrial =
-        await ref.read(trialRepositoryProvider).getActiveTrial();
+    final activeTrial = await ref
+        .read(trialRepositoryProvider)
+        .getActiveTrial();
     if (activeTrial != null && activeTrial.foodId == id) return false;
 
     await ref.read(foodRepositoryProvider).deleteFood(id);
@@ -118,8 +92,9 @@ class FoodVaultNotifier extends Notifier<AsyncValue<void>> {
     final idList = ids.toList();
     if (idList.isEmpty) return const {};
 
-    final activeTrial =
-        await ref.read(trialRepositoryProvider).getActiveTrial();
+    final activeTrial = await ref
+        .read(trialRepositoryProvider)
+        .getActiveTrial();
     final foodRepository = ref.read(foodRepositoryProvider);
     final skipped = <String>{};
 

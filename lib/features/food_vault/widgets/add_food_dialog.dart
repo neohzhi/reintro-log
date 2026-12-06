@@ -2,10 +2,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/theme/app_theme.dart';
+import '../../../core/animation/motion.dart';
 import '../../../core/constants/ui_copy.dart';
 import '../../../core/utils/a11y_announce.dart';
+import '../../../core/widgets/button_spinner.dart';
 import '../../../core/widgets/dialog_action_button_style.dart';
 import '../../../core/widgets/dialog_discard_guard.dart';
+import '../../../core/widgets/dismiss_keyboard_on_tap.dart';
 import '../../../core/widgets/selectable_pill.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../../domain/entities/food.dart';
@@ -39,8 +43,9 @@ class AddFoodDialog extends ConsumerStatefulWidget {
 class _AddFoodDialogState extends ConsumerState<AddFoodDialog>
     with DialogDiscardGuardMixin<AddFoodDialog> {
   final _formKey = GlobalKey<FormState>();
-  late final _nameController =
-      TextEditingController(text: widget.existing?.name ?? '');
+  late final _nameController = TextEditingController(
+    text: widget.existing?.name ?? '',
+  );
   final _nameFocusNode = FocusNode();
   late String? _selectedCategoryId = widget.existing?.categoryId;
   bool _saving = false;
@@ -103,15 +108,7 @@ class _AddFoodDialogState extends ConsumerState<AddFoodDialog>
             discardHintBanner,
           ],
         ),
-        // Tapping empty space dismisses the keyboard, which can cover the
-        // fields below. `translucent` lets taps still reach widgets
-        // underneath.
-        content: GestureDetector(
-          behavior: HitTestBehavior.translucent,
-          // Excluded from semantics: screen readers don't have this problem,
-          // and it would add an unlabeled activation over every control.
-          excludeFromSemantics: true,
-          onTap: () => FocusScope.of(context).unfocus(),
+        content: DismissKeyboardOnTap(
           child: SingleChildScrollView(
             // Dismisses focus when scrolling starts, so the cursor handle
             // doesn't linger where the field scrolled out of view.
@@ -149,18 +146,20 @@ class _AddFoodDialogState extends ConsumerState<AddFoodDialog>
                   Text(
                     'Category',
                     style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                          color: _showCategoryError
-                              ? Theme.of(context).colorScheme.error
-                              : null,
-                        ),
+                      color: _showCategoryError
+                          ? Theme.of(context).colorScheme.error
+                          : null,
+                    ),
                   ),
                   const SizedBox(height: 8),
                   AnimatedContainer(
-                    duration: const Duration(milliseconds: 150),
+                    duration: AppMotion.resolve(context, AppMotion.fast),
                     width: double.infinity,
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(
+                        AppTheme.radiusControl,
+                      ),
                       border: Border.all(
                         color: _showCategoryError
                             ? Theme.of(context).colorScheme.error
@@ -200,16 +199,16 @@ class _AddFoodDialogState extends ConsumerState<AddFoodDialog>
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Icon(Icons.error_outline,
-                            size: 16,
-                            color: Theme.of(context).colorScheme.error),
+                        Icon(
+                          Icons.error_outline,
+                          size: 16,
+                          color: Theme.of(context).colorScheme.error,
+                        ),
                         const SizedBox(width: 6),
                         Expanded(
                           child: Text(
                             _categoryErrorMessage,
-                            style: Theme.of(context)
-                                .textTheme
-                                .bodySmall
+                            style: Theme.of(context).textTheme.bodySmall
                                 ?.copyWith(
                                   color: Theme.of(context).colorScheme.error,
                                 ),
@@ -233,9 +232,7 @@ class _AddFoodDialogState extends ConsumerState<AddFoodDialog>
             style: compactDialogFilledButtonStyle(context),
             onPressed: _saving ? null : _save,
             child: _saving
-                ? DialogButtonSpinner(
-                    semanticLabel: _isEditing ? 'Saving' : 'Adding',
-                  )
+                ? ButtonSpinner(semanticLabel: _isEditing ? 'Saving' : 'Adding')
                 : Text(_isEditing ? 'Save' : 'Add'),
           ),
         ],
@@ -263,9 +260,11 @@ class _AddFoodDialogState extends ConsumerState<AddFoodDialog>
     final existingFoods = ref.read(allFoodsProvider).value;
     if (existingFoods != null) {
       final normalized = trimmed.toLowerCase();
-      final isDuplicate = existingFoods.any((f) =>
-          f.id != widget.existing?.id &&
-          f.name.trim().toLowerCase() == normalized);
+      final isDuplicate = existingFoods.any(
+        (f) =>
+            f.id != widget.existing?.id &&
+            f.name.trim().toLowerCase() == normalized,
+      );
       if (isDuplicate) {
         return 'A food named "$trimmed" already exists.';
       }
@@ -290,10 +289,11 @@ class _AddFoodDialogState extends ConsumerState<AddFoodDialog>
       // Input focus doesn't move a screen reader's focus off the Add/Save
       // button, and the category error has no focusable control at all, so
       // speak every current error in one announcement, in visual order.
-      final nameError =
-          isNameValid ? null : _validateName(_nameController.text);
+      final nameError = isNameValid
+          ? null
+          : _validateName(_nameController.text);
       announceValidationErrors(context, [
-        if (nameError != null) nameError,
+        ?nameError,
         if (!isCategoryValid) _categoryErrorMessage,
       ]);
       return;
@@ -315,8 +315,11 @@ class _AddFoodDialogState extends ConsumerState<AddFoodDialog>
     } catch (e) {
       if (mounted) {
         setState(() => _saving = false);
-        AppSnackBar.error(context, 'Couldn\'t save "$name". Please try again.',
-            error: e);
+        AppSnackBar.error(
+          context,
+          'Couldn\'t save "$name". Please try again.',
+          error: e,
+        );
       }
     }
   }
@@ -379,10 +382,7 @@ class _CategoryPicker extends StatelessWidget {
       return Wrap(
         spacing: 8,
         runSpacing: 8,
-        children: [
-          ...categories.map(_pill),
-          addChip,
-        ],
+        children: [...categories.map(_pill), addChip],
       );
     }
 
@@ -390,8 +390,8 @@ class _CategoryPicker extends StatelessWidget {
     final filtered = query.isEmpty
         ? categories
         : categories
-            .where((c) => c.name.toLowerCase().contains(query))
-            .toList();
+              .where((c) => c.name.toLowerCase().contains(query))
+              .toList();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -410,7 +410,7 @@ class _CategoryPicker extends StatelessWidget {
                 ? null
                 : IconButton(
                     icon: const Icon(Icons.clear, size: 18),
-                    tooltip: 'Clear search',
+                    tooltip: UiCopy.clearSearchTooltip,
                     onPressed: searchController.clear,
                   ),
           ),
@@ -422,26 +422,23 @@ class _CategoryPicker extends StatelessWidget {
             child: Text(
               'No categories match "$query".',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
           ),
         Wrap(
           spacing: 8,
           runSpacing: 8,
-          children: [
-            ...filtered.map(_pill),
-            addChip,
-          ],
+          children: [...filtered.map(_pill), addChip],
         ),
       ],
     );
   }
 
   Widget _pill(FoodCategory c) => SelectablePill(
-        label: c.name,
-        selected: selectedCategoryId == c.id,
-        exclusive: true,
-        onSelected: (_) => onSelected(c.id),
-      );
+    label: c.name,
+    selected: selectedCategoryId == c.id,
+    exclusive: true,
+    onSelected: (_) => onSelected(c.id),
+  );
 }

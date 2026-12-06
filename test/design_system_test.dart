@@ -19,8 +19,9 @@ void main() {
       expect(lightTheme.colorScheme.error, AppTheme.destructive);
     });
 
-    testWidgets('StatusPill renders with correct label and semantics',
-        (tester) async {
+    testWidgets('StatusPill renders with correct label and semantics', (
+      tester,
+    ) async {
       final handle = tester.ensureSemantics();
       await tester.pumpWidget(
         MaterialApp(
@@ -37,18 +38,9 @@ void main() {
         ),
       );
 
-      expect(
-        find.bySemanticsLabel('Status: Successful'),
-        findsOneWidget,
-      );
-      expect(
-        find.bySemanticsLabel('Status: Needs Review'),
-        findsOneWidget,
-      );
-      expect(
-        find.bySemanticsLabel('Status: Untested'),
-        findsOneWidget,
-      );
+      expect(find.bySemanticsLabel('Status: Successful'), findsOneWidget);
+      expect(find.bySemanticsLabel('Status: Needs Review'), findsOneWidget);
+      expect(find.bySemanticsLabel('Status: Untested'), findsOneWidget);
       handle.dispose();
     });
 
@@ -57,10 +49,7 @@ void main() {
         MaterialApp(
           theme: AppTheme.light(),
           home: const Scaffold(
-            body: HighlightedText(
-              text: 'White Rice',
-              query: 'Rice',
-            ),
+            body: HighlightedText(text: 'White Rice', query: 'Rice'),
           ),
         ),
       );
@@ -77,7 +66,8 @@ void main() {
       final richText = tester.widget<RichText>(richTextFinder);
       final textSpan = richText.text as TextSpan;
       // In Text.rich, children is either direct or wrapped in parent style TextSpan
-      final effectiveChildren = textSpan.children?.length == 1 &&
+      final effectiveChildren =
+          textSpan.children?.length == 1 &&
               textSpan.children!.first is TextSpan &&
               (textSpan.children!.first as TextSpan).children != null
           ? (textSpan.children!.first as TextSpan).children!
@@ -88,16 +78,13 @@ void main() {
       expect((effectiveChildren[1] as TextSpan).text, 'Rice');
     });
 
-    testWidgets('GlassCard renders child with legibility defaults',
-        (tester) async {
+    testWidgets('GlassCard renders child with legibility defaults', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         MaterialApp(
           theme: AppTheme.light(),
-          home: const Scaffold(
-            body: GlassCard(
-              child: Text('Card Content'),
-            ),
-          ),
+          home: const Scaffold(body: GlassCard(child: Text('Card Content'))),
         ),
       );
 

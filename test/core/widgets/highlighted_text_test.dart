@@ -11,7 +11,9 @@ Future<List<({String text, bool highlighted})>> _segments(
   await tester.pumpWidget(
     MaterialApp(
       theme: AppTheme.light(),
-      home: Scaffold(body: HighlightedText(text: text, query: query)),
+      home: Scaffold(
+        body: HighlightedText(text: text, query: query),
+      ),
     ),
   );
 
@@ -47,8 +49,11 @@ void main() {
   });
 
   testWidgets('highlights each typed word, in any order', (tester) async {
-    final segments =
-        await _segments(tester, text: 'Peanut Butter', query: 'butter pea');
+    final segments = await _segments(
+      tester,
+      text: 'Peanut Butter',
+      query: 'butter pea',
+    );
     expect(segments, [
       (text: 'Pea', highlighted: true),
       (text: 'nut ', highlighted: false),
@@ -56,18 +61,23 @@ void main() {
     ]);
   });
 
-  testWidgets('ignores accents and punctuation when highlighting',
-      (tester) async {
-    final accents =
-        await _segments(tester, text: 'Jalapeño Poppers', query: 'jalapeno');
+  testWidgets('ignores accents and punctuation when highlighting', (
+    tester,
+  ) async {
+    final accents = await _segments(
+      tester,
+      text: 'Jalapeño Poppers',
+      query: 'jalapeno',
+    );
     expect(accents.first, (text: 'Jalapeño', highlighted: true));
 
     final spacing = await _segments(tester, text: 'PFI 1', query: 'pfi1');
     expect(spacing, [(text: 'PFI 1', highlighted: true)]);
   });
 
-  testWidgets('a query that does not match leaves the text plain',
-      (tester) async {
+  testWidgets('a query that does not match leaves the text plain', (
+    tester,
+  ) async {
     final segments = await _segments(tester, text: 'Dairy', query: 'xyz');
     expect(segments, [(text: 'Dairy', highlighted: false)]);
   });

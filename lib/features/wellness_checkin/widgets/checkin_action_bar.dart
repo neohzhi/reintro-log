@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/animation/motion.dart';
 import '../../../core/constants/ui_copy.dart';
+import '../../../core/widgets/button_spinner.dart';
 
 /// Cancel / Save row for the check-in form.
 ///
@@ -38,8 +39,10 @@ class CheckInActionBar extends StatelessWidget {
   static const double _verticalPadding = 12;
   static const int _cancelFlex = 2;
   static const int _saveFlex = 3;
-  static const TextStyle _labelStyle =
-      TextStyle(fontSize: 16, fontWeight: FontWeight.w700);
+  static const TextStyle _labelStyle = TextStyle(
+    fontSize: 16,
+    fontWeight: FontWeight.w700,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -54,8 +57,11 @@ class CheckInActionBar extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final sideBySide =
-            _fitsSideBySide(context, constraints.maxWidth, style);
+        final sideBySide = _fitsSideBySide(
+          context,
+          constraints.maxWidth,
+          style,
+        );
         final cancel = _buildCancel(style, wrap: !sideBySide);
         final save = _buildSave(context, style, wrap: !sideBySide);
 
@@ -72,7 +78,11 @@ class CheckInActionBar extends StatelessWidget {
         // order.
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [save, const SizedBox(height: _gap), cancel],
+          children: [
+            save,
+            const SizedBox(height: _gap),
+            cancel,
+          ],
         );
       },
     );
@@ -113,15 +123,15 @@ class CheckInActionBar extends StatelessWidget {
   );
 
   Widget _label(String text, TextStyle style, {required bool wrap}) => Text(
-        text,
-        style: style,
-        textAlign: TextAlign.center,
-        // Side by side is guaranteed single-line (measured); stacked may wrap
-        // only as a last resort at extreme text scales.
-        maxLines: wrap ? 2 : 1,
-        softWrap: wrap,
-        overflow: TextOverflow.ellipsis,
-      );
+    text,
+    style: style,
+    textAlign: TextAlign.center,
+    // Side by side is guaranteed single-line (measured); stacked may wrap
+    // only as a last resort at extreme text scales.
+    maxLines: wrap ? 2 : 1,
+    softWrap: wrap,
+    overflow: TextOverflow.ellipsis,
+  );
 
   Widget _buildCancel(TextStyle style, {required bool wrap}) {
     return PressableScale(
@@ -134,29 +144,21 @@ class CheckInActionBar extends StatelessWidget {
     );
   }
 
-  Widget _buildSave(BuildContext context, TextStyle style,
-      {required bool wrap}) {
-    final colorScheme = Theme.of(context).colorScheme;
+  Widget _buildSave(
+    BuildContext context,
+    TextStyle style, {
+    required bool wrap,
+  }) {
     return PressableScale(
       enabled: onSave != null && !saving,
       child: FilledButton(
         style: _buttonStyle,
         onPressed: saving ? null : onSave,
         child: saving
-            // A spinner needs a label, or the disabled button is announced with
-            // no name.
-            ? Semantics(
-                label: 'Saving',
-                child: ExcludeSemantics(
-                  child: SizedBox(
-                    height: 20,
-                    width: 20,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2.5,
-                      valueColor: AlwaysStoppedAnimation(colorScheme.onPrimary),
-                    ),
-                  ),
-                ),
+            ? const ButtonSpinner(
+                semanticLabel: 'Saving',
+                size: 20,
+                strokeWidth: 2.5,
               )
             : _label(saveLabel, style, wrap: wrap),
       ),

@@ -29,7 +29,8 @@ class IntensitySelector extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       container: true,
-      label: 'Intensity, optional'
+      label:
+          'Intensity, optional'
           '${value == null ? '' : ', currently ${_intensityLabels[value! - 1]}'}',
       child: Wrap(
         spacing: 8,
@@ -104,29 +105,29 @@ class _IntensityPill extends StatelessWidget {
                       shape: BoxShape.circle,
                       color: selected
                           ? colorScheme.primary
-                          : colorScheme.onSurfaceVariant
-                              .withValues(alpha: 0.15),
+                          : colorScheme.onSurfaceVariant.withValues(
+                              alpha: 0.15,
+                            ),
                     ),
                     child: Text(
                       '$level',
                       style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                            color: selected
-                                ? colorScheme.onPrimary
-                                : colorScheme.onSurfaceVariant,
-                            fontWeight: FontWeight.w700,
-                          ),
+                        color: selected
+                            ? colorScheme.onPrimary
+                            : colorScheme.onSurfaceVariant,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 6),
                   Text(
                     label,
                     style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                          color: selected
-                              ? colorScheme.onPrimaryContainer
-                              : colorScheme.onSurface,
-                          fontWeight:
-                              selected ? FontWeight.w700 : FontWeight.w600,
-                        ),
+                      color: selected
+                          ? colorScheme.onPrimaryContainer
+                          : colorScheme.onSurface,
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+                    ),
                   ),
                 ],
               ),

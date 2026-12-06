@@ -36,10 +36,10 @@ class DisplayFormat {
   /// A closed trial's outcome label (Food Vault, History, CSV); the one place
   /// its wording lives.
   static String outcomeLabel(FoodStatus status) => switch (status) {
-        FoodStatus.successful => 'Successful',
-        FoodStatus.needsReview => 'Needs Review',
-        FoodStatus.untested => 'Untested',
-      };
+    FoodStatus.successful => 'Successful',
+    FoodStatus.needsReview => 'Needs Review',
+    FoodStatus.untested => 'Untested',
+  };
 
   /// A check-in's mood label. [endedTrial] wins over [mood]: the check-in that
   /// ended the trial reads "End Trial".

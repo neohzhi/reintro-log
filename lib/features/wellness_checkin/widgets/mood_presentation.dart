@@ -6,8 +6,8 @@ import '../../../domain/entities/wellness_checkin.dart';
 /// depend on Flutter's icon set. Text labels live in `DisplayFormat.moodLabel`.
 extension CheckInMoodIcon on CheckInMood {
   IconData get icon => switch (this) {
-        CheckInMood.good => Icons.sentiment_satisfied_alt,
-        CheckInMood.notSure => Icons.sentiment_neutral,
-        CheckInMood.bad => Icons.sentiment_dissatisfied,
-      };
+    CheckInMood.good => Icons.sentiment_satisfied_alt,
+    CheckInMood.notSure => Icons.sentiment_neutral,
+    CheckInMood.bad => Icons.sentiment_dissatisfied,
+  };
 }

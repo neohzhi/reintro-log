@@ -12,23 +12,25 @@ enum StatisticsDateRange { last30Days, last6Months, allTime }
 
 extension StatisticsDateRangeCopy on StatisticsDateRange {
   String get label => switch (this) {
-        StatisticsDateRange.last30Days => 'Last 30 Days',
-        StatisticsDateRange.last6Months => '6 Months',
-        StatisticsDateRange.allTime => 'All Time',
-      };
+    StatisticsDateRange.last30Days => 'Last 30 Days',
+    StatisticsDateRange.last6Months => '6 Months',
+    StatisticsDateRange.allTime => 'All Time',
+  };
 
   /// Earliest `endedAt` that still counts, or null for no bound. End date is
   /// used because it reflects recent progress, not when a long-finished trial
   /// started.
   DateTime? cutoff(DateTime now) => switch (this) {
-        StatisticsDateRange.last30Days =>
-          now.subtract(const Duration(days: 30)),
-        // DateTime normalizes out-of-range months (month 0 becomes the previous
-        // December), so this is safe year-round.
-        StatisticsDateRange.last6Months =>
-          DateTime(now.year, now.month - 6, now.day),
-        StatisticsDateRange.allTime => null,
-      };
+    StatisticsDateRange.last30Days => now.subtract(const Duration(days: 30)),
+    // DateTime normalizes out-of-range months (month 0 becomes the previous
+    // December), so this is safe year-round.
+    StatisticsDateRange.last6Months => DateTime(
+      now.year,
+      now.month - 6,
+      now.day,
+    ),
+    StatisticsDateRange.allTime => null,
+  };
 }
 
 /// Ephemeral selected range; not persisted, so reopening Statistics defaults to
@@ -43,8 +45,8 @@ class StatisticsDateRangeNotifier extends Notifier<StatisticsDateRange> {
 
 final statisticsDateRangeProvider =
     NotifierProvider<StatisticsDateRangeNotifier, StatisticsDateRange>(
-  StatisticsDateRangeNotifier.new,
-);
+      StatisticsDateRangeNotifier.new,
+    );
 
 class OutcomeSlice {
   final FoodStatus status;
@@ -214,8 +216,11 @@ final trialStatisticsProvider = Provider<AsyncValue<TrialStatistics>>((ref) {
             checkIn;
 
         if (intensity != null) {
-          intensitySums.update(outcome, (n) => n + intensity,
-              ifAbsent: () => intensity);
+          intensitySums.update(
+            outcome,
+            (n) => n + intensity,
+            ifAbsent: () => intensity,
+          );
           intensityCounts.update(outcome, (n) => n + 1, ifAbsent: () => 1);
         }
 
@@ -241,16 +246,16 @@ final trialStatisticsProvider = Provider<AsyncValue<TrialStatistics>>((ref) {
       FoodStatus.untested,
     ];
 
-    final topSymptoms = (tagCounts.entries.toList()
-          ..sort((a, b) {
-            final byCount = b.value.compareTo(a.value);
-            // Alphabetical tie-break so the top-5 list doesn't jitter between
-            // rebuilds.
-            return byCount != 0 ? byCount : a.key.compareTo(b.key);
-          }))
-        .take(5)
-        .map((e) => SymptomFrequency(tag: e.key, count: e.value))
-        .toList();
+    final topSymptoms =
+        (tagCounts.entries.toList()..sort((a, b) {
+              final byCount = b.value.compareTo(a.value);
+              // Alphabetical tie-break so the top-5 list doesn't jitter between
+              // rebuilds.
+              return byCount != 0 ? byCount : a.key.compareTo(b.key);
+            }))
+            .take(5)
+            .map((e) => SymptomFrequency(tag: e.key, count: e.value))
+            .toList();
 
     final reactionTiming = [
       for (final bucket in TimeAfterEating.values)
@@ -263,19 +268,22 @@ final trialStatisticsProvider = Provider<AsyncValue<TrialStatistics>>((ref) {
     ];
 
     final categoryNames = {...categorySuccess.keys, ...categoryReview.keys};
-    final categoryPerformance = categoryNames
-        .map((name) => CategoryPerformance(
-              categoryName: name,
-              successfulCount: categorySuccess[name] ?? 0,
-              needsReviewCount: categoryReview[name] ?? 0,
-            ))
-        .toList()
-      ..sort((a, b) {
-        // Lowest success rate first, so the category most worth a look surfaces
-        // at the top.
-        final byRate = a.successRate.compareTo(b.successRate);
-        return byRate != 0 ? byRate : b.total.compareTo(a.total);
-      });
+    final categoryPerformance =
+        categoryNames
+            .map(
+              (name) => CategoryPerformance(
+                categoryName: name,
+                successfulCount: categorySuccess[name] ?? 0,
+                needsReviewCount: categoryReview[name] ?? 0,
+              ),
+            )
+            .toList()
+          ..sort((a, b) {
+            // Lowest success rate first, so the category most worth a look surfaces
+            // at the top.
+            final byRate = a.successRate.compareTo(b.successRate);
+            return byRate != 0 ? byRate : b.total.compareTo(a.total);
+          });
 
     return TrialStatistics(
       totalTrials: items.length,

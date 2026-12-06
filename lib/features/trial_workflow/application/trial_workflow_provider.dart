@@ -23,7 +23,9 @@ class TrialWorkflowNotifier extends Notifier<AsyncValue<void>> {
   AsyncValue<void> build() => const AsyncData(null);
 
   Future<void> startTrial(String foodId) async {
-    final existing = ref.read(activeTrialProvider).value;
+    // Await the load: `.value` is null while the provider is still loading,
+    // which would skip this guard.
+    final existing = await ref.read(activeTrialProvider.future);
     if (existing != null) {
       // The UI should prevent this; guard here too rather than trust callers.
       throw StateError(
@@ -67,7 +69,9 @@ class TrialWorkflowNotifier extends Notifier<AsyncValue<void>> {
     final startedAt = DateTime.now();
     final enteringFiveDayWindow = trial.stage == TrialStage.fiveDayObservation;
 
-    await ref.read(activeTrialProvider.notifier).save(
+    await ref
+        .read(activeTrialProvider.notifier)
+        .save(
           trial.copyWith(
             stageStartedAt: startedAt,
             stageDuration: duration,
@@ -100,7 +104,9 @@ class TrialWorkflowNotifier extends Notifier<AsyncValue<void>> {
     final now = DateTime.now();
     final duration = settings.effectiveDuration(next.defaultDuration);
 
-    await ref.read(activeTrialProvider.notifier).save(
+    await ref
+        .read(activeTrialProvider.notifier)
+        .save(
           trial.copyWith(
             stage: next,
             stageStartedAt: now,
@@ -139,7 +145,9 @@ class TrialWorkflowNotifier extends Notifier<AsyncValue<void>> {
     ref.invalidate(allFoodsProvider);
     ref.invalidate(foodByIdProvider(trial.foodId));
 
-    await ref.read(trialRepositoryProvider).appendHistory(
+    await ref
+        .read(trialRepositoryProvider)
+        .appendHistory(
           TrialHistoryEntry(
             id: generateId(),
             foodId: trial.foodId,
@@ -211,8 +219,9 @@ class TrialWorkflowNotifier extends Notifier<AsyncValue<void>> {
     final food = await foodRepository.getFood(foodId);
     if (food == null) return;
 
-    final remaining =
-        await ref.read(trialRepositoryProvider).getHistoryForFood(foodId);
+    final remaining = await ref
+        .read(trialRepositoryProvider)
+        .getHistoryForFood(foodId);
     final mostRecent = remaining.isEmpty
         ? null
         : remaining.reduce((a, b) => a.endedAt.isAfter(b.endedAt) ? a : b);
@@ -230,5 +239,5 @@ class TrialWorkflowNotifier extends Notifier<AsyncValue<void>> {
 
 final trialWorkflowProvider =
     NotifierProvider<TrialWorkflowNotifier, AsyncValue<void>>(
-  TrialWorkflowNotifier.new,
-);
+      TrialWorkflowNotifier.new,
+    );

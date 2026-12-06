@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/theme/app_theme.dart';
 import '../../../domain/entities/food.dart';
 import '../../../core/widgets/app_popup_menu.dart';
 import '../../../core/widgets/glass_card.dart';
@@ -25,8 +26,10 @@ class FoodListTile extends StatelessWidget {
   /// Tighter than the GlassCard default (16h/8v) so more rows fit. Callers
   /// inside a Dismissible zero it and apply the inset as outer Padding, so it
   /// doesn't slide with the swipe and expose the scaffold behind.
-  static const defaultMargin =
-      EdgeInsets.symmetric(horizontal: 16, vertical: 5);
+  static const defaultMargin = EdgeInsets.symmetric(
+    horizontal: 16,
+    vertical: 5,
+  );
   final EdgeInsetsGeometry margin;
 
   const FoodListTile({
@@ -52,23 +55,19 @@ class FoodListTile extends StatelessWidget {
         dense: true,
         visualDensity: VisualDensity.compact,
         leading: isSelecting
-            ? Checkbox(
-                value: selected,
-                onChanged: (_) => onTap(),
-              )
+            ? Checkbox(value: selected, onChanged: (_) => onTap())
             : null,
         selected: selected,
-        selectedTileColor: Theme.of(context)
-            .colorScheme
-            .primaryContainer
+        selectedTileColor: Theme.of(context).colorScheme.primaryContainer
             .withValues(alpha: 0.3),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppTheme.radiusControl),
+        ),
         title: HighlightedText(
           text: food.name,
           query: highlightQuery,
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                color: glassCardTextColor(context),
-              ),
+          style: Theme.of(context).textTheme.titleMedium
+              ?.copyWith(color: glassCardTextColor(context)),
         ),
         subtitle: categoryName == null
             ? null
@@ -76,8 +75,8 @@ class FoodListTile extends StatelessWidget {
                 text: categoryName!,
                 query: highlightQuery,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
               ),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,

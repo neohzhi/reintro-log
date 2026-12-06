@@ -89,8 +89,8 @@ class ExportService {
   ExportService(
     this._foodRepository,
     this._trialRepository, {
-    TransactionRunner runInTransaction = _noTransaction,
-  }) : _runInTransaction = runInTransaction;
+    this._runInTransaction = _noTransaction,
+  });
 
   Future<bool> exportAsJson({bool saveToDevice = false}) async {
     final foods = await _foodRepository.getAllFoods();
@@ -163,9 +163,7 @@ class ExportService {
         'This file could not be read as a Reintro Log backup.',
       );
     } catch (_) {
-      throw const ImportFormatException(
-        'Could not read the selected file.',
-      );
+      throw const ImportFormatException('Could not read the selected file.');
     }
 
     return importFromJsonString(contents);
@@ -255,8 +253,8 @@ class ExportService {
       final status = combinedHistory.isEmpty
           ? FoodStatus.untested
           : combinedHistory
-              .reduce((a, b) => a.endedAt.isAfter(b.endedAt) ? a : b)
-              .outcome;
+                .reduce((a, b) => a.endedAt.isAfter(b.endedAt) ? a : b)
+                .outcome;
 
       await _foodRepository.saveFood(
         Food(
@@ -382,14 +380,16 @@ class ExportService {
     if (value == null) return null;
     if (value is T) return value;
     throw ImportFormatException(
-        'A $what in this backup has an invalid "$key".');
+      'A $what in this backup has an invalid "$key".',
+    );
   }
 
   static DateTime _date(Map<String, dynamic> map, String key, String what) {
     final parsed = DateTime.tryParse(_required<String>(map, key, what));
     if (parsed == null) {
       throw ImportFormatException(
-          'A $what in this backup has an invalid "$key".');
+        'A $what in this backup has an invalid "$key".',
+      );
     }
     return parsed;
   }
@@ -405,15 +405,18 @@ class ExportService {
       'schemaVersion': currentSchemaVersion,
       'exportedAt': DateTime.now().toIso8601String(),
       'foods': foods
-          .map((f) => {
-                'id': f.id,
-                'name': f.name,
-                'categoryId': f.categoryId,
-                'status': f.status.name,
-              })
+          .map(
+            (f) => {
+              'id': f.id,
+              'name': f.name,
+              'categoryId': f.categoryId,
+              'status': f.status.name,
+            },
+          )
           .toList(),
-      'categories':
-          categories.map((c) => {'id': c.id, 'name': c.name}).toList(),
+      'categories': categories
+          .map((c) => {'id': c.id, 'name': c.name})
+          .toList(),
       'trialHistory': history.map(_historyEntryToJson).toList(),
     });
   }
@@ -450,8 +453,9 @@ class ExportService {
     for (final entry in history) {
       final food = foodsById[entry.foodId];
       final foodName = _csvSafe(food?.name ?? entry.foodId);
-      final categoryName =
-          _csvSafe(food == null ? '' : (categoriesById[food.categoryId] ?? ''));
+      final categoryName = _csvSafe(
+        food == null ? '' : (categoriesById[food.categoryId] ?? ''),
+      );
       final outcomeLabel = DisplayFormat.outcomeLabel(entry.outcome);
 
       if (entry.checkIns.isEmpty) {
@@ -513,25 +517,27 @@ class ExportService {
   }
 
   static Map<String, dynamic> _historyEntryToJson(TrialHistoryEntry entry) => {
-        'id': entry.id,
-        'foodId': entry.foodId,
-        'startedAt': entry.startedAt.toIso8601String(),
-        'endedAt': entry.endedAt.toIso8601String(),
-        'outcome': entry.outcome.name,
-        'checkIns': entry.checkIns
-            .map((c) => {
-                  'id': c.id,
-                  'timestamp': c.timestamp.toIso8601String(),
-                  'mood': c.mood.name,
-                  'observationTags': c.observationTags,
-                  'note': c.note,
-                  'intensity': c.intensity,
-                  'timeAfterEating': c.timeAfterEating?.name,
-                  'stage': c.stage?.name,
-                  'endedTrial': c.endedTrial,
-                })
-            .toList(),
-      };
+    'id': entry.id,
+    'foodId': entry.foodId,
+    'startedAt': entry.startedAt.toIso8601String(),
+    'endedAt': entry.endedAt.toIso8601String(),
+    'outcome': entry.outcome.name,
+    'checkIns': entry.checkIns
+        .map(
+          (c) => {
+            'id': c.id,
+            'timestamp': c.timestamp.toIso8601String(),
+            'mood': c.mood.name,
+            'observationTags': c.observationTags,
+            'note': c.note,
+            'intensity': c.intensity,
+            'timeAfterEating': c.timeAfterEating?.name,
+            'stage': c.stage?.name,
+            'endedTrial': c.endedTrial,
+          },
+        )
+        .toList(),
+  };
 
   static TrialHistoryEntry _historyEntryFromJson(Map<String, dynamic> map) {
     return TrialHistoryEntry(
@@ -575,8 +581,9 @@ class ExportService {
         _optional<String>(map, 'note', 'check-in'),
       ),
       intensity: intensity,
-      timeAfterEating:
-          timeName == null ? null : _timeAfterEatingFromName(timeName),
+      timeAfterEating: timeName == null
+          ? null
+          : _timeAfterEatingFromName(timeName),
       stage: stageName == null ? null : _stageFromName(stageName),
       endedTrial: _optional<bool>(map, 'endedTrial', 'check-in') ?? false,
     );
@@ -639,10 +646,7 @@ class ExportService {
     await file.writeAsString(contents);
 
     await SharePlus.instance.share(
-      ShareParams(
-        files: [XFile(file.path)],
-        subject: 'Reintro Log Export',
-      ),
+      ShareParams(files: [XFile(file.path)], subject: 'Reintro Log Export'),
     );
   }
 

@@ -71,8 +71,10 @@ class _EntranceFadeState extends State<EntranceFade>
       curve: AppMotion.entranceCurve,
     );
     _fade = curved;
-    _slide = Tween<Offset>(begin: widget.beginOffset, end: Offset.zero)
-        .animate(curved);
+    _slide = Tween<Offset>(
+      begin: widget.beginOffset,
+      end: Offset.zero,
+    ).animate(curved);
     if (widget.play) {
       _play();
     } else {
@@ -82,7 +84,10 @@ class _EntranceFadeState extends State<EntranceFade>
 
   Future<void> _play() async {
     final reducedMotion = WidgetsBinding
-        .instance.platformDispatcher.accessibilityFeatures.disableAnimations;
+        .instance
+        .platformDispatcher
+        .accessibilityFeatures
+        .disableAnimations;
     if (reducedMotion) {
       _controller.value = 1;
       return;
@@ -204,16 +209,11 @@ class StateFade extends StatelessWidget {
       duration: AppMotion.resolve(context, duration),
       switchInCurve: AppMotion.entranceCurve,
       switchOutCurve: AppMotion.exitCurve,
-      transitionBuilder: (child, animation) => FadeTransition(
-        opacity: animation,
-        child: child,
-      ),
+      transitionBuilder: (child, animation) =>
+          FadeTransition(opacity: animation, child: child),
       layoutBuilder: (currentChild, previousChildren) => Stack(
         alignment: Alignment.topCenter,
-        children: [
-          ...previousChildren,
-          if (currentChild != null) currentChild,
-        ],
+        children: [...previousChildren, ?currentChild],
       ),
       child: KeyedSubtree(key: ValueKey(stateKey), child: child),
     );

@@ -58,14 +58,14 @@ class TrialCountdownNotifier extends Notifier<Duration> {
     if (_isDue(trial)) {
       // The workflow provider unlocks the next stage and fires the
       // notification; this provider only tracks time.
-      ref.read(activeTrialProvider.notifier).save(
-            trial!.copyWith(stageComplete: true),
-          );
+      ref
+          .read(activeTrialProvider.notifier)
+          .save(trial!.copyWith(stageComplete: true));
     }
   }
 }
 
 final trialCountdownProvider =
     NotifierProvider<TrialCountdownNotifier, Duration>(
-  TrialCountdownNotifier.new,
-);
+      TrialCountdownNotifier.new,
+    );

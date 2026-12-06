@@ -104,30 +104,27 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   _ActionRow(
                     icon: Icons.save_alt_outlined,
                     title: 'Back Up All Data',
-                    subtitle: 'Foods, trials, and check-ins as a file',
                     onTap: () => _export(context, ref, asJson: true),
                   ),
                   const _RowDivider(),
                   _ActionRow(
                     icon: Icons.table_chart_outlined,
                     title: 'Export as Spreadsheet',
-                    subtitle: 'One row per check-in',
                     onTap: () => _export(context, ref, asJson: false),
                   ),
                   const _RowDivider(),
                   _ActionRow(
                     icon: Icons.file_upload_outlined,
                     title: 'Import Data',
-                    subtitle: 'Restore from a backup file',
                     onTap: () => _import(context, ref),
                   ),
                   const _RowDivider(),
                   _ActionRow(
                     icon: Icons.delete_forever_outlined,
                     title: 'Delete All Data',
-                    subtitle: 'Erases your journal and settings from this app',
                     color: AppTheme.destructive,
                     isLoading: _deletingAll,
+                    loadingLabel: 'Deleting…',
                     onTap: () => _confirmDeleteAllData(context, ref),
                   ),
                 ],
@@ -169,7 +166,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   return Text(
                     label,
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: Theme.of(context).colorScheme.outline),
+                      color: Theme.of(context).colorScheme.outline,
+                    ),
                   );
                 },
               ),
@@ -218,14 +216,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         saved = await exportService.exportAsCsv(saveToDevice: saveToDevice);
       }
       if (saveToDevice && saved && context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Saved.')),
-        );
+        AppSnackBar.success(context, 'Saved.');
       }
     } catch (e) {
       if (context.mounted) {
-        AppSnackBar.error(context, 'Export failed. Please try again.',
-            error: e);
+        AppSnackBar.error(
+          context,
+          'Export failed. Please try again.',
+          error: e,
+        );
       }
     }
   }
@@ -234,7 +233,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final confirmed = await confirmAction(
       context,
       title: 'Import data?',
-      message: 'Foods, categories, and trial history from the backup are '
+      message:
+          'Foods, categories, and trial history from the backup are '
           'added to this device. Matching entries are overwritten.',
       confirmLabel: 'Choose File',
     );
@@ -254,34 +254,37 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       ref.invalidate(foodByIdProvider);
 
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              'Imported ${summary.foodsImported} foods, '
-              '${summary.categoriesImported} categories, and '
-              '${summary.trialHistoryEntriesImported} trial history entries.',
-            ),
-          ),
+        AppSnackBar.success(
+          context,
+          'Imported ${summary.foodsImported} foods, '
+          '${summary.categoriesImported} categories, and '
+          '${summary.trialHistoryEntriesImported} trial history entries.',
         );
       }
     } on ImportFormatException catch (e) {
       if (context.mounted) {
-        AppSnackBar.show(context, e.message);
+        AppSnackBar.show(context, e.message, kind: AppSnackBarKind.error);
       }
     } catch (e) {
       if (context.mounted) {
-        AppSnackBar.error(context, 'Import failed. Please try again.',
-            error: e);
+        AppSnackBar.error(
+          context,
+          'Import failed. Please try again.',
+          error: e,
+        );
       }
     }
   }
 
   Future<void> _confirmDeleteAllData(
-      BuildContext context, WidgetRef ref) async {
+    BuildContext context,
+    WidgetRef ref,
+  ) async {
     final confirmed = await confirmDestructiveAction(
       context,
       title: 'Delete all data?',
-      message: 'Permanently erases your journal and settings from this app. '
+      message:
+          'Permanently erases your journal and settings from this app. '
           'This can\'t be undone. Backup files you exported or shared are '
           'kept wherever you saved or sent them and are not deleted.',
       confirmLabel: 'Delete Everything',
@@ -300,8 +303,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       succeeded = true;
     } catch (e) {
       if (context.mounted) {
-        AppSnackBar.error(context, 'Failed to delete data. Please try again.',
-            error: e);
+        AppSnackBar.error(
+          context,
+          'Failed to delete data. Please try again.',
+          error: e,
+        );
       }
     } finally {
       // Refresh every provider holding local data so the UI matches the store
@@ -339,8 +345,8 @@ class _SettingsSection extends StatelessWidget {
             child: Text(
               label,
               style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
           ),
         ),
@@ -363,8 +369,8 @@ class _RowDivider extends StatelessWidget {
       thickness: 1,
       indent: 20,
       endIndent: 20,
-      color:
-          Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.4),
+      color: Theme.of(context).colorScheme.outlineVariant
+          .withValues(alpha: 0.4),
     );
   }
 }
@@ -377,7 +383,7 @@ class _NotificationsSectionBody extends ConsumerWidget {
     final statusAsync = ref.watch(notificationPermissionStatusProvider);
     final hasAskedBefore =
         ref.watch(settingsProvider).value?.hasRequestedNotificationPermission ??
-            false;
+        false;
 
     return statusAsync.when(
       loading: () => const Padding(
@@ -414,7 +420,9 @@ class _NotificationsSectionBody extends ConsumerWidget {
   }
 
   Future<void> _handleNotificationsTap(
-      WidgetRef ref, bool hasAskedBefore) async {
+    WidgetRef ref,
+    bool hasAskedBefore,
+  ) async {
     final service = ref.read(notificationServiceProvider);
 
     if (hasAskedBefore) {
@@ -464,9 +472,12 @@ class _PermissionStatusRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(title,
-                      style: textTheme.titleMedium
-                          ?.copyWith(fontWeight: FontWeight.w600)),
+                  Text(
+                    title,
+                    style: textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                   if (subtitle != null) ...[
                     const SizedBox(height: 2),
                     Text(
@@ -508,9 +519,7 @@ class _PermissionStatusBadge extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: Theme.of(context)
-            .textTheme
-            .labelSmall
+        style: Theme.of(context).textTheme.labelSmall
             ?.copyWith(color: color, fontWeight: FontWeight.w700),
       ),
     );
@@ -546,8 +555,9 @@ class _ToggleRow extends StatelessWidget {
               Expanded(
                 child: Text(
                   title,
-                  style: textTheme.titleMedium
-                      ?.copyWith(fontWeight: FontWeight.w600),
+                  style: textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
               const SizedBox(width: 12),
@@ -569,7 +579,7 @@ class _ToggleRow extends StatelessWidget {
 class _ActionRow extends StatelessWidget {
   final IconData icon;
   final String title;
-  final String? subtitle;
+  final String? loadingLabel;
   final Color? color;
   final VoidCallback? onTap;
   final bool isLoading;
@@ -581,7 +591,7 @@ class _ActionRow extends StatelessWidget {
   const _ActionRow({
     required this.icon,
     required this.title,
-    this.subtitle,
+    this.loadingLabel,
     this.color,
     required this.onTap,
     this.isLoading = false,
@@ -620,15 +630,18 @@ class _ActionRow extends StatelessWidget {
                   children: [
                     Text(
                       title,
-                      style: textTheme.titleMedium
-                          ?.copyWith(fontWeight: FontWeight.w600, color: fg),
+                      style: textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: fg,
+                      ),
                     ),
-                    if (subtitle != null) ...[
+                    if (isLoading && loadingLabel != null) ...[
                       const SizedBox(height: 2),
                       Text(
-                        isLoading ? 'Deleting…' : subtitle!,
-                        style: textTheme.bodySmall
-                            ?.copyWith(color: colorScheme.onSurfaceVariant),
+                        loadingLabel!,
+                        style: textTheme.bodySmall?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
+                        ),
                       ),
                     ],
                   ],
@@ -700,7 +713,8 @@ class _ThemeModeSelector extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final showIcons = !constraints.hasBoundedWidth ||
+        final showIcons =
+            !constraints.hasBoundedWidth ||
             _iconsFit(context, constraints.maxWidth);
 
         return SegmentedButton<AppThemeMode>(
@@ -719,23 +733,25 @@ class _ThemeModeSelector extends StatelessWidget {
             HapticFeedback.selectionClick();
             onChanged(selection.first);
           },
-          style: SegmentedButton.styleFrom(
-            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-            visualDensity: const VisualDensity(vertical: 1.6),
-            side: BorderSide.none,
-            backgroundColor: Colors.transparent,
-            foregroundColor: colorScheme.onSurfaceVariant,
-            selectedBackgroundColor:
-                colorScheme.primary.withValues(alpha: 0.14),
-            selectedForegroundColor: colorScheme.primary,
-          ).copyWith(
-            shape: WidgetStatePropertyAll(
-              RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(11),
+          style:
+              SegmentedButton.styleFrom(
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                visualDensity: const VisualDensity(vertical: 2),
+                side: BorderSide.none,
+                backgroundColor: Colors.transparent,
+                foregroundColor: colorScheme.onSurfaceVariant,
+                selectedBackgroundColor: colorScheme.primary.withValues(
+                  alpha: 0.14,
+                ),
+                selectedForegroundColor: colorScheme.primary,
+              ).copyWith(
+                shape: WidgetStatePropertyAll(
+                  RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(11),
+                  ),
+                ),
+                side: const WidgetStatePropertyAll(BorderSide.none),
               ),
-            ),
-            side: const WidgetStatePropertyAll(BorderSide.none),
-          ),
         );
       },
     );

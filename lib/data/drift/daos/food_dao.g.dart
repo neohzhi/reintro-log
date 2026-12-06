@@ -14,7 +14,9 @@ class FoodDaoManager {
   FoodDaoManager(this._db);
   $$FoodCategoriesTableTableManager get foodCategories =>
       $$FoodCategoriesTableTableManager(
-          _db.attachedDatabase, _db.foodCategories);
+        _db.attachedDatabase,
+        _db.foodCategories,
+      );
   $$FoodsTableTableManager get foods =>
       $$FoodsTableTableManager(_db.attachedDatabase, _db.foods);
 }

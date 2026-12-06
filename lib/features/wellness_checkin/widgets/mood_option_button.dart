@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/theme/app_theme.dart';
 import '../../../core/animation/motion.dart';
 
 class MoodOptionButton extends StatelessWidget {
@@ -40,14 +41,14 @@ class MoodOptionButton extends StatelessWidget {
         child: PressableScale(
           child: InkWell(
             onTap: onTap,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(AppTheme.radiusCard),
             child: AnimatedContainer(
               duration: reducedMotion
                   ? Duration.zero
                   : const Duration(milliseconds: 150),
               padding: const EdgeInsets.symmetric(vertical: 20),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(AppTheme.radiusCard),
                 color: selected
                     ? activeColor.withValues(alpha: 0.15)
                     : colorScheme.surfaceContainerHighest,
@@ -64,17 +65,21 @@ class MoodOptionButton extends StatelessWidget {
                         ? Duration.zero
                         : const Duration(milliseconds: 150),
                     curve: Curves.easeOut,
-                    child: Icon(icon,
-                        size: 32, color: selected ? activeColor : null),
+                    child: Icon(
+                      icon,
+                      size: 32,
+                      color: selected ? activeColor : null,
+                    ),
                   ),
                   const SizedBox(height: 8),
                   Text(
                     label,
                     style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                          fontWeight:
-                              selected ? FontWeight.bold : FontWeight.normal,
-                          color: selected ? activeLabelColor : null,
-                        ),
+                      fontWeight: selected
+                          ? FontWeight.bold
+                          : FontWeight.normal,
+                      color: selected ? activeLabelColor : null,
+                    ),
                     textAlign: TextAlign.center,
                   ),
                 ],

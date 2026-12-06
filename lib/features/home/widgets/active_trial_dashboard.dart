@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/theme/app_theme.dart';
 import '../../../core/animation/motion.dart';
 import '../../../core/utils/display_format_utils.dart';
 import '../../../domain/entities/active_trial.dart';
@@ -154,7 +155,7 @@ class _StageCheckInsSection extends StatelessWidget {
       child: MergeSemantics(
         child: InkWell(
           onTap: checkIns.isEmpty ? null : onTap,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppTheme.radiusControl),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
             child: Column(
@@ -163,13 +164,16 @@ class _StageCheckInsSection extends StatelessWidget {
                 Row(
                   children: [
                     Expanded(
-                      child:
-                          Text('Stage check-ins', style: textTheme.labelLarge),
+                      child: Text(
+                        'Stage check-ins',
+                        style: textTheme.labelLarge,
+                      ),
                     ),
                     Text(
                       '${checkIns.length} logged',
-                      style: textTheme.labelMedium
-                          ?.copyWith(color: colorScheme.onSurfaceVariant),
+                      style: textTheme.labelMedium?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
                     ),
                     if (checkIns.isNotEmpty) ...[
                       const SizedBox(width: 4),
@@ -181,8 +185,9 @@ class _StageCheckInsSection extends StatelessWidget {
                   const SizedBox(height: 8),
                   Text(
                     'No check-ins for this stage yet.',
-                    style: textTheme.bodyMedium
-                        ?.copyWith(color: colorScheme.onSurfaceVariant),
+                    style: textTheme.bodyMedium?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
+                    ),
                   ),
                 ] else ...[
                   const SizedBox(height: 10),

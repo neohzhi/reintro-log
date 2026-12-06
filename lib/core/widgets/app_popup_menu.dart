@@ -156,7 +156,7 @@ class _MenuItemContent extends StatelessWidget {
     Color color = destructive
         ? AppTheme.destructiveText(theme.brightness, highContrast: highContrast)
         : DefaultTextStyle.of(context).style.color ??
-            theme.colorScheme.onSurface;
+              theme.colorScheme.onSurface;
     if (destructive && !enabled) color = color.withValues(alpha: 0.38);
 
     return Row(

@@ -3,6 +3,7 @@ import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/theme/app_theme.dart';
 import '../../../core/animation/motion.dart';
 import '../../../core/constants/ui_copy.dart';
 import '../../../core/utils/clears_selection_on_tab_change.dart';
@@ -30,8 +31,6 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen>
     with ClearsSelectionOnTabChange<HistoryScreen> {
   final Set<String> _selectedIds = {};
 
-  // Prevents already-visible rows from replaying their entrance animation on
-  // unrelated rebuilds.
   final _enteredEntryIds = EnteredIdTracker();
 
   bool _isBulkDeleting = false;
@@ -77,14 +76,16 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen>
             ? AppBar(
                 leading: IconButton(
                   icon: const Icon(Icons.close),
-                  tooltip: 'Cancel selection',
+                  tooltip: UiCopy.cancelSelectionTooltip,
                   onPressed: _clearSelection,
                 ),
                 title: Text('${validSelectedIds.length} selected'),
                 actions: [
                   IconButton(
                     icon: Icon(allSelected ? Icons.deselect : Icons.select_all),
-                    tooltip: allSelected ? 'Deselect all' : 'Select all',
+                    tooltip: allSelected
+                        ? UiCopy.deselectAllTooltip
+                        : UiCopy.selectAllTooltip,
                     onPressed: () {
                       HapticFeedback.lightImpact();
                       setState(() {
@@ -103,20 +104,22 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen>
                         ? const SizedBox(
                             width: 20,
                             height: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2))
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
                         : const Icon(Icons.delete_outline),
-                    tooltip: 'Delete selected',
+                    tooltip: UiCopy.deleteSelectedTooltip,
                     onPressed: validSelectedIds.isEmpty || _isBulkDeleting
                         ? null
                         : () => _confirmBulkDelete(
-                              context,
-                              ref,
-                              items
-                                  .where((i) =>
-                                      validSelectedIds.contains(i.entry.id))
-                                  .map((i) => i.entry)
-                                  .toList(),
-                            ),
+                            context,
+                            ref,
+                            items
+                                .where(
+                                  (i) => validSelectedIds.contains(i.entry.id),
+                                )
+                                .map((i) => i.entry)
+                                .toList(),
+                          ),
                   ),
                 ],
               )
@@ -154,7 +157,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen>
                 itemBuilder: (context, index) {
                   final item = items[index];
                   final id = item.entry.id;
-                  final foodName = item.food?.name ?? 'Deleted Food';
+                  final foodName = item.food?.name ?? UiCopy.deletedFoodName;
                   final selected = validSelectedIds.contains(id);
 
                   final row = GlassCard(
@@ -162,8 +165,9 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen>
                     child: ListTile(
                       dense: true,
                       visualDensity: VisualDensity.compact,
-                      contentPadding:
-                          const EdgeInsets.symmetric(horizontal: 16),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                      ),
                       leading: _isSelecting
                           ? Checkbox(
                               key: ValueKey('checkbox-$id'),
@@ -178,18 +182,16 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen>
                             child: Text(
                               foodName,
                               overflow: TextOverflow.ellipsis,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .titleMedium
+                              style: Theme.of(context).textTheme.titleMedium
                                   ?.copyWith(
-                                      color: glassCardTextColor(context)),
+                                    color: glassCardTextColor(context),
+                                  ),
                             ),
                           ),
                           if (item.food == null) ...[
                             const SizedBox(width: 6),
                             Tooltip(
-                              message:
-                                  'This food was deleted, but its history is kept.',
+                              message: 'This food was deleted, but its history is kept.',
                               triggerMode: TooltipTriggerMode.tap,
                               showDuration: const Duration(seconds: 6),
                               child: Icon(
@@ -200,18 +202,14 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen>
                             ),
                           ],
                           const SizedBox(width: 8),
-                          _CheckInCountBadge(
-                            count: item.entry.checkIns.length,
-                          ),
+                          _CheckInCountBadge(count: item.entry.checkIns.length),
                         ],
                       ),
                       subtitle: Text(
                         _formatCompleted(item.entry.endedAt),
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .onSurfaceVariant,
-                            ),
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
                       ),
                       trailing: Row(
                         mainAxisSize: MainAxisSize.min,
@@ -230,26 +228,32 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen>
                           .primaryContainer
                           .withValues(alpha: 0.3),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(
+                          AppTheme.radiusControl,
+                        ),
                       ),
                       onTap: _isSelecting
                           ? () => _toggleSelected(id)
                           : () => TrialHistoryDetailSheet.show(
-                                context,
-                                foodId: item.entry.foodId,
-                                foodName: foodName,
-                                trialId: item.entry.id,
-                              ),
+                              context,
+                              foodId: item.entry.foodId,
+                              foodName: foodName,
+                              trialId: item.entry.id,
+                            ),
                       onLongPress: () => _toggleSelected(id),
                     ),
                   );
 
-                  const rowPadding =
-                      EdgeInsets.symmetric(horizontal: 16, vertical: 5);
+                  const rowPadding = EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 5,
+                  );
 
                   Future<bool> confirmAndDelete() async {
-                    final confirmed =
-                        await confirmDeleteTrial(context, foodName);
+                    final confirmed = await confirmDeleteTrial(
+                      context,
+                      foodName,
+                    );
                     if (!confirmed) return false;
                     if (!mounted) return false;
                     await ref
@@ -267,18 +271,22 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen>
                     child: Padding(
                       padding: rowPadding,
                       child: Semantics(
-                        onDismiss:
-                            _isSelecting ? null : () => confirmAndDelete(),
+                        onDismiss: _isSelecting
+                            ? null
+                            : () => confirmAndDelete(),
                         // Labeled actions for screen reader users; swipe and
                         // long-press have no other discoverable equivalent.
                         customSemanticsActions: _isSelecting
                             ? null
                             : {
-                                const CustomSemanticsAction(label: 'Select'):
-                                    () => _toggleSelected(id),
                                 const CustomSemanticsAction(
-                                        label: 'Delete trial'):
-                                    () => confirmAndDelete(),
+                                  label: 'Select',
+                                ): () =>
+                                    _toggleSelected(id),
+                                const CustomSemanticsAction(
+                                  label: 'Delete trial',
+                                ): () =>
+                                    confirmAndDelete(),
                               },
                         child: Dismissible(
                           key: ValueKey(id),
@@ -286,8 +294,9 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen>
                               ? DismissDirection.none
                               : DismissDirection.endToStart,
                           background: const SwipeToDeleteBackground(),
-                          confirmDismiss:
-                              _isSelecting ? null : (_) => confirmAndDelete(),
+                          confirmDismiss: _isSelecting
+                              ? null
+                              : (_) => confirmAndDelete(),
                           child: row,
                         ),
                       ),
@@ -311,7 +320,8 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen>
     final confirmed = await confirmDestructiveAction(
       context,
       title: 'Delete $count trial${count == 1 ? '' : 's'}?',
-      message: 'Removes the selected trial${count == 1 ? '' : 's'} and '
+      message:
+          'Removes the selected trial${count == 1 ? '' : 's'} and '
           'check-ins. This can\'t be undone.',
     );
 
@@ -381,15 +391,18 @@ class _CheckInCountBadge extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.fact_check_outlined,
-                size: 12, color: colorScheme.primary),
+            Icon(
+              Icons.fact_check_outlined,
+              size: 12,
+              color: colorScheme.primary,
+            ),
             const SizedBox(width: 4),
             Text(
               '$count',
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: colorScheme.primary,
-                  ),
+                fontWeight: FontWeight.w700,
+                color: colorScheme.primary,
+              ),
             ),
           ],
         ),

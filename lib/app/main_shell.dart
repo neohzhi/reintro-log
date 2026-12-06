@@ -20,8 +20,9 @@ class _MainShellState extends ConsumerState<MainShell> {
     super.initState();
     // Deferred to post-frame: mutating a provider during build (initState
     // counts) is unsafe in Riverpod.
-    WidgetsBinding.instance
-        .addPostFrameCallback((_) => _syncActiveBranchIndex());
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _syncActiveBranchIndex(),
+    );
   }
 
   @override
@@ -29,8 +30,9 @@ class _MainShellState extends ConsumerState<MainShell> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.navigationShell.currentIndex !=
         widget.navigationShell.currentIndex) {
-      WidgetsBinding.instance
-          .addPostFrameCallback((_) => _syncActiveBranchIndex());
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => _syncActiveBranchIndex(),
+      );
     }
   }
 
@@ -60,9 +62,10 @@ class _MainShellState extends ConsumerState<MainShell> {
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(
-                  alpha: Theme.of(context).brightness == Brightness.dark
-                      ? 0.16
-                      : 0.04),
+                alpha: Theme.of(context).brightness == Brightness.dark
+                    ? 0.16
+                    : 0.04,
+              ),
               blurRadius: 16,
               offset: const Offset(0, -3),
             ),

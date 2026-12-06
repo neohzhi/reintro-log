@@ -141,10 +141,12 @@ class AppTheme {
           ),
           backgroundColor: colorScheme.primary,
           foregroundColor: colorScheme.onPrimary,
-          disabledBackgroundColor:
-              colorScheme.onSurface.withValues(alpha: 0.12),
-          disabledForegroundColor:
-              colorScheme.onSurface.withValues(alpha: 0.38),
+          disabledBackgroundColor: colorScheme.onSurface.withValues(
+            alpha: 0.12,
+          ),
+          disabledForegroundColor: colorScheme.onSurface.withValues(
+            alpha: 0.38,
+          ),
           elevation: 0,
         ),
       ),
@@ -181,15 +183,29 @@ class AppTheme {
               // Dark mode uses a faint white hairline; a grey outline would
               // look flat against a near-black card.
               : brightness == Brightness.dark
-                  ? BorderSide(color: Colors.white.withValues(alpha: 0.08))
-                  : BorderSide(
-                      color: colorScheme.outlineVariant.withValues(alpha: 0.6)),
+              ? BorderSide(color: Colors.white.withValues(alpha: 0.08))
+              : BorderSide(
+                  color: colorScheme.outlineVariant.withValues(alpha: 0.6),
+                ),
+        ),
+      ),
+      // Matches AppSnackBar, so any stray SnackBar still looks like the app's.
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: colorScheme.inverseSurface,
+        contentTextStyle: textTheme.bodyMedium?.copyWith(
+          color: colorScheme.onInverseSurface,
+        ),
+        actionTextColor: colorScheme.inversePrimary,
+        closeIconColor: colorScheme.onInverseSurface,
+        elevation: 4,
+        insetPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(radiusCard),
         ),
       ),
       listTileTheme: ListTileThemeData(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         contentPadding: const EdgeInsets.symmetric(horizontal: 16),
       ),
       appBarTheme: AppBarTheme(
@@ -210,9 +226,7 @@ class AppTheme {
         foregroundColor: colorScheme.onPrimary,
         elevation: 2,
         extendedTextStyle: const TextStyle(fontWeight: FontWeight.w700),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       ),
       chipTheme: ChipThemeData(
         backgroundColor: Color.alphaBlend(
@@ -222,13 +236,16 @@ class AppTheme {
         selectedColor: colorScheme.primary.withValues(alpha: 0.18),
         surfaceTintColor: Colors.transparent,
         labelStyle: TextStyle(
-            color: colorScheme.onSurface, fontWeight: FontWeight.w600),
+          color: colorScheme.onSurface,
+          fontWeight: FontWeight.w600,
+        ),
         secondarySelectedColor: colorScheme.primary.withValues(alpha: 0.18),
         showCheckmark: false,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(999),
           side: BorderSide(
-              color: colorScheme.outlineVariant.withValues(alpha: 0.5)),
+            color: colorScheme.outlineVariant.withValues(alpha: 0.5),
+          ),
         ),
       ),
       popupMenuTheme: PopupMenuThemeData(
@@ -248,10 +265,10 @@ class AppTheme {
           side: highContrast
               ? BorderSide(color: colorScheme.outline, width: 1.5)
               : brightness == Brightness.dark
-                  ? BorderSide(color: Colors.white.withValues(alpha: 0.10))
-                  : BorderSide(
-                      color: colorScheme.outlineVariant.withValues(alpha: 0.6),
-                    ),
+              ? BorderSide(color: Colors.white.withValues(alpha: 0.10))
+              : BorderSide(
+                  color: colorScheme.outlineVariant.withValues(alpha: 0.6),
+                ),
         ),
         // Opens below the trigger like a dropdown instead of covering it.
         position: PopupMenuPosition.under,
@@ -269,19 +286,19 @@ class AppTheme {
       dialogTheme: DialogThemeData(
         backgroundColor: Color.alphaBlend(
           colorScheme.primary.withValues(alpha: 0.04),
-          colorScheme.surface
-              .withValues(alpha: brightness == Brightness.dark ? 0.96 : 0.98),
+          colorScheme.surface.withValues(
+            alpha: brightness == Brightness.dark ? 0.96 : 0.98,
+          ),
         ),
         surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       ),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: Color.alphaBlend(
           colorScheme.primary.withValues(alpha: 0.04),
-          colorScheme.surface
-              .withValues(alpha: brightness == Brightness.dark ? 0.94 : 0.97),
+          colorScheme.surface.withValues(
+            alpha: brightness == Brightness.dark ? 0.94 : 0.97,
+          ),
         ),
         surfaceTintColor: Colors.transparent,
         shape: const RoundedRectangleBorder(
@@ -302,12 +319,14 @@ class AppTheme {
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
           borderSide: BorderSide(
-              color: colorScheme.outlineVariant.withValues(alpha: 0.5)),
+            color: colorScheme.outlineVariant.withValues(alpha: 0.5),
+          ),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
           borderSide: BorderSide(
-              color: colorScheme.outlineVariant.withValues(alpha: 0.5)),
+            color: colorScheme.outlineVariant.withValues(alpha: 0.5),
+          ),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),

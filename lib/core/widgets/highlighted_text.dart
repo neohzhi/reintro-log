@@ -10,8 +10,12 @@ class HighlightedText extends StatelessWidget {
   final String? query;
   final TextStyle? style;
 
-  const HighlightedText(
-      {super.key, required this.text, this.query, this.style});
+  const HighlightedText({
+    super.key,
+    required this.text,
+    this.query,
+    this.style,
+  });
 
   @override
   Widget build(BuildContext context) {

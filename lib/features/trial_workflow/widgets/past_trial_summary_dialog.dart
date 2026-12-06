@@ -24,10 +24,8 @@ class PastTrialSummaryDialog extends StatelessWidget {
   }) async {
     final proceed = await showDialog<bool>(
       context: context,
-      builder: (context) => PastTrialSummaryDialog(
-        food: food,
-        mostRecentEntry: mostRecentEntry,
-      ),
+      builder: (context) =>
+          PastTrialSummaryDialog(food: food, mostRecentEntry: mostRecentEntry),
     );
     return proceed ?? false;
   }

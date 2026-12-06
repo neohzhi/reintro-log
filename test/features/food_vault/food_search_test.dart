@@ -9,12 +9,8 @@ const _dairy = FoodCategory(id: 'c-dairy', name: 'Dairy');
 const _alt = FoodCategory(id: 'c-alt', name: 'Alternatives');
 const _veg = FoodCategory(id: 'c-veg', name: 'Vegetables');
 
-Food _food(String id, String name, FoodCategory c) => Food(
-      id: id,
-      name: name,
-      categoryId: c.id,
-      status: FoodStatus.untested,
-    );
+Food _food(String id, String name, FoodCategory c) =>
+    Food(id: id, name: name, categoryId: c.id, status: FoodStatus.untested);
 
 final _foods = [
   _food('1', 'White Rice', _grains),
@@ -42,10 +38,11 @@ void main() {
     });
 
     test('finds foods by category name', () {
-      expect(
-        _names(index.search('grains')),
-        ['White Rice', 'Rice Cakes', 'Brown Rice'],
-      );
+      expect(_names(index.search('grains')), [
+        'White Rice',
+        'Rice Cakes',
+        'Brown Rice',
+      ]);
     });
 
     test('a name match ranks above a category-only match', () {
@@ -53,10 +50,11 @@ void main() {
     });
 
     test('names starting with the query rank first', () {
-      expect(
-        _names(index.search('rice')),
-        ['Rice Cakes', 'White Rice', 'Brown Rice'],
-      );
+      expect(_names(index.search('rice')), [
+        'Rice Cakes',
+        'White Rice',
+        'Brown Rice',
+      ]);
     });
 
     test('a food whose category was deleted is still searchable by name', () {
@@ -74,10 +72,7 @@ void main() {
   group('buildCategorySearchIndex', () {
     test('matches category names, ranked', () {
       final index = buildCategorySearchIndex(_categories);
-      expect(
-        [for (final c in index.search('a')) c.name],
-        ['Alternatives'],
-      );
+      expect([for (final c in index.search('a')) c.name], ['Alternatives']);
       expect([for (final c in index.search('veg')) c.name], ['Vegetables']);
       expect(index.search(''), _categories);
     });
@@ -90,22 +85,14 @@ void main() {
       final foods = _foods;
       const categories = _categories;
 
-      final a = memo.get(
-        foods,
-        () {
-          builds++;
-          return buildFoodSearchIndex(foods, categories);
-        },
-        sourceB: categories,
-      );
-      final b = memo.get(
-        foods,
-        () {
-          builds++;
-          return buildFoodSearchIndex(foods, categories);
-        },
-        sourceB: categories,
-      );
+      final a = memo.get(foods, () {
+        builds++;
+        return buildFoodSearchIndex(foods, categories);
+      }, sourceB: categories);
+      final b = memo.get(foods, () {
+        builds++;
+        return buildFoodSearchIndex(foods, categories);
+      }, sourceB: categories);
 
       expect(builds, 1);
       expect(identical(a, b), isTrue);
@@ -115,14 +102,10 @@ void main() {
       final memo = MemoizedSearchIndex<Food>();
       var builds = 0;
       TextSearchIndex<Food> build(List<Food> foods, List<FoodCategory> cats) =>
-          memo.get(
-            foods,
-            () {
-              builds++;
-              return buildFoodSearchIndex(foods, cats);
-            },
-            sourceB: cats,
-          );
+          memo.get(foods, () {
+            builds++;
+            return buildFoodSearchIndex(foods, cats);
+          }, sourceB: cats);
 
       build(_foods, _categories);
       build([..._foods], _categories); // new list instance: foods changed

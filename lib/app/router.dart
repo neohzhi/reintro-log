@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoPage;
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
@@ -30,11 +31,19 @@ const replayIntroPath = '/replay-intro';
 
 /// Standard push transition: a soft fade with a short upward drift. Collapses
 /// to an instant cut under Reduced Motion.
-CustomTransitionPage<T> _fadeThroughPage<T>({
+///
+/// On iOS it is a [CupertinoPage] instead, because a custom transition has no
+/// edge-swipe back gesture. Reduced Motion keeps the instant cut there too
+/// (Cupertino's slide ignores it); the app bar's back button still works.
+Page<T> _fadeThroughPage<T>({
   required BuildContext context,
   required GoRouterState state,
   required Widget child,
 }) {
+  if (Theme.of(context).platform == TargetPlatform.iOS &&
+      !MediaQuery.disableAnimationsOf(context)) {
+    return CupertinoPage<T>(key: state.pageKey, child: child);
+  }
   return CustomTransitionPage<T>(
     key: state.pageKey,
     child: child,
@@ -184,9 +193,7 @@ GoRouter buildRouter(StorageService storageService) {
         pageBuilder: (context, state) => _fadeThroughPage(
           context: context,
           state: state,
-          child: const AppBackground(
-            child: OnboardingTourScreen(replay: true),
-          ),
+          child: const AppBackground(child: OnboardingTourScreen(replay: true)),
         ),
       ),
       GoRoute(
@@ -230,9 +237,8 @@ GoRouter buildRouter(StorageService storageService) {
         ),
       ),
       StatefulShellRoute.indexedStack(
-        builder: (context, state, navigationShell) => AppBackground(
-          child: MainShell(navigationShell: navigationShell),
-        ),
+        builder: (context, state, navigationShell) =>
+            AppBackground(child: MainShell(navigationShell: navigationShell)),
         branches: [
           StatefulShellBranch(
             routes: [
@@ -256,8 +262,9 @@ GoRouter buildRouter(StorageService storageService) {
                     pageBuilder: (context, state) => _fadeThroughPage(
                       context: context,
                       state: state,
-                      child:
-                          const AppBackground(child: ManageCategoriesScreen()),
+                      child: const AppBackground(
+                        child: ManageCategoriesScreen(),
+                      ),
                     ),
                   ),
                   GoRoute(

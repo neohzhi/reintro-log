@@ -71,7 +71,9 @@ class _OnboardingFirstTrialScreenState
                       excludeSemantics: true,
                       child: SvgPicture.asset(
                         illustrationAssetPath(
-                            context, 'onboarding_start_trial'),
+                          context,
+                          'onboarding_start_trial',
+                        ),
                         width: 96,
                         height: 96,
                       ),
@@ -87,8 +89,9 @@ class _OnboardingFirstTrialScreenState
                     const SizedBox(height: 8),
                     Text(
                       UiCopy.firstTrialBody,
-                      style: textTheme.bodyMedium
-                          ?.copyWith(color: colorScheme.onSurfaceVariant),
+                      style: textTheme.bodyMedium?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
                       textAlign: TextAlign.center,
                     ),
                   ],
@@ -104,8 +107,9 @@ class _OnboardingFirstTrialScreenState
                           child: Text(
                             'No foods to pick from yet — you can start a '
                             'trial anytime from the Home screen.',
-                            style: textTheme.bodyMedium
-                                ?.copyWith(color: colorScheme.onSurfaceVariant),
+                            style: textTheme.bodyMedium?.copyWith(
+                              color: colorScheme.onSurfaceVariant,
+                            ),
                             textAlign: TextAlign.center,
                           ),
                         ),
@@ -149,9 +153,7 @@ class _OnboardingFirstTrialScreenState
       await _finish();
     } catch (e) {
       if (mounted) {
-        AppSnackBar.error(
-            context, 'Couldn\'t start this trial. Please try again.',
-            error: e);
+        AppSnackBar.error(context, UiCopy.couldntStartTrial, error: e);
       }
     } finally {
       if (mounted) setState(() => _startingFoodId = null);
@@ -166,8 +168,9 @@ class _OnboardingFirstTrialScreenState
       return;
     }
 
-    final alreadyEnabled =
-        await ref.read(notificationServiceProvider).areNotificationsEnabled();
+    final alreadyEnabled = await ref
+        .read(notificationServiceProvider)
+        .areNotificationsEnabled();
     if (!mounted) return;
     if (alreadyEnabled) {
       await ref
@@ -201,8 +204,11 @@ class _OnboardingFirstTrialScreenState
       context.go('/');
     } catch (e) {
       if (!mounted) return;
-      AppSnackBar.error(context, "Couldn't finish setup. Please try again.",
-          error: e);
+      AppSnackBar.error(
+        context,
+        "Couldn't finish setup. Please try again.",
+        error: e,
+      );
       if (mounted) setState(() => _finishing = false);
     }
   }

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../core/constants/ui_copy.dart';
+import '../core/widgets/app_snack_bar.dart';
 import 'theme/app_theme.dart';
 
 /// Shown instead of a blank screen when the app can't start (for example the
@@ -65,14 +66,7 @@ class _StartupErrorScreenState extends State<_StartupErrorScreen> {
   Future<void> _copyDetails() async {
     await Clipboard.setData(ClipboardData(text: widget.error.toString()));
     if (!mounted) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        const SnackBar(
-          content: Text('Details copied'),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+    AppSnackBar.success(context, 'Details copied');
   }
 
   @override
@@ -103,8 +97,9 @@ class _StartupErrorScreenState extends State<_StartupErrorScreen> {
                     child: Text(
                       StartupErrorApp.title,
                       textAlign: TextAlign.center,
-                      style: textTheme.headlineSmall
-                          ?.copyWith(fontWeight: FontWeight.w700),
+                      style: textTheme.headlineSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 12),

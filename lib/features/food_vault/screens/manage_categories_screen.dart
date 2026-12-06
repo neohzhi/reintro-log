@@ -1,14 +1,15 @@
-import 'dart:async';
-
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/theme/app_theme.dart';
 import '../../../core/animation/motion.dart';
 import '../../../core/constants/ui_copy.dart';
 import '../../../core/utils/clears_selection_on_tab_change.dart';
+import '../../../core/utils/debounced_search.dart';
 import '../../../core/widgets/confirm_dialog.dart';
+import '../../../core/widgets/dismiss_keyboard_on_tap.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/fab_scroll_clearance.dart';
 import '../../../core/widgets/highlighted_text.dart';
@@ -30,30 +31,12 @@ class ManageCategoriesScreen extends ConsumerStatefulWidget {
 }
 
 class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
-    with ClearsSelectionOnTabChange<ManageCategoriesScreen> {
-  static const _debounceDuration = Duration(milliseconds: 300);
-
+    with
+        ClearsSelectionOnTabChange<ManageCategoriesScreen>,
+        DebouncedSearch<ManageCategoriesScreen> {
   final _deletingCategoryIds = <String>{};
 
-  // Prevents already-visible rows from replaying their entrance animation on
-  // unrelated rebuilds.
   final _enteredCategoryIds = EnteredIdTracker();
-
-  final _searchController = TextEditingController();
-
-  /// Owned explicitly so dialogs and deletes can unfocus it first; otherwise
-  /// the keyboard can stay open behind a dialog, or the field can keep focus
-  /// after its screen scrolls away.
-  final _searchFocusNode = FocusNode();
-
-  /// Current text; drives the clear button without lagging behind the keyboard.
-  String _rawQuery = '';
-
-  /// Debounced text the list is filtered against, avoiding a re-filter per
-  /// keystroke.
-  String _debouncedQuery = '';
-
-  Timer? _debounceTimer;
 
   final _categoryIndex = MemoizedSearchIndex<FoodCategory>();
 
@@ -79,42 +62,12 @@ class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
   void clearSelectionForTabChange() => _clearSelection();
 
   @override
-  void dispose() {
-    _debounceTimer?.cancel();
-    _searchController.dispose();
-    _searchFocusNode.dispose();
-    super.dispose();
-  }
-
-  void _onSearchChanged(String value) {
-    setState(() => _rawQuery = value);
-    _debounceTimer?.cancel();
-    _debounceTimer = Timer(_debounceDuration, () {
-      if (mounted) setState(() => _debouncedQuery = value);
-    });
-  }
-
-  void _clearSearch() {
-    _debounceTimer?.cancel();
-    _searchController.clear();
-    setState(() {
-      _rawQuery = '';
-      _debouncedQuery = '';
-    });
-  }
-
-  void _unfocusSearch() {
-    if (_searchFocusNode.hasFocus) {
-      _searchFocusNode.unfocus();
-    }
-  }
-
-  @override
   Widget build(BuildContext context) {
     final categoriesAsync = ref.watch(allFoodCategoriesProvider);
     final categories = categoriesAsync.value ?? const <FoodCategory>[];
-    final validSelectedIds =
-        _selectedIds.intersection(categories.map((c) => c.id).toSet());
+    final validSelectedIds = _selectedIds.intersection(
+      categories.map((c) => c.id).toSet(),
+    );
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return PopScope(
@@ -142,48 +95,50 @@ class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
               );
             }
 
-            final query = _debouncedQuery.trim();
+            final query = searchQuery;
             final filtered = query.isEmpty
                 ? categories
                 : _categoryIndex
-                    .get(categories, () => buildCategorySearchIndex(categories))
-                    .search(query);
+                      .get(
+                        categories,
+                        () => buildCategorySearchIndex(categories),
+                      )
+                      .search(query);
 
-            return GestureDetector(
-              // Tap outside dismisses the keyboard so search mode doesn't stick.
-              // Excluded from semantics: it's a touch convenience that would
-              // otherwise be an unlabeled region behind every control.
+            return DismissKeyboardOnTap(
               behavior: HitTestBehavior.opaque,
-              excludeFromSemantics: true,
-              onTap: _unfocusSearch,
+              onTap: unfocusSearch,
               child: Column(
                 children: [
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
                     child: TextField(
-                      controller: _searchController,
-                      focusNode: _searchFocusNode,
+                      controller: searchController,
+                      focusNode: searchFocusNode,
                       textInputAction: TextInputAction.search,
                       decoration: InputDecoration(
                         labelText: 'Search categories',
                         floatingLabelBehavior: FloatingLabelBehavior.never,
-                        labelStyle:
-                            Theme.of(context).inputDecorationTheme.hintStyle,
+                        labelStyle: Theme.of(context)
+                            .inputDecorationTheme
+                            .hintStyle,
                         prefixIcon: const Icon(Icons.search),
-                        suffixIcon: _rawQuery.isEmpty
+                        suffixIcon: rawQuery.isEmpty
                             ? null
                             : IconButton(
                                 icon: const Icon(Icons.clear),
-                                tooltip: 'Clear search',
-                                onPressed: _clearSearch,
+                                tooltip: UiCopy.clearSearchTooltip,
+                                onPressed: clearSearch,
                               ),
                         border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(
+                            AppTheme.radiusControl,
+                          ),
                         ),
                         isDense: true,
                       ),
-                      onChanged: _onSearchChanged,
-                      onSubmitted: (_) => _unfocusSearch(),
+                      onChanged: onSearchChanged,
+                      onSubmitted: (_) => unfocusSearch(),
                     ),
                   ),
                   Expanded(
@@ -192,8 +147,7 @@ class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
                             icon: Icons.search_off,
                             illustrationAsset: 'empty_search',
                             title: 'No categories found',
-                            body:
-                                'Nothing matches "${_debouncedQuery.trim()}".',
+                            body: 'Nothing matches "$searchQuery".',
                           )
                         : ListView.builder(
                             key: ValueKey(isDark),
@@ -208,13 +162,15 @@ class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
                             itemCount: filtered.length,
                             itemBuilder: (context, index) {
                               final category = filtered[index];
-                              final deleting =
-                                  _deletingCategoryIds.contains(category.id);
+                              final deleting = _deletingCategoryIds.contains(
+                                category.id,
+                              );
                               final categoryTitleStyle = Theme.of(context)
                                   .textTheme
                                   .titleSmall
                                   ?.copyWith(
-                                    fontSize: (Theme.of(context)
+                                    fontSize:
+                                        (Theme.of(context)
                                                 .textTheme
                                                 .titleSmall
                                                 ?.fontSize ??
@@ -222,8 +178,9 @@ class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
                                         2,
                                     fontWeight: FontWeight.w600,
                                   );
-                              final selected =
-                                  validSelectedIds.contains(category.id);
+                              final selected = validSelectedIds.contains(
+                                category.id,
+                              );
 
                               final card = GlassCard(
                                 margin: EdgeInsets.zero,
@@ -244,7 +201,9 @@ class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
                                       .primaryContainer
                                       .withValues(alpha: 0.3),
                                   shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12),
+                                    borderRadius: BorderRadius.circular(
+                                      AppTheme.radiusControl,
+                                    ),
                                   ),
                                   title: HighlightedText(
                                     text: category.name,
@@ -258,18 +217,20 @@ class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
                                           children: [
                                             IconButton(
                                               icon: const Icon(
-                                                  Icons.edit_outlined),
+                                                Icons.edit_outlined,
+                                              ),
                                               tooltip: 'Rename',
                                               onPressed: deleting
                                                   ? null
                                                   : () {
-                                                      _unfocusSearch();
+                                                      unfocusSearch();
                                                       showDialog(
                                                         context: context,
                                                         builder: (context) =>
                                                             AddCategoryDialog(
-                                                                existing:
-                                                                    category),
+                                                              existing:
+                                                                  category,
+                                                            ),
                                                       );
                                                     },
                                             ),
@@ -280,17 +241,19 @@ class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
                                                       width: 18,
                                                       child:
                                                           CircularProgressIndicator(
-                                                              strokeWidth: 2),
+                                                            strokeWidth: 2,
+                                                          ),
                                                     )
                                                   : const Icon(
-                                                      Icons.delete_outline),
+                                                      Icons.delete_outline,
+                                                    ),
                                               tooltip: 'Delete',
                                               onPressed: deleting
                                                   ? null
                                                   : () => _confirmDelete(
-                                                        category.id,
-                                                        category.name,
-                                                      ),
+                                                      category.id,
+                                                      category.name,
+                                                    ),
                                             ),
                                           ],
                                         ),
@@ -306,21 +269,27 @@ class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
                               // FoodVaultScreen's itemBuilder).
                               return EntranceFade(
                                 key: ValueKey(
-                                    'category-entrance-${category.id}'),
-                                play: _enteredCategoryIds
-                                    .markAndCheckFirstTime(category.id),
+                                  'category-entrance-${category.id}',
+                                ),
+                                play: _enteredCategoryIds.markAndCheckFirstTime(
+                                  category.id,
+                                ),
                                 delay: AppMotion.staggerFor(index),
                                 child: Padding(
                                   // Applied outside the Dismissible so the card's
                                   // margin doesn't slide with the swipe and
                                   // expose the delete background through the gap.
                                   padding: const EdgeInsets.symmetric(
-                                      horizontal: 16, vertical: 6),
+                                    horizontal: 16,
+                                    vertical: 6,
+                                  ),
                                   child: Semantics(
                                     onDismiss: (deleting || _isSelecting)
                                         ? null
                                         : () => _confirmDelete(
-                                            category.id, category.name),
+                                            category.id,
+                                            category.name,
+                                          ),
                                     // Long-press is the only way into
                                     // multi-select; expose it as a labeled
                                     // action. Rename and Delete are already
@@ -329,13 +298,14 @@ class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
                                         ? null
                                         : {
                                             const CustomSemanticsAction(
-                                                label:
-                                                    'Select'): () =>
+                                              label: 'Select',
+                                            ): () =>
                                                 _toggleSelected(category.id),
                                           },
                                     child: Dismissible(
                                       key: ValueKey(
-                                          'category-swipe-${category.id}'),
+                                        'category-swipe-${category.id}',
+                                      ),
                                       direction: _isSelecting
                                           ? DismissDirection.none
                                           : DismissDirection.endToStart,
@@ -344,8 +314,8 @@ class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
                                       confirmDismiss: _isSelecting
                                           ? null
                                           : (deleting
-                                              ? (_) async => false
-                                              : (_) => _confirmDelete(
+                                                ? (_) async => false
+                                                : (_) => _confirmDelete(
                                                     category.id,
                                                     category.name,
                                                   )),
@@ -367,7 +337,7 @@ class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
             : FloatingActionButton(
                 tooltip: UiCopy.newCategoryCta,
                 onPressed: () {
-                  _unfocusSearch();
+                  unfocusSearch();
                   showDialog(
                     context: context,
                     builder: (context) => const AddCategoryDialog(),
@@ -389,14 +359,16 @@ class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
     return AppBar(
       leading: IconButton(
         icon: const Icon(Icons.close),
-        tooltip: 'Cancel selection',
+        tooltip: UiCopy.cancelSelectionTooltip,
         onPressed: _clearSelection,
       ),
       title: Text('${validSelectedIds.length} selected'),
       actions: [
         IconButton(
           icon: Icon(allSelected ? Icons.deselect : Icons.select_all),
-          tooltip: allSelected ? 'Deselect all' : 'Select all',
+          tooltip: allSelected
+              ? UiCopy.deselectAllTooltip
+              : UiCopy.selectAllTooltip,
           onPressed: () {
             HapticFeedback.lightImpact();
             setState(() {
@@ -418,25 +390,22 @@ class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
               : const Icon(Icons.delete_outline),
-          tooltip: 'Delete selected',
+          tooltip: UiCopy.deleteSelectedTooltip,
           onPressed: validSelectedIds.isEmpty || _isBulkDeleting
               ? null
               : () => _confirmBulkDelete(
-                    categories
-                        .where((c) => validSelectedIds.contains(c.id))
-                        .toList(),
-                  ),
+                  categories
+                      .where((c) => validSelectedIds.contains(c.id))
+                      .toList(),
+                ),
         ),
       ],
     );
   }
 
-  Future<bool> _confirmDelete(
-    String categoryId,
-    String categoryName,
-  ) async {
+  Future<bool> _confirmDelete(String categoryId, String categoryName) async {
     if (_deletingCategoryIds.contains(categoryId)) return false;
-    _unfocusSearch();
+    unfocusSearch();
     final confirmed = await confirmDestructiveAction(
       context,
       title: 'Delete "$categoryName"?',
@@ -447,24 +416,24 @@ class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
 
     setState(() => _deletingCategoryIds.add(categoryId));
     try {
-      final deleted =
-          await ref.read(foodVaultProvider.notifier).deleteCategory(categoryId);
+      final deleted = await ref
+          .read(foodVaultProvider.notifier)
+          .deleteCategory(categoryId);
 
       if (!deleted && mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'This category still has foods in it — move or delete those first.',
-            ),
-          ),
+        AppSnackBar.show(
+          context,
+          'This category still has foods in it — move or delete those first.',
         );
       }
       return deleted;
     } catch (e) {
       if (mounted) {
         AppSnackBar.error(
-            context, 'Couldn\'t delete "$categoryName". Please try again.',
-            error: e);
+          context,
+          'Couldn\'t delete "$categoryName". Please try again.',
+          error: e,
+        );
       }
       return false;
     } finally {
@@ -474,7 +443,7 @@ class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
 
   Future<void> _confirmBulkDelete(List<FoodCategory> categories) async {
     final count = categories.length;
-    _unfocusSearch();
+    unfocusSearch();
     final confirmed = await confirmDestructiveAction(
       context,
       title: 'Delete $count categor${count == 1 ? 'y' : 'ies'}?',
@@ -489,14 +458,11 @@ class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
           .read(foodVaultProvider.notifier)
           .deleteCategories(categories.map((c) => c.id));
       if (skipped.isNotEmpty && mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              skipped.length == 1
-                  ? '1 category still has foods in it — move or delete those first.'
-                  : '${skipped.length} categories still have foods in them — move or delete those first.',
-            ),
-          ),
+        AppSnackBar.show(
+          context,
+          skipped.length == 1
+              ? '1 category still has foods in it — move or delete those first.'
+              : '${skipped.length} categories still have foods in them — move or delete those first.',
         );
       }
     } finally {

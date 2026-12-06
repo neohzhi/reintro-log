@@ -103,11 +103,8 @@ class ReintroLogApp extends ConsumerWidget {
         // Clamped so a large OS scale combined with the app's own boost can't
         // exceed ~2x the boosted baseline and break fixed-size elements such as
         // the countdown ring.
-        final combinedScaler =
-            TextScaler.linear(systemScaleFactor * boost).clamp(
-          minScaleFactor: 0.8,
-          maxScaleFactor: 2.6,
-        );
+        final combinedScaler = TextScaler.linear(systemScaleFactor * boost)
+            .clamp(minScaleFactor: 0.8, maxScaleFactor: 2.6);
         return MediaQuery(
           data: mediaQuery.copyWith(
             textScaler: combinedScaler,

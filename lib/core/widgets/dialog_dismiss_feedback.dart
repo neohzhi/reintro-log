@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../animation/motion.dart';
+
 class ShakeController extends ChangeNotifier {
   AnimationController? _animationController;
 
@@ -37,14 +39,16 @@ class _ShakeState extends State<Shake> with SingleTickerProviderStateMixin {
     vsync: this,
     duration: const Duration(milliseconds: 400),
   );
-  late final _offset = TweenSequence<double>([
-    TweenSequenceItem(tween: Tween(begin: 0.0, end: 8.0), weight: 1),
-    TweenSequenceItem(tween: Tween(begin: 8.0, end: -8.0), weight: 1),
-    TweenSequenceItem(tween: Tween(begin: -8.0, end: 6.0), weight: 1),
-    TweenSequenceItem(tween: Tween(begin: 6.0, end: -6.0), weight: 1),
-    TweenSequenceItem(tween: Tween(begin: -6.0, end: 0.0), weight: 1),
-  ]).animate(
-      CurvedAnimation(parent: _animationController, curve: Curves.easeOut));
+  late final _offset =
+      TweenSequence<double>([
+        TweenSequenceItem(tween: Tween(begin: 0.0, end: 8.0), weight: 1),
+        TweenSequenceItem(tween: Tween(begin: 8.0, end: -8.0), weight: 1),
+        TweenSequenceItem(tween: Tween(begin: -8.0, end: 6.0), weight: 1),
+        TweenSequenceItem(tween: Tween(begin: 6.0, end: -6.0), weight: 1),
+        TweenSequenceItem(tween: Tween(begin: -6.0, end: 0.0), weight: 1),
+      ]).animate(
+        CurvedAnimation(parent: _animationController, curve: Curves.easeOut),
+      );
 
   @override
   void initState() {
@@ -61,10 +65,13 @@ class _ShakeState extends State<Shake> with SingleTickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
+    // Reduced Motion drops only the movement; the hint banner and haptic still
+    // say "no".
+    final reducedMotion = MediaQuery.disableAnimationsOf(context);
     return AnimatedBuilder(
       animation: _offset,
       builder: (context, child) => Transform.translate(
-        offset: Offset(_offset.value, 0),
+        offset: Offset(reducedMotion ? 0 : _offset.value, 0),
         child: child,
       ),
       child: widget.child,
@@ -91,7 +98,7 @@ class DiscardHintBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = Theme.of(context).colorScheme.error;
     return AnimatedSize(
-      duration: const Duration(milliseconds: 200),
+      duration: AppMotion.resolve(context, AppMotion.normal),
       alignment: Alignment.topLeft,
       child: !visible
           ? const SizedBox.shrink()
@@ -107,9 +114,8 @@ class DiscardHintBanner extends StatelessWidget {
                     Flexible(
                       child: Text(
                         message,
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: color,
-                            ),
+                        style: Theme.of(context).textTheme.bodySmall
+                            ?.copyWith(color: color),
                       ),
                     ),
                   ],

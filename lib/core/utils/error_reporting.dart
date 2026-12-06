@@ -25,8 +25,11 @@ void _logToConsole(Object error, StackTrace? stackTrace, String source) {
 }
 
 /// Reports [error] to [errorSink]. Never throws, so it is safe in catch blocks.
-void reportError(Object error, StackTrace? stackTrace,
-    {required String source}) {
+void reportError(
+  Object error,
+  StackTrace? stackTrace, {
+  required String source,
+}) {
   try {
     errorSink(error, stackTrace, source);
   } catch (_) {}

@@ -26,11 +26,11 @@ class SettingsNotifier extends AsyncNotifier<AppSettings> {
   /// write. Used the first time, after the warning is confirmed; later toggles
   /// use [setDeveloperMode].
   Future<void> enableDeveloperModeAfterWarning() => _update(
-        (s) => s.copyWith(
-          developerMode: true,
-          hasAcknowledgedDeveloperModeWarning: true,
-        ),
-      );
+    (s) => s.copyWith(
+      developerMode: true,
+      hasAcknowledgedDeveloperModeWarning: true,
+    ),
+  );
 
   Future<void> setThemeMode(AppThemeMode value) =>
       _update((s) => s.copyWith(themeMode: value));
@@ -60,14 +60,13 @@ class SettingsNotifier extends AsyncNotifier<AppSettings> {
   /// only the first onboarding step, and every /onboarding/... route counts as
   /// onboarding until [completeOnboarding].
   Future<void> recordConsent() => _update(
-        (s) => s.copyWith(
-          hasAcceptedLegalTerms: true,
-          hasConfirmedAge: true,
-          legalTermsAcceptedAtMillis:
-              DateTime.now().toUtc().millisecondsSinceEpoch,
-          legalTermsAcceptedVersion: LegalCopy.legalVersion,
-        ),
-      );
+    (s) => s.copyWith(
+      hasAcceptedLegalTerms: true,
+      hasConfirmedAge: true,
+      legalTermsAcceptedAtMillis: DateTime.now().toUtc().millisecondsSinceEpoch,
+      legalTermsAcceptedVersion: LegalCopy.legalVersion,
+    ),
+  );
 
   /// Marks the notification-permission priming flow as run, as soon as a
   /// decision is made ("Not Now" or the OS prompt resolves). See

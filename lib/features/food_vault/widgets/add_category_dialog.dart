@@ -4,8 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/constants/ui_copy.dart';
 import '../../../core/utils/a11y_announce.dart';
+import '../../../core/widgets/button_spinner.dart';
 import '../../../core/widgets/dialog_action_button_style.dart';
 import '../../../core/widgets/dialog_discard_guard.dart';
+import '../../../core/widgets/dismiss_keyboard_on_tap.dart';
 import '../../../domain/entities/food_category.dart';
 import '../application/food_vault_provider.dart';
 import '../../../core/widgets/app_snack_bar.dart';
@@ -24,8 +26,9 @@ class AddCategoryDialog extends ConsumerStatefulWidget {
 class _AddCategoryDialogState extends ConsumerState<AddCategoryDialog>
     with DialogDiscardGuardMixin<AddCategoryDialog> {
   final _formKey = GlobalKey<FormState>();
-  late final _controller =
-      TextEditingController(text: widget.existing?.name ?? '');
+  late final _controller = TextEditingController(
+    text: widget.existing?.name ?? '',
+  );
   final _focusNode = FocusNode();
   bool _saving = false;
 
@@ -76,14 +79,7 @@ class _AddCategoryDialogState extends ConsumerState<AddCategoryDialog>
             discardHintBanner,
           ],
         ),
-        // Tapping empty space dismisses the keyboard without closing the
-        // dialog.
-        content: GestureDetector(
-          behavior: HitTestBehavior.translucent,
-          // Excluded from semantics: it would be an unlabeled tap target over
-          // the field for screen readers.
-          excludeFromSemantics: true,
-          onTap: () => FocusScope.of(context).unfocus(),
+        content: DismissKeyboardOnTap(
           child: Form(
             key: _formKey,
             child: Column(
@@ -121,9 +117,7 @@ class _AddCategoryDialogState extends ConsumerState<AddCategoryDialog>
             style: compactDialogFilledButtonStyle(context),
             onPressed: _saving ? null : _save,
             child: _saving
-                ? DialogButtonSpinner(
-                    semanticLabel: _isEditing ? 'Saving' : 'Adding',
-                  )
+                ? ButtonSpinner(semanticLabel: _isEditing ? 'Saving' : 'Adding')
                 : Text(_isEditing ? 'Save' : 'Add'),
           ),
         ],
@@ -138,9 +132,11 @@ class _AddCategoryDialogState extends ConsumerState<AddCategoryDialog>
     final existingCategories = ref.read(allFoodCategoriesProvider).value;
     if (existingCategories != null) {
       final normalized = trimmed.toLowerCase();
-      final isDuplicate = existingCategories.any((c) =>
-          c.id != widget.existing?.id &&
-          c.name.trim().toLowerCase() == normalized);
+      final isDuplicate = existingCategories.any(
+        (c) =>
+            c.id != widget.existing?.id &&
+            c.name.trim().toLowerCase() == normalized,
+      );
       if (isDuplicate) {
         return 'A category named "$trimmed" already exists.';
       }
@@ -176,8 +172,11 @@ class _AddCategoryDialogState extends ConsumerState<AddCategoryDialog>
     } catch (e) {
       if (mounted) {
         setState(() => _saving = false);
-        AppSnackBar.error(context, 'Couldn\'t save "$name". Please try again.',
-            error: e);
+        AppSnackBar.error(
+          context,
+          'Couldn\'t save "$name". Please try again.',
+          error: e,
+        );
       }
     }
   }

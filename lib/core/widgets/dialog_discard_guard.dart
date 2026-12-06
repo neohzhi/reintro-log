@@ -66,8 +66,6 @@ mixin DialogDiscardGuardMixin<T extends StatefulWidget> on State<T> {
 
   /// Inline warning to place under the dialog title's heading, in the same
   /// `Column`.
-  Widget get discardHintBanner => DiscardHintBanner(
-        message: discardHintMessage,
-        visible: _showDiscardHint,
-      );
+  Widget get discardHintBanner =>
+      DiscardHintBanner(message: discardHintMessage, visible: _showDiscardHint);
 }

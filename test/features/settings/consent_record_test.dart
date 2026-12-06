@@ -18,10 +18,13 @@ void main() {
       database: AppDatabase.forTesting(NativeDatabase.memory()),
     );
     await storage.init();
-    container = ProviderContainer(overrides: [
-      settingsRepositoryProvider
-          .overrideWithValue(SettingsRepositoryImpl(storage.settingsDao)),
-    ]);
+    container = ProviderContainer(
+      overrides: [
+        settingsRepositoryProvider.overrideWithValue(
+          SettingsRepositoryImpl(storage.settingsDao),
+        ),
+      ],
+    );
   });
 
   tearDown(() async {
@@ -29,23 +32,26 @@ void main() {
     await storage.close();
   });
 
-  test('recordConsent saves consent, age result, time and version together',
-      () async {
-    final before = DateTime.now().toUtc().millisecondsSinceEpoch;
-    await container.read(settingsProvider.notifier).recordConsent();
+  test(
+    'recordConsent saves consent, age result, time and version together',
+    () async {
+      final before = DateTime.now().toUtc().millisecondsSinceEpoch;
+      await container.read(settingsProvider.notifier).recordConsent();
 
-    final saved = await storage.settingsDao.getSettings();
-    expect(saved.hasAcceptedLegalTerms, isTrue);
-    expect(saved.hasConfirmedAge, isTrue);
-    expect(saved.legalTermsAcceptedVersion, LegalCopy.legalVersion);
-    expect(saved.legalTermsAcceptedAtMillis, greaterThanOrEqualTo(before));
-    expect(saved.hasCompletedOnboarding, isFalse);
-    expect(storage.hasAcceptedCurrentLegalTerms, isTrue);
-  });
+      final saved = await storage.settingsDao.getSettings();
+      expect(saved.hasAcceptedLegalTerms, isTrue);
+      expect(saved.hasConfirmedAge, isTrue);
+      expect(saved.legalTermsAcceptedVersion, LegalCopy.legalVersion);
+      expect(saved.legalTermsAcceptedAtMillis, greaterThanOrEqualTo(before));
+      expect(saved.hasCompletedOnboarding, isFalse);
+      expect(storage.hasAcceptedCurrentLegalTerms, isTrue);
+    },
+  );
 
   test('an early write never replaces stored settings with defaults', () async {
-    await storage.settingsDao
-        .saveSettings(const AppSettings(themeMode: AppThemeMode.dark));
+    await storage.settingsDao.saveSettings(
+      const AppSettings(themeMode: AppThemeMode.dark),
+    );
 
     // No await on the provider first: the write must wait for stored values.
     await container.read(settingsProvider.notifier).recordConsent();
@@ -56,11 +62,13 @@ void main() {
   });
 
   test('a stale version needs consent again', () async {
-    await storage.settingsDao.saveSettings(AppSettings(
-      hasAcceptedLegalTerms: true,
-      legalTermsAcceptedVersion: LegalCopy.legalVersion - 1,
-      hasCompletedOnboarding: true,
-    ));
+    await storage.settingsDao.saveSettings(
+      AppSettings(
+        hasAcceptedLegalTerms: true,
+        legalTermsAcceptedVersion: LegalCopy.legalVersion - 1,
+        hasCompletedOnboarding: true,
+      ),
+    );
     expect(storage.hasAcceptedLegalTerms, isTrue);
     expect(storage.hasAcceptedCurrentLegalTerms, isFalse);
   });

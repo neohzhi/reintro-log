@@ -13,9 +13,8 @@ class CategoryPerformanceChart extends StatelessWidget {
     if (data.isEmpty) {
       return Text(
         'Complete trials in a few categories to compare them.',
-        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
+        style: Theme.of(context).textTheme.bodySmall
+            ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
       );
     }
 
@@ -56,8 +55,9 @@ class _CategoryBarRow extends StatelessWidget {
                     entry.categoryName,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: textTheme.bodyMedium
-                        ?.copyWith(fontWeight: FontWeight.w600),
+                    style: textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
                 Text(
@@ -70,8 +70,9 @@ class _CategoryBarRow extends StatelessWidget {
                 const SizedBox(width: 6),
                 Text(
                   '(${entry.successfulCount}/${entry.total})',
-                  style: textTheme.bodySmall
-                      ?.copyWith(color: colorScheme.onSurfaceVariant),
+                  style: textTheme.bodySmall?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ],
             ),

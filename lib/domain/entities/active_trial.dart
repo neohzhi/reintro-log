@@ -43,8 +43,6 @@ class ActiveTrial {
 
   bool isElapsed(DateTime now) => remaining(now) == Duration.zero;
 
-  WellnessCheckIn? get latestCheckIn => checkIns.isEmpty ? null : checkIns.last;
-
   /// Check-ins from the current stage only, newest first. [checkIns]
   /// accumulates across stages, and ordering is by timestamp, not append order.
   List<WellnessCheckIn> get currentStageCheckIns {
@@ -52,11 +50,6 @@ class ActiveTrial {
       ..sort((a, b) => b.timestamp.compareTo(a.timestamp));
     return matches;
   }
-
-  /// Latest check-in of the current stage, or null if none yet (even if earlier
-  /// stages have some).
-  WellnessCheckIn? get latestCurrentStageCheckIn =>
-      currentStageCheckIns.isEmpty ? null : currentStageCheckIns.first;
 
   ActiveTrial copyWith({
     TrialStage? stage,
@@ -66,17 +59,16 @@ class ActiveTrial {
     bool? timerStarted,
     DateTime? fiveDayWindowStartedAt,
     List<WellnessCheckIn>? checkIns,
-  }) =>
-      ActiveTrial(
-        foodId: foodId,
-        trialStartedAt: trialStartedAt,
-        stage: stage ?? this.stage,
-        stageStartedAt: stageStartedAt ?? this.stageStartedAt,
-        stageDuration: stageDuration ?? this.stageDuration,
-        stageComplete: stageComplete ?? this.stageComplete,
-        timerStarted: timerStarted ?? this.timerStarted,
-        fiveDayWindowStartedAt:
-            fiveDayWindowStartedAt ?? this.fiveDayWindowStartedAt,
-        checkIns: checkIns ?? this.checkIns,
-      );
+  }) => ActiveTrial(
+    foodId: foodId,
+    trialStartedAt: trialStartedAt,
+    stage: stage ?? this.stage,
+    stageStartedAt: stageStartedAt ?? this.stageStartedAt,
+    stageDuration: stageDuration ?? this.stageDuration,
+    stageComplete: stageComplete ?? this.stageComplete,
+    timerStarted: timerStarted ?? this.timerStarted,
+    fiveDayWindowStartedAt:
+        fiveDayWindowStartedAt ?? this.fiveDayWindowStartedAt,
+    checkIns: checkIns ?? this.checkIns,
+  );
 }

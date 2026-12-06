@@ -77,8 +77,9 @@ void main() {
   });
 
   group('StartupErrorApp', () {
-    testWidgets('explains the problem and never shows the raw error',
-        (tester) async {
+    testWidgets('explains the problem and never shows the raw error', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         StartupErrorApp(
           error: StateError('secret internal detail'),
@@ -92,8 +93,9 @@ void main() {
       expect(find.text('Try again'), findsOneWidget);
     });
 
-    testWidgets('Try again calls onRetry and disables the button meanwhile',
-        (tester) async {
+    testWidgets('Try again calls onRetry and disables the button meanwhile', (
+      tester,
+    ) async {
       var calls = 0;
       final gate = Future<void>.delayed(const Duration(seconds: 1));
       await tester.pumpWidget(
@@ -129,8 +131,10 @@ void main() {
         },
       );
       addTearDown(
-        () => tester.binding.defaultBinaryMessenger
-            .setMockMethodCallHandler(SystemChannels.platform, null),
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
       );
 
       await tester.pumpWidget(

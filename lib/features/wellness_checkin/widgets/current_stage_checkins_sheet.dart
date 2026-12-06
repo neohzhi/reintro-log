@@ -27,10 +27,8 @@ class CurrentStageCheckInsSheet extends ConsumerWidget {
     return showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      builder: (context) => CurrentStageCheckInsSheet(
-        foodId: foodId,
-        foodName: foodName,
-      ),
+      builder: (context) =>
+          CurrentStageCheckInsSheet(foodId: foodId, foodName: foodName),
     );
   }
 
@@ -41,8 +39,9 @@ class CurrentStageCheckInsSheet extends ConsumerWidget {
     // fall back to an empty list.
     final matchesFood = trial != null && trial.foodId == foodId;
     final stageLabel = matchesFood ? trial.stage.shortLabel : null;
-    final checkIns =
-        matchesFood ? trial.currentStageCheckIns : const <WellnessCheckIn>[];
+    final checkIns = matchesFood
+        ? trial.currentStageCheckIns
+        : const <WellnessCheckIn>[];
 
     return DraggableScrollableSheet(
       initialChildSize: 0.5,
@@ -69,9 +68,7 @@ class CurrentStageCheckInsSheet extends ConsumerWidget {
                         if (stageLabel != null)
                           Text(
                             stageLabel,
-                            style: Theme.of(context)
-                                .textTheme
-                                .bodyMedium
+                            style: Theme.of(context).textTheme.bodyMedium
                                 ?.copyWith(
                                   color: Theme.of(context).colorScheme.outline,
                                 ),
@@ -93,12 +90,6 @@ class CurrentStageCheckInsSheet extends ConsumerWidget {
               child: Align(
                 alignment: Alignment.centerRight,
                 child: TextButton(
-                  style: TextButton.styleFrom(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    minimumSize: Size.zero,
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  ),
                   onPressed: () {
                     Navigator.of(context).pop();
                     CheckInTimelineSheet.show(

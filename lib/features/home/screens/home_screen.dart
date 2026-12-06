@@ -36,8 +36,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     super.initState();
     // Once per Home mount, after the first frame so a SnackBar has a Scaffold;
     // guarded by _shownRecoveryNotice.
-    WidgetsBinding.instance
-        .addPostFrameCallback((_) => _maybeShowRecoveryNotice());
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _maybeShowRecoveryNotice(),
+    );
   }
 
   void _maybeShowRecoveryNotice() {
@@ -48,13 +49,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     // should appear once per launch.
     ref.read(dataRecoveryOccurredProvider.notifier).consume();
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text(
-          'Some local data couldn\'t be read and had to be reset.',
-        ),
-        duration: Duration(seconds: 6),
-      ),
+    AppSnackBar.error(
+      context,
+      'Some local data couldn\'t be read and had to be reset.',
     );
   }
 
@@ -111,7 +108,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             final foodName = foods == null
                 ? (foodsAsync.hasError ? 'Food unavailable' : '…')
                 : foods.where((f) => f.id == trial.foodId).firstOrNull?.name ??
-                    'Deleted Food';
+                      UiCopy.deletedFoodName;
 
             return ActiveTrialDashboard(
               trial: trial,
@@ -139,7 +136,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final confirmed = await confirmDestructiveAction(
       context,
       title: 'Discard this food trial?',
-      message: 'Discards all progress without saving it to history. The '
+      message:
+          'Discards all progress without saving it to history. The '
           'food\'s status stays unchanged.',
       confirmLabel: UiCopy.discardTrialCta,
       cancelLabel: 'Keep Going',
@@ -153,20 +151,21 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     } catch (e) {
       if (mounted) {
         AppSnackBar.error(
-            context, 'Couldn\'t discard this trial. Please try again.',
-            error: e);
+          context,
+          'Couldn\'t discard this trial. Please try again.',
+          error: e,
+        );
       }
     } finally {
       if (mounted) setState(() => _trialActionInProgress = false);
     }
   }
 
-  Future<void> _confirmEndTrial(
-    FoodStatus outcome,
-  ) async {
+  Future<void> _confirmEndTrial(FoodStatus outcome) async {
     if (_trialActionInProgress) return;
-    final label =
-        outcome == FoodStatus.successful ? 'Mark Successful' : 'Needs Review';
+    final label = outcome == FoodStatus.successful
+        ? 'Mark Successful'
+        : 'Needs Review';
     final confirmed = await confirmAction(
       context,
       title: '$label?',
@@ -184,8 +183,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     } catch (e) {
       if (mounted) {
         AppSnackBar.error(
-            context, 'Couldn\'t update this trial. Please try again.',
-            error: e);
+          context,
+          'Couldn\'t update this trial. Please try again.',
+          error: e,
+        );
       }
     } finally {
       if (mounted) setState(() => _trialActionInProgress = false);

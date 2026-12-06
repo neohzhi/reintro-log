@@ -62,13 +62,16 @@ void main() {
     });
   }
 
-  testWidgets('previews are described once and are not interactive',
-      (tester) async {
+  testWidgets('previews are described once and are not interactive', (
+    tester,
+  ) async {
     final handle = tester.ensureSemantics();
     await _pumpTour(tester, theme: AppTheme.light());
 
-    expect(find.bySemanticsLabel(RegExp('^Sample of a trial in progress')),
-        findsOneWidget);
+    expect(
+      find.bySemanticsLabel(RegExp('^Sample of a trial in progress')),
+      findsOneWidget,
+    );
     expect(find.text('Oats'), findsOneWidget);
 
     await tester.tap(find.text('Oats'), warnIfMissed: false);
@@ -95,13 +98,19 @@ void main() {
         database: AppDatabase.forTesting(NativeDatabase.memory()),
       );
       await storage.init();
-      await storage.settingsDao.saveSettings(AppSettings(
-        hasAcceptedLegalTerms: true,
-        hasCompletedOnboarding: true,
-        legalTermsAcceptedVersion: 1,
-        legalTermsAcceptedAtMillis:
-            DateTime.utc(2026, 11, 15, 12).millisecondsSinceEpoch,
-      ));
+      await storage.settingsDao.saveSettings(
+        AppSettings(
+          hasAcceptedLegalTerms: true,
+          hasCompletedOnboarding: true,
+          legalTermsAcceptedVersion: 1,
+          legalTermsAcceptedAtMillis: DateTime.utc(
+            2026,
+            11,
+            15,
+            12,
+          ).millisecondsSinceEpoch,
+        ),
+      );
     });
 
     tearDown(() async => storage.close());
@@ -116,7 +125,7 @@ void main() {
         routes: [
           GoRoute(
             path: '/settings',
-            builder: (_, __) => Scaffold(
+            builder: (_, _) => Scaffold(
               body: Builder(
                 builder: (context) => TextButton(
                   onPressed: () => context.push('/replay'),
@@ -127,7 +136,7 @@ void main() {
           ),
           GoRoute(
             path: '/replay',
-            builder: (_, __) => const OnboardingTourScreen(replay: true),
+            builder: (_, _) => const OnboardingTourScreen(replay: true),
           ),
         ],
       );
@@ -149,12 +158,15 @@ void main() {
       return router;
     }
 
-    testWidgets('shows the agreed state and Done simply returns',
-        (tester) async {
+    testWidgets('shows the agreed state and Done simply returns', (
+      tester,
+    ) async {
       await pumpReplay(tester);
 
-      expect(find.textContaining('You agreed to the Terms of Service'),
-          findsOneWidget);
+      expect(
+        find.textContaining('You agreed to the Terms of Service'),
+        findsOneWidget,
+      );
       expect(find.text('Done'), findsOneWidget);
       expect(find.text('Get Started'), findsNothing);
 

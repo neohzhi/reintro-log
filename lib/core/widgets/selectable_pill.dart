@@ -17,26 +17,26 @@ class _PillStyle {
     required bool selected,
     EdgeInsetsGeometry? padding,
     VisualDensity? visualDensity,
-  })  : labelStyle = Theme.of(context).textTheme.labelLarge?.copyWith(
-              color: selected
-                  ? Theme.of(context).colorScheme.onPrimaryContainer
-                  : Theme.of(context).colorScheme.onSurface,
-              fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
-            ),
-        backgroundColor = Color.alphaBlend(
-          Theme.of(context).colorScheme.primary.withValues(alpha: 0.06),
-          Theme.of(context).colorScheme.surface.withValues(alpha: 0.6),
-        ),
-        selectedColor = Theme.of(context).colorScheme.primaryContainer,
-        side = BorderSide(
-          color: selected
-              ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.45)
-              : Theme.of(context).colorScheme.outlineVariant,
-          width: selected ? 1.2 : 1,
-        ),
-        padding =
-            padding ?? const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-        density = visualDensity ?? VisualDensity.comfortable;
+  }) : labelStyle = Theme.of(context).textTheme.labelLarge?.copyWith(
+         color: selected
+             ? Theme.of(context).colorScheme.onPrimaryContainer
+             : Theme.of(context).colorScheme.onSurface,
+         fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+       ),
+       backgroundColor = Color.alphaBlend(
+         Theme.of(context).colorScheme.primary.withValues(alpha: 0.06),
+         Theme.of(context).colorScheme.surface.withValues(alpha: 0.6),
+       ),
+       selectedColor = Theme.of(context).colorScheme.primaryContainer,
+       side = BorderSide(
+         color: selected
+             ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.45)
+             : Theme.of(context).colorScheme.outlineVariant,
+         width: selected ? 1.2 : 1,
+       ),
+       padding =
+           padding ?? const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+       density = visualDensity ?? VisualDensity.comfortable;
 }
 
 class SelectablePill extends StatelessWidget {

@@ -36,10 +36,8 @@ class CheckInTimelineSheet extends ConsumerWidget {
     return showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      builder: (context) => CheckInTimelineSheet(
-        foodId: foodId,
-        foodName: foodName,
-      ),
+      builder: (context) =>
+          CheckInTimelineSheet(foodId: foodId, foodName: foodName),
     );
   }
 
@@ -106,15 +104,13 @@ class CheckInTimelineSheet extends ConsumerWidget {
                             if (hasLiveTrialForFood)
                               _CurrentTrialSection(
                                 foodId: foodId,
-                                title: 'Current Trial (Began '
+                                title:
+                                    'Current Trial (Began '
                                     '${DisplayFormat.date(activeTrial.trialStartedAt)})',
                                 checkIns: activeTrial.checkIns,
                               ),
                             for (final entry in sortedPastEntries)
-                              _PastTrialSection(
-                                foodId: foodId,
-                                entry: entry,
-                              ),
+                              _PastTrialSection(foodId: foodId, entry: entry),
                           ],
                         ),
                 ),
@@ -178,9 +174,9 @@ class _CurrentTrialSection extends StatelessWidget {
             child: Text(
               title,
               style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    color: Theme.of(context).colorScheme.primary,
-                    fontWeight: FontWeight.bold,
-                  ),
+                color: Theme.of(context).colorScheme.primary,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
           if (stageGroups.isEmpty)
@@ -239,7 +235,10 @@ class _PastTrialSection extends StatelessWidget {
             else
               for (final (label, groupCheckIns) in stageGroups)
                 StageGroup(
-                    foodId: foodId, label: label, checkIns: groupCheckIns),
+                  foodId: foodId,
+                  label: label,
+                  checkIns: groupCheckIns,
+                ),
           ],
         ),
       ),
@@ -275,8 +274,8 @@ class StageGroup extends StatelessWidget {
               child: Text(
                 label,
                 style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
               ),
             ),
           ),
@@ -298,17 +297,19 @@ class CheckInCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
-    final (icon, color, label) =
-        _moodDisplay(colorScheme, checkIn.mood, checkIn.endedTrial);
+    final (icon, color, label) = _moodDisplay(
+      colorScheme,
+      checkIn.mood,
+      checkIn.endedTrial,
+    );
 
     Future<bool> confirmAndDelete() async {
       final confirmed = await confirmDeleteCheckIn(context);
       if (!confirmed) return false;
       if (!context.mounted) return false;
-      await ref.read(checkInProvider.notifier).deleteCheckIn(
-            foodId: foodId,
-            checkInId: checkIn.id,
-          );
+      await ref
+          .read(checkInProvider.notifier)
+          .deleteCheckIn(foodId: foodId, checkInId: checkIn.id);
       return true;
     }
 
@@ -318,12 +319,10 @@ class CheckInCard extends ConsumerWidget {
         onDismiss: () => confirmAndDelete(),
         customSemanticsActions: {
           const CustomSemanticsAction(label: 'Edit check-in'): () => showDialog(
-                context: context,
-                builder: (context) => EditCheckInDialog(
-                  foodId: foodId,
-                  checkIn: checkIn,
-                ),
-              ),
+            context: context,
+            builder: (context) =>
+                EditCheckInDialog(foodId: foodId, checkIn: checkIn),
+          ),
           const CustomSemanticsAction(label: 'Delete check-in'): () =>
               confirmAndDelete(),
         },
@@ -337,12 +336,10 @@ class CheckInCard extends ConsumerWidget {
             child: InkWell(
               onTap: () => showDialog(
                 context: context,
-                builder: (context) => EditCheckInDialog(
-                  foodId: foodId,
-                  checkIn: checkIn,
-                ),
+                builder: (context) =>
+                    EditCheckInDialog(foodId: foodId, checkIn: checkIn),
               ),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppTheme.radiusControl),
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: Column(
@@ -371,9 +368,11 @@ class CheckInCard extends ConsumerWidget {
                           ),
                         ),
                         const SizedBox(width: 4),
-                        Icon(Icons.edit_outlined,
-                            size: 16,
-                            color: Theme.of(context).colorScheme.outline),
+                        Icon(
+                          Icons.edit_outlined,
+                          size: 16,
+                          color: Theme.of(context).colorScheme.outline,
+                        ),
                       ],
                     ),
                     if (checkIn.observationTags.isNotEmpty) ...[
@@ -382,12 +381,14 @@ class CheckInCard extends ConsumerWidget {
                         spacing: 6,
                         runSpacing: 6,
                         children: checkIn.observationTags
-                            .map((t) => Chip(
-                                  label: Text(t),
-                                  visualDensity: VisualDensity.compact,
-                                  materialTapTargetSize:
-                                      MaterialTapTargetSize.shrinkWrap,
-                                ))
+                            .map(
+                              (t) => Chip(
+                                label: Text(t),
+                                visualDensity: VisualDensity.compact,
+                                materialTapTargetSize:
+                                    MaterialTapTargetSize.shrinkWrap,
+                              ),
+                            )
                             .toList(),
                       ),
                     ],
@@ -439,19 +440,19 @@ class CheckInCard extends ConsumerWidget {
         return (
           Icons.sentiment_satisfied_alt,
           AppTheme.moodColor(colorScheme, mood),
-          label
+          label,
         );
       case CheckInMood.notSure:
         return (
           Icons.sentiment_neutral,
           AppTheme.moodColor(colorScheme, mood),
-          label
+          label,
         );
       case CheckInMood.bad:
         return (
           Icons.sentiment_dissatisfied,
           AppTheme.moodColor(colorScheme, mood),
-          label
+          label,
         );
     }
   }
@@ -483,9 +484,7 @@ class _MetaBadge extends StatelessWidget {
             Flexible(
               child: Text(
                 label,
-                style: Theme.of(context)
-                    .textTheme
-                    .bodySmall
+                style: Theme.of(context).textTheme.bodySmall
                     ?.copyWith(color: color, fontWeight: FontWeight.w600),
               ),
             ),

@@ -33,8 +33,7 @@ void main() {
   for (final type in LegalDocumentType.values) {
     for (final scale in [1.0, 2.0]) {
       for (final dark in [false, true]) {
-        testWidgets(
-            '$type renders without overflow at 360dp, ${scale}x text, '
+        testWidgets('$type renders without overflow at 360dp, ${scale}x text, '
             '${dark ? 'dark' : 'light'}', (tester) async {
           await _pump(
             tester,
@@ -51,31 +50,45 @@ void main() {
     }
   }
 
-  testWidgets(
-      'actions are at least 48dp and copy puts the document on the '
-      'clipboard', (tester) async {
-    String? copied;
-    tester.binding.defaultBinaryMessenger
-        .setMockMethodCallHandler(SystemChannels.platform, (call) async {
-      if (call.method == 'Clipboard.setData') {
-        copied = (call.arguments as Map)['text'] as String?;
-      }
-      return null;
-    });
-    addTearDown(() => tester.binding.defaultBinaryMessenger
-        .setMockMethodCallHandler(SystemChannels.platform, null));
-
+  testWidgets('app bar actions are at least 48dp', (tester) async {
     await _pump(tester, LegalDocumentType.privacyPolicy);
 
     for (final tooltip in ['Copy text', 'Email support']) {
-      final size = tester.getSize(find.byTooltip(tooltip));
+      final finder = find.byTooltip(tooltip);
+      // Fails with a clear message if the tooltip matches 0 or 2+ widgets.
+      expect(finder, findsOneWidget, reason: tooltip);
+      final size = tester.getSize(finder);
       expect(size.width, greaterThanOrEqualTo(48), reason: tooltip);
       expect(size.height, greaterThanOrEqualTo(48), reason: tooltip);
     }
+  });
+
+  testWidgets('copy puts the document on the clipboard', (tester) async {
+    String? copied;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'Clipboard.setData') {
+          copied = (call.arguments as Map)['text'] as String?;
+        }
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+
+    await _pump(tester, LegalDocumentType.privacyPolicy);
 
     await tester.tap(find.byTooltip('Copy text'));
+    // Let the mocked channel round trip finish, then build the SnackBar.
     await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
 
+    expect(copied, isNotNull, reason: 'Clipboard.setData was never called');
     expect(copied, contains(LegalCopy.privacyPolicyTitle));
     expect(copied, contains(LegalCopy.privacyPolicy.first.heading));
     expect(find.text('Copied to clipboard.'), findsOneWidget);

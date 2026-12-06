@@ -14,9 +14,9 @@ class Food {
   });
 
   Food copyWith({String? name, String? categoryId, FoodStatus? status}) => Food(
-        id: id,
-        name: name ?? this.name,
-        categoryId: categoryId ?? this.categoryId,
-        status: status ?? this.status,
-      );
+    id: id,
+    name: name ?? this.name,
+    categoryId: categoryId ?? this.categoryId,
+    status: status ?? this.status,
+  );
 }

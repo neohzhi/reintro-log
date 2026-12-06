@@ -36,8 +36,8 @@ class CountdownRing extends StatelessWidget {
     final progress = total.inMilliseconds == 0
         ? 0.0
         : (remaining.inMilliseconds / total.inMilliseconds)
-            .clamp(0, 1)
-            .toDouble();
+              .clamp(0, 1)
+              .toDouble();
     final reducedMotion = MediaQuery.disableAnimationsOf(context);
     final textScale = MediaQuery.textScalerOf(context).scale(1.0);
 
@@ -51,8 +51,9 @@ class CountdownRing extends StatelessWidget {
       child: ExcludeSemantics(
         child: LayoutBuilder(
           builder: (context, constraints) {
-            final available =
-                constraints.hasBoundedWidth ? constraints.maxWidth : _maxSize;
+            final available = constraints.hasBoundedWidth
+                ? constraints.maxWidth
+                : _maxSize;
             final wanted =
                 _baseSize * textScale.clamp(1.0, _maxTextGrowth).toDouble();
             // Never wider than the parent, so it can't overflow narrow cards.
@@ -78,21 +79,22 @@ class CountdownRing extends StatelessWidget {
                         curve: Curves.easeOut,
                         builder: (context, value, _) =>
                             CircularProgressIndicator(
-                          value: value,
-                          strokeWidth: _baseStroke * ratio,
-                          backgroundColor: Theme.of(context)
-                              .colorScheme
-                              .surfaceContainerHighest,
-                          valueColor: AlwaysStoppedAnimation(
-                            color ?? Theme.of(context).colorScheme.primary,
-                          ),
-                        ),
+                              value: value,
+                              strokeWidth: _baseStroke * ratio,
+                              backgroundColor: Theme.of(context)
+                                  .colorScheme
+                                  .surfaceContainerHighest,
+                              valueColor: AlwaysStoppedAnimation(
+                                color ?? Theme.of(context).colorScheme.primary,
+                              ),
+                            ),
                       ),
                     ),
                   ),
                   Padding(
                     padding: EdgeInsets.symmetric(
-                        horizontal: _baseTextInset * ratio),
+                      horizontal: _baseTextInset * ratio,
+                    ),
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
                       child: Column(
@@ -100,17 +102,13 @@ class CountdownRing extends StatelessWidget {
                         children: [
                           Text(
                             TimeUtils.formatCountdown(remaining),
-                            style: Theme.of(context)
-                                .textTheme
-                                .headlineMedium
+                            style: Theme.of(context).textTheme.headlineMedium
                                 ?.copyWith(fontWeight: FontWeight.bold),
                           ),
                           const SizedBox(height: 4),
                           Text(
                             'Remaining',
-                            style: Theme.of(context)
-                                .textTheme
-                                .bodyMedium
+                            style: Theme.of(context).textTheme.bodyMedium
                                 ?.copyWith(
                                   color: Theme.of(context)
                                       .colorScheme

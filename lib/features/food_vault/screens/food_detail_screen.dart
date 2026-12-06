@@ -101,16 +101,14 @@ class _FoodDetailScreenState extends ConsumerState<FoodDetailScreen> {
 
     setState(() => _deleting = true);
     try {
-      final deleted =
-          await ref.read(foodVaultProvider.notifier).deleteFood(widget.foodId);
+      final deleted = await ref
+          .read(foodVaultProvider.notifier)
+          .deleteFood(widget.foodId);
       if (!mounted) return;
       if (!deleted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'This food has an active trial running — end or discard that trial first.',
-            ),
-          ),
+        AppSnackBar.show(
+          context,
+          'This food has an active trial running — end or discard that trial first.',
         );
         return;
       }
@@ -118,8 +116,10 @@ class _FoodDetailScreenState extends ConsumerState<FoodDetailScreen> {
     } catch (e) {
       if (mounted) {
         AppSnackBar.error(
-            context, 'Couldn\'t delete this food. Please try again.',
-            error: e);
+          context,
+          'Couldn\'t delete this food. Please try again.',
+          error: e,
+        );
       }
     } finally {
       if (mounted) setState(() => _deleting = false);
@@ -198,11 +198,9 @@ class _FoodDetailBodyState extends ConsumerState<_FoodDetailBody> {
                 : Text(
                     activeTrial == null
                         ? UiCopy.startTrialCta
-                        // Distinguishes this food's own trial from a different
-                        // food's trial in the message.
                         : isThisFoodsTrial
-                            ? 'Trial Ongoing…'
-                            : 'Finish your current trial first',
+                        ? 'Trial Ongoing…'
+                        : 'Finish your current trial first',
                     textAlign: TextAlign.center,
                   ),
           ),
@@ -212,8 +210,10 @@ class _FoodDetailBodyState extends ConsumerState<_FoodDetailBody> {
           children: [
             Expanded(
               child: SemanticHeading(
-                child:
-                    Text(UiCopy.trialHistoryTitle, style: textTheme.titleLarge),
+                child: Text(
+                  UiCopy.trialHistoryTitle,
+                  style: textTheme.titleLarge,
+                ),
               ),
             ),
             TextButton(
@@ -258,8 +258,10 @@ class _FoodDetailBodyState extends ConsumerState<_FoodDetailBody> {
                 // Shared by the swipe's confirmDismiss and the accessible
                 // Semantics.onDismiss action.
                 Future<bool> confirmAndDelete() async {
-                  final confirmed =
-                      await confirmDeleteTrial(context, food.name);
+                  final confirmed = await confirmDeleteTrial(
+                    context,
+                    food.name,
+                  );
                   if (!confirmed) return false;
                   if (!mounted) return false;
                   // Awaited here rather than in onDismissed (see
@@ -271,8 +273,10 @@ class _FoodDetailBodyState extends ConsumerState<_FoodDetailBody> {
                 }
 
                 return Padding(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
                   child: Semantics(
                     onDismiss: () => confirmAndDelete(),
                     customSemanticsActions: {
@@ -287,8 +291,9 @@ class _FoodDetailBodyState extends ConsumerState<_FoodDetailBody> {
                       child: GlassCard(
                         margin: EdgeInsets.zero,
                         child: ListTile(
-                          title:
-                              Text(DisplayFormat.outcomeLabel(entry.outcome)),
+                          title: Text(
+                            DisplayFormat.outcomeLabel(entry.outcome),
+                          ),
                           subtitle: Text(
                             '${DisplayFormat.date(entry.startedAt)} – ${DisplayFormat.date(entry.endedAt)}',
                           ),
@@ -333,9 +338,7 @@ class _FoodDetailBodyState extends ConsumerState<_FoodDetailBody> {
       context.go('/');
     } catch (e) {
       if (mounted) {
-        AppSnackBar.error(
-            context, 'Couldn\'t start this trial. Please try again.',
-            error: e);
+        AppSnackBar.error(context, UiCopy.couldntStartTrial, error: e);
       }
     } finally {
       if (mounted) setState(() => _startingTrial = false);
@@ -348,8 +351,9 @@ class _FoodDetailBodyState extends ConsumerState<_FoodDetailBody> {
       return;
     }
 
-    final alreadyEnabled =
-        await ref.read(notificationServiceProvider).areNotificationsEnabled();
+    final alreadyEnabled = await ref
+        .read(notificationServiceProvider)
+        .areNotificationsEnabled();
     if (!mounted) return;
     if (alreadyEnabled) {
       await ref

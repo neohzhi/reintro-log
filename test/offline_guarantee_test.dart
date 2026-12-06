@@ -53,8 +53,8 @@ void main() {
   });
 
   test('release manifest strips INTERNET and exact-alarm permissions', () {
-    final manifest =
-        File('android/app/src/main/AndroidManifest.xml').readAsStringSync();
+    final manifest = File('android/app/src/main/AndroidManifest.xml')
+        .readAsStringSync();
     expect(
       RegExp(r'android\.permission\.INTERNET"\s+tools:node="remove"')
           .hasMatch(manifest),
@@ -81,14 +81,17 @@ void main() {
       'READ_MEDIA_IMAGES',
       'AD_ID',
     ]) {
-      expect(manifest.contains(sensitive), isFalse,
-          reason: '$sensitive is not covered by the Privacy Policy.');
+      expect(
+        manifest.contains(sensitive),
+        isFalse,
+        reason: '$sensitive is not covered by the Privacy Policy.',
+      );
     }
   });
 
   test('Android backup stays disabled and the rule files exist', () {
-    final manifest =
-        File('android/app/src/main/AndroidManifest.xml').readAsStringSync();
+    final manifest = File('android/app/src/main/AndroidManifest.xml')
+        .readAsStringSync();
     expect(manifest.contains('android:allowBackup="false"'), isTrue);
     for (final f in const ['data_extraction_rules.xml', 'backup_rules.xml']) {
       expect(File('android/app/src/main/res/xml/$f').existsSync(), isTrue);

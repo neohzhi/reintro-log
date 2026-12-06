@@ -10,14 +10,8 @@ class AppBackground extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     final baseGradient = isDark
-        ? const [
-            Color(0xFF0B1410),
-            Color(0xFF0F1C16),
-          ]
-        : const [
-            Color(0xFFF5FAF7),
-            Color(0xFFEBF4EE),
-          ];
+        ? const [Color(0xFF0B1410), Color(0xFF0F1C16)]
+        : const [Color(0xFFF5FAF7), Color(0xFFEBF4EE)];
 
     return DecoratedBox(
       decoration: BoxDecoration(

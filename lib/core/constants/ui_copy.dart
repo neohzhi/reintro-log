@@ -52,10 +52,6 @@ class UiCopy {
   static const checkInSaveCta = 'Save Check-In';
   static const cancelCta = 'Cancel';
 
-  static const endTrialPromptTitle = 'End trial for this food?';
-  static const keepTrialActiveCta = 'Keep Trial Active';
-  static const endTrialNowCta = 'End Trial Now';
-
   static const trialHistoryTitle = 'Trial History';
   static const deleteThisTrialConfirmTitle = 'Delete this trial?';
   static const viewFullHistoryCta = 'View Full History';
@@ -96,7 +92,6 @@ class UiCopy {
   static const privacyPolicyNavTitle = 'Privacy Policy';
   static const replayIntroTitle = 'Replay Intro';
 
-  // Notifications
   static const stageCompleteTitle = 'Stage complete';
   static const stageCompleteBodyFallback =
       "Your stage timer finished—time for a quick check-in!";
@@ -106,7 +101,6 @@ class UiCopy {
   static const dailyReminderTitle = 'Time for your check-in';
   static const dailyReminderBody = "Take a moment to log how you feel today.";
 
-  // Notification permission sheet
   static const notificationPrimerTitle = 'Get a nudge when a stage ends';
   static const notificationPrimerBody =
       'Get stage updates and daily check-in reminders. You can change this '
@@ -114,7 +108,6 @@ class UiCopy {
   static const notificationPrimerEnableCta = 'Enable Notifications';
   static const notificationPrimerNotNowCta = 'Not Now';
 
-  // Starter-kit step
   static const starterKitTitle = 'Start your Food Vault';
   static const starterKitBody =
       'Tap a few foods to add them to your Food Vault. You can change them '
@@ -131,18 +124,24 @@ class UiCopy {
   static String starterKitProgressLabel(int added, int total) =>
       '$added of $total added';
 
-  // Feature tour
   static const tourSkipCta = 'Skip';
-  static const tourNextCta = 'Next';
   static const tourGetStartedCta = 'Get Started';
   static const tourDoneCta = 'Done';
   static const tourSampleBadge = 'SAMPLE';
 
-  // First-trial step
   static const firstTrialTitle = 'Start your first trial';
   static const firstTrialBody =
       'Pick a food below to begin your first guided reintroduction.';
   static const firstTrialSkipCta = 'I\'ll start one later';
+
+  static const couldntStartTrial =
+      'Couldn\'t start this trial. Please try again.';
+  static const deletedFoodName = 'Deleted Food';
+  static const clearSearchTooltip = 'Clear search';
+  static const cancelSelectionTooltip = 'Cancel selection';
+  static const selectAllTooltip = 'Select all';
+  static const deselectAllTooltip = 'Deselect all';
+  static const deleteSelectedTooltip = 'Delete selected';
 
   static const wellnessDisclaimer =
       'Reintro Log is a personal food journal designed to help you organize and '

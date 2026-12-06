@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/constants/legal_copy.dart';
+import '../../../core/widgets/app_snack_bar.dart';
 import '../../../core/widgets/glass_card.dart';
 import '../../../core/widgets/semantic_heading.dart';
 
@@ -14,26 +15,25 @@ class LegalDocumentScreen extends StatelessWidget {
   const LegalDocumentScreen({super.key, required this.type});
 
   String get _title => switch (type) {
-        LegalDocumentType.termsOfService => LegalCopy.termsOfServiceTitle,
-        LegalDocumentType.privacyPolicy => LegalCopy.privacyPolicyTitle,
-      };
+    LegalDocumentType.termsOfService => LegalCopy.termsOfServiceTitle,
+    LegalDocumentType.privacyPolicy => LegalCopy.privacyPolicyTitle,
+  };
 
   List<LegalSection> get _sections => switch (type) {
-        LegalDocumentType.termsOfService => LegalCopy.termsOfService,
-        LegalDocumentType.privacyPolicy => LegalCopy.privacyPolicy,
-      };
+    LegalDocumentType.termsOfService => LegalCopy.termsOfService,
+    LegalDocumentType.privacyPolicy => LegalCopy.privacyPolicy,
+  };
 
   String get _plainText => [
-        _title,
-        'Last updated: ${LegalCopy.lastUpdated}',
-        for (final section in _sections) '${section.heading}\n${section.body}',
-      ].join('\n\n');
+    _title,
+    'Last updated: ${LegalCopy.lastUpdated}',
+    for (final section in _sections) '${section.heading}\n${section.body}',
+  ].join('\n\n');
 
   Future<void> _copy(BuildContext context) async {
     await Clipboard.setData(ClipboardData(text: _plainText));
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context)
-        .showSnackBar(const SnackBar(content: Text('Copied to clipboard.')));
+    AppSnackBar.success(context, 'Copied to clipboard.');
   }
 
   /// Opens the mail app. With no mail app, copies the address instead.
@@ -56,9 +56,7 @@ class LegalDocumentScreen extends StatelessWidget {
     if (launched || !context.mounted) return;
     await Clipboard.setData(const ClipboardData(text: LegalCopy.contactEmail));
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Email address copied.')),
-    );
+    AppSnackBar.success(context, 'Email address copied.');
   }
 
   @override
@@ -95,8 +93,9 @@ class LegalDocumentScreen extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
               child: Text(
                 'Last updated: ${LegalCopy.lastUpdated}',
-                style: textTheme.labelMedium
-                    ?.copyWith(color: colorScheme.onSurfaceVariant),
+                style: textTheme.labelMedium?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
+                ),
               ),
             ),
             GlassCard(
@@ -111,8 +110,9 @@ class LegalDocumentScreen extends StatelessWidget {
                       SemanticHeading(
                         child: Text(
                           _sections[i].heading,
-                          style: textTheme.titleMedium
-                              ?.copyWith(fontWeight: FontWeight.w700),
+                          style: textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
                       const SizedBox(height: 8),

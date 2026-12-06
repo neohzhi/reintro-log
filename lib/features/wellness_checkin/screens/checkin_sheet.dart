@@ -8,6 +8,7 @@ import '../../../core/constants/ui_copy.dart';
 import '../../../core/utils/display_format_utils.dart';
 import '../../../core/widgets/app_snack_bar.dart';
 import '../../../core/widgets/confirm_dialog.dart';
+import '../../../core/widgets/dismiss_keyboard_on_tap.dart';
 import '../../../core/widgets/section_label.dart';
 import '../../../domain/entities/trial_stage.dart';
 import '../../../domain/entities/wellness_checkin.dart';
@@ -92,13 +93,13 @@ class _CheckInSheetState extends ConsumerState<CheckInSheet> {
     final mood = _selectedMood;
     // Tags, intensity and timing share this gate (also used by
     // EditCheckInDialog); nothing to observe when nothing's wrong.
-    final reactionMood =
-        (mood != null && mood.hasReactionDetails) ? mood : null;
+    final reactionMood = (mood != null && mood.hasReactionDetails)
+        ? mood
+        : null;
     final showReactionDetails = reactionMood != null;
     final animDuration = AppMotion.resolve(context, AppMotion.normal);
 
     return PopScope(
-      // Block swipe-back during a save or when unsaved details would be lost.
       canPop: !_submitting && !_isDirty,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop && !_submitting) {
@@ -109,14 +110,9 @@ class _CheckInSheetState extends ConsumerState<CheckInSheet> {
         appBar: AppBar(title: const Text(UiCopy.checkInScreenTitle)),
         body: IgnorePointer(
           ignoring: _submitting,
-          // Tap anywhere in the body unfocuses. `translucent` so it never
-          // steals the tap; no drag recognizer, which could contest ListView's
-          // scroll (that case uses keyboardDismissBehavior).
-          child: GestureDetector(
-            behavior: HitTestBehavior.translucent,
-            // Excluded from semantics: screen readers don't have this problem
-            // and it would add an unlabeled activation.
-            excludeFromSemantics: true,
+          // A tap recognizer only: a drag recognizer could contest ListView's
+          // scroll (dragging dismisses via keyboardDismissBehavior instead).
+          child: DismissKeyboardOnTap(
             onTap: _unfocus,
             child: ListView(
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
@@ -131,8 +127,9 @@ class _CheckInSheetState extends ConsumerState<CheckInSheet> {
                   Text(
                     'Log your current experience during '
                     'Stage ${stage.ordinal}: ${stage.shortLabel}.',
-                    style: textTheme.bodyLarge
-                        ?.copyWith(color: colorScheme.onSurfaceVariant),
+                    style: textTheme.bodyLarge?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
+                    ),
                   ),
                   const SizedBox(height: 20),
                 ],
@@ -147,8 +144,10 @@ class _CheckInSheetState extends ConsumerState<CheckInSheet> {
                           icon: option.icon,
                           label: DisplayFormat.moodLabel(option),
                           selected: mood == option,
-                          selectedColor:
-                              AppTheme.moodColor(colorScheme, option),
+                          selectedColor: AppTheme.moodColor(
+                            colorScheme,
+                            option,
+                          ),
                           selectedLabelColor: AppTheme.moodTextColor(
                             Theme.of(context).brightness,
                             colorScheme,
@@ -204,7 +203,8 @@ class _CheckInSheetState extends ConsumerState<CheckInSheet> {
                       ? const SizedBox(width: double.infinity)
                       : Padding(
                           padding: EdgeInsets.only(
-                              top: showReactionDetails ? 24 : 28),
+                            top: showReactionDetails ? 24 : 28,
+                          ),
                           child: _NotesSection(controller: _noteController),
                         ),
                 ),
@@ -262,8 +262,10 @@ class _CheckInSheetState extends ConsumerState<CheckInSheet> {
     );
   }
 
-  Future<void> _performSubmission(
-      {required CheckInMood mood, required bool endTrial}) async {
+  Future<void> _performSubmission({
+    required CheckInMood mood,
+    required bool endTrial,
+  }) async {
     if (_submitting) return;
     setState(() => _submitting = true);
     final note = _noteController.text.trim();
@@ -273,7 +275,9 @@ class _CheckInSheetState extends ConsumerState<CheckInSheet> {
       // already null for "Felt Good", but this guards the submit path rather
       // than relying on the UI.
       final includeReactionDetails = mood.hasReactionDetails;
-      await ref.read(checkInProvider.notifier).submitCheckIn(
+      await ref
+          .read(checkInProvider.notifier)
+          .submitCheckIn(
             mood: mood,
             observationTags: _selectedTags.toList(),
             note: note.isEmpty ? null : note,
@@ -369,10 +373,7 @@ class _EndTrialSwitchCard extends StatelessWidget {
   final bool value;
   final ValueChanged<bool> onChanged;
 
-  const _EndTrialSwitchCard({
-    required this.value,
-    required this.onChanged,
-  });
+  const _EndTrialSwitchCard({required this.value, required this.onChanged});
 
   @override
   Widget build(BuildContext context) {

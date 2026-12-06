@@ -70,9 +70,11 @@ class TrialHistoryTable extends Table {
 class CheckIns extends Table {
   TextColumn get id => text()();
 
-  TextColumn get trialHistoryId => text()
-      .nullable()
-      .references(TrialHistoryTable, #id, onDelete: KeyAction.cascade)();
+  TextColumn get trialHistoryId => text().nullable().references(
+    TrialHistoryTable,
+    #id,
+    onDelete: KeyAction.cascade,
+  )();
 
   DateTimeColumn get timestamp => dateTime()();
 
@@ -83,9 +85,9 @@ class CheckIns extends Table {
   /// Nullable not because it's expected to be missing, but so
   /// [NullableEnumNameConverter] can read back `null` instead of throwing if a
   /// stored name stops matching a [TrialStage] value.
-  TextColumn get stage => text()
-      .nullable()
-      .map(const NullableEnumNameConverter(TrialStage.values))();
+  TextColumn get stage => text().nullable().map(
+    const NullableEnumNameConverter(TrialStage.values),
+  )();
 
   BoolColumn get endedTrial => boolean().withDefault(const Constant(false))();
 
@@ -94,9 +96,9 @@ class CheckIns extends Table {
 
   /// Optional time bucket; uses [NullableEnumNameConverter] for the same reason
   /// as [stage].
-  TextColumn get timeAfterEating => text()
-      .nullable()
-      .map(const NullableEnumNameConverter(TimeAfterEating.values))();
+  TextColumn get timeAfterEating => text().nullable().map(
+    const NullableEnumNameConverter(TimeAfterEating.values),
+  )();
 
   @override
   Set<Column> get primaryKey => {id};

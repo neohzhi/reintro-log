@@ -97,8 +97,9 @@ class StatisticsScreen extends ConsumerWidget {
                 const SizedBox(height: 16),
                 _SectionCard(
                   title: 'Category Performance',
-                  child:
-                      CategoryPerformanceChart(data: stats.categoryPerformance),
+                  child: CategoryPerformanceChart(
+                    data: stats.categoryPerformance,
+                  ),
                 ),
               ],
             );
@@ -203,14 +204,16 @@ class _KpiCard extends StatelessWidget {
                 const SizedBox(height: 12),
                 Text(
                   value,
-                  style: textTheme.headlineSmall
-                      ?.copyWith(fontWeight: FontWeight.w800),
+                  style: textTheme.headlineSmall?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   label,
-                  style: textTheme.bodySmall
-                      ?.copyWith(color: colorScheme.onSurfaceVariant),
+                  style: textTheme.bodySmall?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ],
             ),
@@ -226,11 +229,7 @@ class _SectionCard extends StatelessWidget {
   final String? subtitle;
   final Widget child;
 
-  const _SectionCard({
-    required this.title,
-    this.subtitle,
-    required this.child,
-  });
+  const _SectionCard({required this.title, this.subtitle, required this.child});
 
   @override
   Widget build(BuildContext context) {
@@ -245,16 +244,20 @@ class _SectionCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             SemanticHeading(
-              child: Text(title,
-                  style: textTheme.titleMedium
-                      ?.copyWith(fontWeight: FontWeight.w700)),
+              child: Text(
+                title,
+                style: textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
             ),
             if (subtitle != null) ...[
               const SizedBox(height: 2),
               Text(
                 subtitle!,
-                style: textTheme.bodySmall
-                    ?.copyWith(color: colorScheme.onSurfaceVariant),
+                style: textTheme.bodySmall?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
+                ),
               ),
             ],
             const SizedBox(height: 20),

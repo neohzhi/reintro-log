@@ -20,7 +20,8 @@ class AnimatedStatBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final resolvedTrackColor = trackColor ??
+    final resolvedTrackColor =
+        trackColor ??
         Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.3);
 
     return ClipRRect(

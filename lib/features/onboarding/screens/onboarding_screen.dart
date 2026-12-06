@@ -5,9 +5,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/theme/app_theme.dart';
 import '../../../core/animation/motion.dart';
 import '../../../core/constants/ui_copy.dart';
 import '../../../core/providers/repository_providers.dart';
+import '../../../core/widgets/button_spinner.dart';
 import '../../../core/widgets/empty_state.dart' show illustrationAssetPath;
 import '../../../core/widgets/glass_card.dart';
 import '../../legal/widgets/consent_legal_links_text.dart';
@@ -29,6 +31,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   int? _birthMonth; // 1-12
 
   static const _minimumAge = 16;
+  static const double _pagePadding = 24;
   static const _monthNames = [
     'January',
     'February',
@@ -64,104 +67,23 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   bool get _isOldEnough => _yearChosen && _approxAge >= _minimumAge;
 
   Future<void> _pickBirthYear() async {
-    final now = DateTime.now();
-    final years = List<int>.generate(120, (i) => now.year - i);
-    final initialYear = _birthYear ?? (now.year - 25);
-    final initialMonth = _birthMonth ?? now.month;
-    var selectedYear = initialYear;
-    var selectedMonth = initialMonth;
-
-    final confirmed = await showModalBottomSheet<bool>(
+    final picked = await showModalBottomSheet<(int, int)>(
       context: context,
       backgroundColor: Theme.of(context).colorScheme.surface,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppTheme.radiusHero),
+        ),
       ),
-      builder: (sheetContext) {
-        final textTheme = Theme.of(sheetContext).textTheme;
-        // 40dp at 1x; grows with text size so wheel rows aren't clipped.
-        final pickerItemExtent =
-            MediaQuery.textScalerOf(sheetContext).scale(24) + 16;
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(UiCopy.onboardingAgeGateLabel,
-                    style: textTheme.titleMedium),
-                const SizedBox(height: 4),
-                Text(
-                  'Just the month and year — no need for the exact day.',
-                  style: textTheme.labelSmall?.copyWith(
-                    color: Theme.of(sheetContext).colorScheme.onSurfaceVariant,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                SizedBox(
-                  // 4.5 rows tall at any text size; the wheel grows with the
-                  // row height.
-                  height: pickerItemExtent * 4.5,
-                  child: Row(
-                    children: [
-                      Expanded(
-                        flex: 3,
-                        child: CupertinoPicker(
-                          itemExtent: pickerItemExtent,
-                          scrollController: FixedExtentScrollController(
-                            initialItem: initialMonth - 1,
-                          ),
-                          onSelectedItemChanged: (index) =>
-                              selectedMonth = index + 1,
-                          children: _monthNames
-                              .map((name) => Center(
-                                    child: Text(
-                                      name,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ))
-                              .toList(),
-                        ),
-                      ),
-                      Expanded(
-                        flex: 2,
-                        child: CupertinoPicker(
-                          itemExtent: pickerItemExtent,
-                          scrollController: FixedExtentScrollController(
-                            initialItem: now.year - initialYear,
-                          ),
-                          onSelectedItemChanged: (index) =>
-                              selectedYear = years[index],
-                          children: years
-                              .map((year) => Center(child: Text('$year')))
-                              .toList(),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 16),
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton(
-                    style: FilledButton.styleFrom(
-                      minimumSize: const Size(64, 48),
-                    ),
-                    onPressed: () => Navigator.of(sheetContext).pop(true),
-                    child: const Text('Done'),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
+      builder: (_) => _BirthSheet(
+        initialMonth: _birthMonth ?? 0,
+        initialYear: _birthYear ?? 0,
+      ),
     );
-    if (confirmed == true) {
+    if (picked != null && mounted) {
       setState(() {
-        _birthYear = selectedYear;
-        _birthMonth = selectedMonth;
+        _birthMonth = picked.$1;
+        _birthYear = picked.$2;
       });
     }
   }
@@ -175,8 +97,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     // Someone who already finished onboarding, sent back only because
     // `LegalCopy.legalVersion` changed; swaps the "Welcome" framing for an
     // honest explanation.
-    final isReconsent =
-        ref.watch(storageServiceProvider).hasCompletedOnboarding;
+    final isReconsent = ref
+        .watch(storageServiceProvider)
+        .hasCompletedOnboarding;
 
     return PopScope(
       canPop: false,
@@ -185,13 +108,23 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       },
       child: Scaffold(
         body: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
-            child: Column(
-              children: [
-                Expanded(
-                  child: Center(
-                    child: EntranceFade(
+          // Scrolls so Get Started stays reachable at large text.
+          child: LayoutBuilder(
+            builder: (context, constraints) => SingleChildScrollView(
+              padding: const EdgeInsets.all(_pagePadding),
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  minHeight: constraints.maxHeight - _pagePadding * 2,
+                ),
+                child: Column(
+                  // The empty first child plus spaceBetween centres the intro in
+                  // the free space, and collapses to no gap once the page
+                  // scrolls (no intrinsic sizing needed).
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const SizedBox.shrink(),
+                    EntranceFade(
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
@@ -199,7 +132,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                             excludeSemantics: true,
                             child: SvgPicture.asset(
                               illustrationAssetPath(
-                                  context, 'onboarding_welcome'),
+                                context,
+                                'onboarding_welcome',
+                              ),
                               width: 96,
                               height: 96,
                             ),
@@ -209,8 +144,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                             SemanticHeading(
                               child: Text(
                                 UiCopy.onboardingReconsentTitle,
-                                style: textTheme.headlineMedium
-                                    ?.copyWith(fontWeight: FontWeight.w700),
+                                style: textTheme.headlineMedium?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                ),
                                 textAlign: TextAlign.center,
                               ),
                             ),
@@ -218,15 +154,17 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                             Text(
                               UiCopy.onboardingReconsentTagline,
                               style: textTheme.bodyLarge?.copyWith(
-                                  color: colorScheme.onSurfaceVariant),
+                                color: colorScheme.onSurfaceVariant,
+                              ),
                               textAlign: TextAlign.center,
                             ),
                           ] else ...[
                             SemanticHeading(
                               child: Text(
                                 UiCopy.onboardingTagline,
-                                style: textTheme.headlineMedium
-                                    ?.copyWith(fontWeight: FontWeight.w700),
+                                style: textTheme.headlineMedium?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                ),
                                 textAlign: TextAlign.center,
                               ),
                             ),
@@ -250,166 +188,179 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                         ],
                       ),
                     ),
-                  ),
-                ),
-                EntranceFade(
-                  delay: AppMotion.staggerFor(2),
-                  beginOffset: const Offset(0, 0.03),
-                  child: Column(
-                    children: [
-                      GlassCard(
-                        margin: EdgeInsets.zero,
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(20),
-                          onTap: _continuing ? null : _pickBirthYear,
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 16, vertical: 14),
-                            child: Row(
-                              children: [
-                                Icon(Icons.cake,
-                                    color: colorScheme.onSurfaceVariant),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: Text(
-                                    _birthYear == null
-                                        ? UiCopy.onboardingAgeGateLabel
-                                        : '${UiCopy.onboardingAgeGateLabel}: '
-                                            '${_monthNames[_birthMonth! - 1]} $_birthYear',
-                                    style: textTheme.bodyMedium,
-                                  ),
+                    EntranceFade(
+                      delay: AppMotion.staggerFor(2),
+                      beginOffset: const Offset(0, 0.03),
+                      child: Column(
+                        children: [
+                          GlassCard(
+                            margin: EdgeInsets.zero,
+                            child: InkWell(
+                              borderRadius: BorderRadius.circular(
+                                AppTheme.radiusHero,
+                              ),
+                              onTap: _continuing ? null : _pickBirthYear,
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                  vertical: 14,
                                 ),
-                                Icon(Icons.chevron_right,
-                                    color: colorScheme.onSurfaceVariant),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.only(top: 8, bottom: 4),
-                        child: _yearChosen && !_isOldEnough
-                            ? Semantics(
-                                liveRegion: true,
                                 child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Padding(
-                                      padding: const EdgeInsets.only(top: 2),
-                                      child: Icon(
-                                        Icons.error_outline,
-                                        size: 18,
-                                        color: colorScheme.error,
+                                    Icon(
+                                      Icons.cake,
+                                      color: colorScheme.onSurfaceVariant,
+                                    ),
+                                    const SizedBox(width: 12),
+                                    Expanded(
+                                      child: Text(
+                                        _birthYear == null
+                                            ? UiCopy.onboardingAgeGateLabel
+                                            : '${UiCopy.onboardingAgeGateLabel}: '
+                                                  '${_monthNames[_birthMonth! - 1]} $_birthYear',
+                                        style: textTheme.bodyMedium,
                                       ),
                                     ),
-                                    const SizedBox(width: 6),
-                                    Flexible(
-                                      child: Text(
-                                        UiCopy.onboardingAgeGateUnderageBody,
-                                        style: textTheme.bodyMedium?.copyWith(
-                                          color: colorScheme.error,
+                                    Icon(
+                                      Icons.chevron_right,
+                                      color: colorScheme.onSurfaceVariant,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.only(top: 8, bottom: 4),
+                            child: _yearChosen && !_isOldEnough
+                                ? Semantics(
+                                    liveRegion: true,
+                                    child: Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Padding(
+                                          padding: const EdgeInsets.only(
+                                            top: 2,
+                                          ),
+                                          child: Icon(
+                                            Icons.error_outline,
+                                            size: 18,
+                                            color: colorScheme.error,
+                                          ),
                                         ),
-                                        textAlign: TextAlign.center,
+                                        const SizedBox(width: 6),
+                                        Flexible(
+                                          child: Text(
+                                            UiCopy
+                                                .onboardingAgeGateUnderageBody,
+                                            style: textTheme.bodyMedium
+                                                ?.copyWith(
+                                                  color: colorScheme.error,
+                                                ),
+                                            textAlign: TextAlign.center,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  )
+                                : Text(
+                                    UiCopy.onboardingAgeGateHint,
+                                    style: textTheme.labelSmall?.copyWith(
+                                      color: colorScheme.onSurfaceVariant,
+                                    ),
+                                    textAlign: TextAlign.center,
+                                  ),
+                          ),
+                          const SizedBox(height: 8),
+                          GlassCard(
+                            margin: EdgeInsets.zero,
+                            child: InkWell(
+                              borderRadius: BorderRadius.circular(
+                                AppTheme.radiusHero,
+                              ),
+                              onTap: _continuing
+                                  ? null
+                                  : () => setState(
+                                      () => _agreedToTerms = !_agreedToTerms,
+                                    ),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 4,
+                                ),
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.center,
+                                  children: [
+                                    Semantics(
+                                      label: 'Agree to Terms of Service and Privacy Policy',
+                                      child: Checkbox(
+                                        value: _agreedToTerms,
+                                        onChanged: _continuing
+                                            ? null
+                                            : (value) => setState(
+                                                () => _agreedToTerms =
+                                                    value ?? false,
+                                              ),
+                                      ),
+                                    ),
+                                    Expanded(
+                                      child: ConsentLegalLinksText(
+                                        style: textTheme.bodyMedium,
                                       ),
                                     ),
                                   ],
                                 ),
-                              )
-                            : Text(
-                                UiCopy.onboardingAgeGateHint,
-                                style: textTheme.labelSmall?.copyWith(
-                                  color: colorScheme.onSurfaceVariant,
-                                ),
-                                textAlign: TextAlign.center,
                               ),
-                      ),
-                      const SizedBox(height: 8),
-                      GlassCard(
-                        margin: EdgeInsets.zero,
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(20),
-                          onTap: _continuing
-                              ? null
-                              : () => setState(
-                                  () => _agreedToTerms = !_agreedToTerms),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 12, vertical: 4),
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              children: [
-                                Semantics(
-                                  label:
-                                      'Agree to Terms of Service and Privacy Policy',
-                                  child: Checkbox(
-                                    value: _agreedToTerms,
-                                    onChanged: _continuing
-                                        ? null
-                                        : (value) => setState(() =>
-                                            _agreedToTerms = value ?? false),
-                                  ),
-                                ),
-                                Expanded(
-                                  child: ConsentLegalLinksText(
-                                    style: textTheme.bodyMedium,
-                                  ),
-                                ),
-                              ],
                             ),
                           ),
-                        ),
-                      ),
-                      // Appears only when relevant; a permanent "you must
-                      // agree" caption under a clear checkbox is redundant.
-                      AnimatedSize(
-                        duration: AppMotion.resolve(context, AppMotion.fast),
-                        curve: Curves.easeOut,
-                        alignment: Alignment.topCenter,
-                        child: _agreedToTerms
-                            ? const SizedBox(width: double.infinity)
-                            : Padding(
-                                padding: const EdgeInsets.only(top: 8),
-                                child: Text(
-                                  UiCopy.onboardingAgreementHint,
-                                  style: textTheme.labelSmall?.copyWith(
-                                      color: colorScheme.onSurfaceVariant),
-                                  textAlign: TextAlign.center,
-                                ),
-                              ),
-                      ),
-                      const SizedBox(height: 16),
-                      PressableScale(
-                        enabled: canContinue,
-                        child: SizedBox(
-                          width: double.infinity,
-                          child: FilledButton(
-                            onPressed: canContinue ? _getStarted : null,
-                            child: _continuing
-                                // A spinner needs a label, or the disabled
-                                // button is announced with no name.
-                                ? Semantics(
-                                    label: 'Getting started',
-                                    child: ExcludeSemantics(
-                                      child: const SizedBox(
-                                        height: 24,
-                                        width: 24,
-                                        child: CircularProgressIndicator(
-                                            strokeWidth: 2),
+                          AnimatedSize(
+                            duration: AppMotion.resolve(
+                              context,
+                              AppMotion.fast,
+                            ),
+                            curve: Curves.easeOut,
+                            alignment: Alignment.topCenter,
+                            child: _agreedToTerms
+                                ? const SizedBox(width: double.infinity)
+                                : Padding(
+                                    padding: const EdgeInsets.only(top: 8),
+                                    child: Text(
+                                      UiCopy.onboardingAgreementHint,
+                                      style: textTheme.labelSmall?.copyWith(
+                                        color: colorScheme.onSurfaceVariant,
                                       ),
+                                      textAlign: TextAlign.center,
                                     ),
-                                  )
-                                : const Text(
-                                    'Get Started',
-                                    textAlign: TextAlign.center,
                                   ),
                           ),
-                        ),
+                          const SizedBox(height: 16),
+                          PressableScale(
+                            enabled: canContinue,
+                            child: SizedBox(
+                              width: double.infinity,
+                              child: FilledButton(
+                                onPressed: canContinue ? _getStarted : null,
+                                child: _continuing
+                                    ? const ButtonSpinner(
+                                        semanticLabel: 'Getting started',
+                                        size: 24,
+                                      )
+                                    : const Text(
+                                        'Get Started',
+                                        textAlign: TextAlign.center,
+                                      ),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
         ),
@@ -424,8 +375,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       // Read before accepting: a returning person with stale consent already
       // has hasCompletedOnboarding == true and should go straight back to '/',
       // skipping the tour and starter kit.
-      final alreadyOnboarded =
-          ref.read(storageServiceProvider).hasCompletedOnboarding;
+      final alreadyOnboarded = ref
+          .read(storageServiceProvider)
+          .hasCompletedOnboarding;
       // One write: consent plus the age pass/fail (never the birthdate).
       await ref.read(settingsProvider.notifier).recordConsent();
       if (!mounted) return;
@@ -439,8 +391,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     } catch (e) {
       if (!mounted) return;
       AppSnackBar.error(
-          context, "Couldn't save your consent. Please try again.",
-          error: e);
+        context,
+        "Couldn't save your consent. Please try again.",
+        error: e,
+      );
     } finally {
       if (mounted) setState(() => _continuing = false);
     }
@@ -483,12 +437,141 @@ class _TrustBadge extends StatelessWidget {
             child: Text(
               label,
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: colorScheme.onSurface,
-                    fontWeight: FontWeight.w600,
-                  ),
+                color: colorScheme.onSurface,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Month and year wheels. Row 0 of each is a blank "—": the age check starts
+/// unanswered, and Done stays disabled until both wheels have a real value.
+/// Owns its controllers so they outlive the sheet's exit animation.
+class _BirthSheet extends StatefulWidget {
+  const _BirthSheet({required this.initialMonth, required this.initialYear});
+
+  /// 1-12, or 0 when not chosen yet.
+  final int initialMonth;
+
+  /// A calendar year, or 0 when not chosen yet.
+  final int initialYear;
+
+  @override
+  State<_BirthSheet> createState() => _BirthSheetState();
+}
+
+class _BirthSheetState extends State<_BirthSheet> {
+  late final int _thisYear;
+  late final List<int> _years;
+  late int _month; // 0 = not chosen
+  late int _year; // 0 = not chosen
+  late final FixedExtentScrollController _monthController;
+  late final FixedExtentScrollController _yearController;
+
+  @override
+  void initState() {
+    super.initState();
+    _thisYear = DateTime.now().year;
+    _years = List<int>.generate(120, (i) => _thisYear - i);
+    _month = widget.initialMonth;
+    _year = widget.initialYear;
+    _monthController = FixedExtentScrollController(initialItem: _month);
+    _yearController = FixedExtentScrollController(
+      initialItem: _year == 0 ? 0 : _thisYear - _year + 1,
+    );
+  }
+
+  @override
+  void dispose() {
+    _monthController.dispose();
+    _yearController.dispose();
+    super.dispose();
+  }
+
+  Widget _blank() => Center(
+    child: Semantics(
+      label: 'Not selected',
+      excludeSemantics: true,
+      child: const Text('\u2014'),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    // 40dp at 1x; grows with text size so wheel rows aren't clipped.
+    final pickerItemExtent = MediaQuery.textScalerOf(context).scale(24) + 16;
+    final answered = _month != 0 && _year != 0;
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(UiCopy.onboardingAgeGateLabel, style: textTheme.titleMedium),
+            const SizedBox(height: 12),
+            SizedBox(
+              // 4.5 rows tall at any text size; the wheel grows with the
+              // row height.
+              height: pickerItemExtent * 4.5,
+              child: Row(
+                children: [
+                  Expanded(
+                    flex: 3,
+                    child: CupertinoPicker(
+                      itemExtent: pickerItemExtent,
+                      scrollController: _monthController,
+                      onSelectedItemChanged: (index) =>
+                          setState(() => _month = index),
+                      children: [
+                        _blank(),
+                        ..._OnboardingScreenState._monthNames.map(
+                          (name) => Center(
+                            child: Text(
+                              name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Expanded(
+                    flex: 2,
+                    child: CupertinoPicker(
+                      itemExtent: pickerItemExtent,
+                      scrollController: _yearController,
+                      onSelectedItemChanged: (index) => setState(
+                        () => _year = index == 0 ? 0 : _years[index - 1],
+                      ),
+                      children: [
+                        _blank(),
+                        ..._years.map((year) => Center(child: Text('$year'))),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton(
+                style: FilledButton.styleFrom(minimumSize: const Size(64, 48)),
+                // Disabled until both wheels show a real value.
+                onPressed: answered
+                    ? () => Navigator.of(context).pop((_month, _year))
+                    : null,
+                child: const Text('Done'),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

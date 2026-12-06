@@ -59,12 +59,12 @@ class OnboardingPreview extends StatelessWidget {
                         ),
                         child: Padding(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 8, vertical: 2),
+                            horizontal: 8,
+                            vertical: 2,
+                          ),
                           child: Text(
                             UiCopy.tourSampleBadge,
-                            style: Theme.of(context)
-                                .textTheme
-                                .labelSmall
+                            style: Theme.of(context).textTheme.labelSmall
                                 ?.copyWith(
                                   color: colorScheme.onPrimary,
                                   fontWeight: FontWeight.w800,
@@ -89,7 +89,6 @@ const _cardMargin = EdgeInsets.fromLTRB(16, 16, 16, 8);
 
 void _noop(Object? _) {}
 
-/// Guided Trials: the stage stepper and the next-check-in timer.
 class GuidedTrialsPreview extends StatelessWidget {
   const GuidedTrialsPreview({super.key});
 
@@ -111,20 +110,25 @@ class GuidedTrialsPreview extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             child: Row(
               children: [
-                Icon(Icons.timer_outlined,
-                    size: 22, color: colorScheme.primary),
+                Icon(
+                  Icons.timer_outlined,
+                  size: 22,
+                  color: colorScheme.primary,
+                ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
                     'Next check-in in',
-                    style: textTheme.bodyMedium
-                        ?.copyWith(color: colorScheme.onSurfaceVariant),
+                    style: textTheme.bodyMedium?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
+                    ),
                   ),
                 ),
                 Text(
                   '12:40',
-                  style: textTheme.titleMedium
-                      ?.copyWith(fontWeight: FontWeight.w800),
+                  style: textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
               ],
             ),
@@ -135,7 +139,6 @@ class GuidedTrialsPreview extends StatelessWidget {
   }
 }
 
-/// Wellness Check-Ins: the mood row and a few observation tags.
 class WellnessCheckInsPreview extends StatelessWidget {
   const WellnessCheckInsPreview({super.key});
 
@@ -175,8 +178,9 @@ class WellnessCheckInsPreview extends StatelessWidget {
             const SizedBox(height: 14),
             Text(
               'OBSERVATIONS',
-              style: textTheme.labelMedium
-                  ?.copyWith(color: colorScheme.onSurfaceVariant),
+              style: textTheme.labelMedium?.copyWith(
+                color: colorScheme.onSurfaceVariant,
+              ),
             ),
             const SizedBox(height: 8),
             Wrap(
@@ -188,8 +192,10 @@ class WellnessCheckInsPreview extends StatelessWidget {
                     label: tag,
                     selected: tag == _selectedTag,
                     onSelected: _noop,
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
                     visualDensity: VisualDensity.comfortable,
                   ),
               ],
@@ -201,7 +207,6 @@ class WellnessCheckInsPreview extends StatelessWidget {
   }
 }
 
-/// Discover Patterns: outcome counts and the most-logged observations.
 class DiscoverPatternsPreview extends StatelessWidget {
   const DiscoverPatternsPreview({super.key});
 
@@ -218,17 +223,16 @@ class DiscoverPatternsPreview extends StatelessWidget {
     final maxCount = _observations.first.$2;
 
     Widget outcome(FoodStatus status, int count) => Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            StatusPill(status: status),
-            const SizedBox(width: 8),
-            Text(
-              '$count',
-              style:
-                  textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
-            ),
-          ],
-        );
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        StatusPill(status: status),
+        const SizedBox(width: 8),
+        Text(
+          '$count',
+          style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+        ),
+      ],
+    );
 
     return GlassCard(
       margin: _cardMargin,
@@ -250,8 +254,9 @@ class DiscoverPatternsPreview extends StatelessWidget {
             const SizedBox(height: 16),
             Text(
               'TOP OBSERVATIONS',
-              style: textTheme.labelMedium
-                  ?.copyWith(color: colorScheme.onSurfaceVariant),
+              style: textTheme.labelMedium?.copyWith(
+                color: colorScheme.onSurfaceVariant,
+              ),
             ),
             const SizedBox(height: 10),
             for (final (i, (tag, count)) in _observations.indexed) ...[

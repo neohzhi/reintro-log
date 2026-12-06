@@ -6,11 +6,12 @@ import 'service_providers.dart';
 
 final notificationPermissionStatusProvider =
     FutureProvider<NotificationPermissionStatus>((ref) {
-  return ref.read(notificationServiceProvider).checkPermissionStatus();
-});
+      return ref.read(notificationServiceProvider).checkPermissionStatus();
+    });
 
-final notificationPermissionRefresherProvider =
-    Provider.autoDispose<void>((ref) {
+final notificationPermissionRefresherProvider = Provider.autoDispose<void>((
+  ref,
+) {
   final observer = _PermissionRefreshObserver(
     onResumed: () => ref.invalidate(notificationPermissionStatusProvider),
   );

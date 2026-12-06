@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/theme/app_theme.dart';
+
 class SwipeToDeleteBackground extends StatelessWidget {
   final EdgeInsetsGeometry margin;
 
@@ -17,11 +19,12 @@ class SwipeToDeleteBackground extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final cardShape = Theme.of(context).cardTheme.shape;
-    final resolvedRadius = borderRadius ??
+    final resolvedRadius =
+        borderRadius ??
         (cardShape is RoundedRectangleBorder
             ? cardShape.borderRadius as BorderRadius?
             : null) ??
-        BorderRadius.circular(20);
+        BorderRadius.circular(AppTheme.radiusHero);
 
     return Container(
       margin: margin,

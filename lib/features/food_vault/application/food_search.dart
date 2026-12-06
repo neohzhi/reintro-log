@@ -22,8 +22,7 @@ TextSearchIndex<Food> buildFoodSearchIndex(
 
 TextSearchIndex<FoodCategory> buildCategorySearchIndex(
   List<FoodCategory> categories,
-) =>
-    TextSearchIndex<FoodCategory>(categories, names: (c) => [c.name]);
+) => TextSearchIndex<FoodCategory>(categories, names: (c) => [c.name]);
 
 /// Rebuilds a [TextSearchIndex] only when the lists it was built from change
 /// (by identity), so typing doesn't re-index on every keystroke or rebuild.

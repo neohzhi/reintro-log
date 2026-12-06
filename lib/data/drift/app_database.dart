@@ -35,7 +35,7 @@ part 'app_database.g.dart';
     TrialHistoryTable,
     CheckIns,
     CheckInObservationTags,
-    Settings
+    Settings,
   ],
   daos: [FoodDao, TrialHistoryDao, ActiveTrialDao, SettingsDao],
 )
@@ -60,25 +60,25 @@ class AppDatabase extends _$AppDatabase {
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
-        onCreate: (Migrator m) async {
-          await m.createAll();
-          await _createIndexes();
-        },
-        onUpgrade: (Migrator m, int from, int to) async {
-          // One `if (from < N)` step per released schema version, oldest first.
-          // Each step must work on a database exactly as version N-1 left it,
-          // so never change a step after it has shipped. For example:
-          //   if (from < 2) await m.addColumn(foods, foods.notes);
-          await _createIndexes(); // idempotent; keeps indexes current
-        },
-        beforeOpen: (details) async {
-          await customStatement('PRAGMA foreign_keys = ON;');
-          // Overwrite deleted content with zeros instead of leaving it in free
-          // pages, so rows removed by "Delete All Data" (or by deleting a
-          // single entry) are not recoverable from the database file.
-          await customStatement('PRAGMA secure_delete = ON;');
-        },
-      );
+    onCreate: (Migrator m) async {
+      await m.createAll();
+      await _createIndexes();
+    },
+    onUpgrade: (Migrator m, int from, int to) async {
+      // One `if (from < N)` step per released schema version, oldest first.
+      // Each step must work on a database exactly as version N-1 left it,
+      // so never change a step after it has shipped. For example:
+      //   if (from < 2) await m.addColumn(foods, foods.notes);
+      await _createIndexes(); // idempotent; keeps indexes current
+    },
+    beforeOpen: (details) async {
+      await customStatement('PRAGMA foreign_keys = ON;');
+      // Overwrite deleted content with zeros instead of leaving it in free
+      // pages, so rows removed by "Delete All Data" (or by deleting a
+      // single entry) are not recoverable from the database file.
+      await customStatement('PRAGMA secure_delete = ON;');
+    },
+  );
 
   /// Rebuilds the database file and flushes any write-ahead log so deleted
   /// rows leave no residue. Call after a bulk wipe, outside any transaction.

@@ -51,13 +51,16 @@ class TrialProgressHeaderCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     'Current food trial',
-                    style: textTheme.labelLarge
-                        ?.copyWith(color: colorScheme.onSurfaceVariant),
+                    style: textTheme.labelLarge?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
+                    ),
                   ),
                 ),
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 5,
+                  ),
                   decoration: BoxDecoration(
                     color: colorScheme.primary.withValues(alpha: 0.14),
                     borderRadius: BorderRadius.circular(999),
@@ -77,8 +80,9 @@ class TrialProgressHeaderCard extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               foodName,
-              style: textTheme.headlineMedium
-                  ?.copyWith(color: glassCardTextColor(context)),
+              style: textTheme.headlineMedium?.copyWith(
+                color: glassCardTextColor(context),
+              ),
             ),
             const SizedBox(height: 20),
             // The visual below is excluded so each stage dot's number isn't
@@ -93,17 +97,19 @@ class TrialProgressHeaderCard extends StatelessWidget {
                     for (var i = 0; i < _stages.length; i++) ...[
                       if (i > 0)
                         Expanded(
-                            child: _Connector(
-                                filled: isComplete || i <= currentIndex)),
+                          child: _Connector(
+                            filled: isComplete || i <= currentIndex,
+                          ),
+                        ),
                       _StageDot(
                         number: i + 1,
                         state: isComplete
                             ? _DotState.done
                             : i < currentIndex
-                                ? _DotState.done
-                                : i == currentIndex
-                                    ? _DotState.current
-                                    : _DotState.upcoming,
+                            ? _DotState.done
+                            : i == currentIndex
+                            ? _DotState.current
+                            : _DotState.upcoming,
                       ),
                     ],
                   ],
@@ -141,10 +147,12 @@ class _StageDot extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final filled = state != _DotState.upcoming;
-    final background =
-        filled ? colorScheme.primary : colorScheme.surfaceContainerHighest;
-    final foreground =
-        filled ? colorScheme.onPrimary : colorScheme.onSurfaceVariant;
+    final background = filled
+        ? colorScheme.primary
+        : colorScheme.surfaceContainerHighest;
+    final foreground = filled
+        ? colorScheme.onPrimary
+        : colorScheme.onSurfaceVariant;
     final duration = AppMotion.resolve(context, AppMotion.normal);
 
     return AnimatedContainer(
@@ -171,15 +179,17 @@ class _StageDot extends StatelessWidget {
           child: ScaleTransition(scale: animation, child: child),
         ),
         child: state == _DotState.done
-            ? Icon(Icons.check,
-                key: const ValueKey('done'), size: 16, color: foreground)
+            ? Icon(
+                Icons.check,
+                key: const ValueKey('done'),
+                size: 16,
+                color: foreground,
+              )
             : Text(
                 '$number',
                 key: ValueKey('num-$number'),
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: foreground,
-                      fontWeight: FontWeight.w700,
-                    ),
+                style: Theme.of(context).textTheme.labelSmall
+                    ?.copyWith(color: foreground, fontWeight: FontWeight.w700),
               ),
       ),
     );

@@ -35,18 +35,31 @@ void main() {
       final scheme = theme.colorScheme;
       final card = theme.cardTheme.color ?? scheme.surface;
 
-      expect(_contrast(scheme.onPrimary, scheme.primary),
-          greaterThanOrEqualTo(4.5),
-          reason: 'SAMPLE tag text');
-      expect(_contrast(scheme.onSurface, card), greaterThanOrEqualTo(4.5),
-          reason: 'primary text on cards');
       expect(
-          _contrast(scheme.onSurfaceVariant, card), greaterThanOrEqualTo(4.5),
-          reason: 'secondary text on cards');
-      expect(_contrast(scheme.primary, card), greaterThanOrEqualTo(3.0),
-          reason: 'primary icons on cards');
-      expect(_contrast(AppTheme.warning, card), greaterThanOrEqualTo(3.0),
-          reason: 'warning bars on cards');
+        _contrast(scheme.onPrimary, scheme.primary),
+        greaterThanOrEqualTo(4.5),
+        reason: 'SAMPLE tag text',
+      );
+      expect(
+        _contrast(scheme.onSurface, card),
+        greaterThanOrEqualTo(4.5),
+        reason: 'primary text on cards',
+      );
+      expect(
+        _contrast(scheme.onSurfaceVariant, card),
+        greaterThanOrEqualTo(4.5),
+        reason: 'secondary text on cards',
+      );
+      expect(
+        _contrast(scheme.primary, card),
+        greaterThanOrEqualTo(3.0),
+        reason: 'primary icons on cards',
+      );
+      expect(
+        _contrast(AppTheme.warning, card),
+        greaterThanOrEqualTo(3.0),
+        reason: 'warning bars on cards',
+      );
     });
   }
 }

@@ -52,8 +52,9 @@ class InlineErrorState extends StatelessWidget {
             const SizedBox(height: 12),
             Text(
               message,
-              style: textTheme.bodyMedium
-                  ?.copyWith(color: colorScheme.onSurfaceVariant),
+              style: textTheme.bodyMedium?.copyWith(
+                color: colorScheme.onSurfaceVariant,
+              ),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 16),
@@ -97,8 +98,9 @@ class InlineErrorRow extends StatelessWidget {
           Expanded(
             child: Text(
               message,
-              style: textTheme.bodyMedium
-                  ?.copyWith(color: colorScheme.onSurfaceVariant),
+              style: textTheme.bodyMedium?.copyWith(
+                color: colorScheme.onSurfaceVariant,
+              ),
             ),
           ),
           TextButton(onPressed: onRetry, child: const Text('Retry')),
@@ -133,8 +135,10 @@ class ErrorStateView extends StatelessWidget {
           child: ConstrainedBox(
             constraints: constraints.maxHeight.isFinite
                 ? BoxConstraints(
-                    minHeight:
-                        (constraints.maxHeight - 48).clamp(0, double.infinity),
+                    minHeight: (constraints.maxHeight - 48).clamp(
+                      0,
+                      double.infinity,
+                    ),
                   )
                 : const BoxConstraints(),
             child: Center(
@@ -180,8 +184,9 @@ class ErrorStateView extends StatelessWidget {
                       tilePadding: EdgeInsets.zero,
                       title: Text(
                         'Details',
-                        style: textTheme.labelLarge
-                            ?.copyWith(color: colorScheme.onSurfaceVariant),
+                        style: textTheme.labelLarge?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
+                        ),
                       ),
                       children: [
                         Align(

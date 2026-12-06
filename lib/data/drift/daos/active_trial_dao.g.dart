@@ -19,13 +19,19 @@ class ActiveTrialDaoManager {
   ActiveTrialDaoManager(this._db);
   $$ActiveTrialTableTableTableManager get activeTrialTable =>
       $$ActiveTrialTableTableTableManager(
-          _db.attachedDatabase, _db.activeTrialTable);
+        _db.attachedDatabase,
+        _db.activeTrialTable,
+      );
   $$TrialHistoryTableTableTableManager get trialHistoryTable =>
       $$TrialHistoryTableTableTableManager(
-          _db.attachedDatabase, _db.trialHistoryTable);
+        _db.attachedDatabase,
+        _db.trialHistoryTable,
+      );
   $$CheckInsTableTableManager get checkIns =>
       $$CheckInsTableTableManager(_db.attachedDatabase, _db.checkIns);
   $$CheckInObservationTagsTableTableManager get checkInObservationTags =>
       $$CheckInObservationTagsTableTableManager(
-          _db.attachedDatabase, _db.checkInObservationTags);
+        _db.attachedDatabase,
+        _db.checkInObservationTags,
+      );
 }

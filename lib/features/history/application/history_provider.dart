@@ -12,15 +12,17 @@ class HistoryEntryWithFood {
   const HistoryEntryWithFood({required this.entry, required this.food});
 }
 
-final allHistoryWithFoodProvider =
-    FutureProvider<List<HistoryEntryWithFood>>((ref) async {
+final allHistoryWithFoodProvider = FutureProvider<List<HistoryEntryWithFood>>((
+  ref,
+) async {
   final entries = await ref.watch(trialRepositoryProvider).getAllHistory();
   final foods = await ref.watch(allFoodsProvider.future);
   final foodsById = {for (final f in foods) f.id: f};
 
-  final joined = entries
-      .map((e) => HistoryEntryWithFood(entry: e, food: foodsById[e.foodId]))
-      .toList()
-    ..sort((a, b) => b.entry.endedAt.compareTo(a.entry.endedAt));
+  final joined =
+      entries
+          .map((e) => HistoryEntryWithFood(entry: e, food: foodsById[e.foodId]))
+          .toList()
+        ..sort((a, b) => b.entry.endedAt.compareTo(a.entry.endedAt));
   return joined;
 });

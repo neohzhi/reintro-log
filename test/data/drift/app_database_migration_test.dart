@@ -33,11 +33,13 @@ void main() {
   });
 
   Future<Set<String>> namesOf(String type) async {
-    final rows = await db.customSelect(
-      "SELECT name FROM sqlite_master WHERE type = ? "
-      "AND name NOT LIKE 'sqlite_%'",
-      variables: [Variable<String>(type)],
-    ).get();
+    final rows = await db
+        .customSelect(
+          "SELECT name FROM sqlite_master WHERE type = ? "
+          "AND name NOT LIKE 'sqlite_%'",
+          variables: [Variable<String>(type)],
+        )
+        .get();
     return {for (final r in rows) r.read<String>('name')};
   }
 
@@ -124,14 +126,16 @@ void main() {
       final second = AppDatabase.forTesting(NativeDatabase(file));
       addTearDown(second.close);
 
-      final rows =
-          await second.customSelect('SELECT id, name, status FROM foods').get();
+      final rows = await second
+          .customSelect('SELECT id, name, status FROM foods')
+          .get();
       expect(rows, hasLength(1));
       expect(rows.single.read<String>('name'), 'Rice');
       expect(rows.single.read<String>('status'), 'successful');
 
-      final version =
-          await second.customSelect('PRAGMA user_version').getSingle();
+      final version = await second
+          .customSelect('PRAGMA user_version')
+          .getSingle();
       expect(version.read<int>('user_version'), second.schemaVersion);
     });
   });
@@ -144,7 +148,8 @@ void main() {
       expect(
         db.schemaVersion,
         testedVersion,
-        reason: 'schemaVersion was bumped. Add an onUpgrade step, dump the '
+        reason:
+            'schemaVersion was bumped. Add an onUpgrade step, dump the '
             'schema, and add an upgrade test before changing testedVersion.',
       );
     });

@@ -3,8 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/constants/observation_tags.dart';
 import '../../../core/utils/display_format_utils.dart';
+import '../../../core/widgets/button_spinner.dart';
 import '../../../core/widgets/dialog_action_button_style.dart';
 import '../../../core/widgets/dialog_discard_guard.dart';
+import '../../../core/widgets/dismiss_keyboard_on_tap.dart';
 import '../../../domain/entities/wellness_checkin.dart';
 import '../application/checkin_provider.dart';
 import 'confirm_delete_checkin.dart';
@@ -35,8 +37,9 @@ class _EditCheckInDialogState extends ConsumerState<EditCheckInDialog>
   late final Set<String> _selectedTags = {...widget.checkIn.observationTags};
   late int? _intensity = widget.checkIn.intensity;
   late TimeAfterEating? _timeAfterEating = widget.checkIn.timeAfterEating;
-  late final _noteController =
-      TextEditingController(text: widget.checkIn.note ?? '');
+  late final _noteController = TextEditingController(
+    text: widget.checkIn.note ?? '',
+  );
   bool _saving = false;
 
   /// True once tags, intensity, timing or note differ from what the dialog
@@ -45,7 +48,8 @@ class _EditCheckInDialogState extends ConsumerState<EditCheckInDialog>
   bool get hasUnsavedChanges {
     final initialTags = widget.checkIn.observationTags.toSet();
     final initialNote = (widget.checkIn.note ?? '').trim();
-    final tagsChanged = _selectedTags.length != initialTags.length ||
+    final tagsChanged =
+        _selectedTags.length != initialTags.length ||
         _selectedTags.any((tag) => !initialTags.contains(tag));
     return tagsChanged ||
         _noteController.text.trim() != initialNote ||
@@ -87,19 +91,9 @@ class _EditCheckInDialogState extends ConsumerState<EditCheckInDialog>
         title: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text('Edit Check-In'),
-            discardHintBanner,
-          ],
+          children: [const Text('Edit Check-In'), discardHintBanner],
         ),
-        // Tapping empty space dismisses the keyboard without closing the
-        // dialog. `translucent` lets taps still reach tags and buttons.
-        content: GestureDetector(
-          behavior: HitTestBehavior.translucent,
-          // Excluded from semantics: screen readers don't need it, and it
-          // would be an unlabeled tap target over the tags and note.
-          excludeFromSemantics: true,
-          onTap: () => FocusScope.of(context).unfocus(),
+        content: DismissKeyboardOnTap(
           // AlertDialog sizes to intrinsic width, which a wrapping multiline
           // TextField can't provide ("RenderEditable does not support
           // returning intrinsic dimensions"). Pinning to double.maxFinite
@@ -119,15 +113,19 @@ class _EditCheckInDialogState extends ConsumerState<EditCheckInDialog>
                   if (showReactionDetails) ...[
                     const SizedBox(height: 16),
                     SemanticHeading(
-                      child: Text('Observations',
-                          style: Theme.of(context).textTheme.labelLarge),
+                      child: Text(
+                        'Observations',
+                        style: Theme.of(context).textTheme.labelLarge,
+                      ),
                     ),
                     const SizedBox(height: 8),
                     ObservationTagGrid(
-                      primaryTags:
-                          ObservationTags.primaryFor(widget.checkIn.mood),
-                      moreTags:
-                          ObservationTags.secondaryFor(widget.checkIn.mood),
+                      primaryTags: ObservationTags.primaryFor(
+                        widget.checkIn.mood,
+                      ),
+                      moreTags: ObservationTags.secondaryFor(
+                        widget.checkIn.mood,
+                      ),
                       selectedTags: _selectedTags,
                       onToggle: (tag) => setState(() {
                         if (_selectedTags.contains(tag)) {
@@ -139,8 +137,10 @@ class _EditCheckInDialogState extends ConsumerState<EditCheckInDialog>
                     ),
                     const SizedBox(height: 16),
                     SemanticHeading(
-                      child: Text('Intensity',
-                          style: Theme.of(context).textTheme.labelLarge),
+                      child: Text(
+                        'Intensity',
+                        style: Theme.of(context).textTheme.labelLarge,
+                      ),
                     ),
                     const SizedBox(height: 8),
                     IntensitySelector(
@@ -148,8 +148,10 @@ class _EditCheckInDialogState extends ConsumerState<EditCheckInDialog>
                       onChanged: (v) => setState(() => _intensity = v),
                     ),
                     const SizedBox(height: 16),
-                    Text('Time After Eating',
-                        style: Theme.of(context).textTheme.labelLarge),
+                    Text(
+                      'Time After Eating',
+                      style: Theme.of(context).textTheme.labelLarge,
+                    ),
                     const SizedBox(height: 8),
                     TimeAfterEatingPicker(
                       value: _timeAfterEating,
@@ -196,7 +198,7 @@ class _EditCheckInDialogState extends ConsumerState<EditCheckInDialog>
                 style: compactDialogFilledButtonStyle(context),
                 onPressed: _saving ? null : _save,
                 child: _saving
-                    ? const DialogButtonSpinner(semanticLabel: 'Saving')
+                    ? const ButtonSpinner(semanticLabel: 'Saving')
                     : const Text('Save'),
               ),
             ],
@@ -210,7 +212,9 @@ class _EditCheckInDialogState extends ConsumerState<EditCheckInDialog>
     if (_saving) return;
     setState(() => _saving = true);
     try {
-      await ref.read(checkInProvider.notifier).updateCheckIn(
+      await ref
+          .read(checkInProvider.notifier)
+          .updateCheckIn(
             foodId: widget.foodId,
             checkInId: widget.checkIn.id,
             observationTags: _selectedTags.toList(),
@@ -225,8 +229,10 @@ class _EditCheckInDialogState extends ConsumerState<EditCheckInDialog>
     } catch (e) {
       if (mounted) {
         AppSnackBar.error(
-            context, 'Couldn\'t save this check-in. Please try again.',
-            error: e);
+          context,
+          'Couldn\'t save this check-in. Please try again.',
+          error: e,
+        );
       }
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -241,17 +247,18 @@ class _EditCheckInDialogState extends ConsumerState<EditCheckInDialog>
 
     setState(() => _saving = true);
     try {
-      await ref.read(checkInProvider.notifier).deleteCheckIn(
-            foodId: widget.foodId,
-            checkInId: widget.checkIn.id,
-          );
+      await ref
+          .read(checkInProvider.notifier)
+          .deleteCheckIn(foodId: widget.foodId, checkInId: widget.checkIn.id);
       if (!mounted) return;
       Navigator.of(context).pop();
     } catch (e) {
       if (mounted) {
         AppSnackBar.error(
-            context, 'Couldn\'t delete this check-in. Please try again.',
-            error: e);
+          context,
+          'Couldn\'t delete this check-in. Please try again.',
+          error: e,
+        );
       }
     } finally {
       if (mounted) setState(() => _saving = false);

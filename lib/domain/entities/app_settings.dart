@@ -54,8 +54,8 @@ class AppSettings {
   /// QA; a zero duration ([TrialStage.complete]) stays zero.
   Duration effectiveDuration(Duration realDuration) =>
       (developerMode && realDuration > Duration.zero)
-          ? const Duration(seconds: 5)
-          : realDuration;
+      ? const Duration(seconds: 5)
+      : realDuration;
 
   AppSettings copyWith({
     bool? developerMode,
@@ -72,27 +72,25 @@ class AppSettings {
     // copyWith (clearing settings deletes the whole row).
     int? legalTermsAcceptedAtMillis,
     int? legalTermsAcceptedVersion,
-  }) =>
-      AppSettings(
-        developerMode: developerMode ?? this.developerMode,
-        themeMode: themeMode ?? this.themeMode,
-        largeText: largeText ?? this.largeText,
-        reducedMotion: reducedMotion ?? this.reducedMotion,
-        highContrast: highContrast ?? this.highContrast,
-        hasCompletedOnboarding:
-            hasCompletedOnboarding ?? this.hasCompletedOnboarding,
-        hasRequestedNotificationPermission:
-            hasRequestedNotificationPermission ??
-                this.hasRequestedNotificationPermission,
-        hasAcceptedLegalTerms:
-            hasAcceptedLegalTerms ?? this.hasAcceptedLegalTerms,
-        hasConfirmedAge: hasConfirmedAge ?? this.hasConfirmedAge,
-        hasAcknowledgedDeveloperModeWarning:
-            hasAcknowledgedDeveloperModeWarning ??
-                this.hasAcknowledgedDeveloperModeWarning,
-        legalTermsAcceptedAtMillis:
-            legalTermsAcceptedAtMillis ?? this.legalTermsAcceptedAtMillis,
-        legalTermsAcceptedVersion:
-            legalTermsAcceptedVersion ?? this.legalTermsAcceptedVersion,
-      );
+  }) => AppSettings(
+    developerMode: developerMode ?? this.developerMode,
+    themeMode: themeMode ?? this.themeMode,
+    largeText: largeText ?? this.largeText,
+    reducedMotion: reducedMotion ?? this.reducedMotion,
+    highContrast: highContrast ?? this.highContrast,
+    hasCompletedOnboarding:
+        hasCompletedOnboarding ?? this.hasCompletedOnboarding,
+    hasRequestedNotificationPermission:
+        hasRequestedNotificationPermission ??
+        this.hasRequestedNotificationPermission,
+    hasAcceptedLegalTerms: hasAcceptedLegalTerms ?? this.hasAcceptedLegalTerms,
+    hasConfirmedAge: hasConfirmedAge ?? this.hasConfirmedAge,
+    hasAcknowledgedDeveloperModeWarning:
+        hasAcknowledgedDeveloperModeWarning ??
+        this.hasAcknowledgedDeveloperModeWarning,
+    legalTermsAcceptedAtMillis:
+        legalTermsAcceptedAtMillis ?? this.legalTermsAcceptedAtMillis,
+    legalTermsAcceptedVersion:
+        legalTermsAcceptedVersion ?? this.legalTermsAcceptedVersion,
+  );
 }

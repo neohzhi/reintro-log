@@ -42,8 +42,10 @@ class TrialHistoryDetailSheet extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final historyAsync = ref.watch(foodHistoryProvider(foodId));
     final foodAsync = ref.watch(foodByIdProvider(foodId));
-    final isDeletedFood =
-        foodAsync.maybeWhen(data: (f) => f == null, orElse: () => false);
+    final isDeletedFood = foodAsync.maybeWhen(
+      data: (f) => f == null,
+      orElse: () => false,
+    );
 
     return DraggableScrollableSheet(
       initialChildSize: 0.6,
@@ -92,8 +94,9 @@ class TrialHistoryDetailSheet extends ConsumerWidget {
                                     Icon(
                                       Icons.info_outline,
                                       size: 14,
-                                      color:
-                                          Theme.of(context).colorScheme.error,
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .error,
                                     ),
                                     const SizedBox(width: 4),
                                     Flexible(
@@ -118,12 +121,11 @@ class TrialHistoryDetailSheet extends ConsumerWidget {
                                 '${DisplayFormat.outcomeLabel(entry.outcome)} · '
                                 '${DisplayFormat.date(entry.startedAt)} – '
                                 '${DisplayFormat.date(entry.endedAt)}',
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .bodyMedium
+                                style: Theme.of(context).textTheme.bodyMedium
                                     ?.copyWith(
-                                      color:
-                                          Theme.of(context).colorScheme.outline,
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .outline,
                                     ),
                               ),
                           ],
@@ -144,24 +146,24 @@ class TrialHistoryDetailSheet extends ConsumerWidget {
                           child: Text('This trial is no longer available.'),
                         )
                       : entry.checkIns.isEmpty
-                          ? const EmptyStateView(
-                              icon: Icons.favorite_border,
-                              illustrationAsset: 'empty_checkins',
-                              title: 'No check-ins logged',
-                            )
-                          : ListView(
-                              controller: scrollController,
-                              padding: const EdgeInsets.all(16),
-                              children: [
-                                for (final (label, checkIns)
-                                    in groupCheckInsByStage(entry.checkIns))
-                                  StageGroup(
-                                    foodId: foodId,
-                                    label: label,
-                                    checkIns: checkIns,
-                                  ),
-                              ],
-                            ),
+                      ? const EmptyStateView(
+                          icon: Icons.favorite_border,
+                          illustrationAsset: 'empty_checkins',
+                          title: 'No check-ins logged',
+                        )
+                      : ListView(
+                          controller: scrollController,
+                          padding: const EdgeInsets.all(16),
+                          children: [
+                            for (final (label, checkIns)
+                                in groupCheckInsByStage(entry.checkIns))
+                              StageGroup(
+                                foodId: foodId,
+                                label: label,
+                                checkIns: checkIns,
+                              ),
+                          ],
+                        ),
                 ),
               ],
             );

@@ -22,9 +22,8 @@ class ReactionTimingDonutChart extends StatelessWidget {
     if (data.isEmpty) {
       return Text(
         'Log when a reaction showed up after eating to see timing.',
-        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
+        style: Theme.of(context).textTheme.bodySmall
+            ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
       );
     }
 
@@ -55,8 +54,9 @@ class ReactionTimingDonutChart extends StatelessWidget {
                     data: data,
                     colors: shades,
                     progress: progress,
-                    trackColor:
-                        colorScheme.outlineVariant.withValues(alpha: 0.3),
+                    trackColor: colorScheme.outlineVariant.withValues(
+                      alpha: 0.3,
+                    ),
                     outlineColor: colorScheme.outline,
                   ),
                 ),
@@ -128,9 +128,7 @@ class _LegendEntry extends StatelessWidget {
         Flexible(
           child: Text(
             '$label ($percent%)',
-            style: Theme.of(context)
-                .textTheme
-                .bodySmall
+            style: Theme.of(context).textTheme.bodySmall
                 ?.copyWith(fontWeight: FontWeight.w600),
           ),
         ),

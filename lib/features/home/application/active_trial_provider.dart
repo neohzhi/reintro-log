@@ -34,5 +34,5 @@ class ActiveTrialNotifier extends AsyncNotifier<ActiveTrial?> {
 
 final activeTrialProvider =
     AsyncNotifierProvider<ActiveTrialNotifier, ActiveTrial?>(
-  ActiveTrialNotifier.new,
-);
+      ActiveTrialNotifier.new,
+    );

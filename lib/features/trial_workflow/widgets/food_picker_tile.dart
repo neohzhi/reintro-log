@@ -47,8 +47,8 @@ class FoodPickerTile extends StatelessWidget {
                 text: categoryName!,
                 query: highlightQuery,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
               ),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,

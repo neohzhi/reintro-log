@@ -50,8 +50,9 @@ class _IntensityBarRow extends StatelessWidget {
     // Muted color for an unrated outcome, distinct from a genuine low score
     // (one filled segment).
     final mutedColor = colorScheme.onSurfaceVariant.withValues(alpha: 0.5);
-    final captionStyle =
-        textTheme.labelSmall?.copyWith(color: colorScheme.onSurfaceVariant);
+    final captionStyle = textTheme.labelSmall?.copyWith(
+      color: colorScheme.onSurfaceVariant,
+    );
 
     return Semantics(
       label: hasData
@@ -64,9 +65,12 @@ class _IntensityBarRow extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: Text(label,
-                      style: textTheme.labelLarge
-                          ?.copyWith(fontWeight: FontWeight.w700)),
+                  child: Text(
+                    label,
+                    style: textTheme.labelLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                 ),
                 Text(
                   hasData ? entry.average!.toStringAsFixed(1) : '—',
@@ -91,8 +95,9 @@ class _IntensityBarRow extends StatelessWidget {
                           ? (entry.average! - (level - 1)).clamp(0.0, 1.0)
                           : 0.0,
                       color: color,
-                      trackColor:
-                          colorScheme.outlineVariant.withValues(alpha: 0.3),
+                      trackColor: colorScheme.outlineVariant.withValues(
+                        alpha: 0.3,
+                      ),
                     ),
                   ),
                 ],

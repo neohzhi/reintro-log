@@ -1,12 +1,13 @@
-import 'dart:async';
-
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/theme/app_theme.dart';
 import '../../../core/constants/ui_copy.dart';
 import '../../../core/providers/notification_permission_provider.dart';
 import '../../../core/providers/service_providers.dart';
+import '../../../core/utils/debounced_search.dart';
+import '../../../core/widgets/dismiss_keyboard_on_tap.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/notification_permission_sheet.dart';
 import '../../../core/widgets/selectable_pill.dart';
@@ -23,10 +24,10 @@ import '../../../core/widgets/app_snack_bar.dart';
 import '../../../core/widgets/chip_row.dart';
 
 int _statusSortOrder(FoodStatus status) => switch (status) {
-      FoodStatus.untested => 0,
-      FoodStatus.needsReview => 1,
-      FoodStatus.successful => 2,
-    };
+  FoodStatus.untested => 0,
+  FoodStatus.needsReview => 1,
+  FoodStatus.successful => 2,
+};
 
 class StartTrialScreen extends ConsumerStatefulWidget {
   const StartTrialScreen({super.key});
@@ -35,59 +36,18 @@ class StartTrialScreen extends ConsumerStatefulWidget {
   ConsumerState<StartTrialScreen> createState() => _StartTrialScreenState();
 }
 
-class _StartTrialScreenState extends ConsumerState<StartTrialScreen> {
-  static const _debounceDuration = Duration(milliseconds: 300);
-
-  final _searchController = TextEditingController();
-  final _searchFocusNode = FocusNode();
-  String _rawQuery = '';
-  String _debouncedQuery = '';
-  Timer? _debounceTimer;
-
+class _StartTrialScreenState extends ConsumerState<StartTrialScreen>
+    with DebouncedSearch<StartTrialScreen> {
   final _foodIndex = MemoizedSearchIndex<Food>();
   String? _startingFoodId;
   String? _selectedCategoryId;
 
   void _toggleCategory(String categoryId) {
     setState(() {
-      _selectedCategoryId =
-          _selectedCategoryId == categoryId ? null : categoryId;
+      _selectedCategoryId = _selectedCategoryId == categoryId
+          ? null
+          : categoryId;
     });
-  }
-
-  @override
-  void dispose() {
-    _debounceTimer?.cancel();
-    _searchController.dispose();
-    _searchFocusNode.dispose();
-    super.dispose();
-  }
-
-  void _onSearchChanged(String value) {
-    final cleanValue = value.trim();
-    setState(() => _rawQuery = cleanValue);
-
-    _debounceTimer?.cancel();
-    _debounceTimer = Timer(_debounceDuration, () {
-      if (mounted && _debouncedQuery != cleanValue) {
-        setState(() => _debouncedQuery = cleanValue);
-      }
-    });
-  }
-
-  void _clearSearch() {
-    _debounceTimer?.cancel();
-    _searchController.clear();
-    setState(() {
-      _rawQuery = '';
-      _debouncedQuery = '';
-    });
-  }
-
-  void _unfocusSearch() {
-    if (_searchFocusNode.hasFocus) {
-      _searchFocusNode.unfocus();
-    }
   }
 
   @override
@@ -109,65 +69,69 @@ class _StartTrialScreenState extends ConsumerState<StartTrialScreen> {
           }
 
           final categories = categoriesAsync.value ?? const <FoodCategory>[];
-          final categoriesById = {
-            for (final c in categories) c.id: c.name,
-          };
+          final categoriesById = {for (final c in categories) c.id: c.name};
           final sortedCategories = [...categories]
             ..sort((a, b) => a.name.compareTo(b.name));
 
-          final sorted = [...foods]..sort(
-              (a, b) => _statusSortOrder(a.status)
-                  .compareTo(_statusSortOrder(b.status)),
+          final sorted = [...foods]
+            ..sort(
+              (a, b) =>
+                  _statusSortOrder(a.status)
+                      .compareTo(_statusSortOrder(b.status)),
             );
-          final query = _debouncedQuery.trim();
+          final query = searchQuery;
           // Without a query: untested first. With one: best match first.
           final matches = query.isEmpty
               ? sorted
               : _foodIndex
-                  .get(
-                    foods,
-                    () => buildFoodSearchIndex(foods, categories),
-                    sourceB: categories,
-                  )
-                  .search(query);
+                    .get(
+                      foods,
+                      () => buildFoodSearchIndex(foods, categories),
+                      sourceB: categories,
+                    )
+                    .search(query);
           final visible = matches
-              .where((f) =>
-                  _selectedCategoryId == null ||
-                  f.categoryId == _selectedCategoryId)
+              .where(
+                (f) =>
+                    _selectedCategoryId == null ||
+                    f.categoryId == _selectedCategoryId,
+              )
               .toList();
 
-          return GestureDetector(
+          return DismissKeyboardOnTap(
             behavior: HitTestBehavior.opaque,
-            excludeFromSemantics: true,
-            onTap: _unfocusSearch,
+            onTap: unfocusSearch,
             child: Column(
               children: [
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
                   child: TextField(
-                    controller: _searchController,
-                    focusNode: _searchFocusNode,
+                    controller: searchController,
+                    focusNode: searchFocusNode,
                     textInputAction: TextInputAction.search,
                     decoration: InputDecoration(
                       labelText: 'Search foods or categories',
                       floatingLabelBehavior: FloatingLabelBehavior.never,
-                      labelStyle:
-                          Theme.of(context).inputDecorationTheme.hintStyle,
+                      labelStyle: Theme.of(context)
+                          .inputDecorationTheme
+                          .hintStyle,
                       prefixIcon: const Icon(Icons.search),
-                      suffixIcon: _rawQuery.isEmpty
+                      suffixIcon: rawQuery.isEmpty
                           ? null
                           : IconButton(
                               icon: const Icon(Icons.clear),
-                              tooltip: 'Clear search',
-                              onPressed: _clearSearch,
+                              tooltip: UiCopy.clearSearchTooltip,
+                              onPressed: clearSearch,
                             ),
                       border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(
+                          AppTheme.radiusControl,
+                        ),
                       ),
                       isDense: true,
                     ),
-                    onChanged: _onSearchChanged,
-                    onSubmitted: (_) => _unfocusSearch(),
+                    onChanged: onSearchChanged,
+                    onSubmitted: (_) => unfocusSearch(),
                   ),
                 ),
                 if (sortedCategories.isNotEmpty)
@@ -187,7 +151,7 @@ class _StartTrialScreenState extends ConsumerState<StartTrialScreen> {
                 Expanded(
                   child: visible.isEmpty
                       ? _NoResultsView(
-                          query: _debouncedQuery,
+                          query: searchQuery,
                           hasCategoryFilter: _selectedCategoryId != null,
                         )
                       : ListView.builder(
@@ -221,9 +185,12 @@ class _StartTrialScreenState extends ConsumerState<StartTrialScreen> {
   Future<void> _onFoodTapped(Food food) async {
     if (_startingFoodId != null) return;
 
-    _unfocusSearch();
-    final proceed =
-        await PastTrialSummaryDialog.maybeShow(context, ref: ref, food: food);
+    unfocusSearch();
+    final proceed = await PastTrialSummaryDialog.maybeShow(
+      context,
+      ref: ref,
+      food: food,
+    );
     if (!proceed) return;
 
     if (!mounted) return;
@@ -237,9 +204,7 @@ class _StartTrialScreenState extends ConsumerState<StartTrialScreen> {
       context.pop();
     } catch (e) {
       if (mounted) {
-        AppSnackBar.error(
-            context, 'Couldn\'t start this trial. Please try again.',
-            error: e);
+        AppSnackBar.error(context, UiCopy.couldntStartTrial, error: e);
       }
     } finally {
       if (mounted) setState(() => _startingFoodId = null);
@@ -252,8 +217,9 @@ class _StartTrialScreenState extends ConsumerState<StartTrialScreen> {
       return;
     }
 
-    final alreadyEnabled =
-        await ref.read(notificationServiceProvider).areNotificationsEnabled();
+    final alreadyEnabled = await ref
+        .read(notificationServiceProvider)
+        .areNotificationsEnabled();
     if (!mounted) return;
     if (alreadyEnabled) {
       await ref

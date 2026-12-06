@@ -1,9 +1,9 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
 import '../constants/ui_copy.dart';
+import '../utils/error_reporting.dart';
 import '../../domain/entities/notification_permission_status.dart';
 
 /// Schedules the app's local notifications.
@@ -42,8 +42,9 @@ class NotificationService {
   Future<void> init() async {
     tz_data.initializeTimeZones();
 
-    const androidSettings =
-        AndroidInitializationSettings('@mipmap/ic_launcher');
+    const androidSettings = AndroidInitializationSettings(
+      '@mipmap/ic_launcher',
+    );
     const darwinSettings = DarwinInitializationSettings(
       requestAlertPermission: false,
       requestBadgePermission: false,
@@ -60,26 +61,29 @@ class NotificationService {
   /// Live read of whether the OS allows notifications. Never prompts, so it's
   /// safe in build methods and on app resume.
   Future<bool> areNotificationsEnabled() async {
-    final android = _plugin.resolvePlatformSpecificImplementation<
-        AndroidFlutterLocalNotificationsPlugin>();
+    final android = _plugin
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >();
     if (android != null) {
       try {
         return await android.areNotificationsEnabled() ?? false;
-      } catch (e) {
-        debugPrint('NotificationService.areNotificationsEnabled failed: $e');
+      } catch (e, st) {
+        reportError(e, st, source: 'notifications.areNotificationsEnabled');
         return false;
       }
     }
 
-    final ios = _plugin.resolvePlatformSpecificImplementation<
-        IOSFlutterLocalNotificationsPlugin>();
+    final ios = _plugin
+        .resolvePlatformSpecificImplementation<
+          IOSFlutterLocalNotificationsPlugin
+        >();
     if (ios != null) {
       try {
         final settings = await ios.checkPermissions();
         return settings?.isEnabled ?? false;
-      } catch (e) {
-        debugPrint(
-            'NotificationService.areNotificationsEnabled (iOS) failed: $e');
+      } catch (e, st) {
+        reportError(e, st, source: 'notifications.areNotificationsEnabled.ios');
         return false;
       }
     }
@@ -97,23 +101,28 @@ class NotificationService {
     var notificationsEnabled = false;
 
     try {
-      final android = _plugin.resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin>();
+      final android = _plugin
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >();
       if (android != null) {
         notificationsEnabled =
             await android.requestNotificationsPermission() ?? false;
       } else {
-        final ios = _plugin.resolvePlatformSpecificImplementation<
-            IOSFlutterLocalNotificationsPlugin>();
-        notificationsEnabled = await ios?.requestPermissions(
+        final ios = _plugin
+            .resolvePlatformSpecificImplementation<
+              IOSFlutterLocalNotificationsPlugin
+            >();
+        notificationsEnabled =
+            await ios?.requestPermissions(
               alert: true,
               badge: true,
               sound: true,
             ) ??
             false;
       }
-    } catch (e) {
-      debugPrint('NotificationService.requestPermission failed: $e');
+    } catch (e, st) {
+      reportError(e, st, source: 'notifications.requestPermission');
     }
 
     return NotificationPermissionStatus(
@@ -124,8 +133,8 @@ class NotificationService {
   Future<void> openNotificationSettings() async {
     try {
       await _plugin.openAppNotificationSettings();
-    } catch (e) {
-      debugPrint('NotificationService.openNotificationSettings failed: $e');
+    } catch (e, st) {
+      reportError(e, st, source: 'notifications.openNotificationSettings');
     }
   }
 
@@ -144,20 +153,21 @@ class NotificationService {
             ? UiCopy.stageCompleteBodyFallback
             : UiCopy.stageCompleteBody(stagePrompt),
         scheduledDate: tz.TZDateTime.from(completesAt, tz.UTC),
-        notificationDetails:
-            const NotificationDetails(android: _stageCompleteChannel),
+        notificationDetails: const NotificationDetails(
+          android: _stageCompleteChannel,
+        ),
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
       );
-    } catch (e) {
-      debugPrint('NotificationService.scheduleStageComplete failed: $e');
+    } catch (e, st) {
+      reportError(e, st, source: 'notifications.scheduleStageComplete');
     }
   }
 
   Future<void> cancelStageComplete() async {
     try {
       await _plugin.cancel(id: _stageCompleteId);
-    } catch (e) {
-      debugPrint('NotificationService.cancelStageComplete failed: $e');
+    } catch (e, st) {
+      reportError(e, st, source: 'notifications.cancelStageComplete');
     }
   }
 
@@ -165,37 +175,38 @@ class NotificationService {
     try {
       await _plugin.cancel(id: _dailyReminderId);
 
-      final scheduledDate =
-          tz.TZDateTime.now(tz.UTC).add(const Duration(minutes: 1));
+      final scheduledDate = tz.TZDateTime.now(tz.UTC)
+          .add(const Duration(minutes: 1));
 
       await _plugin.zonedSchedule(
         id: _dailyReminderId,
         title: UiCopy.dailyReminderTitle,
         body: UiCopy.dailyReminderBody,
         scheduledDate: scheduledDate,
-        notificationDetails:
-            const NotificationDetails(android: _dailyReminderChannel),
+        notificationDetails: const NotificationDetails(
+          android: _dailyReminderChannel,
+        ),
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
         matchDateTimeComponents: DateTimeComponents.time,
       );
-    } catch (e) {
-      debugPrint('NotificationService.startDailyReminder failed: $e');
+    } catch (e, st) {
+      reportError(e, st, source: 'notifications.startDailyReminder');
     }
   }
 
   Future<void> cancelDailyReminder() async {
     try {
       await _plugin.cancel(id: _dailyReminderId);
-    } catch (e) {
-      debugPrint('NotificationService.cancelDailyReminder failed: $e');
+    } catch (e, st) {
+      reportError(e, st, source: 'notifications.cancelDailyReminder');
     }
   }
 
   Future<void> cancelAll() async {
     try {
       await _plugin.cancelAll();
-    } catch (e) {
-      debugPrint('NotificationService.cancelAll failed: $e');
+    } catch (e, st) {
+      reportError(e, st, source: 'notifications.cancelAll');
     }
   }
 }

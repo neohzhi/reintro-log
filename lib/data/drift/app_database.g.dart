@@ -12,13 +12,21 @@ class $FoodCategoriesTable extends FoodCategories
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
-      'id', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
   static const VerificationMeta _nameMeta = const VerificationMeta('name');
   @override
   late final GeneratedColumn<String> name = GeneratedColumn<String>(
-      'name', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
   @override
   List<GeneratedColumn> get $columns => [id, name];
   @override
@@ -27,8 +35,10 @@ class $FoodCategoriesTable extends FoodCategories
   String get actualTableName => $name;
   static const String $name = 'food_categories';
   @override
-  VerificationContext validateIntegrity(Insertable<FoodCategoryRow> instance,
-      {bool isInserting = false}) {
+  VerificationContext validateIntegrity(
+    Insertable<FoodCategoryRow> instance, {
+    bool isInserting = false,
+  }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
@@ -38,7 +48,9 @@ class $FoodCategoriesTable extends FoodCategories
     }
     if (data.containsKey('name')) {
       context.handle(
-          _nameMeta, name.isAcceptableOrUnknown(data['name']!, _nameMeta));
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
     } else if (isInserting) {
       context.missing(_nameMeta);
     }
@@ -51,10 +63,14 @@ class $FoodCategoriesTable extends FoodCategories
   FoodCategoryRow map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return FoodCategoryRow(
-      id: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
-      name: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}name'])!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
     );
   }
 
@@ -77,14 +93,13 @@ class FoodCategoryRow extends DataClass implements Insertable<FoodCategoryRow> {
   }
 
   FoodCategoriesCompanion toCompanion(bool nullToAbsent) {
-    return FoodCategoriesCompanion(
-      id: Value(id),
-      name: Value(name),
-    );
+    return FoodCategoriesCompanion(id: Value(id), name: Value(name));
   }
 
-  factory FoodCategoryRow.fromJson(Map<String, dynamic> json,
-      {ValueSerializer? serializer}) {
+  factory FoodCategoryRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return FoodCategoryRow(
       id: serializer.fromJson<String>(json['id']),
@@ -100,10 +115,8 @@ class FoodCategoryRow extends DataClass implements Insertable<FoodCategoryRow> {
     };
   }
 
-  FoodCategoryRow copyWith({String? id, String? name}) => FoodCategoryRow(
-        id: id ?? this.id,
-        name: name ?? this.name,
-      );
+  FoodCategoryRow copyWith({String? id, String? name}) =>
+      FoodCategoryRow(id: id ?? this.id, name: name ?? this.name);
   FoodCategoryRow copyWithCompanion(FoodCategoriesCompanion data) {
     return FoodCategoryRow(
       id: data.id.present ? data.id.value : this.id,
@@ -143,8 +156,8 @@ class FoodCategoriesCompanion extends UpdateCompanion<FoodCategoryRow> {
     required String id,
     required String name,
     this.rowid = const Value.absent(),
-  })  : id = Value(id),
-        name = Value(name);
+  }) : id = Value(id),
+       name = Value(name);
   static Insertable<FoodCategoryRow> custom({
     Expression<String>? id,
     Expression<String>? name,
@@ -157,8 +170,11 @@ class FoodCategoriesCompanion extends UpdateCompanion<FoodCategoryRow> {
     });
   }
 
-  FoodCategoriesCompanion copyWith(
-      {Value<String>? id, Value<String>? name, Value<int>? rowid}) {
+  FoodCategoriesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? name,
+    Value<int>? rowid,
+  }) {
     return FoodCategoriesCompanion(
       id: id ?? this.id,
       name: name ?? this.name,
@@ -200,27 +216,44 @@ class $FoodsTable extends Foods with TableInfo<$FoodsTable, FoodRow> {
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
-      'id', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
   static const VerificationMeta _nameMeta = const VerificationMeta('name');
   @override
   late final GeneratedColumn<String> name = GeneratedColumn<String>(
-      'name', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
-  static const VerificationMeta _categoryIdMeta =
-      const VerificationMeta('categoryId');
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _categoryIdMeta = const VerificationMeta(
+    'categoryId',
+  );
   @override
   late final GeneratedColumn<String> categoryId = GeneratedColumn<String>(
-      'category_id', aliasedName, false,
-      type: DriftSqlType.string,
-      requiredDuringInsert: true,
-      defaultConstraints: GeneratedColumn.constraintIsAlways(
-          'REFERENCES food_categories (id) ON DELETE RESTRICT'));
+    'category_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES food_categories (id) ON DELETE RESTRICT',
+    ),
+  );
   @override
   late final GeneratedColumnWithTypeConverter<FoodStatus, String> status =
-      GeneratedColumn<String>('status', aliasedName, false,
-              type: DriftSqlType.string, requiredDuringInsert: true)
-          .withConverter<FoodStatus>($FoodsTable.$converterstatus);
+      GeneratedColumn<String>(
+        'status',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<FoodStatus>($FoodsTable.$converterstatus);
   @override
   List<GeneratedColumn> get $columns => [id, name, categoryId, status];
   @override
@@ -229,8 +262,10 @@ class $FoodsTable extends Foods with TableInfo<$FoodsTable, FoodRow> {
   String get actualTableName => $name;
   static const String $name = 'foods';
   @override
-  VerificationContext validateIntegrity(Insertable<FoodRow> instance,
-      {bool isInserting = false}) {
+  VerificationContext validateIntegrity(
+    Insertable<FoodRow> instance, {
+    bool isInserting = false,
+  }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
@@ -240,15 +275,17 @@ class $FoodsTable extends Foods with TableInfo<$FoodsTable, FoodRow> {
     }
     if (data.containsKey('name')) {
       context.handle(
-          _nameMeta, name.isAcceptableOrUnknown(data['name']!, _nameMeta));
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
     } else if (isInserting) {
       context.missing(_nameMeta);
     }
     if (data.containsKey('category_id')) {
       context.handle(
-          _categoryIdMeta,
-          categoryId.isAcceptableOrUnknown(
-              data['category_id']!, _categoryIdMeta));
+        _categoryIdMeta,
+        categoryId.isAcceptableOrUnknown(data['category_id']!, _categoryIdMeta),
+      );
     } else if (isInserting) {
       context.missing(_categoryIdMeta);
     }
@@ -261,14 +298,24 @@ class $FoodsTable extends Foods with TableInfo<$FoodsTable, FoodRow> {
   FoodRow map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return FoodRow(
-      id: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
-      name: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}name'])!,
-      categoryId: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}category_id'])!,
-      status: $FoodsTable.$converterstatus.fromSql(attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}status'])!),
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      categoryId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}category_id'],
+      )!,
+      status: $FoodsTable.$converterstatus.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}status'],
+        )!,
+      ),
     );
   }
 
@@ -294,11 +341,12 @@ class FoodRow extends DataClass implements Insertable<FoodRow> {
   /// Stored as the enum name ("untested", "successful", "needsReview"), not its
   /// index, so reordering the enum can't misread old rows.
   final FoodStatus status;
-  const FoodRow(
-      {required this.id,
-      required this.name,
-      required this.categoryId,
-      required this.status});
+  const FoodRow({
+    required this.id,
+    required this.name,
+    required this.categoryId,
+    required this.status,
+  });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -306,8 +354,9 @@ class FoodRow extends DataClass implements Insertable<FoodRow> {
     map['name'] = Variable<String>(name);
     map['category_id'] = Variable<String>(categoryId);
     {
-      map['status'] =
-          Variable<String>($FoodsTable.$converterstatus.toSql(status));
+      map['status'] = Variable<String>(
+        $FoodsTable.$converterstatus.toSql(status),
+      );
     }
     return map;
   }
@@ -321,15 +370,18 @@ class FoodRow extends DataClass implements Insertable<FoodRow> {
     );
   }
 
-  factory FoodRow.fromJson(Map<String, dynamic> json,
-      {ValueSerializer? serializer}) {
+  factory FoodRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return FoodRow(
       id: serializer.fromJson<String>(json['id']),
       name: serializer.fromJson<String>(json['name']),
       categoryId: serializer.fromJson<String>(json['categoryId']),
-      status: $FoodsTable.$converterstatus
-          .fromJson(serializer.fromJson<String>(json['status'])),
+      status: $FoodsTable.$converterstatus.fromJson(
+        serializer.fromJson<String>(json['status']),
+      ),
     );
   }
   @override
@@ -339,25 +391,30 @@ class FoodRow extends DataClass implements Insertable<FoodRow> {
       'id': serializer.toJson<String>(id),
       'name': serializer.toJson<String>(name),
       'categoryId': serializer.toJson<String>(categoryId),
-      'status': serializer
-          .toJson<String>($FoodsTable.$converterstatus.toJson(status)),
+      'status': serializer.toJson<String>(
+        $FoodsTable.$converterstatus.toJson(status),
+      ),
     };
   }
 
-  FoodRow copyWith(
-          {String? id, String? name, String? categoryId, FoodStatus? status}) =>
-      FoodRow(
-        id: id ?? this.id,
-        name: name ?? this.name,
-        categoryId: categoryId ?? this.categoryId,
-        status: status ?? this.status,
-      );
+  FoodRow copyWith({
+    String? id,
+    String? name,
+    String? categoryId,
+    FoodStatus? status,
+  }) => FoodRow(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    categoryId: categoryId ?? this.categoryId,
+    status: status ?? this.status,
+  );
   FoodRow copyWithCompanion(FoodsCompanion data) {
     return FoodRow(
       id: data.id.present ? data.id.value : this.id,
       name: data.name.present ? data.name.value : this.name,
-      categoryId:
-          data.categoryId.present ? data.categoryId.value : this.categoryId,
+      categoryId: data.categoryId.present
+          ? data.categoryId.value
+          : this.categoryId,
       status: data.status.present ? data.status.value : this.status,
     );
   }
@@ -404,10 +461,10 @@ class FoodsCompanion extends UpdateCompanion<FoodRow> {
     required String categoryId,
     required FoodStatus status,
     this.rowid = const Value.absent(),
-  })  : id = Value(id),
-        name = Value(name),
-        categoryId = Value(categoryId),
-        status = Value(status);
+  }) : id = Value(id),
+       name = Value(name),
+       categoryId = Value(categoryId),
+       status = Value(status);
   static Insertable<FoodRow> custom({
     Expression<String>? id,
     Expression<String>? name,
@@ -424,12 +481,13 @@ class FoodsCompanion extends UpdateCompanion<FoodRow> {
     });
   }
 
-  FoodsCompanion copyWith(
-      {Value<String>? id,
-      Value<String>? name,
-      Value<String>? categoryId,
-      Value<FoodStatus>? status,
-      Value<int>? rowid}) {
+  FoodsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? name,
+    Value<String>? categoryId,
+    Value<FoodStatus>? status,
+    Value<int>? rowid,
+  }) {
     return FoodsCompanion(
       id: id ?? this.id,
       name: name ?? this.name,
@@ -452,8 +510,9 @@ class FoodsCompanion extends UpdateCompanion<FoodRow> {
       map['category_id'] = Variable<String>(categoryId.value);
     }
     if (status.present) {
-      map['status'] =
-          Variable<String>($FoodsTable.$converterstatus.toSql(status.value));
+      map['status'] = Variable<String>(
+        $FoodsTable.$converterstatus.toSql(status.value),
+      );
     }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
@@ -483,139 +542,202 @@ class $ActiveTrialTableTable extends ActiveTrialTable
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<int> id = GeneratedColumn<int>(
-      'id', aliasedName, false,
-      type: DriftSqlType.int,
-      requiredDuringInsert: false,
-      defaultValue: const Constant(ActiveTrialTable.singletonId));
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(ActiveTrialTable.singletonId),
+  );
   static const VerificationMeta _foodIdMeta = const VerificationMeta('foodId');
   @override
   late final GeneratedColumn<String> foodId = GeneratedColumn<String>(
-      'food_id', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
-  static const VerificationMeta _trialStartedAtMeta =
-      const VerificationMeta('trialStartedAt');
+    'food_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _trialStartedAtMeta = const VerificationMeta(
+    'trialStartedAt',
+  );
   @override
   late final GeneratedColumn<DateTime> trialStartedAt =
-      GeneratedColumn<DateTime>('trial_started_at', aliasedName, false,
-          type: DriftSqlType.dateTime, requiredDuringInsert: true);
+      GeneratedColumn<DateTime>(
+        'trial_started_at',
+        aliasedName,
+        false,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: true,
+      );
   @override
   late final GeneratedColumnWithTypeConverter<TrialStage, String> stage =
-      GeneratedColumn<String>('stage', aliasedName, false,
-              type: DriftSqlType.string, requiredDuringInsert: true)
-          .withConverter<TrialStage>($ActiveTrialTableTable.$converterstage);
-  static const VerificationMeta _stageStartedAtMeta =
-      const VerificationMeta('stageStartedAt');
+      GeneratedColumn<String>(
+        'stage',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<TrialStage>($ActiveTrialTableTable.$converterstage);
+  static const VerificationMeta _stageStartedAtMeta = const VerificationMeta(
+    'stageStartedAt',
+  );
   @override
   late final GeneratedColumn<DateTime> stageStartedAt =
-      GeneratedColumn<DateTime>('stage_started_at', aliasedName, false,
-          type: DriftSqlType.dateTime, requiredDuringInsert: true);
+      GeneratedColumn<DateTime>(
+        'stage_started_at',
+        aliasedName,
+        false,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: true,
+      );
   static const VerificationMeta _stageDurationMillisMeta =
       const VerificationMeta('stageDurationMillis');
   @override
   late final GeneratedColumn<int> stageDurationMillis = GeneratedColumn<int>(
-      'stage_duration_millis', aliasedName, false,
-      type: DriftSqlType.int, requiredDuringInsert: true);
-  static const VerificationMeta _stageCompleteMeta =
-      const VerificationMeta('stageComplete');
+    'stage_duration_millis',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _stageCompleteMeta = const VerificationMeta(
+    'stageComplete',
+  );
   @override
   late final GeneratedColumn<bool> stageComplete = GeneratedColumn<bool>(
-      'stage_complete', aliasedName, false,
-      type: DriftSqlType.bool,
-      requiredDuringInsert: true,
-      defaultConstraints: GeneratedColumn.constraintIsAlways(
-          'CHECK ("stage_complete" IN (0, 1))'));
-  static const VerificationMeta _timerStartedMeta =
-      const VerificationMeta('timerStarted');
+    'stage_complete',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("stage_complete" IN (0, 1))',
+    ),
+  );
+  static const VerificationMeta _timerStartedMeta = const VerificationMeta(
+    'timerStarted',
+  );
   @override
   late final GeneratedColumn<bool> timerStarted = GeneratedColumn<bool>(
-      'timer_started', aliasedName, false,
-      type: DriftSqlType.bool,
-      requiredDuringInsert: true,
-      defaultConstraints: GeneratedColumn.constraintIsAlways(
-          'CHECK ("timer_started" IN (0, 1))'));
+    'timer_started',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("timer_started" IN (0, 1))',
+    ),
+  );
   static const VerificationMeta _fiveDayWindowStartedAtMeta =
       const VerificationMeta('fiveDayWindowStartedAt');
   @override
   late final GeneratedColumn<DateTime> fiveDayWindowStartedAt =
-      GeneratedColumn<DateTime>('five_day_window_started_at', aliasedName, true,
-          type: DriftSqlType.dateTime, requiredDuringInsert: false);
+      GeneratedColumn<DateTime>(
+        'five_day_window_started_at',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
   @override
   List<GeneratedColumn> get $columns => [
-        id,
-        foodId,
-        trialStartedAt,
-        stage,
-        stageStartedAt,
-        stageDurationMillis,
-        stageComplete,
-        timerStarted,
-        fiveDayWindowStartedAt
-      ];
+    id,
+    foodId,
+    trialStartedAt,
+    stage,
+    stageStartedAt,
+    stageDurationMillis,
+    stageComplete,
+    timerStarted,
+    fiveDayWindowStartedAt,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
   static const String $name = 'active_trial_table';
   @override
-  VerificationContext validateIntegrity(Insertable<ActiveTrialRow> instance,
-      {bool isInserting = false}) {
+  VerificationContext validateIntegrity(
+    Insertable<ActiveTrialRow> instance, {
+    bool isInserting = false,
+  }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
     if (data.containsKey('food_id')) {
-      context.handle(_foodIdMeta,
-          foodId.isAcceptableOrUnknown(data['food_id']!, _foodIdMeta));
+      context.handle(
+        _foodIdMeta,
+        foodId.isAcceptableOrUnknown(data['food_id']!, _foodIdMeta),
+      );
     } else if (isInserting) {
       context.missing(_foodIdMeta);
     }
     if (data.containsKey('trial_started_at')) {
       context.handle(
+        _trialStartedAtMeta,
+        trialStartedAt.isAcceptableOrUnknown(
+          data['trial_started_at']!,
           _trialStartedAtMeta,
-          trialStartedAt.isAcceptableOrUnknown(
-              data['trial_started_at']!, _trialStartedAtMeta));
+        ),
+      );
     } else if (isInserting) {
       context.missing(_trialStartedAtMeta);
     }
     if (data.containsKey('stage_started_at')) {
       context.handle(
+        _stageStartedAtMeta,
+        stageStartedAt.isAcceptableOrUnknown(
+          data['stage_started_at']!,
           _stageStartedAtMeta,
-          stageStartedAt.isAcceptableOrUnknown(
-              data['stage_started_at']!, _stageStartedAtMeta));
+        ),
+      );
     } else if (isInserting) {
       context.missing(_stageStartedAtMeta);
     }
     if (data.containsKey('stage_duration_millis')) {
       context.handle(
+        _stageDurationMillisMeta,
+        stageDurationMillis.isAcceptableOrUnknown(
+          data['stage_duration_millis']!,
           _stageDurationMillisMeta,
-          stageDurationMillis.isAcceptableOrUnknown(
-              data['stage_duration_millis']!, _stageDurationMillisMeta));
+        ),
+      );
     } else if (isInserting) {
       context.missing(_stageDurationMillisMeta);
     }
     if (data.containsKey('stage_complete')) {
       context.handle(
+        _stageCompleteMeta,
+        stageComplete.isAcceptableOrUnknown(
+          data['stage_complete']!,
           _stageCompleteMeta,
-          stageComplete.isAcceptableOrUnknown(
-              data['stage_complete']!, _stageCompleteMeta));
+        ),
+      );
     } else if (isInserting) {
       context.missing(_stageCompleteMeta);
     }
     if (data.containsKey('timer_started')) {
       context.handle(
+        _timerStartedMeta,
+        timerStarted.isAcceptableOrUnknown(
+          data['timer_started']!,
           _timerStartedMeta,
-          timerStarted.isAcceptableOrUnknown(
-              data['timer_started']!, _timerStartedMeta));
+        ),
+      );
     } else if (isInserting) {
       context.missing(_timerStartedMeta);
     }
     if (data.containsKey('five_day_window_started_at')) {
       context.handle(
+        _fiveDayWindowStartedAtMeta,
+        fiveDayWindowStartedAt.isAcceptableOrUnknown(
+          data['five_day_window_started_at']!,
           _fiveDayWindowStartedAtMeta,
-          fiveDayWindowStartedAt.isAcceptableOrUnknown(
-              data['five_day_window_started_at']!,
-              _fiveDayWindowStartedAtMeta));
+        ),
+      );
     }
     return context;
   }
@@ -626,26 +748,44 @@ class $ActiveTrialTableTable extends ActiveTrialTable
   ActiveTrialRow map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return ActiveTrialRow(
-      id: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}id'])!,
-      foodId: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}food_id'])!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      foodId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}food_id'],
+      )!,
       trialStartedAt: attachedDatabase.typeMapping.read(
-          DriftSqlType.dateTime, data['${effectivePrefix}trial_started_at'])!,
-      stage: $ActiveTrialTableTable.$converterstage.fromSql(attachedDatabase
-          .typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}stage'])!),
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}trial_started_at'],
+      )!,
+      stage: $ActiveTrialTableTable.$converterstage.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}stage'],
+        )!,
+      ),
       stageStartedAt: attachedDatabase.typeMapping.read(
-          DriftSqlType.dateTime, data['${effectivePrefix}stage_started_at'])!,
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}stage_started_at'],
+      )!,
       stageDurationMillis: attachedDatabase.typeMapping.read(
-          DriftSqlType.int, data['${effectivePrefix}stage_duration_millis'])!,
-      stageComplete: attachedDatabase.typeMapping
-          .read(DriftSqlType.bool, data['${effectivePrefix}stage_complete'])!,
-      timerStarted: attachedDatabase.typeMapping
-          .read(DriftSqlType.bool, data['${effectivePrefix}timer_started'])!,
+        DriftSqlType.int,
+        data['${effectivePrefix}stage_duration_millis'],
+      )!,
+      stageComplete: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}stage_complete'],
+      )!,
+      timerStarted: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}timer_started'],
+      )!,
       fiveDayWindowStartedAt: attachedDatabase.typeMapping.read(
-          DriftSqlType.dateTime,
-          data['${effectivePrefix}five_day_window_started_at']),
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}five_day_window_started_at'],
+      ),
     );
   }
 
@@ -678,16 +818,17 @@ class ActiveTrialRow extends DataClass implements Insertable<ActiveTrialRow> {
   final bool stageComplete;
   final bool timerStarted;
   final DateTime? fiveDayWindowStartedAt;
-  const ActiveTrialRow(
-      {required this.id,
-      required this.foodId,
-      required this.trialStartedAt,
-      required this.stage,
-      required this.stageStartedAt,
-      required this.stageDurationMillis,
-      required this.stageComplete,
-      required this.timerStarted,
-      this.fiveDayWindowStartedAt});
+  const ActiveTrialRow({
+    required this.id,
+    required this.foodId,
+    required this.trialStartedAt,
+    required this.stage,
+    required this.stageStartedAt,
+    required this.stageDurationMillis,
+    required this.stageComplete,
+    required this.timerStarted,
+    this.fiveDayWindowStartedAt,
+  });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -695,16 +836,18 @@ class ActiveTrialRow extends DataClass implements Insertable<ActiveTrialRow> {
     map['food_id'] = Variable<String>(foodId);
     map['trial_started_at'] = Variable<DateTime>(trialStartedAt);
     {
-      map['stage'] =
-          Variable<String>($ActiveTrialTableTable.$converterstage.toSql(stage));
+      map['stage'] = Variable<String>(
+        $ActiveTrialTableTable.$converterstage.toSql(stage),
+      );
     }
     map['stage_started_at'] = Variable<DateTime>(stageStartedAt);
     map['stage_duration_millis'] = Variable<int>(stageDurationMillis);
     map['stage_complete'] = Variable<bool>(stageComplete);
     map['timer_started'] = Variable<bool>(timerStarted);
     if (!nullToAbsent || fiveDayWindowStartedAt != null) {
-      map['five_day_window_started_at'] =
-          Variable<DateTime>(fiveDayWindowStartedAt);
+      map['five_day_window_started_at'] = Variable<DateTime>(
+        fiveDayWindowStartedAt,
+      );
     }
     return map;
   }
@@ -725,22 +868,27 @@ class ActiveTrialRow extends DataClass implements Insertable<ActiveTrialRow> {
     );
   }
 
-  factory ActiveTrialRow.fromJson(Map<String, dynamic> json,
-      {ValueSerializer? serializer}) {
+  factory ActiveTrialRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return ActiveTrialRow(
       id: serializer.fromJson<int>(json['id']),
       foodId: serializer.fromJson<String>(json['foodId']),
       trialStartedAt: serializer.fromJson<DateTime>(json['trialStartedAt']),
-      stage: $ActiveTrialTableTable.$converterstage
-          .fromJson(serializer.fromJson<String>(json['stage'])),
+      stage: $ActiveTrialTableTable.$converterstage.fromJson(
+        serializer.fromJson<String>(json['stage']),
+      ),
       stageStartedAt: serializer.fromJson<DateTime>(json['stageStartedAt']),
-      stageDurationMillis:
-          serializer.fromJson<int>(json['stageDurationMillis']),
+      stageDurationMillis: serializer.fromJson<int>(
+        json['stageDurationMillis'],
+      ),
       stageComplete: serializer.fromJson<bool>(json['stageComplete']),
       timerStarted: serializer.fromJson<bool>(json['timerStarted']),
-      fiveDayWindowStartedAt:
-          serializer.fromJson<DateTime?>(json['fiveDayWindowStartedAt']),
+      fiveDayWindowStartedAt: serializer.fromJson<DateTime?>(
+        json['fiveDayWindowStartedAt'],
+      ),
     );
   }
   @override
@@ -750,40 +898,42 @@ class ActiveTrialRow extends DataClass implements Insertable<ActiveTrialRow> {
       'id': serializer.toJson<int>(id),
       'foodId': serializer.toJson<String>(foodId),
       'trialStartedAt': serializer.toJson<DateTime>(trialStartedAt),
-      'stage': serializer
-          .toJson<String>($ActiveTrialTableTable.$converterstage.toJson(stage)),
+      'stage': serializer.toJson<String>(
+        $ActiveTrialTableTable.$converterstage.toJson(stage),
+      ),
       'stageStartedAt': serializer.toJson<DateTime>(stageStartedAt),
       'stageDurationMillis': serializer.toJson<int>(stageDurationMillis),
       'stageComplete': serializer.toJson<bool>(stageComplete),
       'timerStarted': serializer.toJson<bool>(timerStarted),
-      'fiveDayWindowStartedAt':
-          serializer.toJson<DateTime?>(fiveDayWindowStartedAt),
+      'fiveDayWindowStartedAt': serializer.toJson<DateTime?>(
+        fiveDayWindowStartedAt,
+      ),
     };
   }
 
-  ActiveTrialRow copyWith(
-          {int? id,
-          String? foodId,
-          DateTime? trialStartedAt,
-          TrialStage? stage,
-          DateTime? stageStartedAt,
-          int? stageDurationMillis,
-          bool? stageComplete,
-          bool? timerStarted,
-          Value<DateTime?> fiveDayWindowStartedAt = const Value.absent()}) =>
-      ActiveTrialRow(
-        id: id ?? this.id,
-        foodId: foodId ?? this.foodId,
-        trialStartedAt: trialStartedAt ?? this.trialStartedAt,
-        stage: stage ?? this.stage,
-        stageStartedAt: stageStartedAt ?? this.stageStartedAt,
-        stageDurationMillis: stageDurationMillis ?? this.stageDurationMillis,
-        stageComplete: stageComplete ?? this.stageComplete,
-        timerStarted: timerStarted ?? this.timerStarted,
-        fiveDayWindowStartedAt: fiveDayWindowStartedAt.present
-            ? fiveDayWindowStartedAt.value
-            : this.fiveDayWindowStartedAt,
-      );
+  ActiveTrialRow copyWith({
+    int? id,
+    String? foodId,
+    DateTime? trialStartedAt,
+    TrialStage? stage,
+    DateTime? stageStartedAt,
+    int? stageDurationMillis,
+    bool? stageComplete,
+    bool? timerStarted,
+    Value<DateTime?> fiveDayWindowStartedAt = const Value.absent(),
+  }) => ActiveTrialRow(
+    id: id ?? this.id,
+    foodId: foodId ?? this.foodId,
+    trialStartedAt: trialStartedAt ?? this.trialStartedAt,
+    stage: stage ?? this.stage,
+    stageStartedAt: stageStartedAt ?? this.stageStartedAt,
+    stageDurationMillis: stageDurationMillis ?? this.stageDurationMillis,
+    stageComplete: stageComplete ?? this.stageComplete,
+    timerStarted: timerStarted ?? this.timerStarted,
+    fiveDayWindowStartedAt: fiveDayWindowStartedAt.present
+        ? fiveDayWindowStartedAt.value
+        : this.fiveDayWindowStartedAt,
+  );
   ActiveTrialRow copyWithCompanion(ActiveTrialTableCompanion data) {
     return ActiveTrialRow(
       id: data.id.present ? data.id.value : this.id,
@@ -828,15 +978,16 @@ class ActiveTrialRow extends DataClass implements Insertable<ActiveTrialRow> {
 
   @override
   int get hashCode => Object.hash(
-      id,
-      foodId,
-      trialStartedAt,
-      stage,
-      stageStartedAt,
-      stageDurationMillis,
-      stageComplete,
-      timerStarted,
-      fiveDayWindowStartedAt);
+    id,
+    foodId,
+    trialStartedAt,
+    stage,
+    stageStartedAt,
+    stageDurationMillis,
+    stageComplete,
+    timerStarted,
+    fiveDayWindowStartedAt,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -883,13 +1034,13 @@ class ActiveTrialTableCompanion extends UpdateCompanion<ActiveTrialRow> {
     required bool stageComplete,
     required bool timerStarted,
     this.fiveDayWindowStartedAt = const Value.absent(),
-  })  : foodId = Value(foodId),
-        trialStartedAt = Value(trialStartedAt),
-        stage = Value(stage),
-        stageStartedAt = Value(stageStartedAt),
-        stageDurationMillis = Value(stageDurationMillis),
-        stageComplete = Value(stageComplete),
-        timerStarted = Value(timerStarted);
+  }) : foodId = Value(foodId),
+       trialStartedAt = Value(trialStartedAt),
+       stage = Value(stage),
+       stageStartedAt = Value(stageStartedAt),
+       stageDurationMillis = Value(stageDurationMillis),
+       stageComplete = Value(stageComplete),
+       timerStarted = Value(timerStarted);
   static Insertable<ActiveTrialRow> custom({
     Expression<int>? id,
     Expression<String>? foodId,
@@ -916,16 +1067,17 @@ class ActiveTrialTableCompanion extends UpdateCompanion<ActiveTrialRow> {
     });
   }
 
-  ActiveTrialTableCompanion copyWith(
-      {Value<int>? id,
-      Value<String>? foodId,
-      Value<DateTime>? trialStartedAt,
-      Value<TrialStage>? stage,
-      Value<DateTime>? stageStartedAt,
-      Value<int>? stageDurationMillis,
-      Value<bool>? stageComplete,
-      Value<bool>? timerStarted,
-      Value<DateTime?>? fiveDayWindowStartedAt}) {
+  ActiveTrialTableCompanion copyWith({
+    Value<int>? id,
+    Value<String>? foodId,
+    Value<DateTime>? trialStartedAt,
+    Value<TrialStage>? stage,
+    Value<DateTime>? stageStartedAt,
+    Value<int>? stageDurationMillis,
+    Value<bool>? stageComplete,
+    Value<bool>? timerStarted,
+    Value<DateTime?>? fiveDayWindowStartedAt,
+  }) {
     return ActiveTrialTableCompanion(
       id: id ?? this.id,
       foodId: foodId ?? this.foodId,
@@ -954,7 +1106,8 @@ class ActiveTrialTableCompanion extends UpdateCompanion<ActiveTrialRow> {
     }
     if (stage.present) {
       map['stage'] = Variable<String>(
-          $ActiveTrialTableTable.$converterstage.toSql(stage.value));
+        $ActiveTrialTableTable.$converterstage.toSql(stage.value),
+      );
     }
     if (stageStartedAt.present) {
       map['stage_started_at'] = Variable<DateTime>(stageStartedAt.value);
@@ -969,8 +1122,9 @@ class ActiveTrialTableCompanion extends UpdateCompanion<ActiveTrialRow> {
       map['timer_started'] = Variable<bool>(timerStarted.value);
     }
     if (fiveDayWindowStartedAt.present) {
-      map['five_day_window_started_at'] =
-          Variable<DateTime>(fiveDayWindowStartedAt.value);
+      map['five_day_window_started_at'] = Variable<DateTime>(
+        fiveDayWindowStartedAt.value,
+      );
     }
     return map;
   }
@@ -1001,41 +1155,70 @@ class $TrialHistoryTableTable extends TrialHistoryTable
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
-      'id', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
   static const VerificationMeta _foodIdMeta = const VerificationMeta('foodId');
   @override
   late final GeneratedColumn<String> foodId = GeneratedColumn<String>(
-      'food_id', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
-  static const VerificationMeta _startedAtMeta =
-      const VerificationMeta('startedAt');
+    'food_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _startedAtMeta = const VerificationMeta(
+    'startedAt',
+  );
   @override
   late final GeneratedColumn<DateTime> startedAt = GeneratedColumn<DateTime>(
-      'started_at', aliasedName, false,
-      type: DriftSqlType.dateTime, requiredDuringInsert: true);
-  static const VerificationMeta _endedAtMeta =
-      const VerificationMeta('endedAt');
+    'started_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _endedAtMeta = const VerificationMeta(
+    'endedAt',
+  );
   @override
   late final GeneratedColumn<DateTime> endedAt = GeneratedColumn<DateTime>(
-      'ended_at', aliasedName, false,
-      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+    'ended_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
   @override
   late final GeneratedColumnWithTypeConverter<FoodStatus, String> outcome =
-      GeneratedColumn<String>('outcome', aliasedName, false,
-              type: DriftSqlType.string, requiredDuringInsert: true)
-          .withConverter<FoodStatus>($TrialHistoryTableTable.$converteroutcome);
+      GeneratedColumn<String>(
+        'outcome',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<FoodStatus>($TrialHistoryTableTable.$converteroutcome);
   @override
-  List<GeneratedColumn> get $columns =>
-      [id, foodId, startedAt, endedAt, outcome];
+  List<GeneratedColumn> get $columns => [
+    id,
+    foodId,
+    startedAt,
+    endedAt,
+    outcome,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
   static const String $name = 'trial_history_table';
   @override
-  VerificationContext validateIntegrity(Insertable<TrialHistoryRow> instance,
-      {bool isInserting = false}) {
+  VerificationContext validateIntegrity(
+    Insertable<TrialHistoryRow> instance, {
+    bool isInserting = false,
+  }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
@@ -1044,20 +1227,26 @@ class $TrialHistoryTableTable extends TrialHistoryTable
       context.missing(_idMeta);
     }
     if (data.containsKey('food_id')) {
-      context.handle(_foodIdMeta,
-          foodId.isAcceptableOrUnknown(data['food_id']!, _foodIdMeta));
+      context.handle(
+        _foodIdMeta,
+        foodId.isAcceptableOrUnknown(data['food_id']!, _foodIdMeta),
+      );
     } else if (isInserting) {
       context.missing(_foodIdMeta);
     }
     if (data.containsKey('started_at')) {
-      context.handle(_startedAtMeta,
-          startedAt.isAcceptableOrUnknown(data['started_at']!, _startedAtMeta));
+      context.handle(
+        _startedAtMeta,
+        startedAt.isAcceptableOrUnknown(data['started_at']!, _startedAtMeta),
+      );
     } else if (isInserting) {
       context.missing(_startedAtMeta);
     }
     if (data.containsKey('ended_at')) {
-      context.handle(_endedAtMeta,
-          endedAt.isAcceptableOrUnknown(data['ended_at']!, _endedAtMeta));
+      context.handle(
+        _endedAtMeta,
+        endedAt.isAcceptableOrUnknown(data['ended_at']!, _endedAtMeta),
+      );
     } else if (isInserting) {
       context.missing(_endedAtMeta);
     }
@@ -1070,17 +1259,28 @@ class $TrialHistoryTableTable extends TrialHistoryTable
   TrialHistoryRow map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return TrialHistoryRow(
-      id: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
-      foodId: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}food_id'])!,
-      startedAt: attachedDatabase.typeMapping
-          .read(DriftSqlType.dateTime, data['${effectivePrefix}started_at'])!,
-      endedAt: attachedDatabase.typeMapping
-          .read(DriftSqlType.dateTime, data['${effectivePrefix}ended_at'])!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      foodId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}food_id'],
+      )!,
+      startedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}started_at'],
+      )!,
+      endedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}ended_at'],
+      )!,
       outcome: $TrialHistoryTableTable.$converteroutcome.fromSql(
-          attachedDatabase.typeMapping
-              .read(DriftSqlType.string, data['${effectivePrefix}outcome'])!),
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}outcome'],
+        )!,
+      ),
     );
   }
 
@@ -1104,12 +1304,13 @@ class TrialHistoryRow extends DataClass implements Insertable<TrialHistoryRow> {
   final DateTime startedAt;
   final DateTime endedAt;
   final FoodStatus outcome;
-  const TrialHistoryRow(
-      {required this.id,
-      required this.foodId,
-      required this.startedAt,
-      required this.endedAt,
-      required this.outcome});
+  const TrialHistoryRow({
+    required this.id,
+    required this.foodId,
+    required this.startedAt,
+    required this.endedAt,
+    required this.outcome,
+  });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -1119,7 +1320,8 @@ class TrialHistoryRow extends DataClass implements Insertable<TrialHistoryRow> {
     map['ended_at'] = Variable<DateTime>(endedAt);
     {
       map['outcome'] = Variable<String>(
-          $TrialHistoryTableTable.$converteroutcome.toSql(outcome));
+        $TrialHistoryTableTable.$converteroutcome.toSql(outcome),
+      );
     }
     return map;
   }
@@ -1134,16 +1336,19 @@ class TrialHistoryRow extends DataClass implements Insertable<TrialHistoryRow> {
     );
   }
 
-  factory TrialHistoryRow.fromJson(Map<String, dynamic> json,
-      {ValueSerializer? serializer}) {
+  factory TrialHistoryRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return TrialHistoryRow(
       id: serializer.fromJson<String>(json['id']),
       foodId: serializer.fromJson<String>(json['foodId']),
       startedAt: serializer.fromJson<DateTime>(json['startedAt']),
       endedAt: serializer.fromJson<DateTime>(json['endedAt']),
-      outcome: $TrialHistoryTableTable.$converteroutcome
-          .fromJson(serializer.fromJson<String>(json['outcome'])),
+      outcome: $TrialHistoryTableTable.$converteroutcome.fromJson(
+        serializer.fromJson<String>(json['outcome']),
+      ),
     );
   }
   @override
@@ -1155,23 +1360,24 @@ class TrialHistoryRow extends DataClass implements Insertable<TrialHistoryRow> {
       'startedAt': serializer.toJson<DateTime>(startedAt),
       'endedAt': serializer.toJson<DateTime>(endedAt),
       'outcome': serializer.toJson<String>(
-          $TrialHistoryTableTable.$converteroutcome.toJson(outcome)),
+        $TrialHistoryTableTable.$converteroutcome.toJson(outcome),
+      ),
     };
   }
 
-  TrialHistoryRow copyWith(
-          {String? id,
-          String? foodId,
-          DateTime? startedAt,
-          DateTime? endedAt,
-          FoodStatus? outcome}) =>
-      TrialHistoryRow(
-        id: id ?? this.id,
-        foodId: foodId ?? this.foodId,
-        startedAt: startedAt ?? this.startedAt,
-        endedAt: endedAt ?? this.endedAt,
-        outcome: outcome ?? this.outcome,
-      );
+  TrialHistoryRow copyWith({
+    String? id,
+    String? foodId,
+    DateTime? startedAt,
+    DateTime? endedAt,
+    FoodStatus? outcome,
+  }) => TrialHistoryRow(
+    id: id ?? this.id,
+    foodId: foodId ?? this.foodId,
+    startedAt: startedAt ?? this.startedAt,
+    endedAt: endedAt ?? this.endedAt,
+    outcome: outcome ?? this.outcome,
+  );
   TrialHistoryRow copyWithCompanion(TrialHistoryTableCompanion data) {
     return TrialHistoryRow(
       id: data.id.present ? data.id.value : this.id,
@@ -1229,11 +1435,11 @@ class TrialHistoryTableCompanion extends UpdateCompanion<TrialHistoryRow> {
     required DateTime endedAt,
     required FoodStatus outcome,
     this.rowid = const Value.absent(),
-  })  : id = Value(id),
-        foodId = Value(foodId),
-        startedAt = Value(startedAt),
-        endedAt = Value(endedAt),
-        outcome = Value(outcome);
+  }) : id = Value(id),
+       foodId = Value(foodId),
+       startedAt = Value(startedAt),
+       endedAt = Value(endedAt),
+       outcome = Value(outcome);
   static Insertable<TrialHistoryRow> custom({
     Expression<String>? id,
     Expression<String>? foodId,
@@ -1252,13 +1458,14 @@ class TrialHistoryTableCompanion extends UpdateCompanion<TrialHistoryRow> {
     });
   }
 
-  TrialHistoryTableCompanion copyWith(
-      {Value<String>? id,
-      Value<String>? foodId,
-      Value<DateTime>? startedAt,
-      Value<DateTime>? endedAt,
-      Value<FoodStatus>? outcome,
-      Value<int>? rowid}) {
+  TrialHistoryTableCompanion copyWith({
+    Value<String>? id,
+    Value<String>? foodId,
+    Value<DateTime>? startedAt,
+    Value<DateTime>? endedAt,
+    Value<FoodStatus>? outcome,
+    Value<int>? rowid,
+  }) {
     return TrialHistoryTableCompanion(
       id: id ?? this.id,
       foodId: foodId ?? this.foodId,
@@ -1286,7 +1493,8 @@ class TrialHistoryTableCompanion extends UpdateCompanion<TrialHistoryRow> {
     }
     if (outcome.present) {
       map['outcome'] = Variable<String>(
-          $TrialHistoryTableTable.$converteroutcome.toSql(outcome.value));
+        $TrialHistoryTableTable.$converteroutcome.toSql(outcome.value),
+      );
     }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
@@ -1317,81 +1525,121 @@ class $CheckInsTable extends CheckIns
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
-      'id', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
-  static const VerificationMeta _trialHistoryIdMeta =
-      const VerificationMeta('trialHistoryId');
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _trialHistoryIdMeta = const VerificationMeta(
+    'trialHistoryId',
+  );
   @override
   late final GeneratedColumn<String> trialHistoryId = GeneratedColumn<String>(
-      'trial_history_id', aliasedName, true,
-      type: DriftSqlType.string,
-      requiredDuringInsert: false,
-      defaultConstraints: GeneratedColumn.constraintIsAlways(
-          'REFERENCES trial_history_table (id) ON DELETE CASCADE'));
-  static const VerificationMeta _timestampMeta =
-      const VerificationMeta('timestamp');
+    'trial_history_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES trial_history_table (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _timestampMeta = const VerificationMeta(
+    'timestamp',
+  );
   @override
   late final GeneratedColumn<DateTime> timestamp = GeneratedColumn<DateTime>(
-      'timestamp', aliasedName, false,
-      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+    'timestamp',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
   @override
   late final GeneratedColumnWithTypeConverter<CheckInMood, String> mood =
-      GeneratedColumn<String>('mood', aliasedName, false,
-              type: DriftSqlType.string, requiredDuringInsert: true)
-          .withConverter<CheckInMood>($CheckInsTable.$convertermood);
+      GeneratedColumn<String>(
+        'mood',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<CheckInMood>($CheckInsTable.$convertermood);
   static const VerificationMeta _noteMeta = const VerificationMeta('note');
   @override
   late final GeneratedColumn<String> note = GeneratedColumn<String>(
-      'note', aliasedName, true,
-      type: DriftSqlType.string, requiredDuringInsert: false);
+    'note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   late final GeneratedColumnWithTypeConverter<TrialStage?, String> stage =
-      GeneratedColumn<String>('stage', aliasedName, true,
-              type: DriftSqlType.string, requiredDuringInsert: false)
-          .withConverter<TrialStage?>($CheckInsTable.$converterstage);
-  static const VerificationMeta _endedTrialMeta =
-      const VerificationMeta('endedTrial');
+      GeneratedColumn<String>(
+        'stage',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      ).withConverter<TrialStage?>($CheckInsTable.$converterstage);
+  static const VerificationMeta _endedTrialMeta = const VerificationMeta(
+    'endedTrial',
+  );
   @override
   late final GeneratedColumn<bool> endedTrial = GeneratedColumn<bool>(
-      'ended_trial', aliasedName, false,
-      type: DriftSqlType.bool,
-      requiredDuringInsert: false,
-      defaultConstraints:
-          GeneratedColumn.constraintIsAlways('CHECK ("ended_trial" IN (0, 1))'),
-      defaultValue: const Constant(false));
-  static const VerificationMeta _intensityMeta =
-      const VerificationMeta('intensity');
+    'ended_trial',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("ended_trial" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _intensityMeta = const VerificationMeta(
+    'intensity',
+  );
   @override
   late final GeneratedColumn<int> intensity = GeneratedColumn<int>(
-      'intensity', aliasedName, true,
-      type: DriftSqlType.int, requiredDuringInsert: false);
+    'intensity',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   @override
   late final GeneratedColumnWithTypeConverter<TimeAfterEating?, String>
-      timeAfterEating = GeneratedColumn<String>(
-              'time_after_eating', aliasedName, true,
-              type: DriftSqlType.string, requiredDuringInsert: false)
-          .withConverter<TimeAfterEating?>(
-              $CheckInsTable.$convertertimeAfterEating);
+  timeAfterEating = GeneratedColumn<String>(
+    'time_after_eating',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  ).withConverter<TimeAfterEating?>($CheckInsTable.$convertertimeAfterEating);
   @override
   List<GeneratedColumn> get $columns => [
-        id,
-        trialHistoryId,
-        timestamp,
-        mood,
-        note,
-        stage,
-        endedTrial,
-        intensity,
-        timeAfterEating
-      ];
+    id,
+    trialHistoryId,
+    timestamp,
+    mood,
+    note,
+    stage,
+    endedTrial,
+    intensity,
+    timeAfterEating,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
   static const String $name = 'check_ins';
   @override
-  VerificationContext validateIntegrity(Insertable<CheckInRow> instance,
-      {bool isInserting = false}) {
+  VerificationContext validateIntegrity(
+    Insertable<CheckInRow> instance, {
+    bool isInserting = false,
+  }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
@@ -1401,29 +1649,38 @@ class $CheckInsTable extends CheckIns
     }
     if (data.containsKey('trial_history_id')) {
       context.handle(
+        _trialHistoryIdMeta,
+        trialHistoryId.isAcceptableOrUnknown(
+          data['trial_history_id']!,
           _trialHistoryIdMeta,
-          trialHistoryId.isAcceptableOrUnknown(
-              data['trial_history_id']!, _trialHistoryIdMeta));
+        ),
+      );
     }
     if (data.containsKey('timestamp')) {
-      context.handle(_timestampMeta,
-          timestamp.isAcceptableOrUnknown(data['timestamp']!, _timestampMeta));
+      context.handle(
+        _timestampMeta,
+        timestamp.isAcceptableOrUnknown(data['timestamp']!, _timestampMeta),
+      );
     } else if (isInserting) {
       context.missing(_timestampMeta);
     }
     if (data.containsKey('note')) {
       context.handle(
-          _noteMeta, note.isAcceptableOrUnknown(data['note']!, _noteMeta));
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
     }
     if (data.containsKey('ended_trial')) {
       context.handle(
-          _endedTrialMeta,
-          endedTrial.isAcceptableOrUnknown(
-              data['ended_trial']!, _endedTrialMeta));
+        _endedTrialMeta,
+        endedTrial.isAcceptableOrUnknown(data['ended_trial']!, _endedTrialMeta),
+      );
     }
     if (data.containsKey('intensity')) {
-      context.handle(_intensityMeta,
-          intensity.isAcceptableOrUnknown(data['intensity']!, _intensityMeta));
+      context.handle(
+        _intensityMeta,
+        intensity.isAcceptableOrUnknown(data['intensity']!, _intensityMeta),
+      );
     }
     return context;
   }
@@ -1434,25 +1691,48 @@ class $CheckInsTable extends CheckIns
   CheckInRow map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return CheckInRow(
-      id: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
       trialHistoryId: attachedDatabase.typeMapping.read(
-          DriftSqlType.string, data['${effectivePrefix}trial_history_id']),
-      timestamp: attachedDatabase.typeMapping
-          .read(DriftSqlType.dateTime, data['${effectivePrefix}timestamp'])!,
-      mood: $CheckInsTable.$convertermood.fromSql(attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}mood'])!),
-      note: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}note']),
-      stage: $CheckInsTable.$converterstage.fromSql(attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}stage'])),
-      endedTrial: attachedDatabase.typeMapping
-          .read(DriftSqlType.bool, data['${effectivePrefix}ended_trial'])!,
-      intensity: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}intensity']),
+        DriftSqlType.string,
+        data['${effectivePrefix}trial_history_id'],
+      ),
+      timestamp: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}timestamp'],
+      )!,
+      mood: $CheckInsTable.$convertermood.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}mood'],
+        )!,
+      ),
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      ),
+      stage: $CheckInsTable.$converterstage.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}stage'],
+        ),
+      ),
+      endedTrial: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}ended_trial'],
+      )!,
+      intensity: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}intensity'],
+      ),
       timeAfterEating: $CheckInsTable.$convertertimeAfterEating.fromSql(
-          attachedDatabase.typeMapping.read(DriftSqlType.string,
-              data['${effectivePrefix}time_after_eating'])),
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}time_after_eating'],
+        ),
+      ),
     );
   }
 
@@ -1488,16 +1768,17 @@ class CheckInRow extends DataClass implements Insertable<CheckInRow> {
   /// Optional time bucket; uses [NullableEnumNameConverter] for the same reason
   /// as [stage].
   final TimeAfterEating? timeAfterEating;
-  const CheckInRow(
-      {required this.id,
-      this.trialHistoryId,
-      required this.timestamp,
-      required this.mood,
-      this.note,
-      this.stage,
-      required this.endedTrial,
-      this.intensity,
-      this.timeAfterEating});
+  const CheckInRow({
+    required this.id,
+    this.trialHistoryId,
+    required this.timestamp,
+    required this.mood,
+    this.note,
+    this.stage,
+    required this.endedTrial,
+    this.intensity,
+    this.timeAfterEating,
+  });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -1513,8 +1794,9 @@ class CheckInRow extends DataClass implements Insertable<CheckInRow> {
       map['note'] = Variable<String>(note);
     }
     if (!nullToAbsent || stage != null) {
-      map['stage'] =
-          Variable<String>($CheckInsTable.$converterstage.toSql(stage));
+      map['stage'] = Variable<String>(
+        $CheckInsTable.$converterstage.toSql(stage),
+      );
     }
     map['ended_trial'] = Variable<bool>(endedTrial);
     if (!nullToAbsent || intensity != null) {
@@ -1522,7 +1804,8 @@ class CheckInRow extends DataClass implements Insertable<CheckInRow> {
     }
     if (!nullToAbsent || timeAfterEating != null) {
       map['time_after_eating'] = Variable<String>(
-          $CheckInsTable.$convertertimeAfterEating.toSql(timeAfterEating));
+        $CheckInsTable.$convertertimeAfterEating.toSql(timeAfterEating),
+      );
     }
     return map;
   }
@@ -1536,8 +1819,9 @@ class CheckInRow extends DataClass implements Insertable<CheckInRow> {
       timestamp: Value(timestamp),
       mood: Value(mood),
       note: note == null && nullToAbsent ? const Value.absent() : Value(note),
-      stage:
-          stage == null && nullToAbsent ? const Value.absent() : Value(stage),
+      stage: stage == null && nullToAbsent
+          ? const Value.absent()
+          : Value(stage),
       endedTrial: Value(endedTrial),
       intensity: intensity == null && nullToAbsent
           ? const Value.absent()
@@ -1548,21 +1832,25 @@ class CheckInRow extends DataClass implements Insertable<CheckInRow> {
     );
   }
 
-  factory CheckInRow.fromJson(Map<String, dynamic> json,
-      {ValueSerializer? serializer}) {
+  factory CheckInRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return CheckInRow(
       id: serializer.fromJson<String>(json['id']),
       trialHistoryId: serializer.fromJson<String?>(json['trialHistoryId']),
       timestamp: serializer.fromJson<DateTime>(json['timestamp']),
-      mood: $CheckInsTable.$convertermood
-          .fromJson(serializer.fromJson<String>(json['mood'])),
+      mood: $CheckInsTable.$convertermood.fromJson(
+        serializer.fromJson<String>(json['mood']),
+      ),
       note: serializer.fromJson<String?>(json['note']),
       stage: serializer.fromJson<TrialStage?>(json['stage']),
       endedTrial: serializer.fromJson<bool>(json['endedTrial']),
       intensity: serializer.fromJson<int?>(json['intensity']),
-      timeAfterEating:
-          serializer.fromJson<TimeAfterEating?>(json['timeAfterEating']),
+      timeAfterEating: serializer.fromJson<TimeAfterEating?>(
+        json['timeAfterEating'],
+      ),
     );
   }
   @override
@@ -1572,8 +1860,9 @@ class CheckInRow extends DataClass implements Insertable<CheckInRow> {
       'id': serializer.toJson<String>(id),
       'trialHistoryId': serializer.toJson<String?>(trialHistoryId),
       'timestamp': serializer.toJson<DateTime>(timestamp),
-      'mood':
-          serializer.toJson<String>($CheckInsTable.$convertermood.toJson(mood)),
+      'mood': serializer.toJson<String>(
+        $CheckInsTable.$convertermood.toJson(mood),
+      ),
       'note': serializer.toJson<String?>(note),
       'stage': serializer.toJson<TrialStage?>(stage),
       'endedTrial': serializer.toJson<bool>(endedTrial),
@@ -1582,30 +1871,31 @@ class CheckInRow extends DataClass implements Insertable<CheckInRow> {
     };
   }
 
-  CheckInRow copyWith(
-          {String? id,
-          Value<String?> trialHistoryId = const Value.absent(),
-          DateTime? timestamp,
-          CheckInMood? mood,
-          Value<String?> note = const Value.absent(),
-          Value<TrialStage?> stage = const Value.absent(),
-          bool? endedTrial,
-          Value<int?> intensity = const Value.absent(),
-          Value<TimeAfterEating?> timeAfterEating = const Value.absent()}) =>
-      CheckInRow(
-        id: id ?? this.id,
-        trialHistoryId:
-            trialHistoryId.present ? trialHistoryId.value : this.trialHistoryId,
-        timestamp: timestamp ?? this.timestamp,
-        mood: mood ?? this.mood,
-        note: note.present ? note.value : this.note,
-        stage: stage.present ? stage.value : this.stage,
-        endedTrial: endedTrial ?? this.endedTrial,
-        intensity: intensity.present ? intensity.value : this.intensity,
-        timeAfterEating: timeAfterEating.present
-            ? timeAfterEating.value
-            : this.timeAfterEating,
-      );
+  CheckInRow copyWith({
+    String? id,
+    Value<String?> trialHistoryId = const Value.absent(),
+    DateTime? timestamp,
+    CheckInMood? mood,
+    Value<String?> note = const Value.absent(),
+    Value<TrialStage?> stage = const Value.absent(),
+    bool? endedTrial,
+    Value<int?> intensity = const Value.absent(),
+    Value<TimeAfterEating?> timeAfterEating = const Value.absent(),
+  }) => CheckInRow(
+    id: id ?? this.id,
+    trialHistoryId: trialHistoryId.present
+        ? trialHistoryId.value
+        : this.trialHistoryId,
+    timestamp: timestamp ?? this.timestamp,
+    mood: mood ?? this.mood,
+    note: note.present ? note.value : this.note,
+    stage: stage.present ? stage.value : this.stage,
+    endedTrial: endedTrial ?? this.endedTrial,
+    intensity: intensity.present ? intensity.value : this.intensity,
+    timeAfterEating: timeAfterEating.present
+        ? timeAfterEating.value
+        : this.timeAfterEating,
+  );
   CheckInRow copyWithCompanion(CheckInsCompanion data) {
     return CheckInRow(
       id: data.id.present ? data.id.value : this.id,
@@ -1616,8 +1906,9 @@ class CheckInRow extends DataClass implements Insertable<CheckInRow> {
       mood: data.mood.present ? data.mood.value : this.mood,
       note: data.note.present ? data.note.value : this.note,
       stage: data.stage.present ? data.stage.value : this.stage,
-      endedTrial:
-          data.endedTrial.present ? data.endedTrial.value : this.endedTrial,
+      endedTrial: data.endedTrial.present
+          ? data.endedTrial.value
+          : this.endedTrial,
       intensity: data.intensity.present ? data.intensity.value : this.intensity,
       timeAfterEating: data.timeAfterEating.present
           ? data.timeAfterEating.value
@@ -1642,8 +1933,17 @@ class CheckInRow extends DataClass implements Insertable<CheckInRow> {
   }
 
   @override
-  int get hashCode => Object.hash(id, trialHistoryId, timestamp, mood, note,
-      stage, endedTrial, intensity, timeAfterEating);
+  int get hashCode => Object.hash(
+    id,
+    trialHistoryId,
+    timestamp,
+    mood,
+    note,
+    stage,
+    endedTrial,
+    intensity,
+    timeAfterEating,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1693,9 +1993,9 @@ class CheckInsCompanion extends UpdateCompanion<CheckInRow> {
     this.intensity = const Value.absent(),
     this.timeAfterEating = const Value.absent(),
     this.rowid = const Value.absent(),
-  })  : id = Value(id),
-        timestamp = Value(timestamp),
-        mood = Value(mood);
+  }) : id = Value(id),
+       timestamp = Value(timestamp),
+       mood = Value(mood);
   static Insertable<CheckInRow> custom({
     Expression<String>? id,
     Expression<String>? trialHistoryId,
@@ -1722,17 +2022,18 @@ class CheckInsCompanion extends UpdateCompanion<CheckInRow> {
     });
   }
 
-  CheckInsCompanion copyWith(
-      {Value<String>? id,
-      Value<String?>? trialHistoryId,
-      Value<DateTime>? timestamp,
-      Value<CheckInMood>? mood,
-      Value<String?>? note,
-      Value<TrialStage?>? stage,
-      Value<bool>? endedTrial,
-      Value<int?>? intensity,
-      Value<TimeAfterEating?>? timeAfterEating,
-      Value<int>? rowid}) {
+  CheckInsCompanion copyWith({
+    Value<String>? id,
+    Value<String?>? trialHistoryId,
+    Value<DateTime>? timestamp,
+    Value<CheckInMood>? mood,
+    Value<String?>? note,
+    Value<TrialStage?>? stage,
+    Value<bool>? endedTrial,
+    Value<int?>? intensity,
+    Value<TimeAfterEating?>? timeAfterEating,
+    Value<int>? rowid,
+  }) {
     return CheckInsCompanion(
       id: id ?? this.id,
       trialHistoryId: trialHistoryId ?? this.trialHistoryId,
@@ -1760,15 +2061,17 @@ class CheckInsCompanion extends UpdateCompanion<CheckInRow> {
       map['timestamp'] = Variable<DateTime>(timestamp.value);
     }
     if (mood.present) {
-      map['mood'] =
-          Variable<String>($CheckInsTable.$convertermood.toSql(mood.value));
+      map['mood'] = Variable<String>(
+        $CheckInsTable.$convertermood.toSql(mood.value),
+      );
     }
     if (note.present) {
       map['note'] = Variable<String>(note.value);
     }
     if (stage.present) {
-      map['stage'] =
-          Variable<String>($CheckInsTable.$converterstage.toSql(stage.value));
+      map['stage'] = Variable<String>(
+        $CheckInsTable.$converterstage.toSql(stage.value),
+      );
     }
     if (endedTrial.present) {
       map['ended_trial'] = Variable<bool>(endedTrial.value);
@@ -1777,9 +2080,9 @@ class CheckInsCompanion extends UpdateCompanion<CheckInRow> {
       map['intensity'] = Variable<int>(intensity.value);
     }
     if (timeAfterEating.present) {
-      map['time_after_eating'] = Variable<String>($CheckInsTable
-          .$convertertimeAfterEating
-          .toSql(timeAfterEating.value));
+      map['time_after_eating'] = Variable<String>(
+        $CheckInsTable.$convertertimeAfterEating.toSql(timeAfterEating.value),
+      );
     }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
@@ -1811,20 +2114,29 @@ class $CheckInObservationTagsTable extends CheckInObservationTags
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   $CheckInObservationTagsTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _checkInIdMeta =
-      const VerificationMeta('checkInId');
+  static const VerificationMeta _checkInIdMeta = const VerificationMeta(
+    'checkInId',
+  );
   @override
   late final GeneratedColumn<String> checkInId = GeneratedColumn<String>(
-      'check_in_id', aliasedName, false,
-      type: DriftSqlType.string,
-      requiredDuringInsert: true,
-      defaultConstraints: GeneratedColumn.constraintIsAlways(
-          'REFERENCES check_ins (id) ON DELETE CASCADE'));
+    'check_in_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES check_ins (id) ON DELETE CASCADE',
+    ),
+  );
   static const VerificationMeta _tagMeta = const VerificationMeta('tag');
   @override
   late final GeneratedColumn<String> tag = GeneratedColumn<String>(
-      'tag', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
+    'tag',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
   @override
   List<GeneratedColumn> get $columns => [checkInId, tag];
   @override
@@ -1834,21 +2146,24 @@ class $CheckInObservationTagsTable extends CheckInObservationTags
   static const String $name = 'check_in_observation_tags';
   @override
   VerificationContext validateIntegrity(
-      Insertable<CheckInObservationTag> instance,
-      {bool isInserting = false}) {
+    Insertable<CheckInObservationTag> instance, {
+    bool isInserting = false,
+  }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('check_in_id')) {
       context.handle(
-          _checkInIdMeta,
-          checkInId.isAcceptableOrUnknown(
-              data['check_in_id']!, _checkInIdMeta));
+        _checkInIdMeta,
+        checkInId.isAcceptableOrUnknown(data['check_in_id']!, _checkInIdMeta),
+      );
     } else if (isInserting) {
       context.missing(_checkInIdMeta);
     }
     if (data.containsKey('tag')) {
       context.handle(
-          _tagMeta, tag.isAcceptableOrUnknown(data['tag']!, _tagMeta));
+        _tagMeta,
+        tag.isAcceptableOrUnknown(data['tag']!, _tagMeta),
+      );
     } else if (isInserting) {
       context.missing(_tagMeta);
     }
@@ -1861,10 +2176,14 @@ class $CheckInObservationTagsTable extends CheckInObservationTags
   CheckInObservationTag map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return CheckInObservationTag(
-      checkInId: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}check_in_id'])!,
-      tag: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}tag'])!,
+      checkInId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}check_in_id'],
+      )!,
+      tag: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}tag'],
+      )!,
     );
   }
 
@@ -1894,8 +2213,10 @@ class CheckInObservationTag extends DataClass
     );
   }
 
-  factory CheckInObservationTag.fromJson(Map<String, dynamic> json,
-      {ValueSerializer? serializer}) {
+  factory CheckInObservationTag.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return CheckInObservationTag(
       checkInId: serializer.fromJson<String>(json['checkInId']),
@@ -1917,7 +2238,8 @@ class CheckInObservationTag extends DataClass
         tag: tag ?? this.tag,
       );
   CheckInObservationTag copyWithCompanion(
-      CheckInObservationTagsCompanion data) {
+    CheckInObservationTagsCompanion data,
+  ) {
     return CheckInObservationTag(
       checkInId: data.checkInId.present ? data.checkInId.value : this.checkInId,
       tag: data.tag.present ? data.tag.value : this.tag,
@@ -1957,8 +2279,8 @@ class CheckInObservationTagsCompanion
     required String checkInId,
     required String tag,
     this.rowid = const Value.absent(),
-  })  : checkInId = Value(checkInId),
-        tag = Value(tag);
+  }) : checkInId = Value(checkInId),
+       tag = Value(tag);
   static Insertable<CheckInObservationTag> custom({
     Expression<String>? checkInId,
     Expression<String>? tag,
@@ -1971,8 +2293,11 @@ class CheckInObservationTagsCompanion
     });
   }
 
-  CheckInObservationTagsCompanion copyWith(
-      {Value<String>? checkInId, Value<String>? tag, Value<int>? rowid}) {
+  CheckInObservationTagsCompanion copyWith({
+    Value<String>? checkInId,
+    Value<String>? tag,
+    Value<int>? rowid,
+  }) {
     return CheckInObservationTagsCompanion(
       checkInId: checkInId ?? this.checkInId,
       tag: tag ?? this.tag,
@@ -2015,145 +2340,206 @@ class $SettingsTable extends Settings
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<int> id = GeneratedColumn<int>(
-      'id', aliasedName, false,
-      type: DriftSqlType.int,
-      requiredDuringInsert: false,
-      defaultValue: const Constant(Settings.singletonId));
-  static const VerificationMeta _developerModeMeta =
-      const VerificationMeta('developerMode');
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(Settings.singletonId),
+  );
+  static const VerificationMeta _developerModeMeta = const VerificationMeta(
+    'developerMode',
+  );
   @override
   late final GeneratedColumn<bool> developerMode = GeneratedColumn<bool>(
-      'developer_mode', aliasedName, false,
-      type: DriftSqlType.bool,
-      requiredDuringInsert: false,
-      defaultConstraints: GeneratedColumn.constraintIsAlways(
-          'CHECK ("developer_mode" IN (0, 1))'),
-      defaultValue: const Constant(false));
+    'developer_mode',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("developer_mode" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   late final GeneratedColumnWithTypeConverter<AppThemeMode, String> themeMode =
-      GeneratedColumn<String>('theme_mode', aliasedName, false,
-              type: DriftSqlType.string,
-              requiredDuringInsert: false,
-              defaultValue: Constant(AppThemeMode.system.name))
-          .withConverter<AppThemeMode>($SettingsTable.$converterthemeMode);
-  static const VerificationMeta _largeTextMeta =
-      const VerificationMeta('largeText');
+      GeneratedColumn<String>(
+        'theme_mode',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: Constant(AppThemeMode.system.name),
+      ).withConverter<AppThemeMode>($SettingsTable.$converterthemeMode);
+  static const VerificationMeta _largeTextMeta = const VerificationMeta(
+    'largeText',
+  );
   @override
   late final GeneratedColumn<bool> largeText = GeneratedColumn<bool>(
-      'large_text', aliasedName, false,
-      type: DriftSqlType.bool,
-      requiredDuringInsert: false,
-      defaultConstraints:
-          GeneratedColumn.constraintIsAlways('CHECK ("large_text" IN (0, 1))'),
-      defaultValue: const Constant(false));
-  static const VerificationMeta _reducedMotionMeta =
-      const VerificationMeta('reducedMotion');
+    'large_text',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("large_text" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _reducedMotionMeta = const VerificationMeta(
+    'reducedMotion',
+  );
   @override
   late final GeneratedColumn<bool> reducedMotion = GeneratedColumn<bool>(
-      'reduced_motion', aliasedName, false,
-      type: DriftSqlType.bool,
-      requiredDuringInsert: false,
-      defaultConstraints: GeneratedColumn.constraintIsAlways(
-          'CHECK ("reduced_motion" IN (0, 1))'),
-      defaultValue: const Constant(false));
-  static const VerificationMeta _highContrastMeta =
-      const VerificationMeta('highContrast');
+    'reduced_motion',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("reduced_motion" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _highContrastMeta = const VerificationMeta(
+    'highContrast',
+  );
   @override
   late final GeneratedColumn<bool> highContrast = GeneratedColumn<bool>(
-      'high_contrast', aliasedName, false,
-      type: DriftSqlType.bool,
-      requiredDuringInsert: false,
-      defaultConstraints: GeneratedColumn.constraintIsAlways(
-          'CHECK ("high_contrast" IN (0, 1))'),
-      defaultValue: const Constant(false));
+    'high_contrast',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("high_contrast" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   static const VerificationMeta _hasCompletedOnboardingMeta =
       const VerificationMeta('hasCompletedOnboarding');
   @override
   late final GeneratedColumn<bool> hasCompletedOnboarding =
-      GeneratedColumn<bool>('has_completed_onboarding', aliasedName, false,
-          type: DriftSqlType.bool,
-          requiredDuringInsert: false,
-          defaultConstraints: GeneratedColumn.constraintIsAlways(
-              'CHECK ("has_completed_onboarding" IN (0, 1))'),
-          defaultValue: const Constant(false));
+      GeneratedColumn<bool>(
+        'has_completed_onboarding',
+        aliasedName,
+        false,
+        type: DriftSqlType.bool,
+        requiredDuringInsert: false,
+        defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'CHECK ("has_completed_onboarding" IN (0, 1))',
+        ),
+        defaultValue: const Constant(false),
+      );
   static const VerificationMeta _hasRequestedNotificationPermissionMeta =
       const VerificationMeta('hasRequestedNotificationPermission');
   @override
   late final GeneratedColumn<bool> hasRequestedNotificationPermission =
       GeneratedColumn<bool>(
-          'has_requested_notification_permission', aliasedName, false,
-          type: DriftSqlType.bool,
-          requiredDuringInsert: false,
-          defaultConstraints: GeneratedColumn.constraintIsAlways(
-              'CHECK ("has_requested_notification_permission" IN (0, 1))'),
-          defaultValue: const Constant(false));
+        'has_requested_notification_permission',
+        aliasedName,
+        false,
+        type: DriftSqlType.bool,
+        requiredDuringInsert: false,
+        defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'CHECK ("has_requested_notification_permission" IN (0, 1))',
+        ),
+        defaultValue: const Constant(false),
+      );
   static const VerificationMeta _hasAcceptedLegalTermsMeta =
       const VerificationMeta('hasAcceptedLegalTerms');
   @override
   late final GeneratedColumn<bool> hasAcceptedLegalTerms =
-      GeneratedColumn<bool>('has_accepted_legal_terms', aliasedName, false,
-          type: DriftSqlType.bool,
-          requiredDuringInsert: false,
-          defaultConstraints: GeneratedColumn.constraintIsAlways(
-              'CHECK ("has_accepted_legal_terms" IN (0, 1))'),
-          defaultValue: const Constant(false));
-  static const VerificationMeta _hasConfirmedAgeMeta =
-      const VerificationMeta('hasConfirmedAge');
+      GeneratedColumn<bool>(
+        'has_accepted_legal_terms',
+        aliasedName,
+        false,
+        type: DriftSqlType.bool,
+        requiredDuringInsert: false,
+        defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'CHECK ("has_accepted_legal_terms" IN (0, 1))',
+        ),
+        defaultValue: const Constant(false),
+      );
+  static const VerificationMeta _hasConfirmedAgeMeta = const VerificationMeta(
+    'hasConfirmedAge',
+  );
   @override
   late final GeneratedColumn<bool> hasConfirmedAge = GeneratedColumn<bool>(
-      'has_confirmed_age', aliasedName, false,
-      type: DriftSqlType.bool,
-      requiredDuringInsert: false,
-      defaultConstraints: GeneratedColumn.constraintIsAlways(
-          'CHECK ("has_confirmed_age" IN (0, 1))'),
-      defaultValue: const Constant(false));
+    'has_confirmed_age',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("has_confirmed_age" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   static const VerificationMeta _hasAcknowledgedDeveloperModeWarningMeta =
       const VerificationMeta('hasAcknowledgedDeveloperModeWarning');
   @override
   late final GeneratedColumn<bool> hasAcknowledgedDeveloperModeWarning =
       GeneratedColumn<bool>(
-          'has_acknowledged_developer_mode_warning', aliasedName, false,
-          type: DriftSqlType.bool,
-          requiredDuringInsert: false,
-          defaultConstraints: GeneratedColumn.constraintIsAlways(
-              'CHECK ("has_acknowledged_developer_mode_warning" IN (0, 1))'),
-          defaultValue: const Constant(false));
+        'has_acknowledged_developer_mode_warning',
+        aliasedName,
+        false,
+        type: DriftSqlType.bool,
+        requiredDuringInsert: false,
+        defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'CHECK ("has_acknowledged_developer_mode_warning" IN (0, 1))',
+        ),
+        defaultValue: const Constant(false),
+      );
   static const VerificationMeta _legalTermsAcceptedAtMillisMeta =
       const VerificationMeta('legalTermsAcceptedAtMillis');
   @override
   late final GeneratedColumn<int> legalTermsAcceptedAtMillis =
-      GeneratedColumn<int>('legal_terms_accepted_at_millis', aliasedName, true,
-          type: DriftSqlType.int, requiredDuringInsert: false);
+      GeneratedColumn<int>(
+        'legal_terms_accepted_at_millis',
+        aliasedName,
+        true,
+        type: DriftSqlType.int,
+        requiredDuringInsert: false,
+      );
   static const VerificationMeta _legalTermsAcceptedVersionMeta =
       const VerificationMeta('legalTermsAcceptedVersion');
   @override
   late final GeneratedColumn<int> legalTermsAcceptedVersion =
-      GeneratedColumn<int>('legal_terms_accepted_version', aliasedName, true,
-          type: DriftSqlType.int, requiredDuringInsert: false);
+      GeneratedColumn<int>(
+        'legal_terms_accepted_version',
+        aliasedName,
+        true,
+        type: DriftSqlType.int,
+        requiredDuringInsert: false,
+      );
   @override
   List<GeneratedColumn> get $columns => [
-        id,
-        developerMode,
-        themeMode,
-        largeText,
-        reducedMotion,
-        highContrast,
-        hasCompletedOnboarding,
-        hasRequestedNotificationPermission,
-        hasAcceptedLegalTerms,
-        hasConfirmedAge,
-        hasAcknowledgedDeveloperModeWarning,
-        legalTermsAcceptedAtMillis,
-        legalTermsAcceptedVersion
-      ];
+    id,
+    developerMode,
+    themeMode,
+    largeText,
+    reducedMotion,
+    highContrast,
+    hasCompletedOnboarding,
+    hasRequestedNotificationPermission,
+    hasAcceptedLegalTerms,
+    hasConfirmedAge,
+    hasAcknowledgedDeveloperModeWarning,
+    legalTermsAcceptedAtMillis,
+    legalTermsAcceptedVersion,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
   static const String $name = 'settings';
   @override
-  VerificationContext validateIntegrity(Insertable<SettingsRow> instance,
-      {bool isInserting = false}) {
+  VerificationContext validateIntegrity(
+    Insertable<SettingsRow> instance, {
+    bool isInserting = false,
+  }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
@@ -2161,71 +2547,99 @@ class $SettingsTable extends Settings
     }
     if (data.containsKey('developer_mode')) {
       context.handle(
+        _developerModeMeta,
+        developerMode.isAcceptableOrUnknown(
+          data['developer_mode']!,
           _developerModeMeta,
-          developerMode.isAcceptableOrUnknown(
-              data['developer_mode']!, _developerModeMeta));
+        ),
+      );
     }
     if (data.containsKey('large_text')) {
-      context.handle(_largeTextMeta,
-          largeText.isAcceptableOrUnknown(data['large_text']!, _largeTextMeta));
+      context.handle(
+        _largeTextMeta,
+        largeText.isAcceptableOrUnknown(data['large_text']!, _largeTextMeta),
+      );
     }
     if (data.containsKey('reduced_motion')) {
       context.handle(
+        _reducedMotionMeta,
+        reducedMotion.isAcceptableOrUnknown(
+          data['reduced_motion']!,
           _reducedMotionMeta,
-          reducedMotion.isAcceptableOrUnknown(
-              data['reduced_motion']!, _reducedMotionMeta));
+        ),
+      );
     }
     if (data.containsKey('high_contrast')) {
       context.handle(
+        _highContrastMeta,
+        highContrast.isAcceptableOrUnknown(
+          data['high_contrast']!,
           _highContrastMeta,
-          highContrast.isAcceptableOrUnknown(
-              data['high_contrast']!, _highContrastMeta));
+        ),
+      );
     }
     if (data.containsKey('has_completed_onboarding')) {
       context.handle(
+        _hasCompletedOnboardingMeta,
+        hasCompletedOnboarding.isAcceptableOrUnknown(
+          data['has_completed_onboarding']!,
           _hasCompletedOnboardingMeta,
-          hasCompletedOnboarding.isAcceptableOrUnknown(
-              data['has_completed_onboarding']!, _hasCompletedOnboardingMeta));
+        ),
+      );
     }
     if (data.containsKey('has_requested_notification_permission')) {
       context.handle(
+        _hasRequestedNotificationPermissionMeta,
+        hasRequestedNotificationPermission.isAcceptableOrUnknown(
+          data['has_requested_notification_permission']!,
           _hasRequestedNotificationPermissionMeta,
-          hasRequestedNotificationPermission.isAcceptableOrUnknown(
-              data['has_requested_notification_permission']!,
-              _hasRequestedNotificationPermissionMeta));
+        ),
+      );
     }
     if (data.containsKey('has_accepted_legal_terms')) {
       context.handle(
+        _hasAcceptedLegalTermsMeta,
+        hasAcceptedLegalTerms.isAcceptableOrUnknown(
+          data['has_accepted_legal_terms']!,
           _hasAcceptedLegalTermsMeta,
-          hasAcceptedLegalTerms.isAcceptableOrUnknown(
-              data['has_accepted_legal_terms']!, _hasAcceptedLegalTermsMeta));
+        ),
+      );
     }
     if (data.containsKey('has_confirmed_age')) {
       context.handle(
+        _hasConfirmedAgeMeta,
+        hasConfirmedAge.isAcceptableOrUnknown(
+          data['has_confirmed_age']!,
           _hasConfirmedAgeMeta,
-          hasConfirmedAge.isAcceptableOrUnknown(
-              data['has_confirmed_age']!, _hasConfirmedAgeMeta));
+        ),
+      );
     }
     if (data.containsKey('has_acknowledged_developer_mode_warning')) {
       context.handle(
+        _hasAcknowledgedDeveloperModeWarningMeta,
+        hasAcknowledgedDeveloperModeWarning.isAcceptableOrUnknown(
+          data['has_acknowledged_developer_mode_warning']!,
           _hasAcknowledgedDeveloperModeWarningMeta,
-          hasAcknowledgedDeveloperModeWarning.isAcceptableOrUnknown(
-              data['has_acknowledged_developer_mode_warning']!,
-              _hasAcknowledgedDeveloperModeWarningMeta));
+        ),
+      );
     }
     if (data.containsKey('legal_terms_accepted_at_millis')) {
       context.handle(
+        _legalTermsAcceptedAtMillisMeta,
+        legalTermsAcceptedAtMillis.isAcceptableOrUnknown(
+          data['legal_terms_accepted_at_millis']!,
           _legalTermsAcceptedAtMillisMeta,
-          legalTermsAcceptedAtMillis.isAcceptableOrUnknown(
-              data['legal_terms_accepted_at_millis']!,
-              _legalTermsAcceptedAtMillisMeta));
+        ),
+      );
     }
     if (data.containsKey('legal_terms_accepted_version')) {
       context.handle(
+        _legalTermsAcceptedVersionMeta,
+        legalTermsAcceptedVersion.isAcceptableOrUnknown(
+          data['legal_terms_accepted_version']!,
           _legalTermsAcceptedVersionMeta,
-          legalTermsAcceptedVersion.isAcceptableOrUnknown(
-              data['legal_terms_accepted_version']!,
-              _legalTermsAcceptedVersionMeta));
+        ),
+      );
     }
     return context;
   }
@@ -2236,39 +2650,60 @@ class $SettingsTable extends Settings
   SettingsRow map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return SettingsRow(
-      id: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}id'])!,
-      developerMode: attachedDatabase.typeMapping
-          .read(DriftSqlType.bool, data['${effectivePrefix}developer_mode'])!,
-      themeMode: $SettingsTable.$converterthemeMode.fromSql(attachedDatabase
-          .typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}theme_mode'])!),
-      largeText: attachedDatabase.typeMapping
-          .read(DriftSqlType.bool, data['${effectivePrefix}large_text'])!,
-      reducedMotion: attachedDatabase.typeMapping
-          .read(DriftSqlType.bool, data['${effectivePrefix}reduced_motion'])!,
-      highContrast: attachedDatabase.typeMapping
-          .read(DriftSqlType.bool, data['${effectivePrefix}high_contrast'])!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      developerMode: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}developer_mode'],
+      )!,
+      themeMode: $SettingsTable.$converterthemeMode.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}theme_mode'],
+        )!,
+      ),
+      largeText: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}large_text'],
+      )!,
+      reducedMotion: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}reduced_motion'],
+      )!,
+      highContrast: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}high_contrast'],
+      )!,
       hasCompletedOnboarding: attachedDatabase.typeMapping.read(
-          DriftSqlType.bool,
-          data['${effectivePrefix}has_completed_onboarding'])!,
+        DriftSqlType.bool,
+        data['${effectivePrefix}has_completed_onboarding'],
+      )!,
       hasRequestedNotificationPermission: attachedDatabase.typeMapping.read(
-          DriftSqlType.bool,
-          data['${effectivePrefix}has_requested_notification_permission'])!,
+        DriftSqlType.bool,
+        data['${effectivePrefix}has_requested_notification_permission'],
+      )!,
       hasAcceptedLegalTerms: attachedDatabase.typeMapping.read(
-          DriftSqlType.bool,
-          data['${effectivePrefix}has_accepted_legal_terms'])!,
+        DriftSqlType.bool,
+        data['${effectivePrefix}has_accepted_legal_terms'],
+      )!,
       hasConfirmedAge: attachedDatabase.typeMapping.read(
-          DriftSqlType.bool, data['${effectivePrefix}has_confirmed_age'])!,
+        DriftSqlType.bool,
+        data['${effectivePrefix}has_confirmed_age'],
+      )!,
       hasAcknowledgedDeveloperModeWarning: attachedDatabase.typeMapping.read(
-          DriftSqlType.bool,
-          data['${effectivePrefix}has_acknowledged_developer_mode_warning'])!,
+        DriftSqlType.bool,
+        data['${effectivePrefix}has_acknowledged_developer_mode_warning'],
+      )!,
       legalTermsAcceptedAtMillis: attachedDatabase.typeMapping.read(
-          DriftSqlType.int,
-          data['${effectivePrefix}legal_terms_accepted_at_millis']),
+        DriftSqlType.int,
+        data['${effectivePrefix}legal_terms_accepted_at_millis'],
+      ),
       legalTermsAcceptedVersion: attachedDatabase.typeMapping.read(
-          DriftSqlType.int,
-          data['${effectivePrefix}legal_terms_accepted_version']),
+        DriftSqlType.int,
+        data['${effectivePrefix}legal_terms_accepted_version'],
+      ),
     );
   }
 
@@ -2299,46 +2734,52 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
   /// UTC epoch milliseconds when consent was given; null until then.
   final int? legalTermsAcceptedAtMillis;
   final int? legalTermsAcceptedVersion;
-  const SettingsRow(
-      {required this.id,
-      required this.developerMode,
-      required this.themeMode,
-      required this.largeText,
-      required this.reducedMotion,
-      required this.highContrast,
-      required this.hasCompletedOnboarding,
-      required this.hasRequestedNotificationPermission,
-      required this.hasAcceptedLegalTerms,
-      required this.hasConfirmedAge,
-      required this.hasAcknowledgedDeveloperModeWarning,
-      this.legalTermsAcceptedAtMillis,
-      this.legalTermsAcceptedVersion});
+  const SettingsRow({
+    required this.id,
+    required this.developerMode,
+    required this.themeMode,
+    required this.largeText,
+    required this.reducedMotion,
+    required this.highContrast,
+    required this.hasCompletedOnboarding,
+    required this.hasRequestedNotificationPermission,
+    required this.hasAcceptedLegalTerms,
+    required this.hasConfirmedAge,
+    required this.hasAcknowledgedDeveloperModeWarning,
+    this.legalTermsAcceptedAtMillis,
+    this.legalTermsAcceptedVersion,
+  });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<int>(id);
     map['developer_mode'] = Variable<bool>(developerMode);
     {
-      map['theme_mode'] =
-          Variable<String>($SettingsTable.$converterthemeMode.toSql(themeMode));
+      map['theme_mode'] = Variable<String>(
+        $SettingsTable.$converterthemeMode.toSql(themeMode),
+      );
     }
     map['large_text'] = Variable<bool>(largeText);
     map['reduced_motion'] = Variable<bool>(reducedMotion);
     map['high_contrast'] = Variable<bool>(highContrast);
     map['has_completed_onboarding'] = Variable<bool>(hasCompletedOnboarding);
-    map['has_requested_notification_permission'] =
-        Variable<bool>(hasRequestedNotificationPermission);
+    map['has_requested_notification_permission'] = Variable<bool>(
+      hasRequestedNotificationPermission,
+    );
     map['has_accepted_legal_terms'] = Variable<bool>(hasAcceptedLegalTerms);
     map['has_confirmed_age'] = Variable<bool>(hasConfirmedAge);
-    map['has_acknowledged_developer_mode_warning'] =
-        Variable<bool>(hasAcknowledgedDeveloperModeWarning);
+    map['has_acknowledged_developer_mode_warning'] = Variable<bool>(
+      hasAcknowledgedDeveloperModeWarning,
+    );
     if (!nullToAbsent || legalTermsAcceptedAtMillis != null) {
-      map['legal_terms_accepted_at_millis'] =
-          Variable<int>(legalTermsAcceptedAtMillis);
+      map['legal_terms_accepted_at_millis'] = Variable<int>(
+        legalTermsAcceptedAtMillis,
+      );
     }
     if (!nullToAbsent || legalTermsAcceptedVersion != null) {
-      map['legal_terms_accepted_version'] =
-          Variable<int>(legalTermsAcceptedVersion);
+      map['legal_terms_accepted_version'] = Variable<int>(
+        legalTermsAcceptedVersion,
+      );
     }
     return map;
   }
@@ -2352,47 +2793,58 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
       reducedMotion: Value(reducedMotion),
       highContrast: Value(highContrast),
       hasCompletedOnboarding: Value(hasCompletedOnboarding),
-      hasRequestedNotificationPermission:
-          Value(hasRequestedNotificationPermission),
+      hasRequestedNotificationPermission: Value(
+        hasRequestedNotificationPermission,
+      ),
       hasAcceptedLegalTerms: Value(hasAcceptedLegalTerms),
       hasConfirmedAge: Value(hasConfirmedAge),
-      hasAcknowledgedDeveloperModeWarning:
-          Value(hasAcknowledgedDeveloperModeWarning),
+      hasAcknowledgedDeveloperModeWarning: Value(
+        hasAcknowledgedDeveloperModeWarning,
+      ),
       legalTermsAcceptedAtMillis:
           legalTermsAcceptedAtMillis == null && nullToAbsent
-              ? const Value.absent()
-              : Value(legalTermsAcceptedAtMillis),
+          ? const Value.absent()
+          : Value(legalTermsAcceptedAtMillis),
       legalTermsAcceptedVersion:
           legalTermsAcceptedVersion == null && nullToAbsent
-              ? const Value.absent()
-              : Value(legalTermsAcceptedVersion),
+          ? const Value.absent()
+          : Value(legalTermsAcceptedVersion),
     );
   }
 
-  factory SettingsRow.fromJson(Map<String, dynamic> json,
-      {ValueSerializer? serializer}) {
+  factory SettingsRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return SettingsRow(
       id: serializer.fromJson<int>(json['id']),
       developerMode: serializer.fromJson<bool>(json['developerMode']),
-      themeMode: $SettingsTable.$converterthemeMode
-          .fromJson(serializer.fromJson<String>(json['themeMode'])),
+      themeMode: $SettingsTable.$converterthemeMode.fromJson(
+        serializer.fromJson<String>(json['themeMode']),
+      ),
       largeText: serializer.fromJson<bool>(json['largeText']),
       reducedMotion: serializer.fromJson<bool>(json['reducedMotion']),
       highContrast: serializer.fromJson<bool>(json['highContrast']),
-      hasCompletedOnboarding:
-          serializer.fromJson<bool>(json['hasCompletedOnboarding']),
-      hasRequestedNotificationPermission:
-          serializer.fromJson<bool>(json['hasRequestedNotificationPermission']),
-      hasAcceptedLegalTerms:
-          serializer.fromJson<bool>(json['hasAcceptedLegalTerms']),
+      hasCompletedOnboarding: serializer.fromJson<bool>(
+        json['hasCompletedOnboarding'],
+      ),
+      hasRequestedNotificationPermission: serializer.fromJson<bool>(
+        json['hasRequestedNotificationPermission'],
+      ),
+      hasAcceptedLegalTerms: serializer.fromJson<bool>(
+        json['hasAcceptedLegalTerms'],
+      ),
       hasConfirmedAge: serializer.fromJson<bool>(json['hasConfirmedAge']),
-      hasAcknowledgedDeveloperModeWarning: serializer
-          .fromJson<bool>(json['hasAcknowledgedDeveloperModeWarning']),
-      legalTermsAcceptedAtMillis:
-          serializer.fromJson<int?>(json['legalTermsAcceptedAtMillis']),
-      legalTermsAcceptedVersion:
-          serializer.fromJson<int?>(json['legalTermsAcceptedVersion']),
+      hasAcknowledgedDeveloperModeWarning: serializer.fromJson<bool>(
+        json['hasAcknowledgedDeveloperModeWarning'],
+      ),
+      legalTermsAcceptedAtMillis: serializer.fromJson<int?>(
+        json['legalTermsAcceptedAtMillis'],
+      ),
+      legalTermsAcceptedVersion: serializer.fromJson<int?>(
+        json['legalTermsAcceptedVersion'],
+      ),
     );
   }
   @override
@@ -2401,64 +2853,68 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
       'developerMode': serializer.toJson<bool>(developerMode),
-      'themeMode': serializer
-          .toJson<String>($SettingsTable.$converterthemeMode.toJson(themeMode)),
+      'themeMode': serializer.toJson<String>(
+        $SettingsTable.$converterthemeMode.toJson(themeMode),
+      ),
       'largeText': serializer.toJson<bool>(largeText),
       'reducedMotion': serializer.toJson<bool>(reducedMotion),
       'highContrast': serializer.toJson<bool>(highContrast),
       'hasCompletedOnboarding': serializer.toJson<bool>(hasCompletedOnboarding),
-      'hasRequestedNotificationPermission':
-          serializer.toJson<bool>(hasRequestedNotificationPermission),
+      'hasRequestedNotificationPermission': serializer.toJson<bool>(
+        hasRequestedNotificationPermission,
+      ),
       'hasAcceptedLegalTerms': serializer.toJson<bool>(hasAcceptedLegalTerms),
       'hasConfirmedAge': serializer.toJson<bool>(hasConfirmedAge),
-      'hasAcknowledgedDeveloperModeWarning':
-          serializer.toJson<bool>(hasAcknowledgedDeveloperModeWarning),
-      'legalTermsAcceptedAtMillis':
-          serializer.toJson<int?>(legalTermsAcceptedAtMillis),
-      'legalTermsAcceptedVersion':
-          serializer.toJson<int?>(legalTermsAcceptedVersion),
+      'hasAcknowledgedDeveloperModeWarning': serializer.toJson<bool>(
+        hasAcknowledgedDeveloperModeWarning,
+      ),
+      'legalTermsAcceptedAtMillis': serializer.toJson<int?>(
+        legalTermsAcceptedAtMillis,
+      ),
+      'legalTermsAcceptedVersion': serializer.toJson<int?>(
+        legalTermsAcceptedVersion,
+      ),
     };
   }
 
-  SettingsRow copyWith(
-          {int? id,
-          bool? developerMode,
-          AppThemeMode? themeMode,
-          bool? largeText,
-          bool? reducedMotion,
-          bool? highContrast,
-          bool? hasCompletedOnboarding,
-          bool? hasRequestedNotificationPermission,
-          bool? hasAcceptedLegalTerms,
-          bool? hasConfirmedAge,
-          bool? hasAcknowledgedDeveloperModeWarning,
-          Value<int?> legalTermsAcceptedAtMillis = const Value.absent(),
-          Value<int?> legalTermsAcceptedVersion = const Value.absent()}) =>
-      SettingsRow(
-        id: id ?? this.id,
-        developerMode: developerMode ?? this.developerMode,
-        themeMode: themeMode ?? this.themeMode,
-        largeText: largeText ?? this.largeText,
-        reducedMotion: reducedMotion ?? this.reducedMotion,
-        highContrast: highContrast ?? this.highContrast,
-        hasCompletedOnboarding:
-            hasCompletedOnboarding ?? this.hasCompletedOnboarding,
-        hasRequestedNotificationPermission:
-            hasRequestedNotificationPermission ??
-                this.hasRequestedNotificationPermission,
-        hasAcceptedLegalTerms:
-            hasAcceptedLegalTerms ?? this.hasAcceptedLegalTerms,
-        hasConfirmedAge: hasConfirmedAge ?? this.hasConfirmedAge,
-        hasAcknowledgedDeveloperModeWarning:
-            hasAcknowledgedDeveloperModeWarning ??
-                this.hasAcknowledgedDeveloperModeWarning,
-        legalTermsAcceptedAtMillis: legalTermsAcceptedAtMillis.present
-            ? legalTermsAcceptedAtMillis.value
-            : this.legalTermsAcceptedAtMillis,
-        legalTermsAcceptedVersion: legalTermsAcceptedVersion.present
-            ? legalTermsAcceptedVersion.value
-            : this.legalTermsAcceptedVersion,
-      );
+  SettingsRow copyWith({
+    int? id,
+    bool? developerMode,
+    AppThemeMode? themeMode,
+    bool? largeText,
+    bool? reducedMotion,
+    bool? highContrast,
+    bool? hasCompletedOnboarding,
+    bool? hasRequestedNotificationPermission,
+    bool? hasAcceptedLegalTerms,
+    bool? hasConfirmedAge,
+    bool? hasAcknowledgedDeveloperModeWarning,
+    Value<int?> legalTermsAcceptedAtMillis = const Value.absent(),
+    Value<int?> legalTermsAcceptedVersion = const Value.absent(),
+  }) => SettingsRow(
+    id: id ?? this.id,
+    developerMode: developerMode ?? this.developerMode,
+    themeMode: themeMode ?? this.themeMode,
+    largeText: largeText ?? this.largeText,
+    reducedMotion: reducedMotion ?? this.reducedMotion,
+    highContrast: highContrast ?? this.highContrast,
+    hasCompletedOnboarding:
+        hasCompletedOnboarding ?? this.hasCompletedOnboarding,
+    hasRequestedNotificationPermission:
+        hasRequestedNotificationPermission ??
+        this.hasRequestedNotificationPermission,
+    hasAcceptedLegalTerms: hasAcceptedLegalTerms ?? this.hasAcceptedLegalTerms,
+    hasConfirmedAge: hasConfirmedAge ?? this.hasConfirmedAge,
+    hasAcknowledgedDeveloperModeWarning:
+        hasAcknowledgedDeveloperModeWarning ??
+        this.hasAcknowledgedDeveloperModeWarning,
+    legalTermsAcceptedAtMillis: legalTermsAcceptedAtMillis.present
+        ? legalTermsAcceptedAtMillis.value
+        : this.legalTermsAcceptedAtMillis,
+    legalTermsAcceptedVersion: legalTermsAcceptedVersion.present
+        ? legalTermsAcceptedVersion.value
+        : this.legalTermsAcceptedVersion,
+  );
   SettingsRow copyWithCompanion(SettingsCompanion data) {
     return SettingsRow(
       id: data.id.present ? data.id.value : this.id,
@@ -2478,8 +2934,8 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
           : this.hasCompletedOnboarding,
       hasRequestedNotificationPermission:
           data.hasRequestedNotificationPermission.present
-              ? data.hasRequestedNotificationPermission.value
-              : this.hasRequestedNotificationPermission,
+          ? data.hasRequestedNotificationPermission.value
+          : this.hasRequestedNotificationPermission,
       hasAcceptedLegalTerms: data.hasAcceptedLegalTerms.present
           ? data.hasAcceptedLegalTerms.value
           : this.hasAcceptedLegalTerms,
@@ -2488,8 +2944,8 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
           : this.hasConfirmedAge,
       hasAcknowledgedDeveloperModeWarning:
           data.hasAcknowledgedDeveloperModeWarning.present
-              ? data.hasAcknowledgedDeveloperModeWarning.value
-              : this.hasAcknowledgedDeveloperModeWarning,
+          ? data.hasAcknowledgedDeveloperModeWarning.value
+          : this.hasAcknowledgedDeveloperModeWarning,
       legalTermsAcceptedAtMillis: data.legalTermsAcceptedAtMillis.present
           ? data.legalTermsAcceptedAtMillis.value
           : this.legalTermsAcceptedAtMillis,
@@ -2510,11 +2966,13 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
           ..write('highContrast: $highContrast, ')
           ..write('hasCompletedOnboarding: $hasCompletedOnboarding, ')
           ..write(
-              'hasRequestedNotificationPermission: $hasRequestedNotificationPermission, ')
+            'hasRequestedNotificationPermission: $hasRequestedNotificationPermission, ',
+          )
           ..write('hasAcceptedLegalTerms: $hasAcceptedLegalTerms, ')
           ..write('hasConfirmedAge: $hasConfirmedAge, ')
           ..write(
-              'hasAcknowledgedDeveloperModeWarning: $hasAcknowledgedDeveloperModeWarning, ')
+            'hasAcknowledgedDeveloperModeWarning: $hasAcknowledgedDeveloperModeWarning, ',
+          )
           ..write('legalTermsAcceptedAtMillis: $legalTermsAcceptedAtMillis, ')
           ..write('legalTermsAcceptedVersion: $legalTermsAcceptedVersion')
           ..write(')'))
@@ -2523,19 +2981,20 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
 
   @override
   int get hashCode => Object.hash(
-      id,
-      developerMode,
-      themeMode,
-      largeText,
-      reducedMotion,
-      highContrast,
-      hasCompletedOnboarding,
-      hasRequestedNotificationPermission,
-      hasAcceptedLegalTerms,
-      hasConfirmedAge,
-      hasAcknowledgedDeveloperModeWarning,
-      legalTermsAcceptedAtMillis,
-      legalTermsAcceptedVersion);
+    id,
+    developerMode,
+    themeMode,
+    largeText,
+    reducedMotion,
+    highContrast,
+    hasCompletedOnboarding,
+    hasRequestedNotificationPermission,
+    hasAcceptedLegalTerms,
+    hasConfirmedAge,
+    hasAcknowledgedDeveloperModeWarning,
+    legalTermsAcceptedAtMillis,
+    legalTermsAcceptedVersion,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -2641,20 +3100,21 @@ class SettingsCompanion extends UpdateCompanion<SettingsRow> {
     });
   }
 
-  SettingsCompanion copyWith(
-      {Value<int>? id,
-      Value<bool>? developerMode,
-      Value<AppThemeMode>? themeMode,
-      Value<bool>? largeText,
-      Value<bool>? reducedMotion,
-      Value<bool>? highContrast,
-      Value<bool>? hasCompletedOnboarding,
-      Value<bool>? hasRequestedNotificationPermission,
-      Value<bool>? hasAcceptedLegalTerms,
-      Value<bool>? hasConfirmedAge,
-      Value<bool>? hasAcknowledgedDeveloperModeWarning,
-      Value<int?>? legalTermsAcceptedAtMillis,
-      Value<int?>? legalTermsAcceptedVersion}) {
+  SettingsCompanion copyWith({
+    Value<int>? id,
+    Value<bool>? developerMode,
+    Value<AppThemeMode>? themeMode,
+    Value<bool>? largeText,
+    Value<bool>? reducedMotion,
+    Value<bool>? highContrast,
+    Value<bool>? hasCompletedOnboarding,
+    Value<bool>? hasRequestedNotificationPermission,
+    Value<bool>? hasAcceptedLegalTerms,
+    Value<bool>? hasConfirmedAge,
+    Value<bool>? hasAcknowledgedDeveloperModeWarning,
+    Value<int?>? legalTermsAcceptedAtMillis,
+    Value<int?>? legalTermsAcceptedVersion,
+  }) {
     return SettingsCompanion(
       id: id ?? this.id,
       developerMode: developerMode ?? this.developerMode,
@@ -2664,14 +3124,15 @@ class SettingsCompanion extends UpdateCompanion<SettingsRow> {
       highContrast: highContrast ?? this.highContrast,
       hasCompletedOnboarding:
           hasCompletedOnboarding ?? this.hasCompletedOnboarding,
-      hasRequestedNotificationPermission: hasRequestedNotificationPermission ??
+      hasRequestedNotificationPermission:
+          hasRequestedNotificationPermission ??
           this.hasRequestedNotificationPermission,
       hasAcceptedLegalTerms:
           hasAcceptedLegalTerms ?? this.hasAcceptedLegalTerms,
       hasConfirmedAge: hasConfirmedAge ?? this.hasConfirmedAge,
       hasAcknowledgedDeveloperModeWarning:
           hasAcknowledgedDeveloperModeWarning ??
-              this.hasAcknowledgedDeveloperModeWarning,
+          this.hasAcknowledgedDeveloperModeWarning,
       legalTermsAcceptedAtMillis:
           legalTermsAcceptedAtMillis ?? this.legalTermsAcceptedAtMillis,
       legalTermsAcceptedVersion:
@@ -2690,7 +3151,8 @@ class SettingsCompanion extends UpdateCompanion<SettingsRow> {
     }
     if (themeMode.present) {
       map['theme_mode'] = Variable<String>(
-          $SettingsTable.$converterthemeMode.toSql(themeMode.value));
+        $SettingsTable.$converterthemeMode.toSql(themeMode.value),
+      );
     }
     if (largeText.present) {
       map['large_text'] = Variable<bool>(largeText.value);
@@ -2702,31 +3164,37 @@ class SettingsCompanion extends UpdateCompanion<SettingsRow> {
       map['high_contrast'] = Variable<bool>(highContrast.value);
     }
     if (hasCompletedOnboarding.present) {
-      map['has_completed_onboarding'] =
-          Variable<bool>(hasCompletedOnboarding.value);
+      map['has_completed_onboarding'] = Variable<bool>(
+        hasCompletedOnboarding.value,
+      );
     }
     if (hasRequestedNotificationPermission.present) {
-      map['has_requested_notification_permission'] =
-          Variable<bool>(hasRequestedNotificationPermission.value);
+      map['has_requested_notification_permission'] = Variable<bool>(
+        hasRequestedNotificationPermission.value,
+      );
     }
     if (hasAcceptedLegalTerms.present) {
-      map['has_accepted_legal_terms'] =
-          Variable<bool>(hasAcceptedLegalTerms.value);
+      map['has_accepted_legal_terms'] = Variable<bool>(
+        hasAcceptedLegalTerms.value,
+      );
     }
     if (hasConfirmedAge.present) {
       map['has_confirmed_age'] = Variable<bool>(hasConfirmedAge.value);
     }
     if (hasAcknowledgedDeveloperModeWarning.present) {
-      map['has_acknowledged_developer_mode_warning'] =
-          Variable<bool>(hasAcknowledgedDeveloperModeWarning.value);
+      map['has_acknowledged_developer_mode_warning'] = Variable<bool>(
+        hasAcknowledgedDeveloperModeWarning.value,
+      );
     }
     if (legalTermsAcceptedAtMillis.present) {
-      map['legal_terms_accepted_at_millis'] =
-          Variable<int>(legalTermsAcceptedAtMillis.value);
+      map['legal_terms_accepted_at_millis'] = Variable<int>(
+        legalTermsAcceptedAtMillis.value,
+      );
     }
     if (legalTermsAcceptedVersion.present) {
-      map['legal_terms_accepted_version'] =
-          Variable<int>(legalTermsAcceptedVersion.value);
+      map['legal_terms_accepted_version'] = Variable<int>(
+        legalTermsAcceptedVersion.value,
+      );
     }
     return map;
   }
@@ -2742,11 +3210,13 @@ class SettingsCompanion extends UpdateCompanion<SettingsRow> {
           ..write('highContrast: $highContrast, ')
           ..write('hasCompletedOnboarding: $hasCompletedOnboarding, ')
           ..write(
-              'hasRequestedNotificationPermission: $hasRequestedNotificationPermission, ')
+            'hasRequestedNotificationPermission: $hasRequestedNotificationPermission, ',
+          )
           ..write('hasAcceptedLegalTerms: $hasAcceptedLegalTerms, ')
           ..write('hasConfirmedAge: $hasConfirmedAge, ')
           ..write(
-              'hasAcknowledgedDeveloperModeWarning: $hasAcknowledgedDeveloperModeWarning, ')
+            'hasAcknowledgedDeveloperModeWarning: $hasAcknowledgedDeveloperModeWarning, ',
+          )
           ..write('legalTermsAcceptedAtMillis: $legalTermsAcceptedAtMillis, ')
           ..write('legalTermsAcceptedVersion: $legalTermsAcceptedVersion')
           ..write(')'))
@@ -2759,8 +3229,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
   late final $FoodCategoriesTable foodCategories = $FoodCategoriesTable(this);
   late final $FoodsTable foods = $FoodsTable(this);
-  late final $ActiveTrialTableTable activeTrialTable =
-      $ActiveTrialTableTable(this);
+  late final $ActiveTrialTableTable activeTrialTable = $ActiveTrialTableTable(
+    this,
+  );
   late final $TrialHistoryTableTable trialHistoryTable =
       $TrialHistoryTableTable(this);
   late final $CheckInsTable checkIns = $CheckInsTable(this);
@@ -2768,75 +3239,86 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $CheckInObservationTagsTable(this);
   late final $SettingsTable settings = $SettingsTable(this);
   late final FoodDao foodDao = FoodDao(this as AppDatabase);
-  late final TrialHistoryDao trialHistoryDao =
-      TrialHistoryDao(this as AppDatabase);
-  late final ActiveTrialDao activeTrialDao =
-      ActiveTrialDao(this as AppDatabase);
+  late final TrialHistoryDao trialHistoryDao = TrialHistoryDao(
+    this as AppDatabase,
+  );
+  late final ActiveTrialDao activeTrialDao = ActiveTrialDao(
+    this as AppDatabase,
+  );
   late final SettingsDao settingsDao = SettingsDao(this as AppDatabase);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities => [
-        foodCategories,
-        foods,
-        activeTrialTable,
-        trialHistoryTable,
-        checkIns,
-        checkInObservationTags,
-        settings
-      ];
+    foodCategories,
+    foods,
+    activeTrialTable,
+    trialHistoryTable,
+    checkIns,
+    checkInObservationTags,
+    settings,
+  ];
   @override
-  StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules(
-        [
-          WritePropagation(
-            on: TableUpdateQuery.onTableName('trial_history_table',
-                limitUpdateKind: UpdateKind.delete),
-            result: [
-              TableUpdate('check_ins', kind: UpdateKind.delete),
-            ],
-          ),
-          WritePropagation(
-            on: TableUpdateQuery.onTableName('check_ins',
-                limitUpdateKind: UpdateKind.delete),
-            result: [
-              TableUpdate('check_in_observation_tags', kind: UpdateKind.delete),
-            ],
-          ),
-        ],
-      );
+  StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'trial_history_table',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('check_ins', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'check_ins',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [
+        TableUpdate('check_in_observation_tags', kind: UpdateKind.delete),
+      ],
+    ),
+  ]);
 }
 
-typedef $$FoodCategoriesTableCreateCompanionBuilder = FoodCategoriesCompanion
-    Function({
-  required String id,
-  required String name,
-  Value<int> rowid,
-});
-typedef $$FoodCategoriesTableUpdateCompanionBuilder = FoodCategoriesCompanion
-    Function({
-  Value<String> id,
-  Value<String> name,
-  Value<int> rowid,
-});
+typedef $$FoodCategoriesTableCreateCompanionBuilder =
+    FoodCategoriesCompanion Function({
+      required String id,
+      required String name,
+      Value<int> rowid,
+    });
+typedef $$FoodCategoriesTableUpdateCompanionBuilder =
+    FoodCategoriesCompanion Function({
+      Value<String> id,
+      Value<String> name,
+      Value<int> rowid,
+    });
 
-final class $$FoodCategoriesTableReferences extends BaseReferences<
-    _$AppDatabase, $FoodCategoriesTable, FoodCategoryRow> {
+final class $$FoodCategoriesTableReferences
+    extends
+        BaseReferences<_$AppDatabase, $FoodCategoriesTable, FoodCategoryRow> {
   $$FoodCategoriesTableReferences(
-      super.$_db, super.$_table, super.$_typedResult);
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
 
   static MultiTypedResultKey<$FoodsTable, List<FoodRow>> _foodsRefsTable(
-          _$AppDatabase db) =>
-      MultiTypedResultKey.fromTable(db.foods,
-          aliasName: 'food_categories__id__foods__category_id');
+    _$AppDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.foods,
+    aliasName: 'food_categories__id__foods__category_id',
+  );
 
   $$FoodsTableProcessedTableManager get foodsRefs {
-    final manager = $$FoodsTableTableManager($_db, $_db.foods)
-        .filter((f) => f.categoryId.id.sqlEquals($_itemColumn<String>('id')!));
+    final manager = $$FoodsTableTableManager(
+      $_db,
+      $_db.foods,
+    ).filter((f) => f.categoryId.id.sqlEquals($_itemColumn<String>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_foodsRefsTable($_db));
     return ProcessedTableManager(
-        manager.$state.copyWith(prefetchedData: cache));
+      manager.$state.copyWith(prefetchedData: cache),
+    );
   }
 }
 
@@ -2850,29 +3332,37 @@ class $$FoodCategoriesTableFilterComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnFilters<String> get id => $composableBuilder(
-      column: $table.id, builder: (column) => ColumnFilters(column));
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get name => $composableBuilder(
-      column: $table.name, builder: (column) => ColumnFilters(column));
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
 
   Expression<bool> foodsRefs(
-      Expression<bool> Function($$FoodsTableFilterComposer f) f) {
+    Expression<bool> Function($$FoodsTableFilterComposer f) f,
+  ) {
     final $$FoodsTableFilterComposer composer = $composerBuilder(
-        composer: this,
-        getCurrentColumn: (t) => t.id,
-        referencedTable: $db.foods,
-        getReferencedColumn: (t) => t.categoryId,
-        builder: (joinBuilder,
-                {$addJoinBuilderToRootComposer,
-                $removeJoinBuilderFromRootComposer}) =>
-            $$FoodsTableFilterComposer(
-              $db: $db,
-              $table: $db.foods,
-              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-              joinBuilder: joinBuilder,
-              $removeJoinBuilderFromRootComposer:
-                  $removeJoinBuilderFromRootComposer,
-            ));
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.foods,
+      getReferencedColumn: (t) => t.categoryId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FoodsTableFilterComposer(
+            $db: $db,
+            $table: $db.foods,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
     return f(composer);
   }
 }
@@ -2887,10 +3377,14 @@ class $$FoodCategoriesTableOrderingComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnOrderings<String> get id => $composableBuilder(
-      column: $table.id, builder: (column) => ColumnOrderings(column));
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get name => $composableBuilder(
-      column: $table.name, builder: (column) => ColumnOrderings(column));
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$FoodCategoriesTableAnnotationComposer
@@ -2909,42 +3403,51 @@ class $$FoodCategoriesTableAnnotationComposer
       $composableBuilder(column: $table.name, builder: (column) => column);
 
   Expression<T> foodsRefs<T extends Object>(
-      Expression<T> Function($$FoodsTableAnnotationComposer a) f) {
+    Expression<T> Function($$FoodsTableAnnotationComposer a) f,
+  ) {
     final $$FoodsTableAnnotationComposer composer = $composerBuilder(
-        composer: this,
-        getCurrentColumn: (t) => t.id,
-        referencedTable: $db.foods,
-        getReferencedColumn: (t) => t.categoryId,
-        builder: (joinBuilder,
-                {$addJoinBuilderToRootComposer,
-                $removeJoinBuilderFromRootComposer}) =>
-            $$FoodsTableAnnotationComposer(
-              $db: $db,
-              $table: $db.foods,
-              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-              joinBuilder: joinBuilder,
-              $removeJoinBuilderFromRootComposer:
-                  $removeJoinBuilderFromRootComposer,
-            ));
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.foods,
+      getReferencedColumn: (t) => t.categoryId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FoodsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.foods,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
     return f(composer);
   }
 }
 
-class $$FoodCategoriesTableTableManager extends RootTableManager<
-    _$AppDatabase,
-    $FoodCategoriesTable,
-    FoodCategoryRow,
-    $$FoodCategoriesTableFilterComposer,
-    $$FoodCategoriesTableOrderingComposer,
-    $$FoodCategoriesTableAnnotationComposer,
-    $$FoodCategoriesTableCreateCompanionBuilder,
-    $$FoodCategoriesTableUpdateCompanionBuilder,
-    (FoodCategoryRow, $$FoodCategoriesTableReferences),
-    FoodCategoryRow,
-    PrefetchHooks Function({bool foodsRefs})> {
+class $$FoodCategoriesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $FoodCategoriesTable,
+          FoodCategoryRow,
+          $$FoodCategoriesTableFilterComposer,
+          $$FoodCategoriesTableOrderingComposer,
+          $$FoodCategoriesTableAnnotationComposer,
+          $$FoodCategoriesTableCreateCompanionBuilder,
+          $$FoodCategoriesTableUpdateCompanionBuilder,
+          (FoodCategoryRow, $$FoodCategoriesTableReferences),
+          FoodCategoryRow,
+          PrefetchHooks Function({bool foodsRefs})
+        > {
   $$FoodCategoriesTableTableManager(
-      _$AppDatabase db, $FoodCategoriesTable table)
-      : super(TableManagerState(
+    _$AppDatabase db,
+    $FoodCategoriesTable table,
+  ) : super(
+        TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
@@ -2957,27 +3460,24 @@ class $$FoodCategoriesTableTableManager extends RootTableManager<
             Value<String> id = const Value.absent(),
             Value<String> name = const Value.absent(),
             Value<int> rowid = const Value.absent(),
-          }) =>
-              FoodCategoriesCompanion(
-            id: id,
-            name: name,
-            rowid: rowid,
-          ),
-          createCompanionCallback: ({
-            required String id,
-            required String name,
-            Value<int> rowid = const Value.absent(),
-          }) =>
-              FoodCategoriesCompanion.insert(
-            id: id,
-            name: name,
-            rowid: rowid,
-          ),
+          }) => FoodCategoriesCompanion(id: id, name: name, rowid: rowid),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String name,
+                Value<int> rowid = const Value.absent(),
+              }) => FoodCategoriesCompanion.insert(
+                id: id,
+                name: name,
+                rowid: rowid,
+              ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (
-                    e.readTable<$FoodCategoriesTable, FoodCategoryRow>(table),
-                    $$FoodCategoriesTableReferences(db, table, e)
-                  ))
+              .map(
+                (e) => (
+                  e.readTable<$FoodCategoriesTable, FoodCategoryRow>(table),
+                  $$FoodCategoriesTableReferences(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: ({foodsRefs = false}) {
             return PrefetchHooks(
@@ -2987,36 +3487,47 @@ class $$FoodCategoriesTableTableManager extends RootTableManager<
               getPrefetchedDataCallback: (items) async {
                 return [
                   if (foodsRefs)
-                    await $_getPrefetchedDataByColumns<FoodCategoryRow,
-                            $FoodCategoriesTable, FoodRow, $FoodsTable>(
-                        currentTable: table,
-                        referencedTable:
-                            $$FoodCategoriesTableReferences._foodsRefsTable(db),
-                        managerFromTypedResult: (p0) =>
-                            $$FoodCategoriesTableReferences(db, table, p0)
-                                .foodsRefs,
-                        currentColumn: 'id',
-                        referencedColumn: 'category_id',
-                        typedResults: items)
+                    await $_getPrefetchedDataByColumns<
+                      FoodCategoryRow,
+                      $FoodCategoriesTable,
+                      FoodRow,
+                      $FoodsTable
+                    >(
+                      currentTable: table,
+                      referencedTable: $$FoodCategoriesTableReferences
+                          ._foodsRefsTable(db),
+                      managerFromTypedResult: (p0) =>
+                          $$FoodCategoriesTableReferences(
+                            db,
+                            table,
+                            p0,
+                          ).foodsRefs,
+                      currentColumn: 'id',
+                      referencedColumn: 'category_id',
+                      typedResults: items,
+                    ),
                 ];
               },
             );
           },
-        ));
+        ),
+      );
 }
 
-typedef $$FoodCategoriesTableProcessedTableManager = ProcessedTableManager<
-    _$AppDatabase,
-    $FoodCategoriesTable,
-    FoodCategoryRow,
-    $$FoodCategoriesTableFilterComposer,
-    $$FoodCategoriesTableOrderingComposer,
-    $$FoodCategoriesTableAnnotationComposer,
-    $$FoodCategoriesTableCreateCompanionBuilder,
-    $$FoodCategoriesTableUpdateCompanionBuilder,
-    (FoodCategoryRow, $$FoodCategoriesTableReferences),
-    FoodCategoryRow,
-    PrefetchHooks Function({bool foodsRefs})>;
+typedef $$FoodCategoriesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $FoodCategoriesTable,
+      FoodCategoryRow,
+      $$FoodCategoriesTableFilterComposer,
+      $$FoodCategoriesTableOrderingComposer,
+      $$FoodCategoriesTableAnnotationComposer,
+      $$FoodCategoriesTableCreateCompanionBuilder,
+      $$FoodCategoriesTableUpdateCompanionBuilder,
+      (FoodCategoryRow, $$FoodCategoriesTableReferences),
+      FoodCategoryRow,
+      PrefetchHooks Function({bool foodsRefs})
+    >;
 typedef $$FoodsTableCreateCompanionBuilder = FoodsCompanion Function({
   required String id,
   required String name,
@@ -3042,12 +3553,15 @@ final class $$FoodsTableReferences
   $$FoodCategoriesTableProcessedTableManager get categoryId {
     final $_column = $_itemColumn<String>('category_id')!;
 
-    final manager = $$FoodCategoriesTableTableManager($_db, $_db.foodCategories)
-        .filter((f) => f.id.sqlEquals($_column));
+    final manager = $$FoodCategoriesTableTableManager(
+      $_db,
+      $_db.foodCategories,
+    ).filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_categoryIdTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(
-        manager.$state.copyWith(prefetchedData: [item]));
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
   }
 }
 
@@ -3060,33 +3574,41 @@ class $$FoodsTableFilterComposer extends Composer<_$AppDatabase, $FoodsTable> {
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnFilters<String> get id => $composableBuilder(
-      column: $table.id, builder: (column) => ColumnFilters(column));
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get name => $composableBuilder(
-      column: $table.name, builder: (column) => ColumnFilters(column));
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnWithTypeConverterFilters<FoodStatus, FoodStatus, String> get status =>
       $composableBuilder(
-          column: $table.status,
-          builder: (column) => ColumnWithTypeConverterFilters(column));
+        column: $table.status,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
 
   $$FoodCategoriesTableFilterComposer get categoryId {
     final $$FoodCategoriesTableFilterComposer composer = $composerBuilder(
-        composer: this,
-        getCurrentColumn: (t) => t.categoryId,
-        referencedTable: $db.foodCategories,
-        getReferencedColumn: (t) => t.id,
-        builder: (joinBuilder,
-                {$addJoinBuilderToRootComposer,
-                $removeJoinBuilderFromRootComposer}) =>
-            $$FoodCategoriesTableFilterComposer(
-              $db: $db,
-              $table: $db.foodCategories,
-              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-              joinBuilder: joinBuilder,
-              $removeJoinBuilderFromRootComposer:
-                  $removeJoinBuilderFromRootComposer,
-            ));
+      composer: this,
+      getCurrentColumn: (t) => t.categoryId,
+      referencedTable: $db.foodCategories,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FoodCategoriesTableFilterComposer(
+            $db: $db,
+            $table: $db.foodCategories,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
     return composer;
   }
 }
@@ -3101,31 +3623,40 @@ class $$FoodsTableOrderingComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnOrderings<String> get id => $composableBuilder(
-      column: $table.id, builder: (column) => ColumnOrderings(column));
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get name => $composableBuilder(
-      column: $table.name, builder: (column) => ColumnOrderings(column));
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get status => $composableBuilder(
-      column: $table.status, builder: (column) => ColumnOrderings(column));
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   $$FoodCategoriesTableOrderingComposer get categoryId {
     final $$FoodCategoriesTableOrderingComposer composer = $composerBuilder(
-        composer: this,
-        getCurrentColumn: (t) => t.categoryId,
-        referencedTable: $db.foodCategories,
-        getReferencedColumn: (t) => t.id,
-        builder: (joinBuilder,
-                {$addJoinBuilderToRootComposer,
-                $removeJoinBuilderFromRootComposer}) =>
-            $$FoodCategoriesTableOrderingComposer(
-              $db: $db,
-              $table: $db.foodCategories,
-              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-              joinBuilder: joinBuilder,
-              $removeJoinBuilderFromRootComposer:
-                  $removeJoinBuilderFromRootComposer,
-            ));
+      composer: this,
+      getCurrentColumn: (t) => t.categoryId,
+      referencedTable: $db.foodCategories,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FoodCategoriesTableOrderingComposer(
+            $db: $db,
+            $table: $db.foodCategories,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
     return composer;
   }
 }
@@ -3150,39 +3681,46 @@ class $$FoodsTableAnnotationComposer
 
   $$FoodCategoriesTableAnnotationComposer get categoryId {
     final $$FoodCategoriesTableAnnotationComposer composer = $composerBuilder(
-        composer: this,
-        getCurrentColumn: (t) => t.categoryId,
-        referencedTable: $db.foodCategories,
-        getReferencedColumn: (t) => t.id,
-        builder: (joinBuilder,
-                {$addJoinBuilderToRootComposer,
-                $removeJoinBuilderFromRootComposer}) =>
-            $$FoodCategoriesTableAnnotationComposer(
-              $db: $db,
-              $table: $db.foodCategories,
-              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-              joinBuilder: joinBuilder,
-              $removeJoinBuilderFromRootComposer:
-                  $removeJoinBuilderFromRootComposer,
-            ));
+      composer: this,
+      getCurrentColumn: (t) => t.categoryId,
+      referencedTable: $db.foodCategories,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FoodCategoriesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.foodCategories,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
     return composer;
   }
 }
 
-class $$FoodsTableTableManager extends RootTableManager<
-    _$AppDatabase,
-    $FoodsTable,
-    FoodRow,
-    $$FoodsTableFilterComposer,
-    $$FoodsTableOrderingComposer,
-    $$FoodsTableAnnotationComposer,
-    $$FoodsTableCreateCompanionBuilder,
-    $$FoodsTableUpdateCompanionBuilder,
-    (FoodRow, $$FoodsTableReferences),
-    FoodRow,
-    PrefetchHooks Function({bool categoryId})> {
+class $$FoodsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $FoodsTable,
+          FoodRow,
+          $$FoodsTableFilterComposer,
+          $$FoodsTableOrderingComposer,
+          $$FoodsTableAnnotationComposer,
+          $$FoodsTableCreateCompanionBuilder,
+          $$FoodsTableUpdateCompanionBuilder,
+          (FoodRow, $$FoodsTableReferences),
+          FoodRow,
+          PrefetchHooks Function({bool categoryId})
+        > {
   $$FoodsTableTableManager(_$AppDatabase db, $FoodsTable table)
-      : super(TableManagerState(
+    : super(
+        TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
@@ -3191,46 +3729,49 @@ class $$FoodsTableTableManager extends RootTableManager<
               $$FoodsTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
               $$FoodsTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback: ({
-            Value<String> id = const Value.absent(),
-            Value<String> name = const Value.absent(),
-            Value<String> categoryId = const Value.absent(),
-            Value<FoodStatus> status = const Value.absent(),
-            Value<int> rowid = const Value.absent(),
-          }) =>
-              FoodsCompanion(
-            id: id,
-            name: name,
-            categoryId: categoryId,
-            status: status,
-            rowid: rowid,
-          ),
-          createCompanionCallback: ({
-            required String id,
-            required String name,
-            required String categoryId,
-            required FoodStatus status,
-            Value<int> rowid = const Value.absent(),
-          }) =>
-              FoodsCompanion.insert(
-            id: id,
-            name: name,
-            categoryId: categoryId,
-            status: status,
-            rowid: rowid,
-          ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> categoryId = const Value.absent(),
+                Value<FoodStatus> status = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => FoodsCompanion(
+                id: id,
+                name: name,
+                categoryId: categoryId,
+                status: status,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String name,
+                required String categoryId,
+                required FoodStatus status,
+                Value<int> rowid = const Value.absent(),
+              }) => FoodsCompanion.insert(
+                id: id,
+                name: name,
+                categoryId: categoryId,
+                status: status,
+                rowid: rowid,
+              ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (
-                    e.readTable<$FoodsTable, FoodRow>(table),
-                    $$FoodsTableReferences(db, table, e)
-                  ))
+              .map(
+                (e) => (
+                  e.readTable<$FoodsTable, FoodRow>(table),
+                  $$FoodsTableReferences(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: ({categoryId = false}) {
             return PrefetchHooks(
               db: db,
               explicitlyWatchedTables: [],
-              addJoins: <
-                  T extends TableManagerState<
+              addJoins:
+                  <
+                    T extends TableManagerState<
                       dynamic,
                       dynamic,
                       dynamic,
@@ -3241,64 +3782,70 @@ class $$FoodsTableTableManager extends RootTableManager<
                       dynamic,
                       dynamic,
                       dynamic,
-                      dynamic>>(state) {
-                if (categoryId) {
-                  state = state.withJoin(
-                    currentTable: table,
-                    currentColumn: table.categoryId,
-                    referencedTable:
-                        $$FoodsTableReferences._categoryIdTable(db),
-                    referencedColumn:
-                        $$FoodsTableReferences._categoryIdTable(db).id,
-                  ) as T;
-                }
+                      dynamic
+                    >
+                  >(state) {
+                    if (categoryId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.categoryId,
+                        referencedTable: $$FoodsTableReferences
+                            ._categoryIdTable(db),
+                        referencedColumn: $$FoodsTableReferences
+                            ._categoryIdTable(db)
+                            .id,
+                      ) as T;
+                    }
 
-                return state;
-              },
+                    return state;
+                  },
               getPrefetchedDataCallback: (items) async {
                 return [];
               },
             );
           },
-        ));
+        ),
+      );
 }
 
-typedef $$FoodsTableProcessedTableManager = ProcessedTableManager<
-    _$AppDatabase,
-    $FoodsTable,
-    FoodRow,
-    $$FoodsTableFilterComposer,
-    $$FoodsTableOrderingComposer,
-    $$FoodsTableAnnotationComposer,
-    $$FoodsTableCreateCompanionBuilder,
-    $$FoodsTableUpdateCompanionBuilder,
-    (FoodRow, $$FoodsTableReferences),
-    FoodRow,
-    PrefetchHooks Function({bool categoryId})>;
-typedef $$ActiveTrialTableTableCreateCompanionBuilder
-    = ActiveTrialTableCompanion Function({
-  Value<int> id,
-  required String foodId,
-  required DateTime trialStartedAt,
-  required TrialStage stage,
-  required DateTime stageStartedAt,
-  required int stageDurationMillis,
-  required bool stageComplete,
-  required bool timerStarted,
-  Value<DateTime?> fiveDayWindowStartedAt,
-});
-typedef $$ActiveTrialTableTableUpdateCompanionBuilder
-    = ActiveTrialTableCompanion Function({
-  Value<int> id,
-  Value<String> foodId,
-  Value<DateTime> trialStartedAt,
-  Value<TrialStage> stage,
-  Value<DateTime> stageStartedAt,
-  Value<int> stageDurationMillis,
-  Value<bool> stageComplete,
-  Value<bool> timerStarted,
-  Value<DateTime?> fiveDayWindowStartedAt,
-});
+typedef $$FoodsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $FoodsTable,
+      FoodRow,
+      $$FoodsTableFilterComposer,
+      $$FoodsTableOrderingComposer,
+      $$FoodsTableAnnotationComposer,
+      $$FoodsTableCreateCompanionBuilder,
+      $$FoodsTableUpdateCompanionBuilder,
+      (FoodRow, $$FoodsTableReferences),
+      FoodRow,
+      PrefetchHooks Function({bool categoryId})
+    >;
+typedef $$ActiveTrialTableTableCreateCompanionBuilder =
+    ActiveTrialTableCompanion Function({
+      Value<int> id,
+      required String foodId,
+      required DateTime trialStartedAt,
+      required TrialStage stage,
+      required DateTime stageStartedAt,
+      required int stageDurationMillis,
+      required bool stageComplete,
+      required bool timerStarted,
+      Value<DateTime?> fiveDayWindowStartedAt,
+    });
+typedef $$ActiveTrialTableTableUpdateCompanionBuilder =
+    ActiveTrialTableCompanion Function({
+      Value<int> id,
+      Value<String> foodId,
+      Value<DateTime> trialStartedAt,
+      Value<TrialStage> stage,
+      Value<DateTime> stageStartedAt,
+      Value<int> stageDurationMillis,
+      Value<bool> stageComplete,
+      Value<bool> timerStarted,
+      Value<DateTime?> fiveDayWindowStartedAt,
+    });
 
 class $$ActiveTrialTableTableFilterComposer
     extends Composer<_$AppDatabase, $ActiveTrialTableTable> {
@@ -3310,37 +3857,50 @@ class $$ActiveTrialTableTableFilterComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnFilters<int> get id => $composableBuilder(
-      column: $table.id, builder: (column) => ColumnFilters(column));
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get foodId => $composableBuilder(
-      column: $table.foodId, builder: (column) => ColumnFilters(column));
+    column: $table.foodId,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get trialStartedAt => $composableBuilder(
-      column: $table.trialStartedAt,
-      builder: (column) => ColumnFilters(column));
+    column: $table.trialStartedAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnWithTypeConverterFilters<TrialStage, TrialStage, String> get stage =>
       $composableBuilder(
-          column: $table.stage,
-          builder: (column) => ColumnWithTypeConverterFilters(column));
+        column: $table.stage,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
 
   ColumnFilters<DateTime> get stageStartedAt => $composableBuilder(
-      column: $table.stageStartedAt,
-      builder: (column) => ColumnFilters(column));
+    column: $table.stageStartedAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get stageDurationMillis => $composableBuilder(
-      column: $table.stageDurationMillis,
-      builder: (column) => ColumnFilters(column));
+    column: $table.stageDurationMillis,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<bool> get stageComplete => $composableBuilder(
-      column: $table.stageComplete, builder: (column) => ColumnFilters(column));
+    column: $table.stageComplete,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<bool> get timerStarted => $composableBuilder(
-      column: $table.timerStarted, builder: (column) => ColumnFilters(column));
+    column: $table.timerStarted,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get fiveDayWindowStartedAt => $composableBuilder(
-      column: $table.fiveDayWindowStartedAt,
-      builder: (column) => ColumnFilters(column));
+    column: $table.fiveDayWindowStartedAt,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$ActiveTrialTableTableOrderingComposer
@@ -3353,37 +3913,49 @@ class $$ActiveTrialTableTableOrderingComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnOrderings<int> get id => $composableBuilder(
-      column: $table.id, builder: (column) => ColumnOrderings(column));
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get foodId => $composableBuilder(
-      column: $table.foodId, builder: (column) => ColumnOrderings(column));
+    column: $table.foodId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<DateTime> get trialStartedAt => $composableBuilder(
-      column: $table.trialStartedAt,
-      builder: (column) => ColumnOrderings(column));
+    column: $table.trialStartedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get stage => $composableBuilder(
-      column: $table.stage, builder: (column) => ColumnOrderings(column));
+    column: $table.stage,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<DateTime> get stageStartedAt => $composableBuilder(
-      column: $table.stageStartedAt,
-      builder: (column) => ColumnOrderings(column));
+    column: $table.stageStartedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get stageDurationMillis => $composableBuilder(
-      column: $table.stageDurationMillis,
-      builder: (column) => ColumnOrderings(column));
+    column: $table.stageDurationMillis,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<bool> get stageComplete => $composableBuilder(
-      column: $table.stageComplete,
-      builder: (column) => ColumnOrderings(column));
+    column: $table.stageComplete,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<bool> get timerStarted => $composableBuilder(
-      column: $table.timerStarted,
-      builder: (column) => ColumnOrderings(column));
+    column: $table.timerStarted,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<DateTime> get fiveDayWindowStartedAt => $composableBuilder(
-      column: $table.fiveDayWindowStartedAt,
-      builder: (column) => ColumnOrderings(column));
+    column: $table.fiveDayWindowStartedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$ActiveTrialTableTableAnnotationComposer
@@ -3402,45 +3974,66 @@ class $$ActiveTrialTableTableAnnotationComposer
       $composableBuilder(column: $table.foodId, builder: (column) => column);
 
   GeneratedColumn<DateTime> get trialStartedAt => $composableBuilder(
-      column: $table.trialStartedAt, builder: (column) => column);
+    column: $table.trialStartedAt,
+    builder: (column) => column,
+  );
 
   GeneratedColumnWithTypeConverter<TrialStage, String> get stage =>
       $composableBuilder(column: $table.stage, builder: (column) => column);
 
   GeneratedColumn<DateTime> get stageStartedAt => $composableBuilder(
-      column: $table.stageStartedAt, builder: (column) => column);
+    column: $table.stageStartedAt,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get stageDurationMillis => $composableBuilder(
-      column: $table.stageDurationMillis, builder: (column) => column);
+    column: $table.stageDurationMillis,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<bool> get stageComplete => $composableBuilder(
-      column: $table.stageComplete, builder: (column) => column);
+    column: $table.stageComplete,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<bool> get timerStarted => $composableBuilder(
-      column: $table.timerStarted, builder: (column) => column);
+    column: $table.timerStarted,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<DateTime> get fiveDayWindowStartedAt => $composableBuilder(
-      column: $table.fiveDayWindowStartedAt, builder: (column) => column);
+    column: $table.fiveDayWindowStartedAt,
+    builder: (column) => column,
+  );
 }
 
-class $$ActiveTrialTableTableTableManager extends RootTableManager<
-    _$AppDatabase,
-    $ActiveTrialTableTable,
-    ActiveTrialRow,
-    $$ActiveTrialTableTableFilterComposer,
-    $$ActiveTrialTableTableOrderingComposer,
-    $$ActiveTrialTableTableAnnotationComposer,
-    $$ActiveTrialTableTableCreateCompanionBuilder,
-    $$ActiveTrialTableTableUpdateCompanionBuilder,
-    (
-      ActiveTrialRow,
-      BaseReferences<_$AppDatabase, $ActiveTrialTableTable, ActiveTrialRow>
-    ),
-    ActiveTrialRow,
-    PrefetchHooks Function()> {
+class $$ActiveTrialTableTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ActiveTrialTableTable,
+          ActiveTrialRow,
+          $$ActiveTrialTableTableFilterComposer,
+          $$ActiveTrialTableTableOrderingComposer,
+          $$ActiveTrialTableTableAnnotationComposer,
+          $$ActiveTrialTableTableCreateCompanionBuilder,
+          $$ActiveTrialTableTableUpdateCompanionBuilder,
+          (
+            ActiveTrialRow,
+            BaseReferences<
+              _$AppDatabase,
+              $ActiveTrialTableTable,
+              ActiveTrialRow
+            >,
+          ),
+          ActiveTrialRow,
+          PrefetchHooks Function()
+        > {
   $$ActiveTrialTableTableTableManager(
-      _$AppDatabase db, $ActiveTrialTableTable table)
-      : super(TableManagerState(
+    _$AppDatabase db,
+    $ActiveTrialTableTable table,
+  ) : super(
+        TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
@@ -3449,112 +4042,132 @@ class $$ActiveTrialTableTableTableManager extends RootTableManager<
               $$ActiveTrialTableTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
               $$ActiveTrialTableTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback: ({
-            Value<int> id = const Value.absent(),
-            Value<String> foodId = const Value.absent(),
-            Value<DateTime> trialStartedAt = const Value.absent(),
-            Value<TrialStage> stage = const Value.absent(),
-            Value<DateTime> stageStartedAt = const Value.absent(),
-            Value<int> stageDurationMillis = const Value.absent(),
-            Value<bool> stageComplete = const Value.absent(),
-            Value<bool> timerStarted = const Value.absent(),
-            Value<DateTime?> fiveDayWindowStartedAt = const Value.absent(),
-          }) =>
-              ActiveTrialTableCompanion(
-            id: id,
-            foodId: foodId,
-            trialStartedAt: trialStartedAt,
-            stage: stage,
-            stageStartedAt: stageStartedAt,
-            stageDurationMillis: stageDurationMillis,
-            stageComplete: stageComplete,
-            timerStarted: timerStarted,
-            fiveDayWindowStartedAt: fiveDayWindowStartedAt,
-          ),
-          createCompanionCallback: ({
-            Value<int> id = const Value.absent(),
-            required String foodId,
-            required DateTime trialStartedAt,
-            required TrialStage stage,
-            required DateTime stageStartedAt,
-            required int stageDurationMillis,
-            required bool stageComplete,
-            required bool timerStarted,
-            Value<DateTime?> fiveDayWindowStartedAt = const Value.absent(),
-          }) =>
-              ActiveTrialTableCompanion.insert(
-            id: id,
-            foodId: foodId,
-            trialStartedAt: trialStartedAt,
-            stage: stage,
-            stageStartedAt: stageStartedAt,
-            stageDurationMillis: stageDurationMillis,
-            stageComplete: stageComplete,
-            timerStarted: timerStarted,
-            fiveDayWindowStartedAt: fiveDayWindowStartedAt,
-          ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> foodId = const Value.absent(),
+                Value<DateTime> trialStartedAt = const Value.absent(),
+                Value<TrialStage> stage = const Value.absent(),
+                Value<DateTime> stageStartedAt = const Value.absent(),
+                Value<int> stageDurationMillis = const Value.absent(),
+                Value<bool> stageComplete = const Value.absent(),
+                Value<bool> timerStarted = const Value.absent(),
+                Value<DateTime?> fiveDayWindowStartedAt = const Value.absent(),
+              }) => ActiveTrialTableCompanion(
+                id: id,
+                foodId: foodId,
+                trialStartedAt: trialStartedAt,
+                stage: stage,
+                stageStartedAt: stageStartedAt,
+                stageDurationMillis: stageDurationMillis,
+                stageComplete: stageComplete,
+                timerStarted: timerStarted,
+                fiveDayWindowStartedAt: fiveDayWindowStartedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String foodId,
+                required DateTime trialStartedAt,
+                required TrialStage stage,
+                required DateTime stageStartedAt,
+                required int stageDurationMillis,
+                required bool stageComplete,
+                required bool timerStarted,
+                Value<DateTime?> fiveDayWindowStartedAt = const Value.absent(),
+              }) => ActiveTrialTableCompanion.insert(
+                id: id,
+                foodId: foodId,
+                trialStartedAt: trialStartedAt,
+                stage: stage,
+                stageStartedAt: stageStartedAt,
+                stageDurationMillis: stageDurationMillis,
+                stageComplete: stageComplete,
+                timerStarted: timerStarted,
+                fiveDayWindowStartedAt: fiveDayWindowStartedAt,
+              ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (
-                    e.readTable<$ActiveTrialTableTable, ActiveTrialRow>(table),
-                    BaseReferences<_$AppDatabase, $ActiveTrialTableTable,
-                        ActiveTrialRow>(db, table, e)
-                  ))
+              .map(
+                (e) => (
+                  e.readTable<$ActiveTrialTableTable, ActiveTrialRow>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $ActiveTrialTableTable,
+                    ActiveTrialRow
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
-        ));
+        ),
+      );
 }
 
-typedef $$ActiveTrialTableTableProcessedTableManager = ProcessedTableManager<
-    _$AppDatabase,
-    $ActiveTrialTableTable,
-    ActiveTrialRow,
-    $$ActiveTrialTableTableFilterComposer,
-    $$ActiveTrialTableTableOrderingComposer,
-    $$ActiveTrialTableTableAnnotationComposer,
-    $$ActiveTrialTableTableCreateCompanionBuilder,
-    $$ActiveTrialTableTableUpdateCompanionBuilder,
-    (
+typedef $$ActiveTrialTableTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ActiveTrialTableTable,
       ActiveTrialRow,
-      BaseReferences<_$AppDatabase, $ActiveTrialTableTable, ActiveTrialRow>
-    ),
-    ActiveTrialRow,
-    PrefetchHooks Function()>;
-typedef $$TrialHistoryTableTableCreateCompanionBuilder
-    = TrialHistoryTableCompanion Function({
-  required String id,
-  required String foodId,
-  required DateTime startedAt,
-  required DateTime endedAt,
-  required FoodStatus outcome,
-  Value<int> rowid,
-});
-typedef $$TrialHistoryTableTableUpdateCompanionBuilder
-    = TrialHistoryTableCompanion Function({
-  Value<String> id,
-  Value<String> foodId,
-  Value<DateTime> startedAt,
-  Value<DateTime> endedAt,
-  Value<FoodStatus> outcome,
-  Value<int> rowid,
-});
+      $$ActiveTrialTableTableFilterComposer,
+      $$ActiveTrialTableTableOrderingComposer,
+      $$ActiveTrialTableTableAnnotationComposer,
+      $$ActiveTrialTableTableCreateCompanionBuilder,
+      $$ActiveTrialTableTableUpdateCompanionBuilder,
+      (
+        ActiveTrialRow,
+        BaseReferences<_$AppDatabase, $ActiveTrialTableTable, ActiveTrialRow>,
+      ),
+      ActiveTrialRow,
+      PrefetchHooks Function()
+    >;
+typedef $$TrialHistoryTableTableCreateCompanionBuilder =
+    TrialHistoryTableCompanion Function({
+      required String id,
+      required String foodId,
+      required DateTime startedAt,
+      required DateTime endedAt,
+      required FoodStatus outcome,
+      Value<int> rowid,
+    });
+typedef $$TrialHistoryTableTableUpdateCompanionBuilder =
+    TrialHistoryTableCompanion Function({
+      Value<String> id,
+      Value<String> foodId,
+      Value<DateTime> startedAt,
+      Value<DateTime> endedAt,
+      Value<FoodStatus> outcome,
+      Value<int> rowid,
+    });
 
-final class $$TrialHistoryTableTableReferences extends BaseReferences<
-    _$AppDatabase, $TrialHistoryTableTable, TrialHistoryRow> {
+final class $$TrialHistoryTableTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $TrialHistoryTableTable,
+          TrialHistoryRow
+        > {
   $$TrialHistoryTableTableReferences(
-      super.$_db, super.$_table, super.$_typedResult);
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
 
   static MultiTypedResultKey<$CheckInsTable, List<CheckInRow>>
-      _checkInsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
-          db.checkIns,
-          aliasName: 'trial_history_table__id__check_ins__trial_history_id');
+  _checkInsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.checkIns,
+    aliasName: 'trial_history_table__id__check_ins__trial_history_id',
+  );
 
   $$CheckInsTableProcessedTableManager get checkInsRefs {
-    final manager = $$CheckInsTableTableManager($_db, $_db.checkIns).filter(
-        (f) => f.trialHistoryId.id.sqlEquals($_itemColumn<String>('id')!));
+    final manager = $$CheckInsTableTableManager(
+      $_db,
+      $_db.checkIns,
+    ).filter((f) => f.trialHistoryId.id.sqlEquals($_itemColumn<String>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_checkInsRefsTable($_db));
     return ProcessedTableManager(
-        manager.$state.copyWith(prefetchedData: cache));
+      manager.$state.copyWith(prefetchedData: cache),
+    );
   }
 }
 
@@ -3568,40 +4181,53 @@ class $$TrialHistoryTableTableFilterComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnFilters<String> get id => $composableBuilder(
-      column: $table.id, builder: (column) => ColumnFilters(column));
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get foodId => $composableBuilder(
-      column: $table.foodId, builder: (column) => ColumnFilters(column));
+    column: $table.foodId,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get startedAt => $composableBuilder(
-      column: $table.startedAt, builder: (column) => ColumnFilters(column));
+    column: $table.startedAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get endedAt => $composableBuilder(
-      column: $table.endedAt, builder: (column) => ColumnFilters(column));
+    column: $table.endedAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnWithTypeConverterFilters<FoodStatus, FoodStatus, String> get outcome =>
       $composableBuilder(
-          column: $table.outcome,
-          builder: (column) => ColumnWithTypeConverterFilters(column));
+        column: $table.outcome,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
 
   Expression<bool> checkInsRefs(
-      Expression<bool> Function($$CheckInsTableFilterComposer f) f) {
+    Expression<bool> Function($$CheckInsTableFilterComposer f) f,
+  ) {
     final $$CheckInsTableFilterComposer composer = $composerBuilder(
-        composer: this,
-        getCurrentColumn: (t) => t.id,
-        referencedTable: $db.checkIns,
-        getReferencedColumn: (t) => t.trialHistoryId,
-        builder: (joinBuilder,
-                {$addJoinBuilderToRootComposer,
-                $removeJoinBuilderFromRootComposer}) =>
-            $$CheckInsTableFilterComposer(
-              $db: $db,
-              $table: $db.checkIns,
-              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-              joinBuilder: joinBuilder,
-              $removeJoinBuilderFromRootComposer:
-                  $removeJoinBuilderFromRootComposer,
-            ));
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.checkIns,
+      getReferencedColumn: (t) => t.trialHistoryId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CheckInsTableFilterComposer(
+            $db: $db,
+            $table: $db.checkIns,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
     return f(composer);
   }
 }
@@ -3616,19 +4242,29 @@ class $$TrialHistoryTableTableOrderingComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnOrderings<String> get id => $composableBuilder(
-      column: $table.id, builder: (column) => ColumnOrderings(column));
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get foodId => $composableBuilder(
-      column: $table.foodId, builder: (column) => ColumnOrderings(column));
+    column: $table.foodId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<DateTime> get startedAt => $composableBuilder(
-      column: $table.startedAt, builder: (column) => ColumnOrderings(column));
+    column: $table.startedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<DateTime> get endedAt => $composableBuilder(
-      column: $table.endedAt, builder: (column) => ColumnOrderings(column));
+    column: $table.endedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get outcome => $composableBuilder(
-      column: $table.outcome, builder: (column) => ColumnOrderings(column));
+    column: $table.outcome,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$TrialHistoryTableTableAnnotationComposer
@@ -3656,42 +4292,51 @@ class $$TrialHistoryTableTableAnnotationComposer
       $composableBuilder(column: $table.outcome, builder: (column) => column);
 
   Expression<T> checkInsRefs<T extends Object>(
-      Expression<T> Function($$CheckInsTableAnnotationComposer a) f) {
+    Expression<T> Function($$CheckInsTableAnnotationComposer a) f,
+  ) {
     final $$CheckInsTableAnnotationComposer composer = $composerBuilder(
-        composer: this,
-        getCurrentColumn: (t) => t.id,
-        referencedTable: $db.checkIns,
-        getReferencedColumn: (t) => t.trialHistoryId,
-        builder: (joinBuilder,
-                {$addJoinBuilderToRootComposer,
-                $removeJoinBuilderFromRootComposer}) =>
-            $$CheckInsTableAnnotationComposer(
-              $db: $db,
-              $table: $db.checkIns,
-              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-              joinBuilder: joinBuilder,
-              $removeJoinBuilderFromRootComposer:
-                  $removeJoinBuilderFromRootComposer,
-            ));
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.checkIns,
+      getReferencedColumn: (t) => t.trialHistoryId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CheckInsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.checkIns,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
     return f(composer);
   }
 }
 
-class $$TrialHistoryTableTableTableManager extends RootTableManager<
-    _$AppDatabase,
-    $TrialHistoryTableTable,
-    TrialHistoryRow,
-    $$TrialHistoryTableTableFilterComposer,
-    $$TrialHistoryTableTableOrderingComposer,
-    $$TrialHistoryTableTableAnnotationComposer,
-    $$TrialHistoryTableTableCreateCompanionBuilder,
-    $$TrialHistoryTableTableUpdateCompanionBuilder,
-    (TrialHistoryRow, $$TrialHistoryTableTableReferences),
-    TrialHistoryRow,
-    PrefetchHooks Function({bool checkInsRefs})> {
+class $$TrialHistoryTableTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $TrialHistoryTableTable,
+          TrialHistoryRow,
+          $$TrialHistoryTableTableFilterComposer,
+          $$TrialHistoryTableTableOrderingComposer,
+          $$TrialHistoryTableTableAnnotationComposer,
+          $$TrialHistoryTableTableCreateCompanionBuilder,
+          $$TrialHistoryTableTableUpdateCompanionBuilder,
+          (TrialHistoryRow, $$TrialHistoryTableTableReferences),
+          TrialHistoryRow,
+          PrefetchHooks Function({bool checkInsRefs})
+        > {
   $$TrialHistoryTableTableTableManager(
-      _$AppDatabase db, $TrialHistoryTableTable table)
-      : super(TableManagerState(
+    _$AppDatabase db,
+    $TrialHistoryTableTable table,
+  ) : super(
+        TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
@@ -3700,45 +4345,48 @@ class $$TrialHistoryTableTableTableManager extends RootTableManager<
               $$TrialHistoryTableTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
               $$TrialHistoryTableTableAnnotationComposer(
-                  $db: db, $table: table),
-          updateCompanionCallback: ({
-            Value<String> id = const Value.absent(),
-            Value<String> foodId = const Value.absent(),
-            Value<DateTime> startedAt = const Value.absent(),
-            Value<DateTime> endedAt = const Value.absent(),
-            Value<FoodStatus> outcome = const Value.absent(),
-            Value<int> rowid = const Value.absent(),
-          }) =>
-              TrialHistoryTableCompanion(
-            id: id,
-            foodId: foodId,
-            startedAt: startedAt,
-            endedAt: endedAt,
-            outcome: outcome,
-            rowid: rowid,
-          ),
-          createCompanionCallback: ({
-            required String id,
-            required String foodId,
-            required DateTime startedAt,
-            required DateTime endedAt,
-            required FoodStatus outcome,
-            Value<int> rowid = const Value.absent(),
-          }) =>
-              TrialHistoryTableCompanion.insert(
-            id: id,
-            foodId: foodId,
-            startedAt: startedAt,
-            endedAt: endedAt,
-            outcome: outcome,
-            rowid: rowid,
-          ),
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> foodId = const Value.absent(),
+                Value<DateTime> startedAt = const Value.absent(),
+                Value<DateTime> endedAt = const Value.absent(),
+                Value<FoodStatus> outcome = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => TrialHistoryTableCompanion(
+                id: id,
+                foodId: foodId,
+                startedAt: startedAt,
+                endedAt: endedAt,
+                outcome: outcome,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String foodId,
+                required DateTime startedAt,
+                required DateTime endedAt,
+                required FoodStatus outcome,
+                Value<int> rowid = const Value.absent(),
+              }) => TrialHistoryTableCompanion.insert(
+                id: id,
+                foodId: foodId,
+                startedAt: startedAt,
+                endedAt: endedAt,
+                outcome: outcome,
+                rowid: rowid,
+              ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (
-                    e.readTable<$TrialHistoryTableTable, TrialHistoryRow>(
-                        table),
-                    $$TrialHistoryTableTableReferences(db, table, e)
-                  ))
+              .map(
+                (e) => (
+                  e.readTable<$TrialHistoryTableTable, TrialHistoryRow>(table),
+                  $$TrialHistoryTableTableReferences(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: ({checkInsRefs = false}) {
             return PrefetchHooks(
@@ -3749,38 +4397,46 @@ class $$TrialHistoryTableTableTableManager extends RootTableManager<
                 return [
                   if (checkInsRefs)
                     await $_getPrefetchedDataByColumns<
-                            TrialHistoryRow,
-                            $TrialHistoryTableTable,
-                            CheckInRow,
-                            $CheckInsTable>(
-                        currentTable: table,
-                        referencedTable: $$TrialHistoryTableTableReferences
-                            ._checkInsRefsTable(db),
-                        managerFromTypedResult: (p0) =>
-                            $$TrialHistoryTableTableReferences(db, table, p0)
-                                .checkInsRefs,
-                        currentColumn: 'id',
-                        referencedColumn: 'trial_history_id',
-                        typedResults: items)
+                      TrialHistoryRow,
+                      $TrialHistoryTableTable,
+                      CheckInRow,
+                      $CheckInsTable
+                    >(
+                      currentTable: table,
+                      referencedTable: $$TrialHistoryTableTableReferences
+                          ._checkInsRefsTable(db),
+                      managerFromTypedResult: (p0) =>
+                          $$TrialHistoryTableTableReferences(
+                            db,
+                            table,
+                            p0,
+                          ).checkInsRefs,
+                      currentColumn: 'id',
+                      referencedColumn: 'trial_history_id',
+                      typedResults: items,
+                    ),
                 ];
               },
             );
           },
-        ));
+        ),
+      );
 }
 
-typedef $$TrialHistoryTableTableProcessedTableManager = ProcessedTableManager<
-    _$AppDatabase,
-    $TrialHistoryTableTable,
-    TrialHistoryRow,
-    $$TrialHistoryTableTableFilterComposer,
-    $$TrialHistoryTableTableOrderingComposer,
-    $$TrialHistoryTableTableAnnotationComposer,
-    $$TrialHistoryTableTableCreateCompanionBuilder,
-    $$TrialHistoryTableTableUpdateCompanionBuilder,
-    (TrialHistoryRow, $$TrialHistoryTableTableReferences),
-    TrialHistoryRow,
-    PrefetchHooks Function({bool checkInsRefs})>;
+typedef $$TrialHistoryTableTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $TrialHistoryTableTable,
+      TrialHistoryRow,
+      $$TrialHistoryTableTableFilterComposer,
+      $$TrialHistoryTableTableOrderingComposer,
+      $$TrialHistoryTableTableAnnotationComposer,
+      $$TrialHistoryTableTableCreateCompanionBuilder,
+      $$TrialHistoryTableTableUpdateCompanionBuilder,
+      (TrialHistoryRow, $$TrialHistoryTableTableReferences),
+      TrialHistoryRow,
+      PrefetchHooks Function({bool checkInsRefs})
+    >;
 typedef $$CheckInsTableCreateCompanionBuilder = CheckInsCompanion Function({
   required String id,
   Value<String?> trialHistoryId,
@@ -3810,38 +4466,47 @@ final class $$CheckInsTableReferences
     extends BaseReferences<_$AppDatabase, $CheckInsTable, CheckInRow> {
   $$CheckInsTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static $TrialHistoryTableTable _trialHistoryIdTable(_$AppDatabase db) =>
-      db.trialHistoryTable
-          .createAlias('check_ins__trial_history_id__trial_history_table__id');
+  static $TrialHistoryTableTable _trialHistoryIdTable(_$AppDatabase db) => db
+      .trialHistoryTable
+      .createAlias('check_ins__trial_history_id__trial_history_table__id');
 
   $$TrialHistoryTableTableProcessedTableManager? get trialHistoryId {
     final $_column = $_itemColumn<String>('trial_history_id');
     if ($_column == null) return null;
-    final manager =
-        $$TrialHistoryTableTableTableManager($_db, $_db.trialHistoryTable)
-            .filter((f) => f.id.sqlEquals($_column));
+    final manager = $$TrialHistoryTableTableTableManager(
+      $_db,
+      $_db.trialHistoryTable,
+    ).filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_trialHistoryIdTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(
-        manager.$state.copyWith(prefetchedData: [item]));
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
   }
 
-  static MultiTypedResultKey<$CheckInObservationTagsTable,
-      List<CheckInObservationTag>> _checkInObservationTagsRefsTable(
-          _$AppDatabase db) =>
-      MultiTypedResultKey.fromTable(db.checkInObservationTags,
-          aliasName: 'check_ins__id__check_in_observation_tags__check_in_id');
+  static MultiTypedResultKey<
+    $CheckInObservationTagsTable,
+    List<CheckInObservationTag>
+  >
+  _checkInObservationTagsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.checkInObservationTags,
+        aliasName: 'check_ins__id__check_in_observation_tags__check_in_id',
+      );
 
   $$CheckInObservationTagsTableProcessedTableManager
-      get checkInObservationTagsRefs {
+  get checkInObservationTagsRefs {
     final manager = $$CheckInObservationTagsTableTableManager(
-            $_db, $_db.checkInObservationTags)
-        .filter((f) => f.checkInId.id.sqlEquals($_itemColumn<String>('id')!));
+      $_db,
+      $_db.checkInObservationTags,
+    ).filter((f) => f.checkInId.id.sqlEquals($_itemColumn<String>('id')!));
 
-    final cache =
-        $_typedResult.readTableOrNull(_checkInObservationTagsRefsTable($_db));
+    final cache = $_typedResult.readTableOrNull(
+      _checkInObservationTagsRefsTable($_db),
+    );
     return ProcessedTableManager(
-        manager.$state.copyWith(prefetchedData: cache));
+      manager.$state.copyWith(prefetchedData: cache),
+    );
   }
 }
 
@@ -3855,75 +4520,94 @@ class $$CheckInsTableFilterComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnFilters<String> get id => $composableBuilder(
-      column: $table.id, builder: (column) => ColumnFilters(column));
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get timestamp => $composableBuilder(
-      column: $table.timestamp, builder: (column) => ColumnFilters(column));
+    column: $table.timestamp,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnWithTypeConverterFilters<CheckInMood, CheckInMood, String> get mood =>
       $composableBuilder(
-          column: $table.mood,
-          builder: (column) => ColumnWithTypeConverterFilters(column));
+        column: $table.mood,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
 
   ColumnFilters<String> get note => $composableBuilder(
-      column: $table.note, builder: (column) => ColumnFilters(column));
+    column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnWithTypeConverterFilters<TrialStage?, TrialStage, String> get stage =>
       $composableBuilder(
-          column: $table.stage,
-          builder: (column) => ColumnWithTypeConverterFilters(column));
+        column: $table.stage,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
 
   ColumnFilters<bool> get endedTrial => $composableBuilder(
-      column: $table.endedTrial, builder: (column) => ColumnFilters(column));
+    column: $table.endedTrial,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get intensity => $composableBuilder(
-      column: $table.intensity, builder: (column) => ColumnFilters(column));
+    column: $table.intensity,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnWithTypeConverterFilters<TimeAfterEating?, TimeAfterEating, String>
-      get timeAfterEating => $composableBuilder(
-          column: $table.timeAfterEating,
-          builder: (column) => ColumnWithTypeConverterFilters(column));
+  get timeAfterEating => $composableBuilder(
+    column: $table.timeAfterEating,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
 
   $$TrialHistoryTableTableFilterComposer get trialHistoryId {
     final $$TrialHistoryTableTableFilterComposer composer = $composerBuilder(
-        composer: this,
-        getCurrentColumn: (t) => t.trialHistoryId,
-        referencedTable: $db.trialHistoryTable,
-        getReferencedColumn: (t) => t.id,
-        builder: (joinBuilder,
-                {$addJoinBuilderToRootComposer,
-                $removeJoinBuilderFromRootComposer}) =>
-            $$TrialHistoryTableTableFilterComposer(
-              $db: $db,
-              $table: $db.trialHistoryTable,
-              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-              joinBuilder: joinBuilder,
-              $removeJoinBuilderFromRootComposer:
-                  $removeJoinBuilderFromRootComposer,
-            ));
+      composer: this,
+      getCurrentColumn: (t) => t.trialHistoryId,
+      referencedTable: $db.trialHistoryTable,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TrialHistoryTableTableFilterComposer(
+            $db: $db,
+            $table: $db.trialHistoryTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
     return composer;
   }
 
   Expression<bool> checkInObservationTagsRefs(
-      Expression<bool> Function($$CheckInObservationTagsTableFilterComposer f)
-          f) {
+    Expression<bool> Function($$CheckInObservationTagsTableFilterComposer f) f,
+  ) {
     final $$CheckInObservationTagsTableFilterComposer composer =
         $composerBuilder(
-            composer: this,
-            getCurrentColumn: (t) => t.id,
-            referencedTable: $db.checkInObservationTags,
-            getReferencedColumn: (t) => t.checkInId,
-            builder: (joinBuilder,
-                    {$addJoinBuilderToRootComposer,
-                    $removeJoinBuilderFromRootComposer}) =>
-                $$CheckInObservationTagsTableFilterComposer(
-                  $db: $db,
-                  $table: $db.checkInObservationTags,
-                  $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-                  joinBuilder: joinBuilder,
-                  $removeJoinBuilderFromRootComposer:
-                      $removeJoinBuilderFromRootComposer,
-                ));
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.checkInObservationTags,
+          getReferencedColumn: (t) => t.checkInId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$CheckInObservationTagsTableFilterComposer(
+                $db: $db,
+                $table: $db.checkInObservationTags,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
     return f(composer);
   }
 }
@@ -3938,47 +4622,65 @@ class $$CheckInsTableOrderingComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnOrderings<String> get id => $composableBuilder(
-      column: $table.id, builder: (column) => ColumnOrderings(column));
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<DateTime> get timestamp => $composableBuilder(
-      column: $table.timestamp, builder: (column) => ColumnOrderings(column));
+    column: $table.timestamp,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get mood => $composableBuilder(
-      column: $table.mood, builder: (column) => ColumnOrderings(column));
+    column: $table.mood,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get note => $composableBuilder(
-      column: $table.note, builder: (column) => ColumnOrderings(column));
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get stage => $composableBuilder(
-      column: $table.stage, builder: (column) => ColumnOrderings(column));
+    column: $table.stage,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<bool> get endedTrial => $composableBuilder(
-      column: $table.endedTrial, builder: (column) => ColumnOrderings(column));
+    column: $table.endedTrial,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get intensity => $composableBuilder(
-      column: $table.intensity, builder: (column) => ColumnOrderings(column));
+    column: $table.intensity,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get timeAfterEating => $composableBuilder(
-      column: $table.timeAfterEating,
-      builder: (column) => ColumnOrderings(column));
+    column: $table.timeAfterEating,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   $$TrialHistoryTableTableOrderingComposer get trialHistoryId {
     final $$TrialHistoryTableTableOrderingComposer composer = $composerBuilder(
-        composer: this,
-        getCurrentColumn: (t) => t.trialHistoryId,
-        referencedTable: $db.trialHistoryTable,
-        getReferencedColumn: (t) => t.id,
-        builder: (joinBuilder,
-                {$addJoinBuilderToRootComposer,
-                $removeJoinBuilderFromRootComposer}) =>
-            $$TrialHistoryTableTableOrderingComposer(
-              $db: $db,
-              $table: $db.trialHistoryTable,
-              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-              joinBuilder: joinBuilder,
-              $removeJoinBuilderFromRootComposer:
-                  $removeJoinBuilderFromRootComposer,
-            ));
+      composer: this,
+      getCurrentColumn: (t) => t.trialHistoryId,
+      referencedTable: $db.trialHistoryTable,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TrialHistoryTableTableOrderingComposer(
+            $db: $db,
+            $table: $db.trialHistoryTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
     return composer;
   }
 }
@@ -4008,75 +4710,91 @@ class $$CheckInsTableAnnotationComposer
       $composableBuilder(column: $table.stage, builder: (column) => column);
 
   GeneratedColumn<bool> get endedTrial => $composableBuilder(
-      column: $table.endedTrial, builder: (column) => column);
+    column: $table.endedTrial,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get intensity =>
       $composableBuilder(column: $table.intensity, builder: (column) => column);
 
   GeneratedColumnWithTypeConverter<TimeAfterEating?, String>
-      get timeAfterEating => $composableBuilder(
-          column: $table.timeAfterEating, builder: (column) => column);
+  get timeAfterEating => $composableBuilder(
+    column: $table.timeAfterEating,
+    builder: (column) => column,
+  );
 
   $$TrialHistoryTableTableAnnotationComposer get trialHistoryId {
     final $$TrialHistoryTableTableAnnotationComposer composer =
         $composerBuilder(
-            composer: this,
-            getCurrentColumn: (t) => t.trialHistoryId,
-            referencedTable: $db.trialHistoryTable,
-            getReferencedColumn: (t) => t.id,
-            builder: (joinBuilder,
-                    {$addJoinBuilderToRootComposer,
-                    $removeJoinBuilderFromRootComposer}) =>
-                $$TrialHistoryTableTableAnnotationComposer(
-                  $db: $db,
-                  $table: $db.trialHistoryTable,
-                  $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-                  joinBuilder: joinBuilder,
-                  $removeJoinBuilderFromRootComposer:
-                      $removeJoinBuilderFromRootComposer,
-                ));
+          composer: this,
+          getCurrentColumn: (t) => t.trialHistoryId,
+          referencedTable: $db.trialHistoryTable,
+          getReferencedColumn: (t) => t.id,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$TrialHistoryTableTableAnnotationComposer(
+                $db: $db,
+                $table: $db.trialHistoryTable,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
     return composer;
   }
 
   Expression<T> checkInObservationTagsRefs<T extends Object>(
-      Expression<T> Function($$CheckInObservationTagsTableAnnotationComposer a)
-          f) {
+    Expression<T> Function($$CheckInObservationTagsTableAnnotationComposer a) f,
+  ) {
     final $$CheckInObservationTagsTableAnnotationComposer composer =
         $composerBuilder(
-            composer: this,
-            getCurrentColumn: (t) => t.id,
-            referencedTable: $db.checkInObservationTags,
-            getReferencedColumn: (t) => t.checkInId,
-            builder: (joinBuilder,
-                    {$addJoinBuilderToRootComposer,
-                    $removeJoinBuilderFromRootComposer}) =>
-                $$CheckInObservationTagsTableAnnotationComposer(
-                  $db: $db,
-                  $table: $db.checkInObservationTags,
-                  $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-                  joinBuilder: joinBuilder,
-                  $removeJoinBuilderFromRootComposer:
-                      $removeJoinBuilderFromRootComposer,
-                ));
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.checkInObservationTags,
+          getReferencedColumn: (t) => t.checkInId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$CheckInObservationTagsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.checkInObservationTags,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
     return f(composer);
   }
 }
 
-class $$CheckInsTableTableManager extends RootTableManager<
-    _$AppDatabase,
-    $CheckInsTable,
-    CheckInRow,
-    $$CheckInsTableFilterComposer,
-    $$CheckInsTableOrderingComposer,
-    $$CheckInsTableAnnotationComposer,
-    $$CheckInsTableCreateCompanionBuilder,
-    $$CheckInsTableUpdateCompanionBuilder,
-    (CheckInRow, $$CheckInsTableReferences),
-    CheckInRow,
-    PrefetchHooks Function(
-        {bool trialHistoryId, bool checkInObservationTagsRefs})> {
+class $$CheckInsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CheckInsTable,
+          CheckInRow,
+          $$CheckInsTableFilterComposer,
+          $$CheckInsTableOrderingComposer,
+          $$CheckInsTableAnnotationComposer,
+          $$CheckInsTableCreateCompanionBuilder,
+          $$CheckInsTableUpdateCompanionBuilder,
+          (CheckInRow, $$CheckInsTableReferences),
+          CheckInRow,
+          PrefetchHooks Function({
+            bool trialHistoryId,
+            bool checkInObservationTagsRefs,
+          })
+        > {
   $$CheckInsTableTableManager(_$AppDatabase db, $CheckInsTable table)
-      : super(TableManagerState(
+    : super(
+        TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
@@ -4085,147 +4803,171 @@ class $$CheckInsTableTableManager extends RootTableManager<
               $$CheckInsTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
               $$CheckInsTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback: ({
-            Value<String> id = const Value.absent(),
-            Value<String?> trialHistoryId = const Value.absent(),
-            Value<DateTime> timestamp = const Value.absent(),
-            Value<CheckInMood> mood = const Value.absent(),
-            Value<String?> note = const Value.absent(),
-            Value<TrialStage?> stage = const Value.absent(),
-            Value<bool> endedTrial = const Value.absent(),
-            Value<int?> intensity = const Value.absent(),
-            Value<TimeAfterEating?> timeAfterEating = const Value.absent(),
-            Value<int> rowid = const Value.absent(),
-          }) =>
-              CheckInsCompanion(
-            id: id,
-            trialHistoryId: trialHistoryId,
-            timestamp: timestamp,
-            mood: mood,
-            note: note,
-            stage: stage,
-            endedTrial: endedTrial,
-            intensity: intensity,
-            timeAfterEating: timeAfterEating,
-            rowid: rowid,
-          ),
-          createCompanionCallback: ({
-            required String id,
-            Value<String?> trialHistoryId = const Value.absent(),
-            required DateTime timestamp,
-            required CheckInMood mood,
-            Value<String?> note = const Value.absent(),
-            Value<TrialStage?> stage = const Value.absent(),
-            Value<bool> endedTrial = const Value.absent(),
-            Value<int?> intensity = const Value.absent(),
-            Value<TimeAfterEating?> timeAfterEating = const Value.absent(),
-            Value<int> rowid = const Value.absent(),
-          }) =>
-              CheckInsCompanion.insert(
-            id: id,
-            trialHistoryId: trialHistoryId,
-            timestamp: timestamp,
-            mood: mood,
-            note: note,
-            stage: stage,
-            endedTrial: endedTrial,
-            intensity: intensity,
-            timeAfterEating: timeAfterEating,
-            rowid: rowid,
-          ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String?> trialHistoryId = const Value.absent(),
+                Value<DateTime> timestamp = const Value.absent(),
+                Value<CheckInMood> mood = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+                Value<TrialStage?> stage = const Value.absent(),
+                Value<bool> endedTrial = const Value.absent(),
+                Value<int?> intensity = const Value.absent(),
+                Value<TimeAfterEating?> timeAfterEating = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CheckInsCompanion(
+                id: id,
+                trialHistoryId: trialHistoryId,
+                timestamp: timestamp,
+                mood: mood,
+                note: note,
+                stage: stage,
+                endedTrial: endedTrial,
+                intensity: intensity,
+                timeAfterEating: timeAfterEating,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<String?> trialHistoryId = const Value.absent(),
+                required DateTime timestamp,
+                required CheckInMood mood,
+                Value<String?> note = const Value.absent(),
+                Value<TrialStage?> stage = const Value.absent(),
+                Value<bool> endedTrial = const Value.absent(),
+                Value<int?> intensity = const Value.absent(),
+                Value<TimeAfterEating?> timeAfterEating = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CheckInsCompanion.insert(
+                id: id,
+                trialHistoryId: trialHistoryId,
+                timestamp: timestamp,
+                mood: mood,
+                note: note,
+                stage: stage,
+                endedTrial: endedTrial,
+                intensity: intensity,
+                timeAfterEating: timeAfterEating,
+                rowid: rowid,
+              ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (
-                    e.readTable<$CheckInsTable, CheckInRow>(table),
-                    $$CheckInsTableReferences(db, table, e)
-                  ))
+              .map(
+                (e) => (
+                  e.readTable<$CheckInsTable, CheckInRow>(table),
+                  $$CheckInsTableReferences(db, table, e),
+                ),
+              )
               .toList(),
-          prefetchHooksCallback: (
-              {trialHistoryId = false, checkInObservationTagsRefs = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [
-                if (checkInObservationTagsRefs) db.checkInObservationTags
-              ],
-              addJoins: <
-                  T extends TableManagerState<
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic>>(state) {
-                if (trialHistoryId) {
-                  state = state.withJoin(
-                    currentTable: table,
-                    currentColumn: table.trialHistoryId,
-                    referencedTable:
-                        $$CheckInsTableReferences._trialHistoryIdTable(db),
-                    referencedColumn:
-                        $$CheckInsTableReferences._trialHistoryIdTable(db).id,
-                  ) as T;
-                }
+          prefetchHooksCallback:
+              ({trialHistoryId = false, checkInObservationTagsRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (checkInObservationTagsRefs) db.checkInObservationTags,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (trialHistoryId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.trialHistoryId,
+                            referencedTable: $$CheckInsTableReferences
+                                ._trialHistoryIdTable(db),
+                            referencedColumn: $$CheckInsTableReferences
+                                ._trialHistoryIdTable(db)
+                                .id,
+                          ) as T;
+                        }
 
-                return state;
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (checkInObservationTagsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          CheckInRow,
+                          $CheckInsTable,
+                          CheckInObservationTag,
+                          $CheckInObservationTagsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$CheckInsTableReferences
+                              ._checkInObservationTagsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$CheckInsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).checkInObservationTagsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'check_in_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
               },
-              getPrefetchedDataCallback: (items) async {
-                return [
-                  if (checkInObservationTagsRefs)
-                    await $_getPrefetchedDataByColumns<
-                            CheckInRow,
-                            $CheckInsTable,
-                            CheckInObservationTag,
-                            $CheckInObservationTagsTable>(
-                        currentTable: table,
-                        referencedTable: $$CheckInsTableReferences
-                            ._checkInObservationTagsRefsTable(db),
-                        managerFromTypedResult: (p0) =>
-                            $$CheckInsTableReferences(db, table, p0)
-                                .checkInObservationTagsRefs,
-                        currentColumn: 'id',
-                        referencedColumn: 'check_in_id',
-                        typedResults: items)
-                ];
-              },
-            );
-          },
-        ));
+        ),
+      );
 }
 
-typedef $$CheckInsTableProcessedTableManager = ProcessedTableManager<
-    _$AppDatabase,
-    $CheckInsTable,
-    CheckInRow,
-    $$CheckInsTableFilterComposer,
-    $$CheckInsTableOrderingComposer,
-    $$CheckInsTableAnnotationComposer,
-    $$CheckInsTableCreateCompanionBuilder,
-    $$CheckInsTableUpdateCompanionBuilder,
-    (CheckInRow, $$CheckInsTableReferences),
-    CheckInRow,
-    PrefetchHooks Function(
-        {bool trialHistoryId, bool checkInObservationTagsRefs})>;
-typedef $$CheckInObservationTagsTableCreateCompanionBuilder
-    = CheckInObservationTagsCompanion Function({
-  required String checkInId,
-  required String tag,
-  Value<int> rowid,
-});
-typedef $$CheckInObservationTagsTableUpdateCompanionBuilder
-    = CheckInObservationTagsCompanion Function({
-  Value<String> checkInId,
-  Value<String> tag,
-  Value<int> rowid,
-});
+typedef $$CheckInsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CheckInsTable,
+      CheckInRow,
+      $$CheckInsTableFilterComposer,
+      $$CheckInsTableOrderingComposer,
+      $$CheckInsTableAnnotationComposer,
+      $$CheckInsTableCreateCompanionBuilder,
+      $$CheckInsTableUpdateCompanionBuilder,
+      (CheckInRow, $$CheckInsTableReferences),
+      CheckInRow,
+      PrefetchHooks Function({
+        bool trialHistoryId,
+        bool checkInObservationTagsRefs,
+      })
+    >;
+typedef $$CheckInObservationTagsTableCreateCompanionBuilder =
+    CheckInObservationTagsCompanion Function({
+      required String checkInId,
+      required String tag,
+      Value<int> rowid,
+    });
+typedef $$CheckInObservationTagsTableUpdateCompanionBuilder =
+    CheckInObservationTagsCompanion Function({
+      Value<String> checkInId,
+      Value<String> tag,
+      Value<int> rowid,
+    });
 
-final class $$CheckInObservationTagsTableReferences extends BaseReferences<
-    _$AppDatabase, $CheckInObservationTagsTable, CheckInObservationTag> {
+final class $$CheckInObservationTagsTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $CheckInObservationTagsTable,
+          CheckInObservationTag
+        > {
   $$CheckInObservationTagsTableReferences(
-      super.$_db, super.$_table, super.$_typedResult);
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
 
   static $CheckInsTable _checkInIdTable(_$AppDatabase db) => db.checkIns
       .createAlias('check_in_observation_tags__check_in_id__check_ins__id');
@@ -4233,12 +4975,15 @@ final class $$CheckInObservationTagsTableReferences extends BaseReferences<
   $$CheckInsTableProcessedTableManager get checkInId {
     final $_column = $_itemColumn<String>('check_in_id')!;
 
-    final manager = $$CheckInsTableTableManager($_db, $_db.checkIns)
-        .filter((f) => f.id.sqlEquals($_column));
+    final manager = $$CheckInsTableTableManager(
+      $_db,
+      $_db.checkIns,
+    ).filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_checkInIdTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(
-        manager.$state.copyWith(prefetchedData: [item]));
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
   }
 }
 
@@ -4252,25 +4997,30 @@ class $$CheckInObservationTagsTableFilterComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnFilters<String> get tag => $composableBuilder(
-      column: $table.tag, builder: (column) => ColumnFilters(column));
+    column: $table.tag,
+    builder: (column) => ColumnFilters(column),
+  );
 
   $$CheckInsTableFilterComposer get checkInId {
     final $$CheckInsTableFilterComposer composer = $composerBuilder(
-        composer: this,
-        getCurrentColumn: (t) => t.checkInId,
-        referencedTable: $db.checkIns,
-        getReferencedColumn: (t) => t.id,
-        builder: (joinBuilder,
-                {$addJoinBuilderToRootComposer,
-                $removeJoinBuilderFromRootComposer}) =>
-            $$CheckInsTableFilterComposer(
-              $db: $db,
-              $table: $db.checkIns,
-              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-              joinBuilder: joinBuilder,
-              $removeJoinBuilderFromRootComposer:
-                  $removeJoinBuilderFromRootComposer,
-            ));
+      composer: this,
+      getCurrentColumn: (t) => t.checkInId,
+      referencedTable: $db.checkIns,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CheckInsTableFilterComposer(
+            $db: $db,
+            $table: $db.checkIns,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
     return composer;
   }
 }
@@ -4285,25 +5035,30 @@ class $$CheckInObservationTagsTableOrderingComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnOrderings<String> get tag => $composableBuilder(
-      column: $table.tag, builder: (column) => ColumnOrderings(column));
+    column: $table.tag,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   $$CheckInsTableOrderingComposer get checkInId {
     final $$CheckInsTableOrderingComposer composer = $composerBuilder(
-        composer: this,
-        getCurrentColumn: (t) => t.checkInId,
-        referencedTable: $db.checkIns,
-        getReferencedColumn: (t) => t.id,
-        builder: (joinBuilder,
-                {$addJoinBuilderToRootComposer,
-                $removeJoinBuilderFromRootComposer}) =>
-            $$CheckInsTableOrderingComposer(
-              $db: $db,
-              $table: $db.checkIns,
-              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-              joinBuilder: joinBuilder,
-              $removeJoinBuilderFromRootComposer:
-                  $removeJoinBuilderFromRootComposer,
-            ));
+      composer: this,
+      getCurrentColumn: (t) => t.checkInId,
+      referencedTable: $db.checkIns,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CheckInsTableOrderingComposer(
+            $db: $db,
+            $table: $db.checkIns,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
     return composer;
   }
 }
@@ -4322,84 +5077,103 @@ class $$CheckInObservationTagsTableAnnotationComposer
 
   $$CheckInsTableAnnotationComposer get checkInId {
     final $$CheckInsTableAnnotationComposer composer = $composerBuilder(
-        composer: this,
-        getCurrentColumn: (t) => t.checkInId,
-        referencedTable: $db.checkIns,
-        getReferencedColumn: (t) => t.id,
-        builder: (joinBuilder,
-                {$addJoinBuilderToRootComposer,
-                $removeJoinBuilderFromRootComposer}) =>
-            $$CheckInsTableAnnotationComposer(
-              $db: $db,
-              $table: $db.checkIns,
-              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-              joinBuilder: joinBuilder,
-              $removeJoinBuilderFromRootComposer:
-                  $removeJoinBuilderFromRootComposer,
-            ));
+      composer: this,
+      getCurrentColumn: (t) => t.checkInId,
+      referencedTable: $db.checkIns,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CheckInsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.checkIns,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
     return composer;
   }
 }
 
-class $$CheckInObservationTagsTableTableManager extends RootTableManager<
-    _$AppDatabase,
-    $CheckInObservationTagsTable,
-    CheckInObservationTag,
-    $$CheckInObservationTagsTableFilterComposer,
-    $$CheckInObservationTagsTableOrderingComposer,
-    $$CheckInObservationTagsTableAnnotationComposer,
-    $$CheckInObservationTagsTableCreateCompanionBuilder,
-    $$CheckInObservationTagsTableUpdateCompanionBuilder,
-    (CheckInObservationTag, $$CheckInObservationTagsTableReferences),
-    CheckInObservationTag,
-    PrefetchHooks Function({bool checkInId})> {
+class $$CheckInObservationTagsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CheckInObservationTagsTable,
+          CheckInObservationTag,
+          $$CheckInObservationTagsTableFilterComposer,
+          $$CheckInObservationTagsTableOrderingComposer,
+          $$CheckInObservationTagsTableAnnotationComposer,
+          $$CheckInObservationTagsTableCreateCompanionBuilder,
+          $$CheckInObservationTagsTableUpdateCompanionBuilder,
+          (CheckInObservationTag, $$CheckInObservationTagsTableReferences),
+          CheckInObservationTag,
+          PrefetchHooks Function({bool checkInId})
+        > {
   $$CheckInObservationTagsTableTableManager(
-      _$AppDatabase db, $CheckInObservationTagsTable table)
-      : super(TableManagerState(
+    _$AppDatabase db,
+    $CheckInObservationTagsTable table,
+  ) : super(
+        TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
               $$CheckInObservationTagsTableFilterComposer(
-                  $db: db, $table: table),
+                $db: db,
+                $table: table,
+              ),
           createOrderingComposer: () =>
               $$CheckInObservationTagsTableOrderingComposer(
-                  $db: db, $table: table),
+                $db: db,
+                $table: table,
+              ),
           createComputedFieldComposer: () =>
               $$CheckInObservationTagsTableAnnotationComposer(
-                  $db: db, $table: table),
-          updateCompanionCallback: ({
-            Value<String> checkInId = const Value.absent(),
-            Value<String> tag = const Value.absent(),
-            Value<int> rowid = const Value.absent(),
-          }) =>
-              CheckInObservationTagsCompanion(
-            checkInId: checkInId,
-            tag: tag,
-            rowid: rowid,
-          ),
-          createCompanionCallback: ({
-            required String checkInId,
-            required String tag,
-            Value<int> rowid = const Value.absent(),
-          }) =>
-              CheckInObservationTagsCompanion.insert(
-            checkInId: checkInId,
-            tag: tag,
-            rowid: rowid,
-          ),
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> checkInId = const Value.absent(),
+                Value<String> tag = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CheckInObservationTagsCompanion(
+                checkInId: checkInId,
+                tag: tag,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String checkInId,
+                required String tag,
+                Value<int> rowid = const Value.absent(),
+              }) => CheckInObservationTagsCompanion.insert(
+                checkInId: checkInId,
+                tag: tag,
+                rowid: rowid,
+              ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (
-                    e.readTable<$CheckInObservationTagsTable,
-                        CheckInObservationTag>(table),
-                    $$CheckInObservationTagsTableReferences(db, table, e)
-                  ))
+              .map(
+                (e) => (
+                  e.readTable<
+                    $CheckInObservationTagsTable,
+                    CheckInObservationTag
+                  >(table),
+                  $$CheckInObservationTagsTableReferences(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: ({checkInId = false}) {
             return PrefetchHooks(
               db: db,
               explicitlyWatchedTables: [],
-              addJoins: <
-                  T extends TableManagerState<
+              addJoins:
+                  <
+                    T extends TableManagerState<
                       dynamic,
                       dynamic,
                       dynamic,
@@ -4410,42 +5184,47 @@ class $$CheckInObservationTagsTableTableManager extends RootTableManager<
                       dynamic,
                       dynamic,
                       dynamic,
-                      dynamic>>(state) {
-                if (checkInId) {
-                  state = state.withJoin(
-                    currentTable: table,
-                    currentColumn: table.checkInId,
-                    referencedTable: $$CheckInObservationTagsTableReferences
-                        ._checkInIdTable(db),
-                    referencedColumn: $$CheckInObservationTagsTableReferences
-                        ._checkInIdTable(db)
-                        .id,
-                  ) as T;
-                }
+                      dynamic
+                    >
+                  >(state) {
+                    if (checkInId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.checkInId,
+                        referencedTable: $$CheckInObservationTagsTableReferences
+                            ._checkInIdTable(db),
+                        referencedColumn:
+                            $$CheckInObservationTagsTableReferences
+                                ._checkInIdTable(db)
+                                .id,
+                      ) as T;
+                    }
 
-                return state;
-              },
+                    return state;
+                  },
               getPrefetchedDataCallback: (items) async {
                 return [];
               },
             );
           },
-        ));
+        ),
+      );
 }
 
-typedef $$CheckInObservationTagsTableProcessedTableManager
-    = ProcessedTableManager<
-        _$AppDatabase,
-        $CheckInObservationTagsTable,
-        CheckInObservationTag,
-        $$CheckInObservationTagsTableFilterComposer,
-        $$CheckInObservationTagsTableOrderingComposer,
-        $$CheckInObservationTagsTableAnnotationComposer,
-        $$CheckInObservationTagsTableCreateCompanionBuilder,
-        $$CheckInObservationTagsTableUpdateCompanionBuilder,
-        (CheckInObservationTag, $$CheckInObservationTagsTableReferences),
-        CheckInObservationTag,
-        PrefetchHooks Function({bool checkInId})>;
+typedef $$CheckInObservationTagsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CheckInObservationTagsTable,
+      CheckInObservationTag,
+      $$CheckInObservationTagsTableFilterComposer,
+      $$CheckInObservationTagsTableOrderingComposer,
+      $$CheckInObservationTagsTableAnnotationComposer,
+      $$CheckInObservationTagsTableCreateCompanionBuilder,
+      $$CheckInObservationTagsTableUpdateCompanionBuilder,
+      (CheckInObservationTag, $$CheckInObservationTagsTableReferences),
+      CheckInObservationTag,
+      PrefetchHooks Function({bool checkInId})
+    >;
 typedef $$SettingsTableCreateCompanionBuilder = SettingsCompanion Function({
   Value<int> id,
   Value<bool> developerMode,
@@ -4487,54 +5266,72 @@ class $$SettingsTableFilterComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnFilters<int> get id => $composableBuilder(
-      column: $table.id, builder: (column) => ColumnFilters(column));
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<bool> get developerMode => $composableBuilder(
-      column: $table.developerMode, builder: (column) => ColumnFilters(column));
+    column: $table.developerMode,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnWithTypeConverterFilters<AppThemeMode, AppThemeMode, String>
-      get themeMode => $composableBuilder(
-          column: $table.themeMode,
-          builder: (column) => ColumnWithTypeConverterFilters(column));
+  get themeMode => $composableBuilder(
+    column: $table.themeMode,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
 
   ColumnFilters<bool> get largeText => $composableBuilder(
-      column: $table.largeText, builder: (column) => ColumnFilters(column));
+    column: $table.largeText,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<bool> get reducedMotion => $composableBuilder(
-      column: $table.reducedMotion, builder: (column) => ColumnFilters(column));
+    column: $table.reducedMotion,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<bool> get highContrast => $composableBuilder(
-      column: $table.highContrast, builder: (column) => ColumnFilters(column));
+    column: $table.highContrast,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<bool> get hasCompletedOnboarding => $composableBuilder(
-      column: $table.hasCompletedOnboarding,
-      builder: (column) => ColumnFilters(column));
+    column: $table.hasCompletedOnboarding,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<bool> get hasRequestedNotificationPermission =>
       $composableBuilder(
-          column: $table.hasRequestedNotificationPermission,
-          builder: (column) => ColumnFilters(column));
+        column: $table.hasRequestedNotificationPermission,
+        builder: (column) => ColumnFilters(column),
+      );
 
   ColumnFilters<bool> get hasAcceptedLegalTerms => $composableBuilder(
-      column: $table.hasAcceptedLegalTerms,
-      builder: (column) => ColumnFilters(column));
+    column: $table.hasAcceptedLegalTerms,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<bool> get hasConfirmedAge => $composableBuilder(
-      column: $table.hasConfirmedAge,
-      builder: (column) => ColumnFilters(column));
+    column: $table.hasConfirmedAge,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<bool> get hasAcknowledgedDeveloperModeWarning =>
       $composableBuilder(
-          column: $table.hasAcknowledgedDeveloperModeWarning,
-          builder: (column) => ColumnFilters(column));
+        column: $table.hasAcknowledgedDeveloperModeWarning,
+        builder: (column) => ColumnFilters(column),
+      );
 
   ColumnFilters<int> get legalTermsAcceptedAtMillis => $composableBuilder(
-      column: $table.legalTermsAcceptedAtMillis,
-      builder: (column) => ColumnFilters(column));
+    column: $table.legalTermsAcceptedAtMillis,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get legalTermsAcceptedVersion => $composableBuilder(
-      column: $table.legalTermsAcceptedVersion,
-      builder: (column) => ColumnFilters(column));
+    column: $table.legalTermsAcceptedVersion,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$SettingsTableOrderingComposer
@@ -4547,55 +5344,71 @@ class $$SettingsTableOrderingComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnOrderings<int> get id => $composableBuilder(
-      column: $table.id, builder: (column) => ColumnOrderings(column));
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<bool> get developerMode => $composableBuilder(
-      column: $table.developerMode,
-      builder: (column) => ColumnOrderings(column));
+    column: $table.developerMode,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get themeMode => $composableBuilder(
-      column: $table.themeMode, builder: (column) => ColumnOrderings(column));
+    column: $table.themeMode,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<bool> get largeText => $composableBuilder(
-      column: $table.largeText, builder: (column) => ColumnOrderings(column));
+    column: $table.largeText,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<bool> get reducedMotion => $composableBuilder(
-      column: $table.reducedMotion,
-      builder: (column) => ColumnOrderings(column));
+    column: $table.reducedMotion,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<bool> get highContrast => $composableBuilder(
-      column: $table.highContrast,
-      builder: (column) => ColumnOrderings(column));
+    column: $table.highContrast,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<bool> get hasCompletedOnboarding => $composableBuilder(
-      column: $table.hasCompletedOnboarding,
-      builder: (column) => ColumnOrderings(column));
+    column: $table.hasCompletedOnboarding,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<bool> get hasRequestedNotificationPermission =>
       $composableBuilder(
-          column: $table.hasRequestedNotificationPermission,
-          builder: (column) => ColumnOrderings(column));
+        column: $table.hasRequestedNotificationPermission,
+        builder: (column) => ColumnOrderings(column),
+      );
 
   ColumnOrderings<bool> get hasAcceptedLegalTerms => $composableBuilder(
-      column: $table.hasAcceptedLegalTerms,
-      builder: (column) => ColumnOrderings(column));
+    column: $table.hasAcceptedLegalTerms,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<bool> get hasConfirmedAge => $composableBuilder(
-      column: $table.hasConfirmedAge,
-      builder: (column) => ColumnOrderings(column));
+    column: $table.hasConfirmedAge,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<bool> get hasAcknowledgedDeveloperModeWarning =>
       $composableBuilder(
-          column: $table.hasAcknowledgedDeveloperModeWarning,
-          builder: (column) => ColumnOrderings(column));
+        column: $table.hasAcknowledgedDeveloperModeWarning,
+        builder: (column) => ColumnOrderings(column),
+      );
 
   ColumnOrderings<int> get legalTermsAcceptedAtMillis => $composableBuilder(
-      column: $table.legalTermsAcceptedAtMillis,
-      builder: (column) => ColumnOrderings(column));
+    column: $table.legalTermsAcceptedAtMillis,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get legalTermsAcceptedVersion => $composableBuilder(
-      column: $table.legalTermsAcceptedVersion,
-      builder: (column) => ColumnOrderings(column));
+    column: $table.legalTermsAcceptedVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$SettingsTableAnnotationComposer
@@ -4611,7 +5424,9 @@ class $$SettingsTableAnnotationComposer
       $composableBuilder(column: $table.id, builder: (column) => column);
 
   GeneratedColumn<bool> get developerMode => $composableBuilder(
-      column: $table.developerMode, builder: (column) => column);
+    column: $table.developerMode,
+    builder: (column) => column,
+  );
 
   GeneratedColumnWithTypeConverter<AppThemeMode, String> get themeMode =>
       $composableBuilder(column: $table.themeMode, builder: (column) => column);
@@ -4620,51 +5435,74 @@ class $$SettingsTableAnnotationComposer
       $composableBuilder(column: $table.largeText, builder: (column) => column);
 
   GeneratedColumn<bool> get reducedMotion => $composableBuilder(
-      column: $table.reducedMotion, builder: (column) => column);
+    column: $table.reducedMotion,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<bool> get highContrast => $composableBuilder(
-      column: $table.highContrast, builder: (column) => column);
+    column: $table.highContrast,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<bool> get hasCompletedOnboarding => $composableBuilder(
-      column: $table.hasCompletedOnboarding, builder: (column) => column);
+    column: $table.hasCompletedOnboarding,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<bool> get hasRequestedNotificationPermission =>
       $composableBuilder(
-          column: $table.hasRequestedNotificationPermission,
-          builder: (column) => column);
+        column: $table.hasRequestedNotificationPermission,
+        builder: (column) => column,
+      );
 
   GeneratedColumn<bool> get hasAcceptedLegalTerms => $composableBuilder(
-      column: $table.hasAcceptedLegalTerms, builder: (column) => column);
+    column: $table.hasAcceptedLegalTerms,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<bool> get hasConfirmedAge => $composableBuilder(
-      column: $table.hasConfirmedAge, builder: (column) => column);
+    column: $table.hasConfirmedAge,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<bool> get hasAcknowledgedDeveloperModeWarning =>
       $composableBuilder(
-          column: $table.hasAcknowledgedDeveloperModeWarning,
-          builder: (column) => column);
+        column: $table.hasAcknowledgedDeveloperModeWarning,
+        builder: (column) => column,
+      );
 
   GeneratedColumn<int> get legalTermsAcceptedAtMillis => $composableBuilder(
-      column: $table.legalTermsAcceptedAtMillis, builder: (column) => column);
+    column: $table.legalTermsAcceptedAtMillis,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get legalTermsAcceptedVersion => $composableBuilder(
-      column: $table.legalTermsAcceptedVersion, builder: (column) => column);
+    column: $table.legalTermsAcceptedVersion,
+    builder: (column) => column,
+  );
 }
 
-class $$SettingsTableTableManager extends RootTableManager<
-    _$AppDatabase,
-    $SettingsTable,
-    SettingsRow,
-    $$SettingsTableFilterComposer,
-    $$SettingsTableOrderingComposer,
-    $$SettingsTableAnnotationComposer,
-    $$SettingsTableCreateCompanionBuilder,
-    $$SettingsTableUpdateCompanionBuilder,
-    (SettingsRow, BaseReferences<_$AppDatabase, $SettingsTable, SettingsRow>),
-    SettingsRow,
-    PrefetchHooks Function()> {
+class $$SettingsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SettingsTable,
+          SettingsRow,
+          $$SettingsTableFilterComposer,
+          $$SettingsTableOrderingComposer,
+          $$SettingsTableAnnotationComposer,
+          $$SettingsTableCreateCompanionBuilder,
+          $$SettingsTableUpdateCompanionBuilder,
+          (
+            SettingsRow,
+            BaseReferences<_$AppDatabase, $SettingsTable, SettingsRow>,
+          ),
+          SettingsRow,
+          PrefetchHooks Function()
+        > {
   $$SettingsTableTableManager(_$AppDatabase db, $SettingsTable table)
-      : super(TableManagerState(
+    : super(
+        TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
@@ -4673,97 +5511,105 @@ class $$SettingsTableTableManager extends RootTableManager<
               $$SettingsTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
               $$SettingsTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback: ({
-            Value<int> id = const Value.absent(),
-            Value<bool> developerMode = const Value.absent(),
-            Value<AppThemeMode> themeMode = const Value.absent(),
-            Value<bool> largeText = const Value.absent(),
-            Value<bool> reducedMotion = const Value.absent(),
-            Value<bool> highContrast = const Value.absent(),
-            Value<bool> hasCompletedOnboarding = const Value.absent(),
-            Value<bool> hasRequestedNotificationPermission =
-                const Value.absent(),
-            Value<bool> hasAcceptedLegalTerms = const Value.absent(),
-            Value<bool> hasConfirmedAge = const Value.absent(),
-            Value<bool> hasAcknowledgedDeveloperModeWarning =
-                const Value.absent(),
-            Value<int?> legalTermsAcceptedAtMillis = const Value.absent(),
-            Value<int?> legalTermsAcceptedVersion = const Value.absent(),
-          }) =>
-              SettingsCompanion(
-            id: id,
-            developerMode: developerMode,
-            themeMode: themeMode,
-            largeText: largeText,
-            reducedMotion: reducedMotion,
-            highContrast: highContrast,
-            hasCompletedOnboarding: hasCompletedOnboarding,
-            hasRequestedNotificationPermission:
-                hasRequestedNotificationPermission,
-            hasAcceptedLegalTerms: hasAcceptedLegalTerms,
-            hasConfirmedAge: hasConfirmedAge,
-            hasAcknowledgedDeveloperModeWarning:
-                hasAcknowledgedDeveloperModeWarning,
-            legalTermsAcceptedAtMillis: legalTermsAcceptedAtMillis,
-            legalTermsAcceptedVersion: legalTermsAcceptedVersion,
-          ),
-          createCompanionCallback: ({
-            Value<int> id = const Value.absent(),
-            Value<bool> developerMode = const Value.absent(),
-            Value<AppThemeMode> themeMode = const Value.absent(),
-            Value<bool> largeText = const Value.absent(),
-            Value<bool> reducedMotion = const Value.absent(),
-            Value<bool> highContrast = const Value.absent(),
-            Value<bool> hasCompletedOnboarding = const Value.absent(),
-            Value<bool> hasRequestedNotificationPermission =
-                const Value.absent(),
-            Value<bool> hasAcceptedLegalTerms = const Value.absent(),
-            Value<bool> hasConfirmedAge = const Value.absent(),
-            Value<bool> hasAcknowledgedDeveloperModeWarning =
-                const Value.absent(),
-            Value<int?> legalTermsAcceptedAtMillis = const Value.absent(),
-            Value<int?> legalTermsAcceptedVersion = const Value.absent(),
-          }) =>
-              SettingsCompanion.insert(
-            id: id,
-            developerMode: developerMode,
-            themeMode: themeMode,
-            largeText: largeText,
-            reducedMotion: reducedMotion,
-            highContrast: highContrast,
-            hasCompletedOnboarding: hasCompletedOnboarding,
-            hasRequestedNotificationPermission:
-                hasRequestedNotificationPermission,
-            hasAcceptedLegalTerms: hasAcceptedLegalTerms,
-            hasConfirmedAge: hasConfirmedAge,
-            hasAcknowledgedDeveloperModeWarning:
-                hasAcknowledgedDeveloperModeWarning,
-            legalTermsAcceptedAtMillis: legalTermsAcceptedAtMillis,
-            legalTermsAcceptedVersion: legalTermsAcceptedVersion,
-          ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<bool> developerMode = const Value.absent(),
+                Value<AppThemeMode> themeMode = const Value.absent(),
+                Value<bool> largeText = const Value.absent(),
+                Value<bool> reducedMotion = const Value.absent(),
+                Value<bool> highContrast = const Value.absent(),
+                Value<bool> hasCompletedOnboarding = const Value.absent(),
+                Value<bool> hasRequestedNotificationPermission =
+                    const Value.absent(),
+                Value<bool> hasAcceptedLegalTerms = const Value.absent(),
+                Value<bool> hasConfirmedAge = const Value.absent(),
+                Value<bool> hasAcknowledgedDeveloperModeWarning =
+                    const Value.absent(),
+                Value<int?> legalTermsAcceptedAtMillis = const Value.absent(),
+                Value<int?> legalTermsAcceptedVersion = const Value.absent(),
+              }) => SettingsCompanion(
+                id: id,
+                developerMode: developerMode,
+                themeMode: themeMode,
+                largeText: largeText,
+                reducedMotion: reducedMotion,
+                highContrast: highContrast,
+                hasCompletedOnboarding: hasCompletedOnboarding,
+                hasRequestedNotificationPermission:
+                    hasRequestedNotificationPermission,
+                hasAcceptedLegalTerms: hasAcceptedLegalTerms,
+                hasConfirmedAge: hasConfirmedAge,
+                hasAcknowledgedDeveloperModeWarning:
+                    hasAcknowledgedDeveloperModeWarning,
+                legalTermsAcceptedAtMillis: legalTermsAcceptedAtMillis,
+                legalTermsAcceptedVersion: legalTermsAcceptedVersion,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<bool> developerMode = const Value.absent(),
+                Value<AppThemeMode> themeMode = const Value.absent(),
+                Value<bool> largeText = const Value.absent(),
+                Value<bool> reducedMotion = const Value.absent(),
+                Value<bool> highContrast = const Value.absent(),
+                Value<bool> hasCompletedOnboarding = const Value.absent(),
+                Value<bool> hasRequestedNotificationPermission =
+                    const Value.absent(),
+                Value<bool> hasAcceptedLegalTerms = const Value.absent(),
+                Value<bool> hasConfirmedAge = const Value.absent(),
+                Value<bool> hasAcknowledgedDeveloperModeWarning =
+                    const Value.absent(),
+                Value<int?> legalTermsAcceptedAtMillis = const Value.absent(),
+                Value<int?> legalTermsAcceptedVersion = const Value.absent(),
+              }) => SettingsCompanion.insert(
+                id: id,
+                developerMode: developerMode,
+                themeMode: themeMode,
+                largeText: largeText,
+                reducedMotion: reducedMotion,
+                highContrast: highContrast,
+                hasCompletedOnboarding: hasCompletedOnboarding,
+                hasRequestedNotificationPermission:
+                    hasRequestedNotificationPermission,
+                hasAcceptedLegalTerms: hasAcceptedLegalTerms,
+                hasConfirmedAge: hasConfirmedAge,
+                hasAcknowledgedDeveloperModeWarning:
+                    hasAcknowledgedDeveloperModeWarning,
+                legalTermsAcceptedAtMillis: legalTermsAcceptedAtMillis,
+                legalTermsAcceptedVersion: legalTermsAcceptedVersion,
+              ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (
-                    e.readTable<$SettingsTable, SettingsRow>(table),
-                    BaseReferences<_$AppDatabase, $SettingsTable, SettingsRow>(
-                        db, table, e)
-                  ))
+              .map(
+                (e) => (
+                  e.readTable<$SettingsTable, SettingsRow>(table),
+                  BaseReferences<_$AppDatabase, $SettingsTable, SettingsRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
-        ));
+        ),
+      );
 }
 
-typedef $$SettingsTableProcessedTableManager = ProcessedTableManager<
-    _$AppDatabase,
-    $SettingsTable,
-    SettingsRow,
-    $$SettingsTableFilterComposer,
-    $$SettingsTableOrderingComposer,
-    $$SettingsTableAnnotationComposer,
-    $$SettingsTableCreateCompanionBuilder,
-    $$SettingsTableUpdateCompanionBuilder,
-    (SettingsRow, BaseReferences<_$AppDatabase, $SettingsTable, SettingsRow>),
-    SettingsRow,
-    PrefetchHooks Function()>;
+typedef $$SettingsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SettingsTable,
+      SettingsRow,
+      $$SettingsTableFilterComposer,
+      $$SettingsTableOrderingComposer,
+      $$SettingsTableAnnotationComposer,
+      $$SettingsTableCreateCompanionBuilder,
+      $$SettingsTableUpdateCompanionBuilder,
+      (SettingsRow, BaseReferences<_$AppDatabase, $SettingsTable, SettingsRow>),
+      SettingsRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -4780,7 +5626,9 @@ class $AppDatabaseManager {
       $$CheckInsTableTableManager(_db, _db.checkIns);
   $$CheckInObservationTagsTableTableManager get checkInObservationTags =>
       $$CheckInObservationTagsTableTableManager(
-          _db, _db.checkInObservationTags);
+        _db,
+        _db.checkInObservationTags,
+      );
   $$SettingsTableTableManager get settings =>
       $$SettingsTableTableManager(_db, _db.settings);
 }

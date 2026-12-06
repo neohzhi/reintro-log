@@ -43,18 +43,22 @@ class TrialStageCard extends StatelessWidget {
     final inProgress = hasTimer && timerStarted && !stageComplete;
     final readyToAdvance = !hasTimer || (timerStarted && stageComplete);
 
-    final hasBadKeptActive = readyToAdvance &&
-        currentStageCheckIns
-            .any((c) => c.mood == CheckInMood.bad && !c.endedTrial);
-    final hasNotSure = readyToAdvance &&
+    final hasBadKeptActive =
+        readyToAdvance &&
+        currentStageCheckIns.any(
+          (c) => c.mood == CheckInMood.bad && !c.endedTrial,
+        );
+    final hasNotSure =
+        readyToAdvance &&
         currentStageCheckIns.any((c) => c.mood == CheckInMood.notSure);
     final needsCaution = hasBadKeptActive || hasNotSure;
 
     // Felt Bad (kept active) is the warning tier (error red); Not Sure alone is
     // softer (tertiary). Shared by the ring, warning box and button so they
     // agree.
-    final accentColor =
-        hasBadKeptActive ? colorScheme.error : colorScheme.tertiary;
+    final accentColor = hasBadKeptActive
+        ? colorScheme.error
+        : colorScheme.tertiary;
 
     final String buttonLabel;
     final VoidCallback? onPressed;
@@ -72,8 +76,8 @@ class TrialStageCard extends StatelessWidget {
       buttonLabel = needsCaution
           ? UiCopy.proceedWithCautionCta
           : (isFinalStage
-              ? UiCopy.finishTrialCta
-              : UiCopy.proceedToNextStageCta);
+                ? UiCopy.finishTrialCta
+                : UiCopy.proceedToNextStageCta);
       onPressed = onAdvance;
     }
 
@@ -87,8 +91,9 @@ class TrialStageCard extends StatelessWidget {
             SemanticHeading(
               child: Text(
                 'Stage observation timer',
-                style: textTheme.labelLarge
-                    ?.copyWith(color: colorScheme.onSurfaceVariant),
+                style: textTheme.labelLarge?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
+                ),
                 textAlign: TextAlign.center,
               ),
             ),
@@ -183,7 +188,7 @@ class _CautionWarning extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
         color: backgroundColor,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppTheme.radiusControl),
         border: Border.all(color: accentColor.withValues(alpha: 0.5)),
       ),
       child: Row(
@@ -194,9 +199,7 @@ class _CautionWarning extends StatelessWidget {
           Expanded(
             child: Text(
               UiCopy.feltBadCautionWarning,
-              style: Theme.of(context)
-                  .textTheme
-                  .bodyMedium
+              style: Theme.of(context).textTheme.bodyMedium
                   ?.copyWith(color: textColor),
             ),
           ),

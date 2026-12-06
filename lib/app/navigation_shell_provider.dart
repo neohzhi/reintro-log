@@ -16,5 +16,5 @@ class ActiveShellBranchIndexNotifier extends Notifier<int> {
 
 final activeShellBranchIndexProvider =
     NotifierProvider<ActiveShellBranchIndexNotifier, int>(
-  ActiveShellBranchIndexNotifier.new,
-);
+      ActiveShellBranchIndexNotifier.new,
+    );

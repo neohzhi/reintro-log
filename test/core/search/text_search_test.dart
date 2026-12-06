@@ -20,10 +20,10 @@ const _items = <_Item>[
 ];
 
 TextSearchIndex<_Item> _index() => TextSearchIndex<_Item>(
-      _items,
-      names: (i) => [i.name],
-      secondaryNames: (i) => [i.category],
-    );
+  _items,
+  names: (i) => [i.name],
+  secondaryNames: (i) => [i.category],
+);
 
 List<String> _names(List<_Item> hits) => [for (final h in hits) h.name];
 
@@ -73,26 +73,25 @@ void main() {
     });
 
     test('ranks starts-with above word-start, ties keep list order', () {
-      expect(
-        _names(index.search('butter')),
-        ['Butter Chicken', 'Peanut Butter', 'Almond Butter'],
-      );
+      expect(_names(index.search('butter')), [
+        'Butter Chicken',
+        'Peanut Butter',
+        'Almond Butter',
+      ]);
     });
 
     test('ranks an exact name first, then prefix matches', () {
-      expect(
-        _names(index.search('rice')),
-        ['Rice', 'White Rice', 'Brown Rice'],
-      );
+      expect(_names(index.search('rice')), [
+        'Rice',
+        'White Rice',
+        'Brown Rice',
+      ]);
       expect(_names(index.search('egg')), ['Egg', 'Eggplant']);
     });
 
     test('word-start matches outrank mid-word substring matches', () {
       // "ice" is only inside "Rice"; "rice" at a word start wins elsewhere.
-      expect(
-        _names(index.search('ice')),
-        ['Rice', 'White Rice', 'Brown Rice'],
-      );
+      expect(_names(index.search('ice')), ['Rice', 'White Rice', 'Brown Rice']);
     });
 
     test('a single character only matches the start of a word', () {
@@ -124,10 +123,11 @@ void main() {
     });
 
     test('items without searchable text are skipped, not crashed on', () {
-      final odd = TextSearchIndex<String>(
-        const ['', '--', 'Okra'],
-        names: (s) => [s],
-      );
+      final odd = TextSearchIndex<String>(const [
+        '',
+        '--',
+        'Okra',
+      ], names: (s) => [s]);
       expect(odd.search('okra'), ['Okra']);
       expect(odd.search('-'), ['', '--', 'Okra']); // punctuation-only = all
     });
@@ -135,21 +135,20 @@ void main() {
 
   group('searchHighlightRanges', () {
     test('highlights the typed word at a word start', () {
-      expect(
-        searchHighlightRanges('White Rice', 'rice'),
-        [(start: 6, end: 10)],
-      );
+      expect(searchHighlightRanges('White Rice', 'rice'), [
+        (start: 6, end: 10),
+      ]);
     });
 
     test('highlights each typed word, in any order', () {
-      expect(
-        searchHighlightRanges('Peanut Butter', 'butter peanut'),
-        [(start: 0, end: 6), (start: 7, end: 13)],
-      );
-      expect(
-        searchHighlightRanges('Peanut Butter', 'pea but'),
-        [(start: 0, end: 3), (start: 7, end: 10)],
-      );
+      expect(searchHighlightRanges('Peanut Butter', 'butter peanut'), [
+        (start: 0, end: 6),
+        (start: 7, end: 13),
+      ]);
+      expect(searchHighlightRanges('Peanut Butter', 'pea but'), [
+        (start: 0, end: 3),
+        (start: 7, end: 10),
+      ]);
     });
 
     test('highlights across spaces when the query ignores them', () {
@@ -157,10 +156,9 @@ void main() {
     });
 
     test('highlights accented text for a plain query', () {
-      expect(
-        searchHighlightRanges('Jalapeño Poppers', 'jalapeno'),
-        [(start: 0, end: 8)],
-      );
+      expect(searchHighlightRanges('Jalapeño Poppers', 'jalapeno'), [
+        (start: 0, end: 8),
+      ]);
     });
 
     test('overlapping ranges are merged', () {
@@ -185,7 +183,7 @@ void main() {
         'egg',
         'jalapeno',
         'pfi1',
-        'ice'
+        'ice',
       ]) {
         for (final hit in index.search(query)) {
           expect(

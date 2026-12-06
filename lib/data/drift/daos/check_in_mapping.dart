@@ -21,18 +21,17 @@ WellnessCheckIn checkInRowToDomain(CheckInRow row, List<String> tags) =>
 CheckInsCompanion checkInToCompanion(
   WellnessCheckIn checkIn, {
   required String? trialHistoryId,
-}) =>
-    CheckInsCompanion.insert(
-      id: checkIn.id,
-      trialHistoryId: Value(trialHistoryId),
-      timestamp: checkIn.timestamp,
-      mood: checkIn.mood,
-      note: Value(checkIn.note),
-      stage: Value(checkIn.stage),
-      endedTrial: Value(checkIn.endedTrial),
-      intensity: Value(checkIn.intensity),
-      timeAfterEating: Value(checkIn.timeAfterEating),
-    );
+}) => CheckInsCompanion.insert(
+  id: checkIn.id,
+  trialHistoryId: Value(trialHistoryId),
+  timestamp: checkIn.timestamp,
+  mood: checkIn.mood,
+  note: Value(checkIn.note),
+  stage: Value(checkIn.stage),
+  endedTrial: Value(checkIn.endedTrial),
+  intensity: Value(checkIn.intensity),
+  timeAfterEating: Value(checkIn.timeAfterEating),
+);
 
 /// Replaces all observation-tag rows for [checkInId] with [tags]; shared by
 /// both trial DAOs, which write to the same table.
@@ -41,21 +40,15 @@ Future<void> replaceCheckInTags(
   String checkInId,
   List<String> tags,
 ) async {
-  await (db.delete(db.checkInObservationTags)
-        ..where((t) => t.checkInId.equals(checkInId)))
-      .go();
+  await (db.delete(
+    db.checkInObservationTags,
+  )..where((t) => t.checkInId.equals(checkInId))).go();
   if (tags.isEmpty) return;
   await db.batch((b) {
-    b.insertAll(
-      db.checkInObservationTags,
-      [
-        for (final tag in tags)
-          CheckInObservationTagsCompanion.insert(
-            checkInId: checkInId,
-            tag: tag,
-          ),
-      ],
-    );
+    b.insertAll(db.checkInObservationTags, [
+      for (final tag in tags)
+        CheckInObservationTagsCompanion.insert(checkInId: checkInId, tag: tag),
+    ]);
   });
 }
 
@@ -65,9 +58,9 @@ Future<Map<String, List<String>>> loadCheckInTags(
 ) async {
   final ids = checkInIds.toList();
   if (ids.isEmpty) return const {};
-  final rows = await (db.select(db.checkInObservationTags)
-        ..where((t) => t.checkInId.isIn(ids)))
-      .get();
+  final rows = await (db.select(
+    db.checkInObservationTags,
+  )..where((t) => t.checkInId.isIn(ids))).get();
   final result = <String, List<String>>{};
   for (final row in rows) {
     (result[row.checkInId] ??= []).add(row.tag);
