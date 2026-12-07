@@ -1,9 +1,12 @@
-# Reintro Log
-
-An offline-first food reintroduction trial journal built with Flutter. Track food trials, log wellness check-ins, review historical outcomes, and export your records—completely locally with no accounts, analytics, or network access.
+<div align="center">
+  <img src="assets/icons/leaf_rounded_1024.png" width="96" height="96" alt="Reintro Log app icon" />
+  <h1>Reintro Log</h1>
+  <p>An offline-first food reintroduction trial journal built with Flutter. Track food trials, log wellness check-ins, review historical outcomes, and export your records—completely locally with no accounts, analytics, or network access.</p>
+</div>
 
 - **Package Name:** `reintro_log`
 - **Platforms:** Android, iOS, Web
+- **Dart SDK:** `>=3.14.0 <4.0.0`
 
 ---
 
@@ -42,6 +45,9 @@ lib/
     ├── statistics/        # Trial analytics and summaries
     ├── trial_workflow/    # Trial creation and progression
     └── wellness_checkin/  # Symptom and wellness check-in sheet
+assets/
+├── icons/                 # App icon assets
+└── illustrations/         # Light/dark empty-state SVG illustrations
 docs/
 ├── legal/                 # Hosted HTML/Markdown Privacy Policy & Terms of Service
 ├── STORE_READINESS.md     # Play Store & App Store submission checklist
@@ -54,15 +60,23 @@ tool/
 
 ## Tech Stack
 
-- **Framework:** Flutter (Dart SDK `>=3.3.0 <4.0.0`)
+- **Framework:** Flutter (Dart SDK `>=3.14.0 <4.0.0`)
 - **State & Routing:** `flutter_riverpod`, `go_router`
 - **Persistence:** `drift` (SQLite), `path_provider`, `path`
+- **UI & Assets:** `material_ui`, `cupertino_ui`, `flutter_svg`
 - **Notifications & Export:** `flutter_local_notifications`, `timezone`, `csv`, `share_plus`, `file_picker`
 - **Codegen & Testing:** `build_runner`, `drift_dev`, `flutter_test`
 
 ---
 
 ## Getting Started
+
+### Prerequisites
+
+- [Flutter SDK](https://docs.flutter.dev/get-started/install) (compatible with Dart `>=3.14.0 <4.0.0`)
+- Xcode (for iOS builds) and/or Android Studio / Android SDK (for Android builds)
+
+### Setup & Run
 
 ```bash
 # 1. Install dependencies
