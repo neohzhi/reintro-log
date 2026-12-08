@@ -1,6 +1,6 @@
 # Reintro Log — Terms of Service
 
-_Last updated: November 15, 2026_
+_Last updated: December 8, 2026_
 
 ## 1. Agreeing to the Terms
 
@@ -44,7 +44,7 @@ The App may be updated, changed, or discontinued at any time. These Terms may al
 
 ## 9. Stopping Use
 
-You can stop using the App at any time. Deleting the App removes the data it stores on your phone, subject to any device backup your phone keeps (see the Privacy Policy). Files you exported, saved, or shared are not removed when you delete the App or your data; they are yours to manage. If the App is ever discontinued, it won't affect the data already saved on your device.
+You can stop using the App at any time. Deleting the App removes the data it stores on your phone. The App's data is not included in device backups, so it cannot be restored from them (see the Privacy Policy). Files you exported, saved, or shared are not removed when you delete the App or your data; they are yours to manage. If the App is ever discontinued, it won't affect the data already saved on your device.
 
 ## 10. Governing Law
 

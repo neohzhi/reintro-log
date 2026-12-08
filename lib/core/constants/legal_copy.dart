@@ -8,7 +8,7 @@ class LegalSection {
 }
 
 class LegalCopy {
-  static const lastUpdated = 'November 15, 2026';
+  static const lastUpdated = 'December 8, 2026';
 
   /// Bump with [lastUpdated] when the legal text changes materially. Compared
   /// with `AppSettings.legalTermsAcceptedVersion` to decide whether consent
@@ -109,8 +109,9 @@ class LegalCopy {
     LegalSection(
       '9. Stopping Use',
       'You can stop using the App at any time. Deleting the App removes the '
-          'data it stores on your phone, subject to any device backup your '
-          'phone keeps (see the Privacy Policy). Files you exported, saved, '
+          'data it stores on your phone. The App\'s data is not included in '
+          'device backups, so it cannot be restored from them (see the '
+          'Privacy Policy). Files you exported, saved, '
           'or shared are not removed when you delete the App or your data; '
           'they are yours to manage. If the App is ever discontinued, it '
           'won\'t affect the data already saved on your device.',
@@ -216,11 +217,12 @@ class LegalCopy {
           '• Uninstall the App to remove its data from your phone. Important: '
           'because there is no cloud sync, uninstalling will permanently '
           'delete your food logs unless you export them first.\n\n'
-          'Device backups: on Android, the App opts out of Android backup. '
-          'On other platforms, depending on your device and its settings, '
-          'your phone\'s own backup system (for example, iCloud on iPhone) '
-          'may keep a copy of the App\'s data. You can manage or delete '
-          'those backups in your device settings.',
+          'Device backups: the App opts out of device backup on both Android '
+          'and iPhone, so its data is not included in Google, iCloud or '
+          'computer backups. If you lose, reset or replace your phone, your '
+          'journal cannot be restored from a device backup. Use \"Back Up '
+          'All Data\" in Settings to keep your own copy, and store that file '
+          'somewhere safe.',
     ),
     LegalSection(
       '7. Age Requirements',

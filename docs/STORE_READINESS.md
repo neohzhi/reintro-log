@@ -38,7 +38,7 @@ Other Play Console forms
 - **Privacy manifest (`PrivacyInfo.xcprivacy`):** confirm the app target declares required-reason APIs it uses
   (Xcode shows missing ones when you archive); no tracking domains, tracking = false.
 - **Info.plist:** local notifications need no usage string. Do not add camera, location or contacts strings.
-- **Backup:** decide on iCloud backup exclusion (`docs/IOS_BACKUP_OPTIONAL.md`); Privacy Policy section 6 already discloses backups.
+- **Backup:** decided: the journal is excluded from iCloud and computer backups on iOS (`AppDelegate.swift`) and from Android backups, matching Privacy Policy section 6 (legal version 2). See `docs/IOS_BACKUP_OPTIONAL.md`.
 - **Age rating:** answer the questionnaire for a health-related tracker with no user-generated content; target 12+ or 17+ per Apple's result.
 
 ## 4. Manifest / plist changes needed

@@ -51,7 +51,6 @@ assets/
 docs/
 ├── legal/                 # Hosted HTML/Markdown Privacy Policy & Terms of Service
 ├── STORE_READINESS.md     # Play Store & App Store submission checklist
-└── IOS_BACKUP_OPTIONAL.md # iOS iCloud backup configuration notes
 tool/
 └── export_legal_docs.py   # Generates docs/legal/ from Dart legal copy
 ```

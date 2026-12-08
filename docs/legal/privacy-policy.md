@@ -1,6 +1,6 @@
 # Reintro Log — Privacy Policy
 
-_Last updated: November 15, 2026_
+_Last updated: December 8, 2026_
 
 ## 1. The Short Version
 
@@ -43,7 +43,7 @@ Because your data lives on your device, you have direct control over it:
 • Use "Delete All Data" in Settings to erase your journal and settings from the App. The App then rebuilds its database file so deleted entries are not left behind in it. Backup files you exported or shared elsewhere are not touched.
 • Uninstall the App to remove its data from your phone. Important: because there is no cloud sync, uninstalling will permanently delete your food logs unless you export them first.
 
-Device backups: on Android, the App opts out of Android backup. On other platforms, depending on your device and its settings, your phone's own backup system (for example, iCloud on iPhone) may keep a copy of the App's data. You can manage or delete those backups in your device settings.
+Device backups: the App opts out of device backup on both Android and iPhone, so its data is not included in Google, iCloud or computer backups. If you lose, reset or replace your phone, your journal cannot be restored from a device backup. Use "Back Up All Data" in Settings to keep your own copy, and store that file somewhere safe.
 
 ## 7. Age Requirements
 
