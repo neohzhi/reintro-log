@@ -171,12 +171,22 @@ class NotificationService {
     }
   }
 
+  /// Starts the daily check-in nudge: first tomorrow, at this time of day, then
+  /// at the same clock time every day.
+  ///
+  /// The time is counted in UTC, because the app never sets the phone's time
+  /// zone (`tz.local` stays UTC). Where the clock does not change for daylight
+  /// saving the nudge lands at the same local time every day; where it does, it
+  /// moves by an hour twice a year. Keeping it fixed on the wall clock needs the
+  /// phone's time zone name (for example from `flutter_timezone`) passed to
+  /// `tz.setLocalLocation`, and a `tz.TZDateTime` built in `tz.local`.
   Future<void> startDailyReminder() async {
     try {
       await _plugin.cancel(id: _dailyReminderId);
 
+      // First nudge tomorrow at this time of day, then every day after that.
       final scheduledDate = tz.TZDateTime.now(tz.UTC)
-          .add(const Duration(minutes: 1));
+          .add(const Duration(days: 1));
 
       await _plugin.zonedSchedule(
         id: _dailyReminderId,

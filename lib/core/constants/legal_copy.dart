@@ -220,8 +220,8 @@ class LegalCopy {
           'Device backups: the App opts out of device backup on both Android '
           'and iPhone, so its data is not included in Google, iCloud or '
           'computer backups. If you lose, reset or replace your phone, your '
-          'journal cannot be restored from a device backup. Use \"Back Up '
-          'All Data\" in Settings to keep your own copy, and store that file '
+          'journal cannot be restored from a device backup. Use "Back Up '
+          'All Data" in Settings to keep your own copy, and store that file '
           'somewhere safe.',
     ),
     LegalSection(

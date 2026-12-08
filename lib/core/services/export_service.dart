@@ -15,6 +15,7 @@ import '../../domain/entities/trial_stage.dart';
 import '../../domain/entities/wellness_checkin.dart';
 import '../../domain/repositories/food_repository.dart';
 import '../../domain/repositories/trial_repository.dart';
+import '../utils/default_share_origin.dart';
 import '../utils/display_format_utils.dart';
 
 /// Thrown when a file passed to [ExportService.importFromJsonString] isn't a
@@ -646,7 +647,11 @@ class ExportService {
     await file.writeAsString(contents);
 
     await SharePlus.instance.share(
-      ShareParams(files: [XFile(file.path)], subject: 'Reintro Log Export'),
+      ShareParams(
+        files: [XFile(file.path)],
+        subject: 'Reintro Log Export',
+        sharePositionOrigin: defaultShareOrigin(),
+      ),
     );
   }
 
