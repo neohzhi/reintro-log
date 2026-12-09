@@ -33,12 +33,12 @@ Other Play Console forms
 - **Permissions:** `POST_NOTIFICATIONS` (runtime, after the in-app explanation) and `RECEIVE_BOOT_COMPLETED`
   (reschedules alerts after reboot). No declaration form is required for either.
 
-## 3. Apple App Store (inferred: the `ios/` folder was not supplied)
+## 3. Apple App Store
 - **App Privacy:** "Data Not Collected".
 - **Privacy manifest (`PrivacyInfo.xcprivacy`):** confirm the app target declares required-reason APIs it uses
   (Xcode shows missing ones when you archive); no tracking domains, tracking = false.
 - **Info.plist:** local notifications need no usage string. Do not add camera, location or contacts strings.
-- **Backup:** decided: the journal is excluded from iCloud and computer backups on iOS (`AppDelegate.swift`) and from Android backups, matching Privacy Policy section 6 (legal version 2). See `docs/IOS_BACKUP_OPTIONAL.md`.
+- **Backup:** decided: the journal is excluded from iCloud and computer backups on iOS (`AppDelegate.swift`) and from Android backups, matching Privacy Policy section 6 (legal version 2). See `ios/Runner/AppDelegate.swift` and `test/ios_backup_exclusion_test.dart`.
 - **Age rating:** answer the questionnaire for a health-related tracker with no user-generated content; target 12+ or 17+ per Apple's result.
 
 ## 4. Manifest / plist changes needed
