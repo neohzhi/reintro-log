@@ -45,15 +45,19 @@ void main() {
     tester,
   ) async {
     final semantics = tester.ensureSemantics();
-    addTearDown(semantics.dispose);
-    await tester.pumpWidget(_host((c) => AppSnackBar.success(c, 'Saved.')));
-    await _show(tester);
+    try {
+      await tester.pumpWidget(_host((c) => AppSnackBar.success(c, 'Saved.')));
+      await _show(tester);
 
-    expect(find.text('Saved.'), findsOneWidget);
-    expect(find.byIcon(Icons.check_circle_outline), findsOneWidget);
-    expect(find.bySemanticsLabel('Done'), findsOneWidget);
-    // A completed action needs no dismiss control.
-    expect(find.byIcon(Icons.close), findsNothing);
+      expect(find.text('Saved.'), findsOneWidget);
+      expect(find.byIcon(Icons.check_circle_outline), findsOneWidget);
+      // SnackBar merges its content semantics, so 'Done' is combined with 'Saved.'.
+      expect(find.bySemanticsLabel(RegExp('Done')), findsOneWidget);
+      // A completed action needs no dismiss control.
+      expect(find.byIcon(Icons.close), findsNothing);
+    } finally {
+      semantics.dispose();
+    }
   });
 
   testWidgets('error: icon, close control, and it outlasts an info notice', (

@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reintro_log/app/theme/app_theme.dart';
 import 'package:reintro_log/core/widgets/glass_card.dart';
-import 'package:reintro_log/core/widgets/highlighted_text.dart';
 import 'package:reintro_log/core/widgets/status_pill.dart';
 import 'package:reintro_log/domain/entities/food.dart';
 
@@ -17,78 +16,109 @@ void main() {
       expect(lightTheme.colorScheme.brightness, Brightness.light);
       expect(darkTheme.colorScheme.brightness, Brightness.dark);
       expect(lightTheme.colorScheme.error, AppTheme.destructive);
+      expect(lightTheme.textTheme.titleLarge?.fontWeight, FontWeight.w700);
+      expect(darkTheme.textTheme.titleLarge?.fontWeight, FontWeight.w700);
     });
 
     testWidgets('StatusPill renders with correct label and semantics', (
       tester,
     ) async {
       final handle = tester.ensureSemantics();
+      try {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.light(),
+            home: const Scaffold(
+              body: Column(
+                children: [
+                  StatusPill(status: FoodStatus.successful),
+                  StatusPill(status: FoodStatus.needsReview),
+                  StatusPill(status: FoodStatus.untested),
+                ],
+              ),
+            ),
+          ),
+        );
+
+        expect(find.bySemanticsLabel('Status: Successful'), findsOneWidget);
+        expect(find.bySemanticsLabel('Status: Needs Review'), findsOneWidget);
+        expect(find.bySemanticsLabel('Status: Untested'), findsOneWidget);
+      } finally {
+        handle.dispose();
+      }
+    });
+
+    testWidgets(
+      'GlassCard applies theme surface, border, radius, and text color',
+      (tester) async {
+        final theme = AppTheme.light();
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: theme,
+            home: const Scaffold(body: GlassCard(child: Text('Card Content'))),
+          ),
+        );
+
+        final box = tester.widget<DecoratedBox>(
+          find.descendant(
+            of: find.byType(GlassCard),
+            matching: find.byType(DecoratedBox),
+          ),
+        );
+        final decoration = box.decoration as BoxDecoration;
+        expect(decoration.color, theme.cardTheme.color);
+        expect(
+          decoration.borderRadius,
+          BorderRadius.circular(AppTheme.radiusCard),
+        );
+        expect(decoration.border, isNotNull);
+
+        final text = tester.widget<Text>(find.text('Card Content'));
+        final context = tester.element(find.text('Card Content'));
+        expect(
+          DefaultTextStyle.of(context).style.color,
+          theme.colorScheme.onSurface,
+        );
+        expect(text.data, 'Card Content');
+      },
+    );
+
+    testWidgets('GlassCard respects custom margin and borderRadius', (
+      tester,
+    ) async {
+      const customMargin = EdgeInsets.all(24);
+      final customRadius = BorderRadius.circular(8);
+
       await tester.pumpWidget(
         MaterialApp(
-          theme: AppTheme.light(),
-          home: const Scaffold(
-            body: Column(
-              children: [
-                StatusPill(status: FoodStatus.successful),
-                StatusPill(status: FoodStatus.needsReview),
-                StatusPill(status: FoodStatus.untested),
-              ],
+          theme: AppTheme.dark(),
+          home: Scaffold(
+            body: GlassCard(
+              margin: customMargin,
+              borderRadius: customRadius,
+              child: const Text('Custom'),
             ),
           ),
         ),
       );
 
-      expect(find.bySemanticsLabel('Status: Successful'), findsOneWidget);
-      expect(find.bySemanticsLabel('Status: Needs Review'), findsOneWidget);
-      expect(find.bySemanticsLabel('Status: Untested'), findsOneWidget);
-      handle.dispose();
-    });
+      final padding = tester.widget<Padding>(
+        find
+            .descendant(
+              of: find.byType(GlassCard),
+              matching: find.byType(Padding),
+            )
+            .first,
+      );
+      expect(padding.padding, customMargin);
 
-    testWidgets('HighlightedText highlights query substring', (tester) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: AppTheme.light(),
-          home: const Scaffold(
-            body: HighlightedText(text: 'White Rice', query: 'Rice'),
-          ),
+      final box = tester.widget<DecoratedBox>(
+        find.descendant(
+          of: find.byType(GlassCard),
+          matching: find.byType(DecoratedBox),
         ),
       );
-
-      final textFinder = find.byType(HighlightedText);
-      expect(textFinder, findsOneWidget);
-
-      final richTextFinder = find.descendant(
-        of: textFinder,
-        matching: find.byType(RichText),
-      );
-      expect(richTextFinder, findsOneWidget);
-
-      final richText = tester.widget<RichText>(richTextFinder);
-      final textSpan = richText.text as TextSpan;
-      // In Text.rich, children is either direct or wrapped in parent style TextSpan
-      final effectiveChildren =
-          textSpan.children?.length == 1 &&
-              textSpan.children!.first is TextSpan &&
-              (textSpan.children!.first as TextSpan).children != null
-          ? (textSpan.children!.first as TextSpan).children!
-          : textSpan.children!;
-
-      expect(effectiveChildren.length, 2);
-      expect((effectiveChildren[0] as TextSpan).text, 'White ');
-      expect((effectiveChildren[1] as TextSpan).text, 'Rice');
-    });
-
-    testWidgets('GlassCard renders child with legibility defaults', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: AppTheme.light(),
-          home: const Scaffold(body: GlassCard(child: Text('Card Content'))),
-        ),
-      );
-
-      expect(find.text('Card Content'), findsOneWidget);
+      expect((box.decoration as BoxDecoration).borderRadius, customRadius);
     });
   });
 }

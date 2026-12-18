@@ -18,15 +18,18 @@ void main() {
   group('ButtonSpinner', () {
     testWidgets('is named for screen readers', (tester) async {
       final semantics = tester.ensureSemantics();
-      addTearDown(semantics.dispose);
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: AppTheme.light(),
-          home: const Scaffold(body: ButtonSpinner(semanticLabel: 'Saving')),
-        ),
-      );
+      try {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.light(),
+            home: const Scaffold(body: ButtonSpinner(semanticLabel: 'Saving')),
+          ),
+        );
 
-      expect(find.bySemanticsLabel('Saving'), findsOneWidget);
+        expect(find.bySemanticsLabel('Saving'), findsOneWidget);
+      } finally {
+        semantics.dispose();
+      }
     });
 
     for (final entry in {
@@ -92,17 +95,20 @@ void main() {
 
     testWidgets('does not add anything to the semantics tree', (tester) async {
       final semantics = tester.ensureSemantics();
-      addTearDown(semantics.dispose);
-      await tester.pumpWidget(
-        const MaterialApp(
-          home: Scaffold(body: DismissKeyboardOnTap(child: Text('Hello'))),
-        ),
-      );
+      try {
+        await tester.pumpWidget(
+          const MaterialApp(
+            home: Scaffold(body: DismissKeyboardOnTap(child: Text('Hello'))),
+          ),
+        );
 
-      expect(
-        tester.getSemantics(find.text('Hello')),
-        matchesSemantics(label: 'Hello'),
-      );
+        expect(
+          tester.getSemantics(find.text('Hello')),
+          matchesSemantics(label: 'Hello'),
+        );
+      } finally {
+        semantics.dispose();
+      }
     });
   });
 
@@ -129,6 +135,7 @@ void main() {
       final rest = tester.getTopLeft(find.byKey(const Key('box'))).dx;
 
       controller.shake();
+      await tester.pump(); // start ticker at t = 0
       await tester.pump(const Duration(milliseconds: 60));
       final moved = tester.getTopLeft(find.byKey(const Key('box'))).dx;
       await tester.pumpAndSettle();
