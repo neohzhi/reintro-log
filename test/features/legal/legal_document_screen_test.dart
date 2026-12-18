@@ -54,10 +54,15 @@ void main() {
     await _pump(tester, LegalDocumentType.privacyPolicy);
 
     for (final tooltip in ['Copy text', 'Email support']) {
-      final finder = find.byTooltip(tooltip);
+      final tooltipFinder = find.byTooltip(tooltip);
       // Fails with a clear message if the tooltip matches 0 or 2+ widgets.
-      expect(finder, findsOneWidget, reason: tooltip);
-      final size = tester.getSize(finder);
+      expect(tooltipFinder, findsOneWidget, reason: tooltip);
+      final buttonFinder = find.ancestor(
+        of: tooltipFinder,
+        matching: find.byType(IconButton),
+      );
+      expect(buttonFinder, findsOneWidget, reason: '$tooltip IconButton');
+      final size = tester.getSize(buttonFinder);
       expect(size.width, greaterThanOrEqualTo(48), reason: tooltip);
       expect(size.height, greaterThanOrEqualTo(48), reason: tooltip);
     }
