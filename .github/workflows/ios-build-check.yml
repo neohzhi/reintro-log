@@ -1,0 +1,26 @@
+name: iOS build check
+
+on:
+  pull_request:
+    paths:
+      - "ios/**"
+      - "pubspec.yaml"
+      - ".github/workflows/ios-build-check.yml"
+  push:
+    branches: [main]
+    paths:
+      - "ios/**"
+      - "pubspec.yaml"
+      - ".github/workflows/ios-build-check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-build-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    uses: neohzhi/flutter-ci-templates/.github/workflows/reusable-ios-build-check.yml@main
