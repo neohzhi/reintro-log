@@ -2,70 +2,95 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/utils/error_reporting.dart';
 import '../../../core/utils/time_utils.dart';
-import '../../../domain/entities/active_trial.dart';
+import '../../../domain/entities/trial_stage.dart';
 import 'active_trial_provider.dart';
 
-/// Ticks once a second, recomputing remaining time from the persisted
-/// stageStartedAt + stageDuration against DateTime.now(), so it self-corrects
-/// after backgrounding, kill or restart.
-class TrialCountdownNotifier extends Notifier<Duration> {
-  bool _disposed = false;
+typedef _TimingSnapshot = ({
+  TrialStage stage,
+  DateTime stageStartedAt,
+  Duration stageDuration,
+  bool timerStarted,
+  bool stageComplete,
+});
 
+/// Ticks once a second only while a stage timer is actively running,
+/// recomputing remaining time from persisted stageStartedAt + stageDuration
+/// against DateTime.now() so it self-corrects after backgrounding or restart.
+class TrialCountdownNotifier extends Notifier<Duration> {
   @override
   Duration build() {
-    final ticker = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
-    ref.onDispose(() {
-      _disposed = true;
-      ticker.cancel();
-    });
+    final timing = ref.watch(
+      activeTrialProvider.select<_TimingSnapshot?>((asyncTrial) {
+        final t = asyncTrial.value;
+        if (t == null) return null;
+        return (
+          stage: t.stage,
+          stageStartedAt: t.stageStartedAt,
+          stageDuration: t.stageDuration,
+          timerStarted: t.timerStarted,
+          stageComplete: t.stageComplete,
+        );
+      }),
+    );
 
-    final trial = ref.read(activeTrialProvider).value;
-    // A stage that expired while the app was closed completes right after build
-    // finishes; a provider mustn't write to another provider during
-    // initialization.
-    if (_isDue(trial)) Future.microtask(_tick);
+    final isRunning =
+        timing != null && timing.timerStarted && !timing.stageComplete;
+    final initial = _remainingFor(timing);
+
+    if (isRunning) {
+      var disposed = false;
+      var completing = false;
+
+      Future<void> tick() async {
+        if (disposed || !ref.mounted) return;
+        final next = _remainingFor(timing);
+        if (next != state) state = next;
+        if (next == Duration.zero && !completing) {
+          completing = true;
+          try {
+            await ref
+                .read(activeTrialProvider.notifier)
+                .markStageComplete(timing.stage);
+          } catch (e, st) {
+            reportError(e, st, source: 'timer.markStageComplete');
+          } finally {
+            completing = false;
+          }
+        }
+      }
+
+      final ticker = Timer.periodic(const Duration(seconds: 1), (_) => tick());
+      ref.onDispose(() {
+        disposed = true;
+        ticker.cancel();
+      });
+
+      // A stage that expired while the app was closed completes right after
+      // build finishes; a provider mustn't write to another provider during
+      // initialization.
+      if (initial == Duration.zero) Future.microtask(tick);
+    }
 
     // Returned, not assigned to `state`: assigning inside build() and then
     // returning a placeholder would show 00:00 for the first second.
-    return _remainingFor(trial);
+    return initial;
   }
 
-  Duration _remainingFor(ActiveTrial? trial) {
-    if (trial == null) return Duration.zero;
+  Duration _remainingFor(_TimingSnapshot? timing) {
+    if (timing == null) return Duration.zero;
     // Timer not started: show the full duration (stageStartedAt is only a
     // placeholder).
-    if (!trial.timerStarted) return trial.stageDuration;
+    if (!timing.timerStarted) return timing.stageDuration;
     return TimeUtils.remaining(
-      startedAt: trial.stageStartedAt,
-      duration: trial.stageDuration,
+      startedAt: timing.stageStartedAt,
+      duration: timing.stageDuration,
     );
-  }
-
-  bool _isDue(ActiveTrial? trial) =>
-      trial != null &&
-      trial.timerStarted &&
-      !trial.stageComplete &&
-      _remainingFor(trial) == Duration.zero;
-
-  void _tick() {
-    if (_disposed) return;
-    final trial = ref.read(activeTrialProvider).value;
-
-    final next = _remainingFor(trial);
-    if (next != state) state = next;
-
-    if (_isDue(trial)) {
-      // The workflow provider unlocks the next stage and fires the
-      // notification; this provider only tracks time.
-      ref
-          .read(activeTrialProvider.notifier)
-          .save(trial!.copyWith(stageComplete: true));
-    }
   }
 }
 
 final trialCountdownProvider =
-    NotifierProvider<TrialCountdownNotifier, Duration>(
+    NotifierProvider.autoDispose<TrialCountdownNotifier, Duration>(
       TrialCountdownNotifier.new,
     );

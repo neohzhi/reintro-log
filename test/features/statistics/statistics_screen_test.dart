@@ -9,6 +9,7 @@ import 'package:reintro_log/domain/entities/food_category.dart';
 import 'package:reintro_log/domain/entities/trial_history.dart';
 import 'package:reintro_log/features/food_vault/application/food_vault_provider.dart';
 import 'package:reintro_log/features/history/application/history_provider.dart';
+import 'package:reintro_log/features/statistics/application/statistics_provider.dart';
 import 'package:reintro_log/features/statistics/screens/statistics_screen.dart';
 import 'package:reintro_log/features/statistics/widgets/statistics_date_range_bar.dart';
 
@@ -143,5 +144,46 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(spoken, [UiCopy.statisticsShowingAllTime]);
+  });
+
+  test('last6Months cutoff clamps month-end dates (AUDIT-20)', () {
+    final cutoff = StatisticsDateRange.last6Months.cutoff(
+      DateTime(2026, 8, 31),
+    );
+    expect(cutoff, DateTime(2026, 2, 28));
+  });
+
+  testWidgets('Try Again on error invalidates upstream history (AUDIT-07)', (
+    tester,
+  ) async {
+    var fail = true;
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          allHistoryProvider.overrideWith((ref) async {
+            if (fail) throw StateError('boom');
+            return [_trial('ok', endedDaysAgo: 2).entry];
+          }),
+          allFoodsProvider.overrideWith(
+            (ref) async => [_trial('ok', endedDaysAgo: 2).food!],
+          ),
+          allFoodCategoriesProvider.overrideWith(
+            (ref) async => const <FoodCategory>[],
+          ),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.light(),
+          home: const StatisticsScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Try Again'), findsOneWidget);
+    fail = false;
+    await tester.tap(find.text('Try Again'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Total Trials'), findsOneWidget);
   });
 }

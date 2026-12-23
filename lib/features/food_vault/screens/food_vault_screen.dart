@@ -65,7 +65,44 @@ class _FoodVaultScreenState extends ConsumerState<FoodVaultScreen>
   final _enteredFoodIds = EnteredIdTracker();
   final Set<String> _selectedIds = {};
   bool _isBulkDeleting = false;
-  bool get _isSelecting => _selectedIds.isNotEmpty;
+  String _lastAppliedQuery = '';
+
+  // Memoize sorted/filtered results so per-keystroke rawQuery rebuilds do not
+  // rebuild category maps or re-run search before debounce fires.
+  List<Food>? _lastFoods;
+  List<FoodCategory>? _lastCategories;
+  String? _lastMemoQuery;
+  _FoodFilter? _lastMemoFilter;
+  Map<String, String> _memoCategoriesById = const {};
+  List<Food> _memoFiltered = const [];
+
+  void _ensureMemoized(
+    List<Food> foods,
+    List<FoodCategory> categories,
+    String query,
+  ) {
+    if (identical(_lastFoods, foods) &&
+        identical(_lastCategories, categories) &&
+        _lastMemoQuery == query &&
+        _lastMemoFilter == _filter) {
+      return;
+    }
+    _lastFoods = foods;
+    _lastCategories = categories;
+    _lastMemoQuery = query;
+    _lastMemoFilter = _filter;
+    _memoCategoriesById = {for (final c in categories) c.id: c.name};
+    final matches = query.isEmpty
+        ? foods
+        : _foodIndex
+              .get(
+                foods,
+                () => buildFoodSearchIndex(foods, categories),
+                sourceB: categories,
+              )
+              .search(query);
+    _memoFiltered = matches.where((f) => _filter.matches(f.status)).toList();
+  }
 
   void _toggleSelected(String id) {
     HapticFeedback.selectionClick();
@@ -79,7 +116,7 @@ class _FoodVaultScreenState extends ConsumerState<FoodVaultScreen>
   }
 
   @override
-  bool get hasActiveSelection => _isSelecting;
+  bool get hasActiveSelection => _selectedIds.isNotEmpty;
 
   @override
   void clearSelectionForTabChange() => _clearSelection();
@@ -89,18 +126,31 @@ class _FoodVaultScreenState extends ConsumerState<FoodVaultScreen>
     final foodsAsync = ref.watch(allFoodsProvider);
     final categoriesAsync = ref.watch(allFoodCategoriesProvider);
     final foods = foodsAsync.value ?? const <Food>[];
+    final categories = categoriesAsync.value ?? const <FoodCategory>[];
+    final query = searchQuery;
+
+    // Clear hidden selections if the debounced search query changed.
+    if (query != _lastAppliedQuery) {
+      _lastAppliedQuery = query;
+      _selectedIds.clear();
+    }
+
+    _ensureMemoized(foods, categories, query);
+    final categoriesById = _memoCategoriesById;
+    final filtered = _memoFiltered;
     final validSelectedIds = _selectedIds.intersection(
-      foods.map((f) => f.id).toSet(),
+      filtered.map((f) => f.id).toSet(),
     );
+    final isSelecting = validSelectedIds.isNotEmpty;
 
     return PopScope(
-      canPop: !_isSelecting,
+      canPop: !isSelecting,
       onPopInvokedWithResult: (didPop, result) {
-        if (!didPop && _isSelecting) _clearSelection();
+        if (!didPop && isSelecting) _clearSelection();
       },
       child: Scaffold(
-        appBar: _isSelecting
-            ? _buildSelectionAppBar(context, foods, validSelectedIds)
+        appBar: isSelecting
+            ? _buildSelectionAppBar(context, filtered, validSelectedIds)
             : AppBar(
                 title: const Text(UiCopy.foodVaultTitle),
                 actions: [
@@ -126,29 +176,7 @@ class _FoodVaultScreenState extends ConsumerState<FoodVaultScreen>
               error: e,
               onRetry: () => ref.invalidate(allFoodsProvider),
             ),
-            data: (foods) {
-              final categoriesById = {
-                for (final c in categoriesAsync.value ?? const <FoodCategory>[])
-                  c.id: c.name,
-              };
-              final query = searchQuery;
-              final categories =
-                  categoriesAsync.value ?? const <FoodCategory>[];
-              // Ranked search (see core/search/text_search.dart); with no query
-              // every food stays in its original order and nothing is indexed.
-              final matches = query.isEmpty
-                  ? foods
-                  : _foodIndex
-                        .get(
-                          foods,
-                          () => buildFoodSearchIndex(foods, categories),
-                          sourceB: categories,
-                        )
-                        .search(query);
-              final filtered = matches
-                  .where((f) => _filter.matches(f.status))
-                  .toList();
-
+            data: (_) {
               return DismissKeyboardOnTap(
                 behavior: HitTestBehavior.opaque,
                 onTap: unfocusSearch,
@@ -194,8 +222,10 @@ class _FoodVaultScreenState extends ConsumerState<FoodVaultScreen>
                               label: filter.label,
                               selected: filter == _filter,
                               exclusive: true,
-                              onSelected: (_) =>
-                                  setState(() => _filter = filter),
+                              onSelected: (_) => setState(() {
+                                _filter = filter;
+                                _selectedIds.clear();
+                              }),
                             ),
                         ],
                       ),
@@ -204,11 +234,11 @@ class _FoodVaultScreenState extends ConsumerState<FoodVaultScreen>
                       child: filtered.isEmpty
                           ? (query.isEmpty
                                 ? _EmptyForFilter(filter: _filter)
-                                : _NoSearchResultsView(query: searchQuery))
+                                : _NoSearchResultsView(
+                                    query: searchQuery,
+                                    filter: _filter,
+                                  ))
                           : ListView.builder(
-                              key: ValueKey(
-                                Theme.of(context).brightness == Brightness.dark,
-                              ),
                               keyboardDismissBehavior:
                                   ScrollViewKeyboardDismissBehavior.onDrag,
                               padding: EdgeInsets.fromLTRB(
@@ -232,9 +262,9 @@ class _FoodVaultScreenState extends ConsumerState<FoodVaultScreen>
                                   isDeleting: _deletingFoodIds.contains(
                                     food.id,
                                   ),
-                                  isSelecting: _isSelecting,
+                                  isSelecting: isSelecting,
                                   selected: selected,
-                                  onTap: _isSelecting
+                                  onTap: isSelecting
                                       ? () => _toggleSelected(food.id)
                                       : () {
                                           unfocusSearch();
@@ -243,7 +273,7 @@ class _FoodVaultScreenState extends ConsumerState<FoodVaultScreen>
                                           );
                                         },
                                   onLongPress: () => _toggleSelected(food.id),
-                                  onEdit: _isSelecting
+                                  onEdit: isSelecting
                                       ? null
                                       : () {
                                           unfocusSearch();
@@ -253,7 +283,7 @@ class _FoodVaultScreenState extends ConsumerState<FoodVaultScreen>
                                                 AddFoodDialog(existing: food),
                                           );
                                         },
-                                  onDelete: _isSelecting
+                                  onDelete: isSelecting
                                       ? null
                                       : () => _confirmDelete(food),
                                 );
@@ -264,24 +294,28 @@ class _FoodVaultScreenState extends ConsumerState<FoodVaultScreen>
                                 // swipe-to-delete.
                                 return EntranceFade(
                                   key: ValueKey('food-entrance-${food.id}'),
-                                  play: _enteredFoodIds.markAndCheckFirstTime(
-                                    food.id,
-                                  ),
-                                  delay: AppMotion.staggerFor(index),
+                                  play:
+                                      index < 8 &&
+                                      _enteredFoodIds.markAndCheckFirstTime(
+                                        food.id,
+                                      ),
+                                  delay: index < 8
+                                      ? AppMotion.staggerFor(index)
+                                      : Duration.zero,
                                   child: Padding(
                                     // Applied outside the Dismissible so the margin
                                     // doesn't slide with the swipe (see
                                     // FoodListTile.defaultMargin).
                                     padding: FoodListTile.defaultMargin,
                                     child: Semantics(
-                                      onDismiss: _isSelecting
+                                      onDismiss: isSelecting
                                           ? null
                                           : () => _confirmDelete(food),
                                       // Explicit, labeled actions in the screen
                                       // reader's actions menu: swipe, long-press
                                       // and the overflow menu are otherwise
                                       // invisible to TalkBack/VoiceOver users.
-                                      customSemanticsActions: _isSelecting
+                                      customSemanticsActions: isSelecting
                                           ? null
                                           : {
                                               const CustomSemanticsAction(
@@ -307,12 +341,12 @@ class _FoodVaultScreenState extends ConsumerState<FoodVaultScreen>
                                             },
                                       child: Dismissible(
                                         key: ValueKey('food-swipe-${food.id}'),
-                                        direction: _isSelecting
+                                        direction: isSelecting
                                             ? DismissDirection.none
                                             : DismissDirection.endToStart,
                                         background:
                                             const SwipeToDeleteBackground(),
-                                        confirmDismiss: _isSelecting
+                                        confirmDismiss: isSelecting
                                             ? null
                                             : (_) => _confirmDelete(food),
                                         child: tile,
@@ -329,7 +363,7 @@ class _FoodVaultScreenState extends ConsumerState<FoodVaultScreen>
             },
           ),
         ),
-        floatingActionButton: _isSelecting
+        floatingActionButton: isSelecting
             ? null
             : PressableScale(
                 child: FloatingActionButton(
@@ -412,13 +446,21 @@ class _FoodVaultScreenState extends ConsumerState<FoodVaultScreen>
       final deleted = await ref
           .read(foodVaultProvider.notifier)
           .deleteFood(food.id);
-      if (!deleted && mounted) {
-        AppSnackBar.show(
-          context,
-          'This food has an active trial running — end or discard that trial first.',
-        );
+      if (!deleted) {
+        if (mounted) {
+          AppSnackBar.show(
+            context,
+            'This food has an active trial running — end or discard that trial first.',
+          );
+        }
+        return false;
       }
-      return deleted;
+      if (mounted) {
+        try {
+          final _ = await ref.refresh(allFoodsProvider.future);
+        } catch (_) {}
+      }
+      return true;
     } catch (e) {
       if (mounted) {
         AppSnackBar.error(
@@ -459,6 +501,14 @@ class _FoodVaultScreenState extends ConsumerState<FoodVaultScreen>
               : '${skipped.length} foods have an active trial running — end or discard that trial first.',
         );
       }
+    } catch (e) {
+      if (mounted) {
+        AppSnackBar.error(
+          context,
+          'Couldn\'t delete the selected foods. Please try again.',
+          error: e,
+        );
+      }
     } finally {
       if (mounted) {
         setState(() {
@@ -472,16 +522,20 @@ class _FoodVaultScreenState extends ConsumerState<FoodVaultScreen>
 
 class _NoSearchResultsView extends StatelessWidget {
   final String query;
+  final _FoodFilter filter;
 
-  const _NoSearchResultsView({required this.query});
+  const _NoSearchResultsView({required this.query, required this.filter});
 
   @override
   Widget build(BuildContext context) {
+    final body = filter == _FoodFilter.all
+        ? 'Nothing in your Food Vault matches "$query" by name or category.'
+        : 'Nothing in "${filter.label}" matches "$query" by name or category.';
     return EmptyStateView(
       icon: Icons.search_off,
       illustrationAsset: 'empty_search',
       title: 'No foods found',
-      body: 'Nothing in your Food Vault matches "$query" by name or category.',
+      body: body,
     );
   }
 }

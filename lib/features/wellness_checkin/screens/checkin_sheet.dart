@@ -135,30 +135,33 @@ class _CheckInSheetState extends ConsumerState<CheckInSheet> {
                 ],
                 const SectionLabel('How are you feeling?'),
                 const SizedBox(height: 12),
-                Row(
-                  children: [
-                    for (final (i, option) in CheckInMood.values.indexed) ...[
-                      if (i > 0) const SizedBox(width: 12),
-                      Expanded(
-                        child: MoodOptionButton(
-                          icon: option.icon,
-                          label: DisplayFormat.moodLabel(option),
-                          selected: mood == option,
-                          selectedColor: AppTheme.moodColor(
-                            colorScheme,
-                            option,
+                IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final (i, option) in CheckInMood.values.indexed) ...[
+                        if (i > 0) const SizedBox(width: 12),
+                        Expanded(
+                          child: MoodOptionButton(
+                            icon: option.icon,
+                            label: DisplayFormat.moodLabel(option),
+                            selected: mood == option,
+                            selectedColor: AppTheme.moodColor(
+                              colorScheme,
+                              option,
+                            ),
+                            selectedLabelColor: AppTheme.moodTextColor(
+                              Theme.of(context).brightness,
+                              colorScheme,
+                              option,
+                              highContrast: MediaQuery.highContrastOf(context),
+                            ),
+                            onTap: () => _selectMood(option),
                           ),
-                          selectedLabelColor: AppTheme.moodTextColor(
-                            Theme.of(context).brightness,
-                            colorScheme,
-                            option,
-                            highContrast: MediaQuery.highContrastOf(context),
-                          ),
-                          onTap: () => _selectMood(option),
                         ),
-                      ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
                 AnimatedSize(
                   duration: animDuration,

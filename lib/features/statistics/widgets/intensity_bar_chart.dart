@@ -38,10 +38,26 @@ class _IntensityBarRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
-    final (label, color) = switch (entry.status) {
-      FoodStatus.successful => ('Successful', colorScheme.primary),
-      FoodStatus.needsReview => ('Needs Review', AppTheme.warning),
-      FoodStatus.untested => ('Untested', colorScheme.onSurfaceVariant),
+    final brightness = Theme.of(context).brightness;
+    final highContrast = MediaQuery.highContrastOf(context);
+    final (label, barColor, valueTextColor) = switch (entry.status) {
+      FoodStatus.successful => (
+        'Successful',
+        colorScheme.primary,
+        colorScheme.primary,
+      ),
+      FoodStatus.needsReview => (
+        'Needs Review',
+        // Keep AppTheme.warning for bar segments (>=3:1 graphical contrast);
+        // use warningText for readable numeric text (>=4.5:1).
+        AppTheme.warning,
+        AppTheme.warningText(brightness, highContrast: highContrast),
+      ),
+      FoodStatus.untested => (
+        'Untested',
+        colorScheme.onSurfaceVariant,
+        colorScheme.onSurfaceVariant,
+      ),
     };
     final hasData = entry.hasData;
     final sampleNote = hasData
@@ -76,7 +92,7 @@ class _IntensityBarRow extends StatelessWidget {
                   hasData ? entry.average!.toStringAsFixed(1) : '—',
                   style: textTheme.labelLarge?.copyWith(
                     fontWeight: FontWeight.w800,
-                    color: hasData ? color : mutedColor,
+                    color: hasData ? valueTextColor : mutedColor,
                   ),
                 ),
               ],
@@ -94,7 +110,7 @@ class _IntensityBarRow extends StatelessWidget {
                       fraction: hasData
                           ? (entry.average! - (level - 1)).clamp(0.0, 1.0)
                           : 0.0,
-                      color: color,
+                      color: barColor,
                       trackColor: colorScheme.outlineVariant.withValues(
                         alpha: 0.3,
                       ),

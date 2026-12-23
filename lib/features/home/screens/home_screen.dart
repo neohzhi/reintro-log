@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/animation/motion.dart';
 import '../../../core/constants/ui_copy.dart';
-import '../../../core/providers/repository_providers.dart';
 import '../../../core/widgets/app_popup_menu.dart';
 import '../../../core/widgets/confirm_dialog.dart';
 import '../../../core/widgets/state_views.dart';
@@ -25,35 +24,9 @@ class HomeScreen extends ConsumerStatefulWidget {
 }
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
-  bool _shownRecoveryNotice = false;
-
-  /// Guards against re-entry (e.g. a double tap) while a cancel/end is in
+  /// Guards against re-entry (e.g. a double tap) while a trial transition is in
   /// flight; reset in `finally`.
   bool _trialActionInProgress = false;
-
-  @override
-  void initState() {
-    super.initState();
-    // Once per Home mount, after the first frame so a SnackBar has a Scaffold;
-    // guarded by _shownRecoveryNotice.
-    WidgetsBinding.instance.addPostFrameCallback(
-      (_) => _maybeShowRecoveryNotice(),
-    );
-  }
-
-  void _maybeShowRecoveryNotice() {
-    if (_shownRecoveryNotice) return;
-    if (!ref.read(dataRecoveryOccurredProvider)) return;
-    _shownRecoveryNotice = true;
-    // Cleared app-wide because go_router can recreate HomeScreen; the notice
-    // should appear once per launch.
-    ref.read(dataRecoveryOccurredProvider.notifier).consume();
-    if (!mounted) return;
-    AppSnackBar.error(
-      context,
-      'Some local data couldn\'t be read and had to be reset.',
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -113,14 +86,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             return ActiveTrialDashboard(
               trial: trial,
               foodName: foodName,
-              onStartTimer: () {
-                ref
-                    .read(trialWorkflowProvider.notifier)
-                    .startCurrentStageTimer();
-              },
-              onAdvanceStage: () {
-                ref.read(trialWorkflowProvider.notifier).advanceStage();
-              },
+              isBusy: _trialActionInProgress,
+              onStartTimer: _startCurrentStageTimer,
+              onAdvanceStage: _advanceStage,
               onMarkSuccessful: () => _confirmEndTrial(FoodStatus.successful),
               onNeedsReview: () => _confirmEndTrial(FoodStatus.needsReview),
               onLogCheckIn: () => context.push('/checkin'),
@@ -129,6 +97,42 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ),
       ),
     );
+  }
+
+  Future<void> _startCurrentStageTimer() async {
+    if (_trialActionInProgress) return;
+    setState(() => _trialActionInProgress = true);
+    try {
+      await ref.read(trialWorkflowProvider.notifier).startCurrentStageTimer();
+    } catch (e) {
+      if (mounted) {
+        AppSnackBar.error(
+          context,
+          'Couldn\'t start the timer. Please try again.',
+          error: e,
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _trialActionInProgress = false);
+    }
+  }
+
+  Future<void> _advanceStage() async {
+    if (_trialActionInProgress) return;
+    setState(() => _trialActionInProgress = true);
+    try {
+      await ref.read(trialWorkflowProvider.notifier).advanceStage();
+    } catch (e) {
+      if (mounted) {
+        AppSnackBar.error(
+          context,
+          'Couldn\'t move to the next stage. Please try again.',
+          error: e,
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _trialActionInProgress = false);
+    }
   }
 
   Future<void> _confirmCancelTrial() async {

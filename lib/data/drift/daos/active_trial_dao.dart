@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../../../domain/entities/active_trial.dart';
+import '../../../domain/entities/trial_stage.dart';
 import '../../../domain/entities/wellness_checkin.dart';
 import '../app_database.dart';
 import '../tables/trial_tables.dart';
@@ -56,6 +57,24 @@ class ActiveTrialDao extends DatabaseAccessor<AppDatabase>
     );
     await _reconcileLiveCheckIns(trial.checkIns);
   });
+
+  /// Marks the active trial's stage complete without touching `check_ins`,
+  /// guarding on [expectedStage] so a stale timer tick cannot clobber a newer
+  /// stage, a check-in written concurrently, or a cancelled/ended trial.
+  ///
+  /// Returns `true` if the row was updated.
+  Future<bool> markStageComplete(TrialStage expectedStage) async {
+    final updated =
+        await (update(activeTrialTable)..where(
+              (t) =>
+                  t.id.equals(ActiveTrialTable.singletonId) &
+                  t.stage.equalsValue(expectedStage) &
+                  t.timerStarted.equals(true) &
+                  t.stageComplete.equals(false),
+            ))
+            .write(const ActiveTrialTableCompanion(stageComplete: Value(true)));
+    return updated > 0;
+  }
 
   /// Clears the active-trial slot and deletes still-unowned check-ins: a
   /// cancelled trial has no history entry to adopt them. After a normal end,

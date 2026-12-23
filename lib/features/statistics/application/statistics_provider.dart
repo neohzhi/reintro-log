@@ -1,7 +1,8 @@
+import 'dart:math' as math;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../domain/entities/food.dart';
-import '../../../domain/entities/food_category.dart';
 import '../../../domain/entities/wellness_checkin.dart';
 import '../../food_vault/application/food_vault_provider.dart';
 import '../../history/application/history_provider.dart';
@@ -20,17 +21,22 @@ extension StatisticsDateRangeCopy on StatisticsDateRange {
   /// Earliest `endedAt` that still counts, or null for no bound. End date is
   /// used because it reflects recent progress, not when a long-finished trial
   /// started.
-  DateTime? cutoff(DateTime now) => switch (this) {
-    StatisticsDateRange.last30Days => now.subtract(const Duration(days: 30)),
-    // DateTime normalizes out-of-range months (month 0 becomes the previous
-    // December), so this is safe year-round.
-    StatisticsDateRange.last6Months => DateTime(
-      now.year,
-      now.month - 6,
-      now.day,
-    ),
-    StatisticsDateRange.allTime => null,
-  };
+  DateTime? cutoff(DateTime now) {
+    switch (this) {
+      case StatisticsDateRange.last30Days:
+        // Local calendar start-of-day avoids ±1h DST drift.
+        return DateTime(now.year, now.month, now.day - 30);
+      case StatisticsDateRange.last6Months:
+        final monthIndex = (now.year * 12 + (now.month - 1)) - 6;
+        final targetYear = monthIndex ~/ 12;
+        final targetMonth = (monthIndex % 12) + 1;
+        // Clamp day to the target month's length (e.g. Aug 31 -> Feb 28).
+        final lastDay = DateTime(targetYear, targetMonth + 1, 0).day;
+        return DateTime(targetYear, targetMonth, math.min(now.day, lastDay));
+      case StatisticsDateRange.allTime:
+        return null;
+    }
+  }
 }
 
 /// Selected range. Not persisted: it resets to All Time on app restart, but
@@ -180,16 +186,16 @@ final trialStatisticsProvider = Provider<AsyncValue<TrialStatistics>>((ref) {
     final cutoff = dateRange.cutoff(DateTime.now());
     final items = cutoff == null
         ? allItems
-        : allItems.where((i) => i.entry.endedAt.isAfter(cutoff)).toList();
+        : allItems.where((i) => !i.entry.endedAt.isBefore(cutoff)).toList();
 
     if (items.isEmpty) return TrialStatistics.empty;
 
-    // Categories may still be loading on the first frame; category performance
-    // is just empty for a rebuild.
-    final categoryNameById = {
-      for (final c in categoriesAsync.value ?? const <FoodCategory>[])
-        c.id: c.name,
-    };
+    // Categories may still be loading (or errored); leave category performance
+    // empty instead of fabricating an "Uncategorized" bucket.
+    final loadedCategories = categoriesAsync.value;
+    final categoryNameById = loadedCategories == null
+        ? const <String, String>{}
+        : {for (final c in loadedCategories) c.id: c.name};
 
     final byStatus = <FoodStatus, int>{};
     // Raw sums and counts per outcome, so the average is computed once at the
@@ -209,8 +215,10 @@ final trialStatisticsProvider = Provider<AsyncValue<TrialStatistics>>((ref) {
       totalCheckIns += item.entry.checkIns.length;
 
       final categoryId = item.food?.categoryId;
-      if (categoryId != null) {
-        final categoryName = categoryNameById[categoryId] ?? 'Uncategorized';
+      final categoryName = categoryId == null
+          ? null
+          : categoryNameById[categoryId];
+      if (categoryName != null) {
         if (outcome == FoodStatus.successful) {
           categorySuccess.update(categoryName, (n) => n + 1, ifAbsent: () => 1);
         } else if (outcome == FoodStatus.needsReview) {

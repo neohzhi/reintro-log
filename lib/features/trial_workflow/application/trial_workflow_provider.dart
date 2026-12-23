@@ -7,6 +7,7 @@ import '../../../domain/entities/active_trial.dart';
 import '../../../domain/entities/food.dart';
 import '../../../domain/entities/trial_history.dart';
 import '../../../domain/entities/trial_stage.dart';
+import '../../../domain/entities/wellness_checkin.dart';
 import '../../food_vault/application/food_vault_provider.dart';
 import '../../history/application/history_provider.dart';
 import '../../home/application/active_trial_provider.dart';
@@ -19,50 +20,73 @@ import '../../home/application/active_trial_provider.dart';
 /// - writes the closed trial into history
 /// - schedules and cancels the trial's local notifications
 class TrialWorkflowNotifier extends Notifier<AsyncValue<void>> {
+  bool _busy = false;
+
   @override
   AsyncValue<void> build() => const AsyncData(null);
 
-  Future<void> startTrial(String foodId) async {
-    // Await the load: `.value` is null while the provider is still loading,
-    // which would skip this guard.
-    final existing = await ref.read(activeTrialProvider.future);
-    if (existing != null) {
-      // The UI should prevent this; guard here too rather than trust callers.
-      throw StateError(
-        'A trial is already active for ${existing.foodId}. '
-        'End it before starting a new one.',
-      );
+  Future<T?> _runExclusive<T>(Future<T> Function() action) async {
+    if (_busy) return null;
+    _busy = true;
+    try {
+      return await action();
+    } finally {
+      _busy = false;
     }
+  }
 
-    // The caller requests notification permission (see
-    // _maybePrimeNotificationPermission in start_trial_screen.dart): the
-    // priming sheet needs a BuildContext, which this notifier doesn't have.
-    final settings = await ref.read(settingsRepositoryProvider).getSettings();
-    const stage = TrialStage.halfTeaspoon;
-    final now = DateTime.now();
+  Future<void> startTrial(String foodId) async {
+    if (_busy) return;
+    _busy = true;
+    try {
+      // Await the load: `.value` is null while the provider is still loading,
+      // which would skip this guard.
+      final existing = await ref.read(activeTrialProvider.future);
+      if (existing != null) {
+        // The UI should prevent this; guard here too rather than trust callers.
+        throw StateError(
+          'A trial is already active for ${existing.foodId}. '
+          'End it before starting a new one.',
+        );
+      }
 
-    final trial = ActiveTrial(
-      foodId: foodId,
-      trialStartedAt: now,
-      stage: stage,
-      // Placeholder until timerStarted flips true, so the countdown never
-      // appears to run before "Start Timer".
-      stageStartedAt: now,
-      stageDuration: settings.effectiveDuration(stage.defaultDuration),
-      stageComplete: false,
-      timerStarted: !stage.requiresManualStart,
-    );
+      // The caller requests notification permission (see
+      // maybePrimeNotificationPermission): the priming sheet needs a
+      // BuildContext, which this notifier doesn't have.
+      final settings = await ref.read(settingsRepositoryProvider).getSettings();
+      const stage = TrialStage.halfTeaspoon;
+      final now = DateTime.now();
 
-    await ref.read(activeTrialProvider.notifier).save(trial);
-    // halfTeaspoon needs a manual start; [startCurrentStageTimer] schedules it.
+      final trial = ActiveTrial(
+        foodId: foodId,
+        trialStartedAt: now,
+        stage: stage,
+        // Placeholder until timerStarted flips true, so the countdown never
+        // appears to run before "Start Timer".
+        stageStartedAt: now,
+        stageDuration: settings.effectiveDuration(stage.defaultDuration),
+        stageComplete: false,
+        timerStarted: !stage.requiresManualStart,
+      );
+
+      await ref.read(activeTrialProvider.notifier).save(trial);
+      // halfTeaspoon needs a manual start; [startCurrentStageTimer] schedules it.
+    } finally {
+      _busy = false;
+    }
   }
 
   /// Starts the current stage's timer ("Start 15 Minute Timer" etc.). The only
   /// place stageStartedAt gets a meaningful timestamp, since every real stage
   /// requires a manual start.
-  Future<void> startCurrentStageTimer() async {
+  Future<void> startCurrentStageTimer() => _runExclusive(() async {
     final trial = ref.read(activeTrialProvider).value;
-    if (trial == null) return;
+    if (trial == null ||
+        trial.timerStarted ||
+        trial.stageComplete ||
+        trial.stage == TrialStage.complete) {
+      return;
+    }
 
     final settings = await ref.read(settingsRepositoryProvider).getSettings();
     final duration = settings.effectiveDuration(trial.stage.defaultDuration);
@@ -91,11 +115,12 @@ class TrialWorkflowNotifier extends Notifier<AsyncValue<void>> {
     if (enteringFiveDayWindow) {
       await notificationService.startDailyReminder();
     }
-  }
+  });
 
-  Future<void> advanceStage() async {
+  Future<void> advanceStage() => _runExclusive(() async {
     final trial = ref.read(activeTrialProvider).value;
     if (trial == null) return;
+    if (!trial.stageComplete && trial.stageDuration > Duration.zero) return;
 
     final next = trial.stage.next;
     if (next == null) return;
@@ -126,89 +151,138 @@ class TrialWorkflowNotifier extends Notifier<AsyncValue<void>> {
       await notificationService.cancelDailyReminder();
       await notificationService.cancelStageComplete();
     }
-  }
+  });
 
-  /// Closes the trial: sets the food's outcome status, appends a history entry
-  /// for the full span, and clears the active slot so Home returns to its empty
-  /// state.
-  Future<void> endTrial(FoodStatus outcome) async {
-    final trial = ref.read(activeTrialProvider).value;
-    if (trial == null) return;
+  /// Closes the trial atomically in one transaction: sets the food's outcome
+  /// status, appends a history entry (including [finalCheckIn] when ending from
+  /// a check-in), and clears the active slot so Home returns to its empty
+  /// state. Providers invalidate only after the transaction commits.
+  Future<void> endTrial(FoodStatus outcome, {WellnessCheckIn? finalCheckIn}) =>
+      _runExclusive(() async {
+        final trial = await ref.read(activeTrialProvider.future);
+        if (trial == null) {
+          if (finalCheckIn != null) {
+            throw StateError('No active trial is running.');
+          }
+          return;
+        }
 
-    final foodRepository = ref.read(foodRepositoryProvider);
-    final food = await foodRepository.getFood(trial.foodId);
-    if (food != null) {
-      await foodRepository.saveFood(food.copyWith(status: outcome));
-    }
-    // The food's status changed on disk; invalidate cached providers so Food
-    // Vault and the detail screen update immediately.
-    ref.invalidate(allFoodsProvider);
-    ref.invalidate(foodByIdProvider(trial.foodId));
+        final foodRepository = ref.read(foodRepositoryProvider);
+        final trialRepository = ref.read(trialRepositoryProvider);
+        final runInTransaction = ref.read(transactionRunnerProvider);
+        final checkIns = finalCheckIn == null
+            ? trial.checkIns
+            : [...trial.checkIns, finalCheckIn];
 
-    await ref
-        .read(trialRepositoryProvider)
-        .appendHistory(
-          TrialHistoryEntry(
-            id: generateId(),
-            foodId: trial.foodId,
-            startedAt: trial.trialStartedAt,
-            endedAt: DateTime.now(),
-            outcome: outcome,
-            checkIns: trial.checkIns,
-          ),
+        await runInTransaction(() async {
+          final food = await foodRepository.getFood(trial.foodId);
+          if (food != null) {
+            await foodRepository.saveFood(food.copyWith(status: outcome));
+          }
+          await trialRepository.appendHistory(
+            TrialHistoryEntry(
+              id: generateId(),
+              foodId: trial.foodId,
+              startedAt: trial.trialStartedAt,
+              endedAt: DateTime.now(),
+              outcome: outcome,
+              checkIns: checkIns,
+            ),
+          );
+          await trialRepository.clearActiveTrial();
+        });
+
+        ref.read(activeTrialProvider.notifier).markCleared();
+        if (ref.mounted) {
+          ref.invalidate(allFoodsProvider);
+          ref.invalidate(foodByIdProvider(trial.foodId));
+          ref.invalidate(foodHistoryProvider(trial.foodId));
+          ref.invalidate(allHistoryProvider);
+          ref.invalidate(allHistoryWithFoodProvider);
+        }
+        await _cancelAllTrialNotifications();
+      });
+
+  /// Re-schedules local notifications for the currently active trial after OS
+  /// notification permission is newly granted mid-trial.
+  Future<void> rescheduleActiveTrialNotifications() async {
+    final trial = await ref.read(activeTrialProvider.future);
+    if (trial == null || trial.stage == TrialStage.complete) return;
+
+    final notificationService = ref.read(notificationServiceProvider);
+    if (trial.timerStarted && !trial.stageComplete) {
+      final completesAt = trial.stageStartedAt.add(trial.stageDuration);
+      if (completesAt.isAfter(DateTime.now())) {
+        await notificationService.scheduleStageComplete(
+          completesAt: completesAt,
+          stagePrompt: trial.stage.prompt,
         );
-    // History gained an entry; invalidate so the Check-In History sheet doesn't
-    // show the list from before this trial ended.
-    ref.invalidate(foodHistoryProvider(trial.foodId));
-
-    await ref.read(activeTrialProvider.notifier).clear();
-    await _cancelAllTrialNotifications();
+      }
+    }
+    if (trial.stage == TrialStage.fiveDayObservation) {
+      await notificationService.startDailyReminder();
+    }
   }
 
   /// Discards the active trial: no history entry and no status change. For
   /// "started by mistake"; unlike [endTrial], the attempt never counted.
-  Future<void> cancelTrial() async {
+  Future<void> cancelTrial() => _runExclusive(() async {
     await ref.read(activeTrialProvider.notifier).clear();
     await _cancelAllTrialNotifications();
-  }
+  });
 
   /// Permanently drops a closed trial (not just a check-in). If it was the
   /// food's latest, the food's status is recomputed from the remaining trials,
   /// or reset to untested.
   Future<void> deleteHistoryEntry(TrialHistoryEntry entry) async {
     final trialRepository = ref.read(trialRepositoryProvider);
-    await trialRepository.deleteHistoryEntry(entry.id);
-    await _recomputeFoodStatus(entry.foodId);
-
-    ref.invalidate(allFoodsProvider);
-    ref.invalidate(foodByIdProvider(entry.foodId));
-    ref.invalidate(foodHistoryProvider(entry.foodId));
-    ref.invalidate(allHistoryWithFoodProvider);
+    final runInTransaction = ref.read(transactionRunnerProvider);
+    try {
+      await runInTransaction(() async {
+        await trialRepository.deleteHistoryEntry(entry.id);
+        await _recomputeFoodStatus(entry.foodId);
+      });
+    } finally {
+      if (ref.mounted) {
+        ref.invalidate(allFoodsProvider);
+        ref.invalidate(foodByIdProvider(entry.foodId));
+        ref.invalidate(foodHistoryProvider(entry.foodId));
+        ref.invalidate(allHistoryProvider);
+        ref.invalidate(allHistoryWithFoodProvider);
+      }
+    }
   }
 
-  /// Bulk [deleteHistoryEntry]: recomputes each affected food once and
-  /// invalidates providers once, so deleting 10 trials is one refetch, not ten.
+  /// Bulk [deleteHistoryEntry]: runs atomically in one transaction, recomputes
+  /// each affected food once and invalidates providers once.
   Future<void> deleteHistoryEntries(List<TrialHistoryEntry> entries) async {
     if (entries.isEmpty) return;
 
     final trialRepository = ref.read(trialRepositoryProvider);
-
+    final runInTransaction = ref.read(transactionRunnerProvider);
     final affectedFoodIds = <String>{};
-    for (final entry in entries) {
-      await trialRepository.deleteHistoryEntry(entry.id);
-      affectedFoodIds.add(entry.foodId);
-    }
 
-    for (final foodId in affectedFoodIds) {
-      await _recomputeFoodStatus(foodId);
+    try {
+      await runInTransaction(() async {
+        for (final entry in entries) {
+          await trialRepository.deleteHistoryEntry(entry.id);
+          affectedFoodIds.add(entry.foodId);
+        }
+        for (final foodId in affectedFoodIds) {
+          await _recomputeFoodStatus(foodId);
+        }
+      });
+    } finally {
+      if (ref.mounted) {
+        ref.invalidate(allFoodsProvider);
+        for (final foodId in affectedFoodIds) {
+          ref.invalidate(foodByIdProvider(foodId));
+          ref.invalidate(foodHistoryProvider(foodId));
+        }
+        ref.invalidate(allHistoryProvider);
+        ref.invalidate(allHistoryWithFoodProvider);
+      }
     }
-
-    ref.invalidate(allFoodsProvider);
-    for (final foodId in affectedFoodIds) {
-      ref.invalidate(foodByIdProvider(foodId));
-      ref.invalidate(foodHistoryProvider(foodId));
-    }
-    ref.invalidate(allHistoryWithFoodProvider);
   }
 
   /// Recomputes a food's status from its remaining history after a deletion:

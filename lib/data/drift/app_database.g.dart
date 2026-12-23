@@ -2432,6 +2432,21 @@ class $SettingsTable extends Settings
         ),
         defaultValue: const Constant(false),
       );
+  static const VerificationMeta _hasSeenNotificationPrimerMeta =
+      const VerificationMeta('hasSeenNotificationPrimer');
+  @override
+  late final GeneratedColumn<bool> hasSeenNotificationPrimer =
+      GeneratedColumn<bool>(
+        'has_seen_notification_primer',
+        aliasedName,
+        false,
+        type: DriftSqlType.bool,
+        requiredDuringInsert: false,
+        defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'CHECK ("has_seen_notification_primer" IN (0, 1))',
+        ),
+        defaultValue: const Constant(false),
+      );
   static const VerificationMeta _hasRequestedNotificationPermissionMeta =
       const VerificationMeta('hasRequestedNotificationPermission');
   @override
@@ -2523,6 +2538,7 @@ class $SettingsTable extends Settings
     reducedMotion,
     highContrast,
     hasCompletedOnboarding,
+    hasSeenNotificationPrimer,
     hasRequestedNotificationPermission,
     hasAcceptedLegalTerms,
     hasConfirmedAge,
@@ -2584,6 +2600,15 @@ class $SettingsTable extends Settings
         hasCompletedOnboarding.isAcceptableOrUnknown(
           data['has_completed_onboarding']!,
           _hasCompletedOnboardingMeta,
+        ),
+      );
+    }
+    if (data.containsKey('has_seen_notification_primer')) {
+      context.handle(
+        _hasSeenNotificationPrimerMeta,
+        hasSeenNotificationPrimer.isAcceptableOrUnknown(
+          data['has_seen_notification_primer']!,
+          _hasSeenNotificationPrimerMeta,
         ),
       );
     }
@@ -2680,6 +2705,10 @@ class $SettingsTable extends Settings
         DriftSqlType.bool,
         data['${effectivePrefix}has_completed_onboarding'],
       )!,
+      hasSeenNotificationPrimer: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}has_seen_notification_primer'],
+      )!,
       hasRequestedNotificationPermission: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}has_requested_notification_permission'],
@@ -2724,6 +2753,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
   final bool reducedMotion;
   final bool highContrast;
   final bool hasCompletedOnboarding;
+  final bool hasSeenNotificationPrimer;
   final bool hasRequestedNotificationPermission;
   final bool hasAcceptedLegalTerms;
 
@@ -2742,6 +2772,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
     required this.reducedMotion,
     required this.highContrast,
     required this.hasCompletedOnboarding,
+    required this.hasSeenNotificationPrimer,
     required this.hasRequestedNotificationPermission,
     required this.hasAcceptedLegalTerms,
     required this.hasConfirmedAge,
@@ -2763,6 +2794,9 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
     map['reduced_motion'] = Variable<bool>(reducedMotion);
     map['high_contrast'] = Variable<bool>(highContrast);
     map['has_completed_onboarding'] = Variable<bool>(hasCompletedOnboarding);
+    map['has_seen_notification_primer'] = Variable<bool>(
+      hasSeenNotificationPrimer,
+    );
     map['has_requested_notification_permission'] = Variable<bool>(
       hasRequestedNotificationPermission,
     );
@@ -2793,6 +2827,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
       reducedMotion: Value(reducedMotion),
       highContrast: Value(highContrast),
       hasCompletedOnboarding: Value(hasCompletedOnboarding),
+      hasSeenNotificationPrimer: Value(hasSeenNotificationPrimer),
       hasRequestedNotificationPermission: Value(
         hasRequestedNotificationPermission,
       ),
@@ -2829,6 +2864,9 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
       hasCompletedOnboarding: serializer.fromJson<bool>(
         json['hasCompletedOnboarding'],
       ),
+      hasSeenNotificationPrimer: serializer.fromJson<bool>(
+        json['hasSeenNotificationPrimer'],
+      ),
       hasRequestedNotificationPermission: serializer.fromJson<bool>(
         json['hasRequestedNotificationPermission'],
       ),
@@ -2860,6 +2898,9 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
       'reducedMotion': serializer.toJson<bool>(reducedMotion),
       'highContrast': serializer.toJson<bool>(highContrast),
       'hasCompletedOnboarding': serializer.toJson<bool>(hasCompletedOnboarding),
+      'hasSeenNotificationPrimer': serializer.toJson<bool>(
+        hasSeenNotificationPrimer,
+      ),
       'hasRequestedNotificationPermission': serializer.toJson<bool>(
         hasRequestedNotificationPermission,
       ),
@@ -2885,6 +2926,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
     bool? reducedMotion,
     bool? highContrast,
     bool? hasCompletedOnboarding,
+    bool? hasSeenNotificationPrimer,
     bool? hasRequestedNotificationPermission,
     bool? hasAcceptedLegalTerms,
     bool? hasConfirmedAge,
@@ -2900,6 +2942,8 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
     highContrast: highContrast ?? this.highContrast,
     hasCompletedOnboarding:
         hasCompletedOnboarding ?? this.hasCompletedOnboarding,
+    hasSeenNotificationPrimer:
+        hasSeenNotificationPrimer ?? this.hasSeenNotificationPrimer,
     hasRequestedNotificationPermission:
         hasRequestedNotificationPermission ??
         this.hasRequestedNotificationPermission,
@@ -2932,6 +2976,9 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
       hasCompletedOnboarding: data.hasCompletedOnboarding.present
           ? data.hasCompletedOnboarding.value
           : this.hasCompletedOnboarding,
+      hasSeenNotificationPrimer: data.hasSeenNotificationPrimer.present
+          ? data.hasSeenNotificationPrimer.value
+          : this.hasSeenNotificationPrimer,
       hasRequestedNotificationPermission:
           data.hasRequestedNotificationPermission.present
           ? data.hasRequestedNotificationPermission.value
@@ -2965,6 +3012,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
           ..write('reducedMotion: $reducedMotion, ')
           ..write('highContrast: $highContrast, ')
           ..write('hasCompletedOnboarding: $hasCompletedOnboarding, ')
+          ..write('hasSeenNotificationPrimer: $hasSeenNotificationPrimer, ')
           ..write(
             'hasRequestedNotificationPermission: $hasRequestedNotificationPermission, ',
           )
@@ -2988,6 +3036,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
     reducedMotion,
     highContrast,
     hasCompletedOnboarding,
+    hasSeenNotificationPrimer,
     hasRequestedNotificationPermission,
     hasAcceptedLegalTerms,
     hasConfirmedAge,
@@ -3006,6 +3055,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
           other.reducedMotion == this.reducedMotion &&
           other.highContrast == this.highContrast &&
           other.hasCompletedOnboarding == this.hasCompletedOnboarding &&
+          other.hasSeenNotificationPrimer == this.hasSeenNotificationPrimer &&
           other.hasRequestedNotificationPermission ==
               this.hasRequestedNotificationPermission &&
           other.hasAcceptedLegalTerms == this.hasAcceptedLegalTerms &&
@@ -3024,6 +3074,7 @@ class SettingsCompanion extends UpdateCompanion<SettingsRow> {
   final Value<bool> reducedMotion;
   final Value<bool> highContrast;
   final Value<bool> hasCompletedOnboarding;
+  final Value<bool> hasSeenNotificationPrimer;
   final Value<bool> hasRequestedNotificationPermission;
   final Value<bool> hasAcceptedLegalTerms;
   final Value<bool> hasConfirmedAge;
@@ -3038,6 +3089,7 @@ class SettingsCompanion extends UpdateCompanion<SettingsRow> {
     this.reducedMotion = const Value.absent(),
     this.highContrast = const Value.absent(),
     this.hasCompletedOnboarding = const Value.absent(),
+    this.hasSeenNotificationPrimer = const Value.absent(),
     this.hasRequestedNotificationPermission = const Value.absent(),
     this.hasAcceptedLegalTerms = const Value.absent(),
     this.hasConfirmedAge = const Value.absent(),
@@ -3053,6 +3105,7 @@ class SettingsCompanion extends UpdateCompanion<SettingsRow> {
     this.reducedMotion = const Value.absent(),
     this.highContrast = const Value.absent(),
     this.hasCompletedOnboarding = const Value.absent(),
+    this.hasSeenNotificationPrimer = const Value.absent(),
     this.hasRequestedNotificationPermission = const Value.absent(),
     this.hasAcceptedLegalTerms = const Value.absent(),
     this.hasConfirmedAge = const Value.absent(),
@@ -3068,6 +3121,7 @@ class SettingsCompanion extends UpdateCompanion<SettingsRow> {
     Expression<bool>? reducedMotion,
     Expression<bool>? highContrast,
     Expression<bool>? hasCompletedOnboarding,
+    Expression<bool>? hasSeenNotificationPrimer,
     Expression<bool>? hasRequestedNotificationPermission,
     Expression<bool>? hasAcceptedLegalTerms,
     Expression<bool>? hasConfirmedAge,
@@ -3084,6 +3138,8 @@ class SettingsCompanion extends UpdateCompanion<SettingsRow> {
       if (highContrast != null) 'high_contrast': highContrast,
       if (hasCompletedOnboarding != null)
         'has_completed_onboarding': hasCompletedOnboarding,
+      if (hasSeenNotificationPrimer != null)
+        'has_seen_notification_primer': hasSeenNotificationPrimer,
       if (hasRequestedNotificationPermission != null)
         'has_requested_notification_permission':
             hasRequestedNotificationPermission,
@@ -3108,6 +3164,7 @@ class SettingsCompanion extends UpdateCompanion<SettingsRow> {
     Value<bool>? reducedMotion,
     Value<bool>? highContrast,
     Value<bool>? hasCompletedOnboarding,
+    Value<bool>? hasSeenNotificationPrimer,
     Value<bool>? hasRequestedNotificationPermission,
     Value<bool>? hasAcceptedLegalTerms,
     Value<bool>? hasConfirmedAge,
@@ -3124,6 +3181,8 @@ class SettingsCompanion extends UpdateCompanion<SettingsRow> {
       highContrast: highContrast ?? this.highContrast,
       hasCompletedOnboarding:
           hasCompletedOnboarding ?? this.hasCompletedOnboarding,
+      hasSeenNotificationPrimer:
+          hasSeenNotificationPrimer ?? this.hasSeenNotificationPrimer,
       hasRequestedNotificationPermission:
           hasRequestedNotificationPermission ??
           this.hasRequestedNotificationPermission,
@@ -3168,6 +3227,11 @@ class SettingsCompanion extends UpdateCompanion<SettingsRow> {
         hasCompletedOnboarding.value,
       );
     }
+    if (hasSeenNotificationPrimer.present) {
+      map['has_seen_notification_primer'] = Variable<bool>(
+        hasSeenNotificationPrimer.value,
+      );
+    }
     if (hasRequestedNotificationPermission.present) {
       map['has_requested_notification_permission'] = Variable<bool>(
         hasRequestedNotificationPermission.value,
@@ -3209,6 +3273,7 @@ class SettingsCompanion extends UpdateCompanion<SettingsRow> {
           ..write('reducedMotion: $reducedMotion, ')
           ..write('highContrast: $highContrast, ')
           ..write('hasCompletedOnboarding: $hasCompletedOnboarding, ')
+          ..write('hasSeenNotificationPrimer: $hasSeenNotificationPrimer, ')
           ..write(
             'hasRequestedNotificationPermission: $hasRequestedNotificationPermission, ',
           )
@@ -5233,6 +5298,7 @@ typedef $$SettingsTableCreateCompanionBuilder = SettingsCompanion Function({
   Value<bool> reducedMotion,
   Value<bool> highContrast,
   Value<bool> hasCompletedOnboarding,
+  Value<bool> hasSeenNotificationPrimer,
   Value<bool> hasRequestedNotificationPermission,
   Value<bool> hasAcceptedLegalTerms,
   Value<bool> hasConfirmedAge,
@@ -5248,6 +5314,7 @@ typedef $$SettingsTableUpdateCompanionBuilder = SettingsCompanion Function({
   Value<bool> reducedMotion,
   Value<bool> highContrast,
   Value<bool> hasCompletedOnboarding,
+  Value<bool> hasSeenNotificationPrimer,
   Value<bool> hasRequestedNotificationPermission,
   Value<bool> hasAcceptedLegalTerms,
   Value<bool> hasConfirmedAge,
@@ -5298,6 +5365,11 @@ class $$SettingsTableFilterComposer
 
   ColumnFilters<bool> get hasCompletedOnboarding => $composableBuilder(
     column: $table.hasCompletedOnboarding,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get hasSeenNotificationPrimer => $composableBuilder(
+    column: $table.hasSeenNotificationPrimer,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -5378,6 +5450,11 @@ class $$SettingsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get hasSeenNotificationPrimer => $composableBuilder(
+    column: $table.hasSeenNotificationPrimer,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get hasRequestedNotificationPermission =>
       $composableBuilder(
         column: $table.hasRequestedNotificationPermission,
@@ -5446,6 +5523,11 @@ class $$SettingsTableAnnotationComposer
 
   GeneratedColumn<bool> get hasCompletedOnboarding => $composableBuilder(
     column: $table.hasCompletedOnboarding,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get hasSeenNotificationPrimer => $composableBuilder(
+    column: $table.hasSeenNotificationPrimer,
     builder: (column) => column,
   );
 
@@ -5520,6 +5602,7 @@ class $$SettingsTableTableManager
                 Value<bool> reducedMotion = const Value.absent(),
                 Value<bool> highContrast = const Value.absent(),
                 Value<bool> hasCompletedOnboarding = const Value.absent(),
+                Value<bool> hasSeenNotificationPrimer = const Value.absent(),
                 Value<bool> hasRequestedNotificationPermission =
                     const Value.absent(),
                 Value<bool> hasAcceptedLegalTerms = const Value.absent(),
@@ -5536,6 +5619,7 @@ class $$SettingsTableTableManager
                 reducedMotion: reducedMotion,
                 highContrast: highContrast,
                 hasCompletedOnboarding: hasCompletedOnboarding,
+                hasSeenNotificationPrimer: hasSeenNotificationPrimer,
                 hasRequestedNotificationPermission:
                     hasRequestedNotificationPermission,
                 hasAcceptedLegalTerms: hasAcceptedLegalTerms,
@@ -5554,6 +5638,7 @@ class $$SettingsTableTableManager
                 Value<bool> reducedMotion = const Value.absent(),
                 Value<bool> highContrast = const Value.absent(),
                 Value<bool> hasCompletedOnboarding = const Value.absent(),
+                Value<bool> hasSeenNotificationPrimer = const Value.absent(),
                 Value<bool> hasRequestedNotificationPermission =
                     const Value.absent(),
                 Value<bool> hasAcceptedLegalTerms = const Value.absent(),
@@ -5570,6 +5655,7 @@ class $$SettingsTableTableManager
                 reducedMotion: reducedMotion,
                 highContrast: highContrast,
                 hasCompletedOnboarding: hasCompletedOnboarding,
+                hasSeenNotificationPrimer: hasSeenNotificationPrimer,
                 hasRequestedNotificationPermission:
                     hasRequestedNotificationPermission,
                 hasAcceptedLegalTerms: hasAcceptedLegalTerms,

@@ -16,7 +16,6 @@ import '../../../domain/entities/food.dart';
 import '../../../domain/entities/food_category.dart';
 import '../application/food_vault_provider.dart';
 import 'add_category_dialog.dart';
-import '../../../core/widgets/app_snack_bar.dart';
 
 /// Above this many categories the picker adds a search field.
 ///
@@ -50,10 +49,14 @@ class _AddFoodDialogState extends ConsumerState<AddFoodDialog>
   late String? _selectedCategoryId = widget.existing?.categoryId;
   bool _saving = false;
   bool _showCategoryError = false;
+  String? _saveError;
 
   final _categorySearchController = TextEditingController();
 
   bool get _isEditing => widget.existing != null;
+
+  @override
+  bool get isBusy => _saving;
 
   /// True once a name was typed or a category picked. Blocks accidental
   /// dismissal only then; an untouched dialog closes on the first outside tap
@@ -125,6 +128,7 @@ class _AddFoodDialogState extends ConsumerState<AddFoodDialog>
                   TextFormField(
                     controller: _nameController,
                     focusNode: _nameFocusNode,
+                    enabled: !_saving,
                     autofocus: true,
                     decoration: const InputDecoration(
                       labelText: 'Food name',
@@ -186,6 +190,7 @@ class _AddFoodDialogState extends ConsumerState<AddFoodDialog>
                         categories: categories,
                         selectedCategoryId: _selectedCategoryId,
                         searchController: _categorySearchController,
+                        enabled: !_saving,
                         onSelected: (id) => setState(() {
                           _selectedCategoryId = id;
                           _showCategoryError = false;
@@ -202,7 +207,10 @@ class _AddFoodDialogState extends ConsumerState<AddFoodDialog>
                         Icon(
                           Icons.error_outline,
                           size: 16,
-                          color: Theme.of(context).colorScheme.error,
+                          color: AppTheme.destructiveText(
+                            Theme.of(context).brightness,
+                            highContrast: MediaQuery.highContrastOf(context),
+                          ),
                         ),
                         const SizedBox(width: 6),
                         Expanded(
@@ -210,11 +218,50 @@ class _AddFoodDialogState extends ConsumerState<AddFoodDialog>
                             _categoryErrorMessage,
                             style: Theme.of(context).textTheme.bodySmall
                                 ?.copyWith(
-                                  color: Theme.of(context).colorScheme.error,
+                                  color: AppTheme.destructiveText(
+                                    Theme.of(context).brightness,
+                                    highContrast: MediaQuery.highContrastOf(
+                                      context,
+                                    ),
+                                  ),
                                 ),
                           ),
                         ),
                       ],
+                    ),
+                  ],
+                  if (_saveError != null) ...[
+                    const SizedBox(height: 10),
+                    Semantics(
+                      liveRegion: true,
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Icon(
+                            Icons.error_outline,
+                            size: 16,
+                            color: AppTheme.destructiveText(
+                              Theme.of(context).brightness,
+                              highContrast: MediaQuery.highContrastOf(context),
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                              _saveError!,
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(
+                                    color: AppTheme.destructiveText(
+                                      Theme.of(context).brightness,
+                                      highContrast: MediaQuery.highContrastOf(
+                                        context,
+                                      ),
+                                    ),
+                                  ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ],
                 ],
@@ -225,7 +272,7 @@ class _AddFoodDialogState extends ConsumerState<AddFoodDialog>
         actionsPadding: compactDialogActionsPadding,
         actions: [
           TextButton(
-            onPressed: () => Navigator.of(context).pop(),
+            onPressed: _saving ? null : () => Navigator.of(context).pop(),
             child: const Text('Cancel'),
           ),
           FilledButton(
@@ -241,11 +288,14 @@ class _AddFoodDialogState extends ConsumerState<AddFoodDialog>
   }
 
   Future<void> _addCategory() async {
+    if (_saving) return;
     final categoryId = await showDialog<String>(
       context: context,
       builder: (context) => const AddCategoryDialog(),
     );
     if (categoryId != null && mounted) {
+      // Clear any active category search so the newly created chip is visible.
+      _categorySearchController.clear();
       setState(() {
         _selectedCategoryId = categoryId;
         _showCategoryError = false;
@@ -273,6 +323,7 @@ class _AddFoodDialogState extends ConsumerState<AddFoodDialog>
   }
 
   Future<void> _save() async {
+    if (_saving) return;
     final isNameValid = _formKey.currentState?.validate() ?? false;
     final categoryId = _selectedCategoryId;
     final isCategoryValid = categoryId != null;
@@ -300,10 +351,34 @@ class _AddFoodDialogState extends ConsumerState<AddFoodDialog>
     }
 
     final name = _nameController.text.trim();
-    setState(() => _saving = true);
+    setState(() {
+      _saving = true;
+      _saveError = null;
+    });
     final notifier = ref.read(foodVaultProvider.notifier);
 
     try {
+      // Enforce duplicate-name check even when allFoodsProvider was still
+      // loading while the user typed.
+      final existingFoods = await ref.read(allFoodsProvider.future);
+      final normalized = name.toLowerCase();
+      final isDuplicate = existingFoods.any(
+        (f) =>
+            f.id != widget.existing?.id &&
+            f.name.trim().toLowerCase() == normalized,
+      );
+      if (isDuplicate) {
+        final msg = 'A food named "$name" already exists.';
+        if (mounted) {
+          setState(() {
+            _saving = false;
+            _saveError = msg;
+          });
+          announceValidationErrors(context, [msg]);
+        }
+        return;
+      }
+
       if (_isEditing) {
         await notifier.updateFood(
           widget.existing!.copyWith(name: name, categoryId: categoryId),
@@ -312,14 +387,14 @@ class _AddFoodDialogState extends ConsumerState<AddFoodDialog>
         await notifier.addFood(name: name, categoryId: categoryId);
       }
       if (mounted) Navigator.of(context).pop();
-    } catch (e) {
+    } catch (_) {
+      final msg = 'Couldn\'t save "$name". Please try again.';
       if (mounted) {
-        setState(() => _saving = false);
-        AppSnackBar.error(
-          context,
-          'Couldn\'t save "$name". Please try again.',
-          error: e,
-        );
+        setState(() {
+          _saving = false;
+          _saveError = msg;
+        });
+        announceValidationErrors(context, [msg]);
       }
     }
   }
@@ -336,6 +411,7 @@ class _CategoryPicker extends StatelessWidget {
   final TextEditingController searchController;
   final ValueChanged<String> onSelected;
   final VoidCallback onAddCategory;
+  final bool enabled;
 
   const _CategoryPicker({
     required this.categories,
@@ -343,6 +419,7 @@ class _CategoryPicker extends StatelessWidget {
     required this.searchController,
     required this.onSelected,
     required this.onAddCategory,
+    this.enabled = true,
   });
 
   @override
@@ -362,7 +439,7 @@ class _CategoryPicker extends StatelessWidget {
             SizedBox(
               width: double.infinity,
               child: OutlinedButton.icon(
-                onPressed: onAddCategory,
+                onPressed: enabled ? onAddCategory : null,
                 icon: const Icon(Icons.add, size: 18),
                 label: const Text(UiCopy.newCategoryCta),
               ),
@@ -375,7 +452,7 @@ class _CategoryPicker extends StatelessWidget {
     final addChip = ActionChip(
       avatar: const Icon(Icons.add, size: 18),
       label: const Text(UiCopy.newCategoryCta),
-      onPressed: onAddCategory,
+      onPressed: enabled ? onAddCategory : null,
     );
 
     if (categories.length <= _searchThreshold) {
@@ -399,6 +476,7 @@ class _CategoryPicker extends StatelessWidget {
       children: [
         TextField(
           controller: searchController,
+          enabled: enabled,
           decoration: InputDecoration(
             isDense: true,
             prefixIcon: const Icon(Icons.search, size: 18),
@@ -439,6 +517,6 @@ class _CategoryPicker extends StatelessWidget {
     label: c.name,
     selected: selectedCategoryId == c.id,
     exclusive: true,
-    onSelected: (_) => onSelected(c.id),
+    onSelected: enabled ? (_) => onSelected(c.id) : null,
   );
 }

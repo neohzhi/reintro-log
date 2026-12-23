@@ -53,11 +53,14 @@ class TrialStageCard extends StatelessWidget {
         currentStageCheckIns.any((c) => c.mood == CheckInMood.notSure);
     final needsCaution = hasBadKeptActive || hasNotSure;
 
-    // Felt Bad (kept active) is the warning tier (error red); Not Sure alone is
-    // softer (tertiary). Shared by the ring, warning box and button so they
-    // agree.
+    // Felt Bad (kept active) is the warning tier (accessible destructive text);
+    // Not Sure alone is softer (tertiary). Shared by the ring, warning box and
+    // button so they agree.
     final accentColor = hasBadKeptActive
-        ? colorScheme.error
+        ? AppTheme.destructiveText(
+            Theme.of(context).brightness,
+            highContrast: MediaQuery.highContrastOf(context),
+          )
         : colorScheme.tertiary;
 
     final String buttonLabel;

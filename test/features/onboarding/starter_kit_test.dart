@@ -1,0 +1,159 @@
+import 'package:drift/native.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:reintro_log/app/theme/app_theme.dart';
+import 'package:reintro_log/core/constants/ui_copy.dart';
+import 'package:reintro_log/core/providers/repository_providers.dart';
+import 'package:reintro_log/core/providers/service_providers.dart';
+import 'package:reintro_log/core/services/notification_service.dart';
+import 'package:reintro_log/core/services/storage_service.dart';
+import 'package:reintro_log/core/widgets/notification_permission_sheet.dart';
+import 'package:reintro_log/data/drift/app_database.dart';
+import 'package:reintro_log/data/repositories/food_repository_impl.dart';
+import 'package:reintro_log/data/repositories/settings_repository_impl.dart';
+import 'package:reintro_log/domain/entities/food.dart';
+import 'package:reintro_log/domain/entities/food_category.dart';
+import 'package:reintro_log/domain/entities/notification_permission_status.dart';
+import 'package:reintro_log/features/onboarding/screens/onboarding_starter_kit_screen.dart';
+import 'package:reintro_log/features/settings/application/settings_provider.dart';
+
+class _DisabledNotifications extends NotificationService {
+  int requestPermissionCalls = 0;
+
+  @override
+  Future<NotificationPermissionStatus> checkPermissionStatus() async =>
+      const NotificationPermissionStatus(notificationsEnabled: false);
+
+  @override
+  Future<NotificationPermissionStatus> requestPermission() async {
+    requestPermissionCalls++;
+    return const NotificationPermissionStatus(notificationsEnabled: false);
+  }
+}
+
+void main() {
+  late StorageService storage;
+
+  setUp(() async {
+    storage = StorageService(
+      database: AppDatabase.forTesting(NativeDatabase.memory()),
+    );
+    await storage.init();
+  });
+
+  tearDown(() async {
+    await storage.close();
+  });
+
+  testWidgets(
+    'Starter Kit Skip completes onboarding and goes home even with foods added (AUDIT-18)',
+    (tester) async {
+      await storage.foodDao.saveCategory(
+        const FoodCategory(id: 'c1', name: 'Dairy'),
+      );
+      await storage.foodDao.saveFood(
+        const Food(
+          id: 'f1',
+          name: 'Custom Food',
+          categoryId: 'c1',
+          status: FoodStatus.untested,
+        ),
+      );
+
+      final router = GoRouter(
+        initialLocation: '/onboarding/starter-kit',
+        routes: [
+          GoRoute(
+            path: '/onboarding/starter-kit',
+            builder: (_, _) => const OnboardingStarterKitScreen(),
+          ),
+          GoRoute(
+            path: '/onboarding/first-trial',
+            builder: (_, _) => const Scaffold(body: Text('First Trial')),
+          ),
+          GoRoute(
+            path: '/',
+            builder: (_, _) => const Scaffold(body: Text('Home')),
+          ),
+        ],
+      );
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            storageServiceProvider.overrideWithValue(storage),
+            foodRepositoryProvider.overrideWithValue(
+              FoodRepositoryImpl(storage.foodDao),
+            ),
+            settingsRepositoryProvider.overrideWithValue(
+              SettingsRepositoryImpl(storage.settingsDao),
+            ),
+          ],
+          child: MaterialApp.router(
+            theme: AppTheme.light(),
+            routerConfig: router,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text(UiCopy.starterKitSkipCta));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Home'), findsOneWidget);
+      expect(find.text('First Trial'), findsNothing);
+      final saved = await storage.settingsDao.getSettings();
+      expect(saved.hasCompletedOnboarding, isTrue);
+    },
+  );
+
+  testWidgets(
+    'Notification primer Not Now leaves hasRequestedNotificationPermission false (AUDIT-06)',
+    (tester) async {
+      final notifications = _DisabledNotifications();
+      late WidgetRef capturedRef;
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            settingsRepositoryProvider.overrideWithValue(
+              SettingsRepositoryImpl(storage.settingsDao),
+            ),
+            notificationServiceProvider.overrideWithValue(notifications),
+          ],
+          child: MaterialApp(
+            theme: AppTheme.light(),
+            home: Scaffold(
+              body: Consumer(
+                builder: (context, ref, _) {
+                  capturedRef = ref;
+                  return ElevatedButton(
+                    onPressed: () =>
+                        maybePrimeNotificationPermission(context, capturedRef),
+                    child: const Text('Prime'),
+                  );
+                },
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await capturedRef.read(settingsProvider.future);
+
+      await tester.tap(find.text('Prime'));
+      await tester.pumpAndSettle();
+      expect(find.text(UiCopy.notificationPrimerNotNowCta), findsOneWidget);
+
+      await tester.tap(find.text(UiCopy.notificationPrimerNotNowCta));
+      await tester.pumpAndSettle();
+
+      expect(notifications.requestPermissionCalls, 0);
+      final saved = await storage.settingsDao.getSettings();
+      expect(saved.hasSeenNotificationPrimer, isTrue);
+      expect(saved.hasRequestedNotificationPermission, isFalse);
+    },
+  );
+}

@@ -1,5 +1,6 @@
 import '../../domain/entities/active_trial.dart';
 import '../../domain/entities/trial_history.dart';
+import '../../domain/entities/trial_stage.dart';
 import '../../domain/repositories/trial_repository.dart';
 import '../drift/daos/active_trial_dao.dart';
 import '../drift/daos/trial_history_dao.dart';
@@ -16,6 +17,10 @@ class TrialRepositoryImpl implements TrialRepository {
   @override
   Future<void> saveActiveTrial(ActiveTrial trial) =>
       _activeTrialDao.saveActiveTrial(trial);
+
+  @override
+  Future<bool> markStageComplete(TrialStage expectedStage) =>
+      _activeTrialDao.markStageComplete(expectedStage);
 
   @override
   Future<void> clearActiveTrial() => _activeTrialDao.clearActiveTrial();

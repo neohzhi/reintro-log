@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoPicker;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -69,6 +71,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   Future<void> _pickBirthYear() async {
     final picked = await showModalBottomSheet<(int, int)>(
       context: context,
+      isScrollControlled: true,
       backgroundColor: Theme.of(context).colorScheme.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
@@ -115,7 +118,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               child: ConstrainedBox(
                 constraints: BoxConstraints(
-                  minHeight: constraints.maxHeight - _pagePadding * 2,
+                  minHeight: constraints.maxHeight.isFinite
+                      ? math.max(0.0, constraints.maxHeight - _pagePadding * 2)
+                      : 0.0,
                 ),
                 child: Column(
                   // The empty first child plus spaceBetween centres the intro in
@@ -277,42 +282,32 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                           const SizedBox(height: 8),
                           GlassCard(
                             margin: EdgeInsets.zero,
-                            child: InkWell(
-                              borderRadius: BorderRadius.circular(
-                                AppTheme.radiusHero,
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 8,
                               ),
-                              onTap: _continuing
-                                  ? null
-                                  : () => setState(
-                                      () => _agreedToTerms = !_agreedToTerms,
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                children: [
+                                  Semantics(
+                                    label: 'Agree to Terms of Service and Privacy Policy',
+                                    child: Checkbox(
+                                      value: _agreedToTerms,
+                                      onChanged: _continuing
+                                          ? null
+                                          : (value) => setState(
+                                              () => _agreedToTerms =
+                                                  value ?? false,
+                                            ),
                                     ),
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 12,
-                                  vertical: 4,
-                                ),
-                                child: Row(
-                                  crossAxisAlignment: CrossAxisAlignment.center,
-                                  children: [
-                                    Semantics(
-                                      label: 'Agree to Terms of Service and Privacy Policy',
-                                      child: Checkbox(
-                                        value: _agreedToTerms,
-                                        onChanged: _continuing
-                                            ? null
-                                            : (value) => setState(
-                                                () => _agreedToTerms =
-                                                    value ?? false,
-                                              ),
-                                      ),
+                                  ),
+                                  Expanded(
+                                    child: ConsentLegalLinksText(
+                                      style: textTheme.bodyMedium,
                                     ),
-                                    Expanded(
-                                      child: ConsentLegalLinksText(
-                                        style: textTheme.bodyMedium,
-                                      ),
-                                    ),
-                                  ],
-                                ),
+                                  ),
+                                ],
                               ),
                             ),
                           ),
@@ -503,74 +498,88 @@ class _BirthSheetState extends State<_BirthSheet> {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    // 40dp at 1x; grows with text size so wheel rows aren't clipped.
+    final screenHeight = MediaQuery.sizeOf(context).height;
+    // 40dp at 1x; grows with text size so wheel rows aren't clipped, while
+    // clamped to 40% of viewport height so landscape / 2.6x never overflows.
     final pickerItemExtent = MediaQuery.textScalerOf(context).scale(24) + 16;
+    final wheelHeight = math.min(pickerItemExtent * 4.5, screenHeight * 0.4);
     final answered = _month != 0 && _year != 0;
     return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(UiCopy.onboardingAgeGateLabel, style: textTheme.titleMedium),
-            const SizedBox(height: 12),
-            SizedBox(
-              // 4.5 rows tall at any text size; the wheel grows with the
-              // row height.
-              height: pickerItemExtent * 4.5,
-              child: Row(
-                children: [
-                  Expanded(
-                    flex: 3,
-                    child: CupertinoPicker(
-                      itemExtent: pickerItemExtent,
-                      scrollController: _monthController,
-                      onSelectedItemChanged: (index) =>
-                          setState(() => _month = index),
-                      children: [
-                        _blank(),
-                        ..._OnboardingScreenState._monthNames.map(
-                          (name) => Center(
-                            child: Text(
-                              name,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: screenHeight * 0.85),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(UiCopy.onboardingAgeGateLabel, style: textTheme.titleMedium),
+              const SizedBox(height: 12),
+              SizedBox(
+                height: wheelHeight,
+                child: Row(
+                  children: [
+                    Expanded(
+                      flex: 3,
+                      child: Semantics(
+                        label: 'Birth month',
+                        child: CupertinoPicker(
+                          itemExtent: pickerItemExtent,
+                          scrollController: _monthController,
+                          onSelectedItemChanged: (index) =>
+                              setState(() => _month = index),
+                          children: [
+                            _blank(),
+                            ..._OnboardingScreenState._monthNames.map(
+                              (name) => Center(
+                                child: Text(
+                                  name,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
                             ),
-                          ),
+                          ],
                         ),
-                      ],
-                    ),
-                  ),
-                  Expanded(
-                    flex: 2,
-                    child: CupertinoPicker(
-                      itemExtent: pickerItemExtent,
-                      scrollController: _yearController,
-                      onSelectedItemChanged: (index) => setState(
-                        () => _year = index == 0 ? 0 : _years[index - 1],
                       ),
-                      children: [
-                        _blank(),
-                        ..._years.map((year) => Center(child: Text('$year'))),
-                      ],
                     ),
+                    Expanded(
+                      flex: 2,
+                      child: Semantics(
+                        label: 'Birth year',
+                        child: CupertinoPicker(
+                          itemExtent: pickerItemExtent,
+                          scrollController: _yearController,
+                          onSelectedItemChanged: (index) => setState(
+                            () => _year = index == 0 ? 0 : _years[index - 1],
+                          ),
+                          children: [
+                            _blank(),
+                            ..._years.map(
+                              (year) => Center(child: Text('$year')),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size(64, 48),
                   ),
-                ],
+                  // Disabled until both wheels show a real value.
+                  onPressed: answered
+                      ? () => Navigator.of(context).pop((_month, _year))
+                      : null,
+                  child: const Text('Done'),
+                ),
               ),
-            ),
-            const SizedBox(height: 16),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton(
-                style: FilledButton.styleFrom(minimumSize: const Size(64, 48)),
-                // Disabled until both wheels show a real value.
-                onPressed: answered
-                    ? () => Navigator.of(context).pop((_month, _year))
-                    : null,
-                child: const Text('Done'),
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

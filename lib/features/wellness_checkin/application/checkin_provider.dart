@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/utils/id_generator.dart';
 import '../../../core/providers/repository_providers.dart';
+import '../../../domain/entities/active_trial.dart';
 import '../../../domain/entities/food.dart';
 import '../../../domain/entities/trial_history.dart';
 import '../../../domain/entities/wellness_checkin.dart';
@@ -24,8 +25,10 @@ class CheckInNotifier extends Notifier<AsyncValue<void>> {
     TimeAfterEating? timeAfterEating,
     bool endTrial = false,
   }) async {
-    final trial = ref.read(activeTrialProvider).value;
-    if (trial == null) return;
+    final trial = await ref.read(activeTrialProvider.future);
+    if (trial == null) {
+      throw StateError('No active trial is running.');
+    }
 
     final checkIn = WellnessCheckIn(
       id: generateId(),
@@ -39,15 +42,16 @@ class CheckInNotifier extends Notifier<AsyncValue<void>> {
       endedTrial: endTrial,
     );
 
-    await ref
-        .read(activeTrialProvider.notifier)
-        .save(trial.copyWith(checkIns: [...trial.checkIns, checkIn]));
-
     if (endTrial) {
       await ref
           .read(trialWorkflowProvider.notifier)
-          .endTrial(FoodStatus.needsReview);
+          .endTrial(FoodStatus.needsReview, finalCheckIn: checkIn);
+      return;
     }
+
+    await ref
+        .read(activeTrialProvider.notifier)
+        .save(trial.copyWith(checkIns: [...trial.checkIns, checkIn]));
   }
 
   Future<void> updateCheckIn({
@@ -101,7 +105,13 @@ class CheckInNotifier extends Notifier<AsyncValue<void>> {
     required List<WellnessCheckIn> Function(List<WellnessCheckIn> checkIns)
     apply,
   }) async {
-    final activeTrial = ref.read(activeTrialProvider).value;
+    ActiveTrial? activeTrial;
+    try {
+      activeTrial = await ref.read(activeTrialProvider.future);
+    } catch (_) {
+      // Fall through to history so an active-trial load error does not block
+      // editing or deleting a past-trial check-in.
+    }
     if (activeTrial != null &&
         activeTrial.foodId == foodId &&
         activeTrial.checkIns.any((c) => c.id == checkInId)) {
@@ -126,11 +136,15 @@ class CheckInNotifier extends Notifier<AsyncValue<void>> {
             checkIns: apply(entry.checkIns),
           ),
         );
-        ref.invalidate(foodHistoryProvider(foodId));
-        ref.invalidate(allHistoryWithFoodProvider);
+        if (ref.mounted) {
+          ref.invalidate(foodHistoryProvider(foodId));
+          ref.invalidate(allHistoryProvider);
+          ref.invalidate(allHistoryWithFoodProvider);
+        }
         return;
       }
     }
+    throw StateError('Check-in $checkInId not found.');
   }
 }
 

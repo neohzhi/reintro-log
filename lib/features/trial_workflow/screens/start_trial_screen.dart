@@ -4,8 +4,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../../app/theme/app_theme.dart';
 import '../../../core/constants/ui_copy.dart';
-import '../../../core/providers/notification_permission_provider.dart';
-import '../../../core/providers/service_providers.dart';
 import '../../../core/utils/debounced_search.dart';
 import '../../../core/widgets/dismiss_keyboard_on_tap.dart';
 import '../../../core/widgets/empty_state.dart';
@@ -16,7 +14,6 @@ import '../../../domain/entities/food.dart';
 import '../../../domain/entities/food_category.dart';
 import '../../food_vault/application/food_search.dart';
 import '../../food_vault/application/food_vault_provider.dart';
-import '../../settings/application/settings_provider.dart';
 import '../application/trial_workflow_provider.dart';
 import '../widgets/food_picker_tile.dart';
 import '../widgets/past_trial_summary_dialog.dart';
@@ -41,6 +38,57 @@ class _StartTrialScreenState extends ConsumerState<StartTrialScreen>
   final _foodIndex = MemoizedSearchIndex<Food>();
   String? _startingFoodId;
   String? _selectedCategoryId;
+
+  // Memoize sorted/filtered results so per-keystroke rawQuery rebuilds do not
+  // re-sort lists, rebuild category maps, or re-run search before debounce.
+  List<Food>? _lastFoods;
+  List<FoodCategory>? _lastCategories;
+  String? _lastQuery;
+  String? _lastCategoryId;
+  Map<String, String> _memoCategoriesById = const {};
+  List<FoodCategory> _memoSortedCategories = const [];
+  List<Food> _memoVisible = const [];
+
+  void _ensureMemoized(
+    List<Food> foods,
+    List<FoodCategory> categories,
+    String query,
+  ) {
+    if (identical(_lastFoods, foods) &&
+        identical(_lastCategories, categories) &&
+        _lastQuery == query &&
+        _lastCategoryId == _selectedCategoryId) {
+      return;
+    }
+    _lastFoods = foods;
+    _lastCategories = categories;
+    _lastQuery = query;
+    _lastCategoryId = _selectedCategoryId;
+    _memoCategoriesById = {for (final c in categories) c.id: c.name};
+    _memoSortedCategories = [...categories]
+      ..sort((a, b) => a.name.compareTo(b.name));
+    final sorted = [...foods]
+      ..sort(
+        (a, b) =>
+            _statusSortOrder(a.status).compareTo(_statusSortOrder(b.status)),
+      );
+    final matches = query.isEmpty
+        ? sorted
+        : _foodIndex
+              .get(
+                foods,
+                () => buildFoodSearchIndex(foods, categories),
+                sourceB: categories,
+              )
+              .search(query);
+    _memoVisible = matches
+        .where(
+          (f) =>
+              _selectedCategoryId == null ||
+              f.categoryId == _selectedCategoryId,
+        )
+        .toList();
+  }
 
   void _toggleCategory(String categoryId) {
     setState(() {
@@ -69,34 +117,11 @@ class _StartTrialScreenState extends ConsumerState<StartTrialScreen>
           }
 
           final categories = categoriesAsync.value ?? const <FoodCategory>[];
-          final categoriesById = {for (final c in categories) c.id: c.name};
-          final sortedCategories = [...categories]
-            ..sort((a, b) => a.name.compareTo(b.name));
-
-          final sorted = [...foods]
-            ..sort(
-              (a, b) =>
-                  _statusSortOrder(a.status)
-                      .compareTo(_statusSortOrder(b.status)),
-            );
           final query = searchQuery;
-          // Without a query: untested first. With one: best match first.
-          final matches = query.isEmpty
-              ? sorted
-              : _foodIndex
-                    .get(
-                      foods,
-                      () => buildFoodSearchIndex(foods, categories),
-                      sourceB: categories,
-                    )
-                    .search(query);
-          final visible = matches
-              .where(
-                (f) =>
-                    _selectedCategoryId == null ||
-                    f.categoryId == _selectedCategoryId,
-              )
-              .toList();
+          _ensureMemoized(foods, categories, query);
+          final categoriesById = _memoCategoriesById;
+          final sortedCategories = _memoSortedCategories;
+          final visible = _memoVisible;
 
           return DismissKeyboardOnTap(
             behavior: HitTestBehavior.opaque,
@@ -185,20 +210,19 @@ class _StartTrialScreenState extends ConsumerState<StartTrialScreen>
   Future<void> _onFoodTapped(Food food) async {
     if (_startingFoodId != null) return;
 
-    unfocusSearch();
-    final proceed = await PastTrialSummaryDialog.maybeShow(
-      context,
-      ref: ref,
-      food: food,
-    );
-    if (!proceed) return;
-
-    if (!mounted) return;
-    await _maybePrimeNotificationPermission();
-    if (!mounted) return;
-
     setState(() => _startingFoodId = food.id);
+    unfocusSearch();
     try {
+      final proceed = await PastTrialSummaryDialog.maybeShow(
+        context,
+        ref: ref,
+        food: food,
+      );
+      if (!proceed || !mounted) return;
+
+      await maybePrimeNotificationPermission(context, ref);
+      if (!mounted) return;
+
       await ref.read(trialWorkflowProvider.notifier).startTrial(food.id);
       if (!mounted) return;
       context.pop();
@@ -209,39 +233,6 @@ class _StartTrialScreenState extends ConsumerState<StartTrialScreen>
     } finally {
       if (mounted) setState(() => _startingFoodId = null);
     }
-  }
-
-  Future<void> _maybePrimeNotificationPermission() async {
-    final settings = ref.read(settingsProvider).value;
-    if (settings == null || settings.hasRequestedNotificationPermission) {
-      return;
-    }
-
-    final alreadyEnabled = await ref
-        .read(notificationServiceProvider)
-        .areNotificationsEnabled();
-    if (!mounted) return;
-    if (alreadyEnabled) {
-      await ref
-          .read(settingsProvider.notifier)
-          .setHasRequestedNotificationPermission(true);
-      return;
-    }
-
-    await _runNotificationPermissionFlow();
-  }
-
-  Future<void> _runNotificationPermissionFlow() async {
-    final choice = await showNotificationPermissionPrimer(context);
-    if (choice == NotificationPrimerChoice.enable) {
-      if (!mounted) return;
-      await ref.read(notificationServiceProvider).requestPermission();
-      ref.invalidate(notificationPermissionStatusProvider);
-    }
-    if (!mounted) return;
-    await ref
-        .read(settingsProvider.notifier)
-        .setHasRequestedNotificationPermission(true);
   }
 }
 
@@ -256,12 +247,12 @@ class _NoResultsView extends StatelessWidget {
     final trimmedQuery = query.trim();
     final String body;
     if (trimmedQuery.isNotEmpty && hasCategoryFilter) {
-      body = 'Nothing matches "$trimmedQuery" in the selected categories.';
+      body = 'Nothing matches "$trimmedQuery" in the selected category.';
     } else if (trimmedQuery.isNotEmpty) {
       body =
           'Nothing in your Food Vault matches "$trimmedQuery" by name or category.';
     } else {
-      body = 'No foods in the selected categories.';
+      body = 'No foods in the selected category.';
     }
     return EmptyStateView(
       icon: Icons.search_off,

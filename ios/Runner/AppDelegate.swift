@@ -32,6 +32,10 @@ import UserNotifications
       guard
         var url = FileManager.default.urls(for: folder, in: .userDomainMask).first
       else { continue }
+      try? FileManager.default.createDirectory(
+        at: url,
+        withIntermediateDirectories: true
+      )
       try? url.setResourceValues(values)
     }
   }

@@ -67,7 +67,10 @@ class _LegalLinkSpan extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         mouseCursor: SystemMouseCursors.click,
-        child: Text(text, style: style),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
+          child: ExcludeSemantics(child: Text(text, style: style)),
+        ),
       ),
     );
   }

@@ -7,6 +7,7 @@ import '../../../app/theme/app_theme.dart';
 import '../../../core/animation/motion.dart';
 import '../../../core/constants/ui_copy.dart';
 import '../../../core/utils/clears_selection_on_tab_change.dart';
+import '../../../core/utils/display_format_utils.dart';
 import '../../../core/widgets/app_snack_bar.dart';
 import '../../../core/widgets/confirm_delete_trial.dart';
 import '../../../core/widgets/confirm_dialog.dart';
@@ -16,6 +17,7 @@ import '../../../core/widgets/state_views.dart';
 import '../../../core/widgets/status_pill.dart';
 import '../../../core/widgets/swipe_to_delete_background.dart';
 import '../../../domain/entities/trial_history.dart';
+import '../../food_vault/application/food_vault_provider.dart';
 import '../../trial_workflow/application/trial_workflow_provider.dart';
 import '../../wellness_checkin/widgets/trial_history_detail_sheet.dart';
 import '../application/history_provider.dart';
@@ -30,14 +32,14 @@ class HistoryScreen extends ConsumerStatefulWidget {
 class _HistoryScreenState extends ConsumerState<HistoryScreen>
     with ClearsSelectionOnTabChange<HistoryScreen> {
   final Set<String> _selectedIds = {};
+  final Set<String> _deletingEntryIds = {};
 
   final _enteredEntryIds = EnteredIdTracker();
 
   bool _isBulkDeleting = false;
-  bool get _isSelecting => _selectedIds.isNotEmpty;
 
   @override
-  bool get hasActiveSelection => _isSelecting;
+  bool get hasActiveSelection => _selectedIds.isNotEmpty;
 
   @override
   void clearSelectionForTabChange() => _clearSelection();
@@ -60,19 +62,22 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen>
     final validSelectedIds = _selectedIds.intersection(
       items.map((i) => i.entry.id).toSet(),
     );
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isSelecting = validSelectedIds.isNotEmpty;
     final allSelected =
         items.isNotEmpty && validSelectedIds.length == items.length;
+    final largeScale = MediaQuery.textScalerOf(context).scale(1.0) >= 1.6;
+    final brightness = Theme.of(context).brightness;
+    final highContrast = MediaQuery.highContrastOf(context);
 
     return PopScope(
-      canPop: !_isSelecting,
+      canPop: !isSelecting,
       onPopInvokedWithResult: (didPop, result) {
-        if (!didPop && _isSelecting) {
+        if (!didPop && isSelecting) {
           _clearSelection();
         }
       },
       child: Scaffold(
-        appBar: _isSelecting
+        appBar: isSelecting
             ? AppBar(
                 leading: IconButton(
                   icon: const Icon(Icons.close),
@@ -134,7 +139,11 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen>
             loading: () => const LoadingStateView(),
             error: (e, st) => ErrorStateView(
               error: e,
-              onRetry: () => ref.invalidate(allHistoryWithFoodProvider),
+              onRetry: () {
+                ref.invalidate(allHistoryProvider);
+                ref.invalidate(allHistoryWithFoodProvider);
+                ref.invalidate(allFoodsProvider);
+              },
             ),
             data: (_) {
               if (items.isEmpty) {
@@ -146,7 +155,6 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen>
                 );
               }
               return ListView.builder(
-                key: ValueKey(isDark),
                 padding: EdgeInsets.fromLTRB(
                   0,
                   8,
@@ -163,64 +171,80 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen>
                   final row = GlassCard(
                     margin: EdgeInsets.zero,
                     child: ListTile(
-                      dense: true,
-                      visualDensity: VisualDensity.compact,
+                      dense: !largeScale,
+                      visualDensity: largeScale
+                          ? VisualDensity.standard
+                          : VisualDensity.compact,
                       contentPadding: const EdgeInsets.symmetric(
                         horizontal: 16,
                       ),
-                      leading: _isSelecting
+                      leading: isSelecting
                           ? Checkbox(
                               key: ValueKey('checkbox-$id'),
                               value: selected,
                               onChanged: (_) => _toggleSelected(id),
                             )
                           : null,
-                      title: Row(
-                        mainAxisSize: MainAxisSize.min,
+                      title: Wrap(
+                        spacing: 8,
+                        runSpacing: 4,
+                        crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
-                          Flexible(
-                            child: Text(
-                              foodName,
-                              overflow: TextOverflow.ellipsis,
-                              style: Theme.of(context).textTheme.titleMedium
-                                  ?.copyWith(
-                                    color: glassCardTextColor(context),
-                                  ),
-                            ),
+                          Text(
+                            foodName,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.titleMedium
+                                ?.copyWith(color: glassCardTextColor(context)),
                           ),
-                          if (item.food == null) ...[
-                            const SizedBox(width: 6),
-                            Tooltip(
-                              message: 'This food was deleted, but its history is kept.',
-                              triggerMode: TooltipTriggerMode.tap,
-                              showDuration: const Duration(seconds: 6),
-                              child: Icon(
-                                Icons.info_outline,
-                                size: 16,
-                                color: Theme.of(context).colorScheme.error,
-                              ),
-                            ),
-                          ],
-                          const SizedBox(width: 8),
                           _CheckInCountBadge(count: item.entry.checkIns.length),
                         ],
                       ),
-                      subtitle: Text(
-                        _formatCompleted(item.entry.endedAt),
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                      trailing: Row(
+                      subtitle: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          StatusPill(status: item.entry.outcome),
-                          if (!_isSelecting) ...[
-                            const SizedBox(width: 4),
-                            const Icon(Icons.chevron_right),
+                          Text(
+                            _formatCompleted(item.entry.endedAt),
+                            style: Theme.of(context).textTheme.bodyMedium
+                                ?.copyWith(
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onSurfaceVariant,
+                                ),
+                          ),
+                          if (item.food == null) ...[
+                            const SizedBox(height: 2),
+                            Text(
+                              'Food deleted — history kept',
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(
+                                    color: AppTheme.destructiveText(
+                                      brightness,
+                                      highContrast: highContrast,
+                                    ),
+                                  ),
+                            ),
+                          ],
+                          if (largeScale) ...[
+                            const SizedBox(height: 6),
+                            StatusPill(status: item.entry.outcome),
                           ],
                         ],
                       ),
+                      trailing: largeScale
+                          ? (isSelecting
+                                ? null
+                                : const Icon(Icons.chevron_right))
+                          : Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                StatusPill(status: item.entry.outcome),
+                                if (!isSelecting) ...[
+                                  const SizedBox(width: 4),
+                                  const Icon(Icons.chevron_right),
+                                ],
+                              ],
+                            ),
                       minVerticalPadding: 10,
                       selected: selected,
                       selectedTileColor: Theme.of(context)
@@ -232,7 +256,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen>
                           AppTheme.radiusControl,
                         ),
                       ),
-                      onTap: _isSelecting
+                      onTap: isSelecting
                           ? () => _toggleSelected(id)
                           : () => TrialHistoryDetailSheet.show(
                               context,
@@ -250,33 +274,58 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen>
                   );
 
                   Future<bool> confirmAndDelete() async {
+                    if (_deletingEntryIds.contains(id)) return false;
                     final confirmed = await confirmDeleteTrial(
                       context,
                       foodName,
                     );
-                    if (!confirmed) return false;
-                    if (!mounted) return false;
-                    await ref
-                        .read(trialWorkflowProvider.notifier)
-                        .deleteHistoryEntry(item.entry);
-                    return true;
+                    if (!confirmed || !mounted) return false;
+                    setState(() => _deletingEntryIds.add(id));
+                    try {
+                      await ref
+                          .read(trialWorkflowProvider.notifier)
+                          .deleteHistoryEntry(item.entry);
+                      if (!mounted) return false;
+                      try {
+                        final _ = await ref.refresh(
+                          allHistoryWithFoodProvider.future,
+                        );
+                      } catch (_) {}
+                      return true;
+                    } catch (e) {
+                      if (mounted && context.mounted) {
+                        AppSnackBar.error(
+                          context,
+                          'Couldn\'t delete this trial. Please try again.',
+                          error: e,
+                        );
+                      }
+                      return false;
+                    } finally {
+                      if (mounted) {
+                        setState(() => _deletingEntryIds.remove(id));
+                      }
+                    }
                   }
 
                   // Same subtree whether or not selecting (see
                   // FoodVaultScreen's itemBuilder).
                   return EntranceFade(
                     key: ValueKey('history-entrance-$id'),
-                    play: _enteredEntryIds.markAndCheckFirstTime(id),
-                    delay: AppMotion.staggerFor(index),
+                    play:
+                        index < 8 && _enteredEntryIds.markAndCheckFirstTime(id),
+                    delay: index < 8
+                        ? AppMotion.staggerFor(index)
+                        : Duration.zero,
                     child: Padding(
                       padding: rowPadding,
                       child: Semantics(
-                        onDismiss: _isSelecting
+                        onDismiss: isSelecting
                             ? null
                             : () => confirmAndDelete(),
                         // Labeled actions for screen reader users; swipe and
                         // long-press have no other discoverable equivalent.
-                        customSemanticsActions: _isSelecting
+                        customSemanticsActions: isSelecting
                             ? null
                             : {
                                 const CustomSemanticsAction(
@@ -290,11 +339,11 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen>
                               },
                         child: Dismissible(
                           key: ValueKey(id),
-                          direction: _isSelecting
+                          direction: isSelecting
                               ? DismissDirection.none
                               : DismissDirection.endToStart,
                           background: const SwipeToDeleteBackground(),
-                          confirmDismiss: _isSelecting
+                          confirmDismiss: isSelecting
                               ? null
                               : (_) => confirmAndDelete(),
                           child: row,
@@ -354,14 +403,16 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen>
 
   String _formatCompleted(DateTime endedAt) {
     final now = DateTime.now();
-    final endedDay = DateTime(endedAt.year, endedAt.month, endedAt.day);
-    final today = DateTime(now.year, now.month, now.day);
+    final local = endedAt.toLocal();
+    // UTC midnight deltas avoid 23h/25h DST truncation errors.
+    final endedDay = DateTime.utc(local.year, local.month, local.day);
+    final today = DateTime.utc(now.year, now.month, now.day);
     final dayDiff = today.difference(endedDay).inDays;
 
-    if (dayDiff == 0) return 'Today at ${_formatTime(endedAt)}';
-    if (dayDiff == 1) return 'Yesterday at ${_formatTime(endedAt)}';
-    if (dayDiff < 7) return '$dayDiff days ago';
-    return '${endedAt.month}/${endedAt.day}/${endedAt.year}';
+    if (dayDiff == 0) return 'Today at ${_formatTime(local)}';
+    if (dayDiff == 1) return 'Yesterday at ${_formatTime(local)}';
+    if (dayDiff > 1 && dayDiff < 7) return '$dayDiff days ago';
+    return DisplayFormat.date(local);
   }
 
   String _formatTime(DateTime d) {

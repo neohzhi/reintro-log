@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme/app_theme.dart';
@@ -29,6 +30,10 @@ class OutcomePieChart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+    final sliceColors = [
+      for (final slice in slices)
+        _statusLabelAndColor(context, slice.status).$2,
+    ];
 
     // Screen readers get the legend's numbers as one sentence instead of
     // painted geometry.
@@ -54,10 +59,9 @@ class OutcomePieChart extends StatelessWidget {
                   size: const Size(180, 180),
                   painter: _PieChartPainter(
                     slices: slices,
+                    sliceColors: sliceColors,
                     total: total,
                     progress: progress,
-                    colorFor: (status) =>
-                        _statusLabelAndColor(context, status).$2,
                     trackColor: colorScheme.outlineVariant.withValues(
                       alpha: 0.3,
                     ),
@@ -123,9 +127,9 @@ class _LegendEntry extends StatelessWidget {
 
 class _PieChartPainter extends CustomPainter {
   final List<OutcomeSlice> slices;
+  final List<Color> sliceColors;
   final int total;
   final double progress;
-  final Color Function(FoodStatus) colorFor;
   final Color trackColor;
   final Color outlineColor;
 
@@ -136,9 +140,9 @@ class _PieChartPainter extends CustomPainter {
 
   _PieChartPainter({
     required this.slices,
+    required this.sliceColors,
     required this.total,
     required this.progress,
-    required this.colorFor,
     required this.trackColor,
     required this.outlineColor,
   });
@@ -172,10 +176,11 @@ class _PieChartPainter extends CustomPainter {
     // Painted in reverse legend order: the first wedge starts at 12 o'clock and
     // sweeps clockwise, so this puts the small "Needs Review" wedge in the
     // upper right, matching the legend's left-to-right order.
-    for (final slice in slices.reversed) {
+    for (var i = slices.length - 1; i >= 0; i--) {
+      final slice = slices[i];
       final sweep = (slice.count / total) * 2 * math.pi * progress;
       final paint = Paint()
-        ..color = colorFor(slice.status)
+        ..color = sliceColors[i]
         ..style = PaintingStyle.fill;
       final drawSweep = math.max(0.0, sweep - gap);
       if (drawSweep > 0) {
@@ -203,5 +208,8 @@ class _PieChartPainter extends CustomPainter {
   bool shouldRepaint(covariant _PieChartPainter oldDelegate) =>
       oldDelegate.progress != progress ||
       oldDelegate.slices != slices ||
-      oldDelegate.total != total;
+      oldDelegate.total != total ||
+      oldDelegate.trackColor != trackColor ||
+      oldDelegate.outlineColor != outlineColor ||
+      !listEquals(oldDelegate.sliceColors, sliceColors);
 }

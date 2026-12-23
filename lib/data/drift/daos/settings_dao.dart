@@ -45,6 +45,7 @@ class SettingsDao extends DatabaseAccessor<AppDatabase>
     reducedMotion: row.reducedMotion,
     highContrast: row.highContrast,
     hasCompletedOnboarding: row.hasCompletedOnboarding,
+    hasSeenNotificationPrimer: row.hasSeenNotificationPrimer,
     hasRequestedNotificationPermission: row.hasRequestedNotificationPermission,
     hasAcceptedLegalTerms: row.hasAcceptedLegalTerms,
     hasConfirmedAge: row.hasConfirmedAge,
@@ -63,6 +64,7 @@ class SettingsDao extends DatabaseAccessor<AppDatabase>
         reducedMotion: Value(appSettings.reducedMotion),
         highContrast: Value(appSettings.highContrast),
         hasCompletedOnboarding: Value(appSettings.hasCompletedOnboarding),
+        hasSeenNotificationPrimer: Value(appSettings.hasSeenNotificationPrimer),
         hasRequestedNotificationPermission: Value(
           appSettings.hasRequestedNotificationPermission,
         ),

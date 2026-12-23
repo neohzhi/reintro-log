@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../core/animation/motion.dart';
+import '../../../core/widgets/button_spinner.dart';
 import '../../../core/widgets/empty_state.dart' show illustrationAssetPath;
 import '../../../core/widgets/glass_card.dart';
 import '../../../core/widgets/semantic_heading.dart';
@@ -9,11 +10,13 @@ import '../../../core/widgets/semantic_heading.dart';
 class TrialCompleteCard extends StatelessWidget {
   final VoidCallback onMarkSuccessful;
   final VoidCallback onNeedsReview;
+  final bool isBusy;
 
   const TrialCompleteCard({
     super.key,
     required this.onMarkSuccessful,
     required this.onNeedsReview,
+    this.isBusy = false,
   });
 
   @override
@@ -50,21 +53,27 @@ class TrialCompleteCard extends StatelessWidget {
             ),
             const SizedBox(height: 24),
             PressableScale(
+              enabled: !isBusy,
               child: SizedBox(
                 width: double.infinity,
                 child: FilledButton.icon(
-                  onPressed: onMarkSuccessful,
-                  icon: const Icon(Icons.check),
+                  onPressed: isBusy ? null : onMarkSuccessful,
+                  icon: isBusy
+                      ? const ButtonSpinner(
+                          semanticLabel: 'Saving trial outcome',
+                        )
+                      : const Icon(Icons.check),
                   label: const Text('Mark Successful'),
                 ),
               ),
             ),
             const SizedBox(height: 12),
             PressableScale(
+              enabled: !isBusy,
               child: SizedBox(
                 width: double.infinity,
                 child: OutlinedButton.icon(
-                  onPressed: onNeedsReview,
+                  onPressed: isBusy ? null : onNeedsReview,
                   icon: const Icon(Icons.flag_outlined),
                   label: const Text('Needs Review'),
                 ),

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/constants/observation_tags.dart';
+import '../../../core/utils/a11y_announce.dart';
 import '../../../core/utils/display_format_utils.dart';
 import '../../../core/widgets/button_spinner.dart';
 import '../../../core/widgets/dialog_action_button_style.dart';
@@ -15,7 +16,6 @@ import 'observation_tag_grid.dart';
 import 'personal_notes_field.dart';
 import 'time_after_eating_picker.dart';
 import '../../../app/theme/app_theme.dart';
-import '../../../core/widgets/app_snack_bar.dart';
 import '../../../core/widgets/semantic_heading.dart';
 
 class EditCheckInDialog extends ConsumerStatefulWidget {
@@ -41,6 +41,11 @@ class _EditCheckInDialogState extends ConsumerState<EditCheckInDialog>
     text: widget.checkIn.note ?? '',
   );
   bool _saving = false;
+  bool _wasDirty = false;
+  String? _errorMessage;
+
+  @override
+  bool get isBusy => _saving;
 
   /// True once tags, intensity, timing or note differ from what the dialog
   /// opened with.
@@ -63,12 +68,18 @@ class _EditCheckInDialogState extends ConsumerState<EditCheckInDialog>
   @override
   void initState() {
     super.initState();
-    // Tag toggles already call setState; only free typing in the note needs a
-    // listener to rebuild.
+    _wasDirty = hasUnsavedChanges;
+    // Rebuild only when the dirty flag transitions so typing in notes doesn't
+    // rebuild the entire tag grid, intensity selector, and timing picker.
     _noteController.addListener(_handleFieldsChanged);
   }
 
-  void _handleFieldsChanged() => setState(() {});
+  void _handleFieldsChanged() {
+    final dirty = hasUnsavedChanges;
+    if (dirty != _wasDirty) {
+      setState(() => _wasDirty = dirty);
+    }
+  }
 
   @override
   void dispose() {
@@ -166,6 +177,39 @@ class _EditCheckInDialogState extends ConsumerState<EditCheckInDialog>
                     minLines: 1,
                     maxLines: 6,
                   ),
+                  if (_errorMessage != null) ...[
+                    const SizedBox(height: 12),
+                    Semantics(
+                      liveRegion: true,
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Icon(
+                            Icons.error_outline,
+                            size: 16,
+                            color: AppTheme.destructiveText(
+                              Theme.of(context).brightness,
+                              highContrast: MediaQuery.highContrastOf(context),
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                              _errorMessage!,
+                              style: textTheme.bodySmall?.copyWith(
+                                color: AppTheme.destructiveText(
+                                  Theme.of(context).brightness,
+                                  highContrast: MediaQuery.highContrastOf(
+                                    context,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -173,27 +217,32 @@ class _EditCheckInDialogState extends ConsumerState<EditCheckInDialog>
         ),
         // Delete sits apart from Cancel/Save: three buttons in one row don't
         // fit at default sizing and AlertDialog would stack them vertically.
-        // Cancel and Save are grouped as one entry.
+        // Wrap keeps Cancel and Save grouped at 1x while preventing overflow at
+        // large text sizes.
         actionsAlignment: MainAxisAlignment.spaceBetween,
         actionsPadding: compactDialogActionsPadding,
         actions: [
           TextButton.icon(
             style: TextButton.styleFrom(
-              foregroundColor: AppTheme.destructive,
+              foregroundColor: AppTheme.destructiveText(
+                Theme.of(context).brightness,
+                highContrast: MediaQuery.highContrastOf(context),
+              ),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             ),
             onPressed: _saving ? null : _delete,
             icon: const Icon(Icons.delete_outline, size: 18),
             label: const Text('Delete'),
           ),
-          Row(
-            mainAxisSize: MainAxisSize.min,
+          Wrap(
+            spacing: 4,
+            runSpacing: 4,
+            alignment: WrapAlignment.end,
             children: [
               TextButton(
-                onPressed: () => Navigator.of(context).pop(),
+                onPressed: _saving ? null : () => Navigator.of(context).pop(),
                 child: const Text('Cancel'),
               ),
-              const SizedBox(width: 4),
               FilledButton(
                 style: compactDialogFilledButtonStyle(context),
                 onPressed: _saving ? null : _save,
@@ -210,7 +259,10 @@ class _EditCheckInDialogState extends ConsumerState<EditCheckInDialog>
 
   Future<void> _save() async {
     if (_saving) return;
-    setState(() => _saving = true);
+    setState(() {
+      _saving = true;
+      _errorMessage = null;
+    });
     try {
       await ref
           .read(checkInProvider.notifier)
@@ -226,13 +278,11 @@ class _EditCheckInDialogState extends ConsumerState<EditCheckInDialog>
           );
       if (!mounted) return;
       Navigator.of(context).pop();
-    } catch (e) {
+    } catch (_) {
+      const msg = 'Couldn\'t save this check-in. Please try again.';
       if (mounted) {
-        AppSnackBar.error(
-          context,
-          'Couldn\'t save this check-in. Please try again.',
-          error: e,
-        );
+        setState(() => _errorMessage = msg);
+        announceValidationErrors(context, const [msg]);
       }
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -245,20 +295,21 @@ class _EditCheckInDialogState extends ConsumerState<EditCheckInDialog>
     if (!confirmed) return;
     if (!mounted) return;
 
-    setState(() => _saving = true);
+    setState(() {
+      _saving = true;
+      _errorMessage = null;
+    });
     try {
       await ref
           .read(checkInProvider.notifier)
           .deleteCheckIn(foodId: widget.foodId, checkInId: widget.checkIn.id);
       if (!mounted) return;
       Navigator.of(context).pop();
-    } catch (e) {
+    } catch (_) {
+      const msg = 'Couldn\'t delete this check-in. Please try again.';
       if (mounted) {
-        AppSnackBar.error(
-          context,
-          'Couldn\'t delete this check-in. Please try again.',
-          error: e,
-        );
+        setState(() => _errorMessage = msg);
+        announceValidationErrors(context, const [msg]);
       }
     } finally {
       if (mounted) setState(() => _saving = false);

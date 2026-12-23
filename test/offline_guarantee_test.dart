@@ -89,14 +89,39 @@ void main() {
     }
   });
 
-  test('Android backup stays disabled and the rule files exist', () {
+  test('Android backup stays disabled and rule files set path="."', () {
     final manifest = File('android/app/src/main/AndroidManifest.xml')
         .readAsStringSync();
     expect(manifest.contains('android:allowBackup="false"'), isTrue);
     for (final f in const ['data_extraction_rules.xml', 'backup_rules.xml']) {
-      expect(File('android/app/src/main/res/xml/$f').existsSync(), isTrue);
+      final file = File('android/app/src/main/res/xml/$f');
+      expect(file.existsSync(), isTrue);
+      final excludes = RegExp(r'<exclude\b[^>]*>')
+          .allMatches(file.readAsStringSync())
+          .map((m) => m.group(0)!)
+          .toList();
+      expect(excludes, isNotEmpty, reason: '$f must declare <exclude> rules.');
+      for (final tag in excludes) {
+        expect(
+          tag.contains('path="."'),
+          isTrue,
+          reason: '$f tag missing path=".": $tag',
+        );
+      }
     }
   });
+
+  test(
+    'Android manifest declares mailto queries without forbidden permissions',
+    () {
+      final manifest = File('android/app/src/main/AndroidManifest.xml')
+          .readAsStringSync();
+      expect(manifest, contains('<queries>'));
+      expect(manifest, contains('android.intent.action.VIEW'));
+      expect(manifest, contains('android.intent.action.SENDTO'));
+      expect(manifest, contains('android:scheme="mailto"'));
+    },
+  );
 
   test('legal text is versioned and names a contact', () {
     expect(LegalCopy.legalVersion, greaterThanOrEqualTo(1));

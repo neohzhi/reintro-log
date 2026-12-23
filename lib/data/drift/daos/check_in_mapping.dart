@@ -44,12 +44,27 @@ Future<void> replaceCheckInTags(
     db.checkInObservationTags,
   )..where((t) => t.checkInId.equals(checkInId))).go();
   if (tags.isEmpty) return;
+  final uniqueTags = tags.toSet();
   await db.batch((b) {
     b.insertAll(db.checkInObservationTags, [
-      for (final tag in tags)
+      for (final tag in uniqueTags)
         CheckInObservationTagsCompanion.insert(checkInId: checkInId, tag: tag),
     ]);
   });
+}
+
+/// Safe batch size below SQLite's historical 999-parameter `IN (...)` limit.
+const int sqliteInBatchSize = 500;
+
+/// Yields [items] in slices of at most [batchSize].
+Iterable<List<T>> chunkList<T>(
+  List<T> items, {
+  int batchSize = sqliteInBatchSize,
+}) sync* {
+  for (var i = 0; i < items.length; i += batchSize) {
+    final end = (i + batchSize < items.length) ? i + batchSize : items.length;
+    yield items.sublist(i, end);
+  }
 }
 
 Future<Map<String, List<String>>> loadCheckInTags(
@@ -58,11 +73,33 @@ Future<Map<String, List<String>>> loadCheckInTags(
 ) async {
   final ids = checkInIds.toList();
   if (ids.isEmpty) return const {};
-  final rows = await (db.select(
-    db.checkInObservationTags,
-  )..where((t) => t.checkInId.isIn(ids))).get();
   final result = <String, List<String>>{};
-  for (final row in rows) {
+  for (final chunk in chunkList(ids)) {
+    final rows = await (db.select(
+      db.checkInObservationTags,
+    )..where((t) => t.checkInId.isIn(chunk))).get();
+    for (final row in rows) {
+      (result[row.checkInId] ??= []).add(row.tag);
+    }
+  }
+  return result;
+}
+
+/// Loads tags for every check-in owned by a closed trial using a SQL JOIN so
+/// no `IN (...)` parameter list is constructed regardless of history size.
+Future<Map<String, List<String>>> loadAllHistoryCheckInTags(
+  AppDatabase db,
+) async {
+  final query = db.select(db.checkInObservationTags).join([
+    innerJoin(
+      db.checkIns,
+      db.checkIns.id.equalsExp(db.checkInObservationTags.checkInId),
+    ),
+  ])..where(db.checkIns.trialHistoryId.isNotNull());
+  final rows = await query.get();
+  final result = <String, List<String>>{};
+  for (final joined in rows) {
+    final row = joined.readTable(db.checkInObservationTags);
     (result[row.checkInId] ??= []).add(row.tag);
   }
   return result;

@@ -8,10 +8,15 @@ class AppSettings {
   final bool highContrast;
   final bool hasCompletedOnboarding;
 
-  /// True once the notification permission flow reached a decision (priming
-  /// sheet "Not Now", or an OS grant/deny). Gates the automatic prompt in
-  /// [TrialWorkflowNotifier.startTrial] so it isn't re-shown after every
-  /// decline. Live permission state is always read from the OS.
+  /// True once the in-app notification primer sheet has been shown (or OS
+  /// notifications were already enabled). Gates the automatic pre-trial primer
+  /// without conflating "Not Now" with having asked the OS.
+  final bool hasSeenNotificationPrimer;
+
+  /// True only once the OS permission prompt (`requestPermission`) has been
+  /// invoked (or OS notifications were already enabled). Never set when the
+  /// user taps "Not Now" on the in-app primer. Live permission state is always
+  /// read from the OS.
   final bool hasRequestedNotificationPermission;
 
   /// True once the person confirmed the consent checkbox. Separate from
@@ -42,6 +47,7 @@ class AppSettings {
     this.reducedMotion = false,
     this.highContrast = false,
     this.hasCompletedOnboarding = false,
+    this.hasSeenNotificationPrimer = false,
     this.hasRequestedNotificationPermission = false,
     this.hasAcceptedLegalTerms = false,
     this.hasConfirmedAge = false,
@@ -64,6 +70,7 @@ class AppSettings {
     bool? reducedMotion,
     bool? highContrast,
     bool? hasCompletedOnboarding,
+    bool? hasSeenNotificationPrimer,
     bool? hasRequestedNotificationPermission,
     bool? hasAcceptedLegalTerms,
     bool? hasConfirmedAge,
@@ -80,6 +87,8 @@ class AppSettings {
     highContrast: highContrast ?? this.highContrast,
     hasCompletedOnboarding:
         hasCompletedOnboarding ?? this.hasCompletedOnboarding,
+    hasSeenNotificationPrimer:
+        hasSeenNotificationPrimer ?? this.hasSeenNotificationPrimer,
     hasRequestedNotificationPermission:
         hasRequestedNotificationPermission ??
         this.hasRequestedNotificationPermission,

@@ -4,12 +4,12 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/constants/ui_copy.dart';
-import '../../../core/providers/notification_permission_provider.dart';
-import '../../../core/providers/service_providers.dart';
 import '../../../core/widgets/empty_state.dart' show illustrationAssetPath;
 import '../../../core/widgets/notification_permission_sheet.dart';
+import '../../../core/widgets/state_views.dart';
 import '../../../domain/entities/food.dart';
 import '../../food_vault/application/food_vault_provider.dart';
+import '../../home/application/active_trial_provider.dart';
 import '../../settings/application/settings_provider.dart';
 import '../../trial_workflow/application/trial_workflow_provider.dart';
 import '../../trial_workflow/widgets/food_picker_tile.dart';
@@ -39,7 +39,6 @@ class _OnboardingFirstTrialScreenState
     final colorScheme = Theme.of(context).colorScheme;
     final foodsAsync = ref.watch(allFoodsProvider);
     final categoriesAsync = ref.watch(allFoodCategoriesProvider);
-    final foods = foodsAsync.value ?? const <Food>[];
     final categoriesById = {
       for (final c in categoriesAsync.value ?? const []) c.id: c.name,
     };
@@ -55,7 +54,9 @@ class _OnboardingFirstTrialScreenState
                 child: Padding(
                   padding: const EdgeInsets.only(right: 8, top: 4),
                   child: TextButton(
-                    onPressed: _finishing ? null : _skip,
+                    onPressed: (_finishing || _startingFoodId != null)
+                        ? null
+                        : _skip,
                     style: TextButton.styleFrom(
                       foregroundColor: colorScheme.onSurfaceVariant,
                     ),
@@ -98,40 +99,47 @@ class _OnboardingFirstTrialScreenState
                 ),
               ),
               Expanded(
-                child: foods.isEmpty
-                    // Defensive: if the added food vanished before this frame,
-                    // don't strand the person on an empty list.
-                    ? Center(
-                        child: Padding(
-                          padding: const EdgeInsets.all(24),
-                          child: Text(
-                            'No foods to pick from yet — you can start a '
-                            'trial anytime from the Home screen.',
-                            style: textTheme.bodyMedium?.copyWith(
-                              color: colorScheme.onSurfaceVariant,
+                child: foodsAsync.when(
+                  loading: () => const LoadingStateView(),
+                  error: (e, st) => ErrorStateView(
+                    error: e,
+                    onRetry: () => ref.invalidate(allFoodsProvider),
+                  ),
+                  data: (foods) => foods.isEmpty
+                      // Defensive: if the added food vanished before this frame,
+                      // don't strand the person on an empty list.
+                      ? Center(
+                          child: Padding(
+                            padding: const EdgeInsets.all(24),
+                            child: Text(
+                              'No foods to pick from yet — you can start a '
+                              'trial anytime from the Home screen.',
+                              style: textTheme.bodyMedium?.copyWith(
+                                color: colorScheme.onSurfaceVariant,
+                              ),
+                              textAlign: TextAlign.center,
                             ),
-                            textAlign: TextAlign.center,
                           ),
+                        )
+                      : ListView.builder(
+                          padding: EdgeInsets.only(
+                            top: 4,
+                            bottom: 8 + MediaQuery.paddingOf(context).bottom,
+                          ),
+                          itemCount: foods.length,
+                          itemBuilder: (context, index) {
+                            final food = foods[index];
+                            return FoodPickerTile(
+                              food: food,
+                              categoryName: categoriesById[food.categoryId],
+                              isLoading: _startingFoodId == food.id,
+                              onTap: (_finishing || _startingFoodId != null)
+                                  ? () {}
+                                  : () => _startFirstTrial(food),
+                            );
+                          },
                         ),
-                      )
-                    : ListView.builder(
-                        padding: EdgeInsets.only(
-                          top: 4,
-                          bottom: 8 + MediaQuery.paddingOf(context).bottom,
-                        ),
-                        itemCount: foods.length,
-                        itemBuilder: (context, index) {
-                          final food = foods[index];
-                          return FoodPickerTile(
-                            food: food,
-                            categoryName: categoriesById[food.categoryId],
-                            isLoading: _startingFoodId == food.id,
-                            onTap: _finishing
-                                ? () {}
-                                : () => _startFirstTrial(food),
-                          );
-                        },
-                      ),
+                ),
               ),
             ],
           ),
@@ -141,14 +149,19 @@ class _OnboardingFirstTrialScreenState
   }
 
   Future<void> _startFirstTrial(Food food) async {
-    if (_startingFoodId != null) return;
-
-    await _maybePrimeNotificationPermission();
-    if (!mounted) return;
+    if (_startingFoodId != null || _finishing) return;
 
     setState(() => _startingFoodId = food.id);
     try {
-      await ref.read(trialWorkflowProvider.notifier).startTrial(food.id);
+      await maybePrimeNotificationPermission(context, ref);
+      if (!mounted) return;
+
+      // If a previous attempt started this trial but completeOnboarding failed,
+      // skip re-creating the active trial and finish setup.
+      final activeTrial = await ref.read(activeTrialProvider.future);
+      if (activeTrial?.foodId != food.id) {
+        await ref.read(trialWorkflowProvider.notifier).startTrial(food.id);
+      }
       if (!mounted) return;
       await _finish();
     } catch (e) {
@@ -160,39 +173,8 @@ class _OnboardingFirstTrialScreenState
     }
   }
 
-  // Same soft in-app priming flow as StartTrialScreen, duplicated because this
-  // screen doesn't route through it.
-  Future<void> _maybePrimeNotificationPermission() async {
-    final settings = ref.read(settingsProvider).value;
-    if (settings == null || settings.hasRequestedNotificationPermission) {
-      return;
-    }
-
-    final alreadyEnabled = await ref
-        .read(notificationServiceProvider)
-        .areNotificationsEnabled();
-    if (!mounted) return;
-    if (alreadyEnabled) {
-      await ref
-          .read(settingsProvider.notifier)
-          .setHasRequestedNotificationPermission(true);
-      return;
-    }
-
-    final choice = await showNotificationPermissionPrimer(context);
-    if (choice == NotificationPrimerChoice.enable) {
-      if (!mounted) return;
-      await ref.read(notificationServiceProvider).requestPermission();
-      ref.invalidate(notificationPermissionStatusProvider);
-    }
-    if (!mounted) return;
-    await ref
-        .read(settingsProvider.notifier)
-        .setHasRequestedNotificationPermission(true);
-  }
-
   Future<void> _skip() async {
-    if (_finishing) return;
+    if (_finishing || _startingFoodId != null) return;
     await _finish();
   }
 

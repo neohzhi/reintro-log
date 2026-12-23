@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/theme/app_theme.dart';
 import '../../../core/constants/ui_copy.dart';
 import '../../../core/utils/a11y_announce.dart';
 import '../../../core/widgets/button_spinner.dart';
@@ -10,7 +11,6 @@ import '../../../core/widgets/dialog_discard_guard.dart';
 import '../../../core/widgets/dismiss_keyboard_on_tap.dart';
 import '../../../domain/entities/food_category.dart';
 import '../application/food_vault_provider.dart';
-import '../../../core/widgets/app_snack_bar.dart';
 
 /// Add or rename: pass [existing] to edit in place. Pops with the category id,
 /// or null if cancelled.
@@ -31,8 +31,12 @@ class _AddCategoryDialogState extends ConsumerState<AddCategoryDialog>
   );
   final _focusNode = FocusNode();
   bool _saving = false;
+  String? _saveError;
 
   bool get _isEditing => widget.existing != null;
+
+  @override
+  bool get isBusy => _saving;
 
   /// True once the person typed something different from the initial value.
   /// Blocks accidental dismissal only then; an untouched dialog closes on the
@@ -80,37 +84,76 @@ class _AddCategoryDialogState extends ConsumerState<AddCategoryDialog>
           ],
         ),
         content: DismissKeyboardOnTap(
-          child: Form(
-            key: _formKey,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                TextFormField(
-                  controller: _controller,
-                  focusNode: _focusNode,
-                  autofocus: true,
-                  decoration: const InputDecoration(
-                    labelText: 'Category name',
-                    hintText: 'e.g. Nightshades',
+          child: SingleChildScrollView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            padding: const EdgeInsets.only(top: 8),
+            child: Form(
+              key: _formKey,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  TextFormField(
+                    controller: _controller,
+                    focusNode: _focusNode,
+                    enabled: !_saving,
+                    autofocus: true,
+                    decoration: const InputDecoration(
+                      labelText: 'Category name',
+                      hintText: 'e.g. Nightshades',
+                    ),
+                    textCapitalization: TextCapitalization.words,
+                    textInputAction: TextInputAction.done,
+                    autovalidateMode: AutovalidateMode.onUserInteraction,
+                    // Blocks input past the limit (and truncates pastes), so
+                    // the validator only handles empty and duplicate names.
+                    maxLength: 40,
+                    validator: _validateName,
+                    onFieldSubmitted: (_) => _save(),
                   ),
-                  textCapitalization: TextCapitalization.words,
-                  textInputAction: TextInputAction.done,
-                  autovalidateMode: AutovalidateMode.onUserInteraction,
-                  // Blocks input past the limit (and truncates pastes), so
-                  // the validator only handles empty and duplicate names.
-                  maxLength: 40,
-                  validator: _validateName,
-                  onFieldSubmitted: (_) => _save(),
-                ),
-              ],
+                  if (_saveError != null) ...[
+                    const SizedBox(height: 8),
+                    Semantics(
+                      liveRegion: true,
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Icon(
+                            Icons.error_outline,
+                            size: 16,
+                            color: AppTheme.destructiveText(
+                              Theme.of(context).brightness,
+                              highContrast: MediaQuery.highContrastOf(context),
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                              _saveError!,
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(
+                                    color: AppTheme.destructiveText(
+                                      Theme.of(context).brightness,
+                                      highContrast: MediaQuery.highContrastOf(
+                                        context,
+                                      ),
+                                    ),
+                                  ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ],
+              ),
             ),
           ),
         ),
         actionsPadding: compactDialogActionsPadding,
         actions: [
           TextButton(
-            onPressed: () => Navigator.of(context).pop(),
+            onPressed: _saving ? null : () => Navigator.of(context).pop(),
             child: const Text('Cancel'),
           ),
           FilledButton(
@@ -145,6 +188,7 @@ class _AddCategoryDialogState extends ConsumerState<AddCategoryDialog>
   }
 
   Future<void> _save() async {
+    if (_saving) return;
     final isValid = _formKey.currentState?.validate() ?? false;
     if (!isValid) {
       HapticFeedback.lightImpact();
@@ -157,10 +201,34 @@ class _AddCategoryDialogState extends ConsumerState<AddCategoryDialog>
     }
 
     final name = _controller.text.trim();
-    setState(() => _saving = true);
+    setState(() {
+      _saving = true;
+      _saveError = null;
+    });
     final notifier = ref.read(foodVaultProvider.notifier);
 
     try {
+      final existingCategories = await ref.read(
+        allFoodCategoriesProvider.future,
+      );
+      final normalized = name.toLowerCase();
+      final isDuplicate = existingCategories.any(
+        (c) =>
+            c.id != widget.existing?.id &&
+            c.name.trim().toLowerCase() == normalized,
+      );
+      if (isDuplicate) {
+        final msg = 'A category named "$name" already exists.';
+        if (mounted) {
+          setState(() {
+            _saving = false;
+            _saveError = msg;
+          });
+          announceValidationErrors(context, [msg]);
+        }
+        return;
+      }
+
       if (_isEditing) {
         final updated = FoodCategory(id: widget.existing!.id, name: name);
         await notifier.updateCategory(updated);
@@ -169,14 +237,14 @@ class _AddCategoryDialogState extends ConsumerState<AddCategoryDialog>
         final category = await notifier.addCategory(name);
         if (mounted) Navigator.of(context).pop(category.id);
       }
-    } catch (e) {
+    } catch (_) {
+      final msg = 'Couldn\'t save "$name". Please try again.';
       if (mounted) {
-        setState(() => _saving = false);
-        AppSnackBar.error(
-          context,
-          'Couldn\'t save "$name". Please try again.',
-          error: e,
-        );
+        setState(() {
+          _saving = false;
+          _saveError = msg;
+        });
+        announceValidationErrors(context, [msg]);
       }
     }
   }

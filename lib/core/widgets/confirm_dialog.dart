@@ -10,6 +10,7 @@ Future<bool> _showConfirmDialog(
   required String cancelLabel,
   required String confirmLabel,
   Color? confirmColor,
+  Color? confirmForegroundColor,
 }) async {
   final confirmed = await showDialog<bool>(
     context: context,
@@ -27,6 +28,9 @@ Future<bool> _showConfirmDialog(
               ? compactDialogFilledButtonStyle(context)
               : compactDialogFilledButtonStyle(context).copyWith(
                   backgroundColor: WidgetStateProperty.all(confirmColor),
+                  foregroundColor: WidgetStateProperty.all(
+                    confirmForegroundColor ?? Colors.white,
+                  ),
                 ),
           onPressed: () => Navigator.of(context).pop(true),
           child: Text(confirmLabel),
@@ -37,8 +41,9 @@ Future<bool> _showConfirmDialog(
   return confirmed ?? false;
 }
 
-/// Confirms a destructive action; the confirm button uses
-/// [AppTheme.destructive] so it isn't mistaken for the safe option.
+/// Confirms a destructive action; uses a darkened destructive fill paired with
+/// white text so contrast stays >= 6.4:1 (>= 8.9:1 in high contrast) across
+/// both light and dark modes.
 Future<bool> confirmDestructiveAction(
   BuildContext context, {
   required String title,
@@ -46,13 +51,18 @@ Future<bool> confirmDestructiveAction(
   String confirmLabel = 'Delete',
   String cancelLabel = 'Cancel',
 }) {
+  final highContrast = MediaQuery.highContrastOf(context);
   return _showConfirmDialog(
     context,
     title: title,
     message: message,
     cancelLabel: cancelLabel,
     confirmLabel: confirmLabel,
-    confirmColor: AppTheme.destructive,
+    confirmColor: AppTheme.destructiveText(
+      Brightness.light,
+      highContrast: highContrast,
+    ),
+    confirmForegroundColor: Colors.white,
   );
 }
 
