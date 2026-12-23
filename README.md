@@ -52,7 +52,7 @@ docs/
 ├── legal/                 # Hosted HTML/Markdown Privacy Policy & Terms of Service
 ├── STORE_READINESS.md     # Play Store & App Store submission checklist
 tool/
-└── export_legal_docs.py   # Generates docs/legal/ from Dart legal copy
+└── generate_legal_docs.py   # Generates docs/legal/ from Dart legal copy
 ```
 
 ---
@@ -97,7 +97,7 @@ flutter run
 When `legal_copy.dart` is updated, regenerate the static HTML/Markdown files in `docs/legal/`:
 
 ```bash
-python3 tool/export_legal_docs.py
+python3 tool/generate_legal_docs.py
 ```
 
 ---

@@ -7,7 +7,7 @@ on:
       - "docs/legal/**"
       - "lib/core/constants/legal_copy.dart"
       - "lib/core/constants/ui_copy.dart"
-      - "tool/export_legal_docs.py"
+      - "tool/generate_legal_docs.py"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
@@ -25,4 +25,4 @@ jobs:
     uses: neohzhi/flutter-ci-templates/.github/workflows/reusable-legal-pages.yml@v1
     with:
       site-title: "Reintro Log — Legal"
-      check-command: "python3 tool/export_legal_docs.py --check"
+      check-command: "python3 tool/generate_legal_docs.py --check"
