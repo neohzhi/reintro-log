@@ -11,7 +11,7 @@ Default hosting (free): GitHub Pages
 1. Put the `docs/` folder in a GitHub repo, then Settings > Pages > Deploy from branch > `/docs`.
 2. The policy URL is `https://<your-user>.github.io/<repo>/legal/privacy-policy.html`.
 3. Enter it in Play Console (App content > Privacy policy) and App Store Connect (App Privacy / App Information).
-4. After any edit to `legal_copy.dart`: `python3 tool/export_legal_docs.py`, commit, push.
+4. After any edit to `legal_copy.dart`: `python3 tool/generate_legal_docs.py`, commit, push.
 
 ## 2. Google Play: Data safety (answers from the data inventory)
 | Question | Answer | Basis |
