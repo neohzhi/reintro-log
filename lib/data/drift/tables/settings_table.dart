@@ -23,6 +23,9 @@ class Settings extends Table {
   BoolColumn get hasCompletedOnboarding =>
       boolean().withDefault(const Constant(false))();
 
+  BoolColumn get hasSeenNotificationPrimer =>
+      boolean().withDefault(const Constant(false))();
+
   BoolColumn get hasRequestedNotificationPermission =>
       boolean().withDefault(const Constant(false))();
 

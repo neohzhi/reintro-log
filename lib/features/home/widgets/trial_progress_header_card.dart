@@ -45,15 +45,16 @@ class TrialProgressHeaderCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Expanded(
-                  child: Text(
-                    'Current food trial',
-                    style: textTheme.labelLarge?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                    ),
+                Text(
+                  'Current food trial',
+                  style: textTheme.labelLarge?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
                   ),
                 ),
                 Container(
@@ -154,12 +155,15 @@ class _StageDot extends StatelessWidget {
         ? colorScheme.onPrimary
         : colorScheme.onSurfaceVariant;
     final duration = AppMotion.resolve(context, AppMotion.normal);
+    final dotSize = MediaQuery.textScalerOf(context)
+        .scale(28)
+        .clamp(28.0, 44.0);
 
     return AnimatedContainer(
       duration: duration,
       curve: Curves.easeOut,
-      width: 28,
-      height: 28,
+      width: dotSize,
+      height: dotSize,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: background,
@@ -185,11 +189,19 @@ class _StageDot extends StatelessWidget {
                 size: 16,
                 color: foreground,
               )
-            : Text(
-                '$number',
+            : FittedBox(
                 key: ValueKey('num-$number'),
-                style: Theme.of(context).textTheme.labelSmall
-                    ?.copyWith(color: foreground, fontWeight: FontWeight.w700),
+                fit: BoxFit.scaleDown,
+                child: Padding(
+                  padding: const EdgeInsets.all(2),
+                  child: Text(
+                    '$number',
+                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      color: foreground,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
               ),
       ),
     );

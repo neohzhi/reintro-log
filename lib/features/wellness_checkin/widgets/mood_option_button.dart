@@ -39,50 +39,53 @@ class MoodOptionButton extends StatelessWidget {
       onTap: onTap,
       child: ExcludeSemantics(
         child: PressableScale(
-          child: InkWell(
-            onTap: onTap,
-            borderRadius: BorderRadius.circular(AppTheme.radiusCard),
-            child: AnimatedContainer(
-              duration: reducedMotion
-                  ? Duration.zero
-                  : const Duration(milliseconds: 150),
-              padding: const EdgeInsets.symmetric(vertical: 20),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(AppTheme.radiusCard),
-                color: selected
-                    ? activeColor.withValues(alpha: 0.15)
-                    : colorScheme.surfaceContainerHighest,
-                border: Border.all(
-                  color: selected ? activeColor : Colors.transparent,
-                  width: 2,
-                ),
+          child: Material(
+            color: selected
+                ? activeColor.withValues(alpha: 0.15)
+                : colorScheme.surfaceContainerHighest,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppTheme.radiusCard),
+              side: BorderSide(
+                color: selected ? activeColor : Colors.transparent,
+                width: 2,
               ),
-              child: Column(
-                children: [
-                  AnimatedScale(
-                    scale: selected ? 1.08 : 1.0,
-                    duration: reducedMotion
-                        ? Duration.zero
-                        : const Duration(milliseconds: 150),
-                    curve: Curves.easeOut,
-                    child: Icon(
-                      icon,
-                      size: 32,
-                      color: selected ? activeColor : null,
+            ),
+            child: InkWell(
+              onTap: onTap,
+              borderRadius: BorderRadius.circular(AppTheme.radiusCard),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 8,
+                  vertical: 20,
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    AnimatedScale(
+                      scale: selected ? 1.08 : 1.0,
+                      duration: reducedMotion
+                          ? Duration.zero
+                          : const Duration(milliseconds: 150),
+                      curve: Curves.easeOut,
+                      child: Icon(
+                        icon,
+                        size: 32,
+                        color: selected ? activeColor : null,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    label,
-                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      fontWeight: selected
-                          ? FontWeight.bold
-                          : FontWeight.normal,
-                      color: selected ? activeLabelColor : null,
+                    const SizedBox(height: 8),
+                    Text(
+                      label,
+                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                        fontWeight: selected
+                            ? FontWeight.bold
+                            : FontWeight.normal,
+                        color: selected ? activeLabelColor : null,
+                      ),
+                      textAlign: TextAlign.center,
                     ),
-                    textAlign: TextAlign.center,
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),

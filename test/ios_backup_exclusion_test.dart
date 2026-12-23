@@ -13,10 +13,13 @@ void main() {
     );
   });
 
-  test('iOS excludes the journal from backup', () {
+  test('iOS excludes the journal from backup after creating directories', () {
+    final source = File('ios/Runner/AppDelegate.swift').readAsStringSync();
+    expect(source, contains('createDirectory('));
+    expect(source, contains('isExcludedFromBackup = true'));
     expect(
-      File('ios/Runner/AppDelegate.swift').readAsStringSync(),
-      contains('isExcludedFromBackup = true'),
+      source.indexOf('createDirectory('),
+      lessThan(source.indexOf('setResourceValues(values)')),
     );
   });
 }

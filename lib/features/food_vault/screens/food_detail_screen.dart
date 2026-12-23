@@ -4,8 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/constants/ui_copy.dart';
-import '../../../core/providers/notification_permission_provider.dart';
-import '../../../core/providers/service_providers.dart';
 import '../../../core/utils/display_format_utils.dart';
 import '../../../core/widgets/confirm_delete_food.dart';
 import '../../../core/widgets/confirm_delete_trial.dart';
@@ -15,7 +13,6 @@ import '../../../core/widgets/state_views.dart';
 import '../../../core/widgets/swipe_to_delete_background.dart';
 import '../../../domain/entities/food.dart';
 import '../../home/application/active_trial_provider.dart';
-import '../../settings/application/settings_provider.dart';
 import '../../trial_workflow/application/trial_workflow_provider.dart';
 import '../../trial_workflow/widgets/past_trial_summary_dialog.dart';
 import '../../wellness_checkin/widgets/checkin_timeline_sheet.dart';
@@ -138,6 +135,7 @@ class _FoodDetailBody extends ConsumerStatefulWidget {
 
 class _FoodDetailBodyState extends ConsumerState<_FoodDetailBody> {
   bool _startingTrial = false;
+  final Set<String> _deletingEntryIds = {};
 
   @override
   Widget build(BuildContext context) {
@@ -206,14 +204,16 @@ class _FoodDetailBodyState extends ConsumerState<_FoodDetailBody> {
           ),
         ),
         const SizedBox(height: 32),
-        Row(
+        Wrap(
+          spacing: 8,
+          runSpacing: 4,
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Expanded(
-              child: SemanticHeading(
-                child: Text(
-                  UiCopy.trialHistoryTitle,
-                  style: textTheme.titleLarge,
-                ),
+            SemanticHeading(
+              child: Text(
+                UiCopy.trialHistoryTitle,
+                style: textTheme.titleLarge,
               ),
             ),
             TextButton(
@@ -258,25 +258,44 @@ class _FoodDetailBodyState extends ConsumerState<_FoodDetailBody> {
                 // Shared by the swipe's confirmDismiss and the accessible
                 // Semantics.onDismiss action.
                 Future<bool> confirmAndDelete() async {
+                  if (_deletingEntryIds.contains(entry.id)) return false;
                   final confirmed = await confirmDeleteTrial(
                     context,
                     food.name,
                   );
-                  if (!confirmed) return false;
-                  if (!mounted) return false;
-                  // Awaited here rather than in onDismissed (see
-                  // CheckInCard.build).
-                  await ref
-                      .read(trialWorkflowProvider.notifier)
-                      .deleteHistoryEntry(entry);
-                  return true;
+                  if (!confirmed || !mounted) return false;
+                  setState(() => _deletingEntryIds.add(entry.id));
+                  try {
+                    // Awaited here rather than in onDismissed (see
+                    // CheckInCard.build).
+                    await ref
+                        .read(trialWorkflowProvider.notifier)
+                        .deleteHistoryEntry(entry);
+                    if (!mounted) return false;
+                    try {
+                      final _ = await ref.refresh(
+                        foodHistoryProvider(food.id).future,
+                      );
+                    } catch (_) {}
+                    return true;
+                  } catch (e) {
+                    if (mounted && context.mounted) {
+                      AppSnackBar.error(
+                        context,
+                        'Couldn\'t delete this trial. Please try again.',
+                        error: e,
+                      );
+                    }
+                    return false;
+                  } finally {
+                    if (mounted) {
+                      setState(() => _deletingEntryIds.remove(entry.id));
+                    }
+                  }
                 }
 
                 return Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 8,
-                  ),
+                  padding: const EdgeInsets.symmetric(vertical: 6),
                   child: Semantics(
                     onDismiss: () => confirmAndDelete(),
                     customSemanticsActions: {
@@ -320,19 +339,18 @@ class _FoodDetailBodyState extends ConsumerState<_FoodDetailBody> {
   Future<void> _startTrial(Food food) async {
     if (_startingTrial) return;
 
-    final proceed = await PastTrialSummaryDialog.maybeShow(
-      context,
-      ref: ref,
-      food: food,
-    );
-    if (!proceed) return;
-    if (!mounted) return;
-
-    await _maybePrimeNotificationPermission();
-    if (!mounted) return;
-
     setState(() => _startingTrial = true);
     try {
+      final proceed = await PastTrialSummaryDialog.maybeShow(
+        context,
+        ref: ref,
+        food: food,
+      );
+      if (!proceed || !mounted) return;
+
+      await maybePrimeNotificationPermission(context, ref);
+      if (!mounted) return;
+
       await ref.read(trialWorkflowProvider.notifier).startTrial(food.id);
       if (!mounted) return;
       context.go('/');
@@ -343,38 +361,5 @@ class _FoodDetailBodyState extends ConsumerState<_FoodDetailBody> {
     } finally {
       if (mounted) setState(() => _startingTrial = false);
     }
-  }
-
-  Future<void> _maybePrimeNotificationPermission() async {
-    final settings = ref.read(settingsProvider).value;
-    if (settings == null || settings.hasRequestedNotificationPermission) {
-      return;
-    }
-
-    final alreadyEnabled = await ref
-        .read(notificationServiceProvider)
-        .areNotificationsEnabled();
-    if (!mounted) return;
-    if (alreadyEnabled) {
-      await ref
-          .read(settingsProvider.notifier)
-          .setHasRequestedNotificationPermission(true);
-      return;
-    }
-
-    await _runNotificationPermissionFlow();
-  }
-
-  Future<void> _runNotificationPermissionFlow() async {
-    final choice = await showNotificationPermissionPrimer(context);
-    if (choice == NotificationPrimerChoice.enable) {
-      if (!mounted) return;
-      await ref.read(notificationServiceProvider).requestPermission();
-      ref.invalidate(notificationPermissionStatusProvider);
-    }
-    if (!mounted) return;
-    await ref
-        .read(settingsProvider.notifier)
-        .setHasRequestedNotificationPermission(true);
   }
 }

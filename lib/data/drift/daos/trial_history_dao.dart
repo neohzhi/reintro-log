@@ -20,11 +20,20 @@ class TrialHistoryDao extends DatabaseAccessor<AppDatabase>
         .get(),
   );
 
-  Future<List<TrialHistoryEntry>> getAllHistory() => _load(
-    (select(
+  Future<List<TrialHistoryEntry>> getAllHistory() async {
+    final rows = await (select(
       trialHistoryTable,
-    )..orderBy([(t) => OrderingTerm.desc(t.endedAt)])).get(),
-  );
+    )..orderBy([(t) => OrderingTerm.desc(t.endedAt)])).get();
+    if (rows.isEmpty) return const [];
+
+    final checkInRows =
+        await (select(checkIns)
+              ..where((t) => t.trialHistoryId.isNotNull())
+              ..orderBy([(t) => OrderingTerm.asc(t.timestamp)]))
+            .get();
+    final tagsByCheckInId = await loadAllHistoryCheckInTags(attachedDatabase);
+    return _assemble(rows, checkInRows, tagsByCheckInId);
+  }
 
   /// Inserts the history row and reassigns each of [entry.checkIns] from its
   /// current owner (normally the active trial, `trial_history_id IS NULL`) to
@@ -59,16 +68,29 @@ class TrialHistoryDao extends DatabaseAccessor<AppDatabase>
     if (rows.isEmpty) return const [];
 
     final ids = rows.map((r) => r.id).toList();
-    final checkInRows =
-        await (select(checkIns)
-              ..where((t) => t.trialHistoryId.isIn(ids))
-              ..orderBy([(t) => OrderingTerm.asc(t.timestamp)]))
-            .get();
+    final checkInRows = <CheckInRow>[];
+    for (final chunk in chunkList(ids)) {
+      final batch =
+          await (select(checkIns)
+                ..where((t) => t.trialHistoryId.isIn(chunk))
+                ..orderBy([(t) => OrderingTerm.asc(t.timestamp)]))
+              .get();
+      checkInRows.addAll(batch);
+    }
+    checkInRows.sort((a, b) => a.timestamp.compareTo(b.timestamp));
+
     final tagsByCheckInId = await loadCheckInTags(
       attachedDatabase,
       checkInRows.map((r) => r.id),
     );
+    return _assemble(rows, checkInRows, tagsByCheckInId);
+  }
 
+  List<TrialHistoryEntry> _assemble(
+    List<TrialHistoryRow> rows,
+    List<CheckInRow> checkInRows,
+    Map<String, List<String>> tagsByCheckInId,
+  ) {
     final checkInsByTrialHistoryId = <String, List<WellnessCheckIn>>{};
     for (final row in checkInRows) {
       final list = checkInsByTrialHistoryId[row.trialHistoryId!] ??= [];

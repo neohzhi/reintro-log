@@ -3,6 +3,7 @@ import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/utils/display_format_utils.dart';
+import '../../../core/widgets/app_snack_bar.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../../core/widgets/swipe_to_delete_background.dart';
@@ -14,6 +15,7 @@ import '../../home/application/active_trial_provider.dart';
 import '../application/checkin_provider.dart';
 import 'confirm_delete_checkin.dart';
 import 'edit_checkin_dialog.dart';
+import 'mood_presentation.dart';
 import '../../../core/widgets/glass_card.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/widgets/semantic_heading.dart';
@@ -54,69 +56,83 @@ class CheckInTimelineSheet extends ConsumerWidget {
       maxChildSize: 0.95,
       expand: false,
       builder: (context, scrollController) {
-        return historyAsync.when(
-          loading: () => const LoadingStateView(),
-          error: (e, st) => InlineErrorState(
-            error: e,
-            message: 'Check-in history couldn\'t be loaded.',
-            onRetry: () => ref.invalidate(foodHistoryProvider(foodId)),
-          ),
-          data: (pastEntries) {
-            final sortedPastEntries = [...pastEntries]
-              ..sort((a, b) => b.startedAt.compareTo(a.startedAt));
-
-            final isEmpty = !hasLiveTrialForFood && sortedPastEntries.isEmpty;
-
-            return Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: SemanticHeading(
-                          child: Text(
-                            '$foodName — Check-In History',
-                            style: Theme.of(context).textTheme.titleLarge,
-                          ),
-                        ),
+        final bottomInset = MediaQuery.paddingOf(context).bottom;
+        return Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: SemanticHeading(
+                      child: Text(
+                        '$foodName — Check-In History',
+                        style: Theme.of(context).textTheme.titleLarge,
                       ),
-                      IconButton(
-                        icon: const Icon(Icons.close),
-                        tooltip: 'Close',
-                        onPressed: () => Navigator.of(context).pop(),
-                      ),
-                    ],
+                    ),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.close),
+                    tooltip: 'Close',
+                    onPressed: () => Navigator.of(context).pop(),
+                  ),
+                ],
+              ),
+            ),
+            const Divider(height: 1),
+            Expanded(
+              child: historyAsync.when(
+                loading: () => SingleChildScrollView(
+                  controller: scrollController,
+                  padding: EdgeInsets.only(bottom: bottomInset),
+                  child: const LoadingStateView(),
+                ),
+                error: (e, st) => SingleChildScrollView(
+                  controller: scrollController,
+                  padding: EdgeInsets.only(bottom: bottomInset),
+                  child: InlineErrorState(
+                    error: e,
+                    message: 'Check-in history couldn\'t be loaded.',
+                    onRetry: () => ref.invalidate(foodHistoryProvider(foodId)),
                   ),
                 ),
-                const Divider(height: 1),
-                Expanded(
-                  child: isEmpty
-                      ? const EmptyStateView(
-                          icon: Icons.favorite_border,
-                          title: 'No check-ins logged yet',
-                          body: 'Check-ins for this food appear here.',
-                        )
-                      : ListView(
-                          controller: scrollController,
-                          padding: const EdgeInsets.all(16),
-                          children: [
-                            if (hasLiveTrialForFood)
-                              _CurrentTrialSection(
-                                foodId: foodId,
-                                title:
-                                    'Current Trial (Began '
-                                    '${DisplayFormat.date(activeTrial.trialStartedAt)})',
-                                checkIns: activeTrial.checkIns,
-                              ),
-                            for (final entry in sortedPastEntries)
-                              _PastTrialSection(foodId: foodId, entry: entry),
-                          ],
+                data: (pastEntries) {
+                  final sortedPastEntries = [...pastEntries]
+                    ..sort((a, b) => b.startedAt.compareTo(a.startedAt));
+                  final isEmpty =
+                      !hasLiveTrialForFood && sortedPastEntries.isEmpty;
+
+                  if (isEmpty) {
+                    return SingleChildScrollView(
+                      controller: scrollController,
+                      padding: EdgeInsets.only(bottom: bottomInset),
+                      child: const EmptyStateView(
+                        icon: Icons.favorite_border,
+                        title: 'No check-ins logged yet',
+                        body: 'Check-ins for this food appear here.',
+                      ),
+                    );
+                  }
+                  return ListView(
+                    controller: scrollController,
+                    padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + bottomInset),
+                    children: [
+                      if (hasLiveTrialForFood)
+                        _CurrentTrialSection(
+                          foodId: foodId,
+                          title:
+                              'Current Trial (Began '
+                              '${DisplayFormat.date(activeTrial.trialStartedAt)})',
+                          checkIns: activeTrial.checkIns,
                         ),
-                ),
-              ],
-            );
-          },
+                      for (final entry in sortedPastEntries)
+                        _PastTrialSection(foodId: foodId, entry: entry),
+                    ],
+                  );
+                },
+              ),
+            ),
+          ],
         );
       },
     );
@@ -287,30 +303,74 @@ class StageGroup extends StatelessWidget {
   }
 }
 
-class CheckInCard extends ConsumerWidget {
+class CheckInCard extends ConsumerStatefulWidget {
   final String foodId;
   final WellnessCheckIn checkIn;
 
   const CheckInCard({super.key, required this.foodId, required this.checkIn});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<CheckInCard> createState() => _CheckInCardState();
+}
+
+class _CheckInCardState extends ConsumerState<CheckInCard> {
+  bool _deleting = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final foodId = widget.foodId;
+    final checkIn = widget.checkIn;
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
-    final (icon, color, label) = _moodDisplay(
+    final brightness = Theme.of(context).brightness;
+    final highContrast = MediaQuery.highContrastOf(context);
+    final icon = checkIn.mood.icon;
+    final color = AppTheme.moodTextColor(
+      brightness,
       colorScheme,
       checkIn.mood,
-      checkIn.endedTrial,
+      highContrast: highContrast,
+    );
+    final label = DisplayFormat.moodLabel(
+      checkIn.mood,
+      endedTrial: checkIn.endedTrial,
     );
 
     Future<bool> confirmAndDelete() async {
+      if (_deleting) return false;
       final confirmed = await confirmDeleteCheckIn(context);
-      if (!confirmed) return false;
-      if (!context.mounted) return false;
-      await ref
-          .read(checkInProvider.notifier)
-          .deleteCheckIn(foodId: foodId, checkInId: checkIn.id);
-      return true;
+      if (!confirmed || !mounted) return false;
+      setState(() => _deleting = true);
+      try {
+        await ref
+            .read(checkInProvider.notifier)
+            .deleteCheckIn(foodId: foodId, checkInId: checkIn.id);
+        if (!mounted) return false;
+        final activeTrial = ref.read(activeTrialProvider).value;
+        final isLiveCheckIn =
+            activeTrial != null &&
+            activeTrial.foodId == foodId &&
+            activeTrial.checkIns.any((c) => c.id == checkIn.id);
+        if (!isLiveCheckIn) {
+          // Await reload so the dismissed ValueKey leaves the tree before
+          // Dismissible completes its resize animation.
+          try {
+            final _ = await ref.refresh(foodHistoryProvider(foodId).future);
+          } catch (_) {}
+        }
+        return true;
+      } catch (e) {
+        if (mounted && context.mounted) {
+          AppSnackBar.error(
+            context,
+            'Couldn\'t delete this check-in. Please try again.',
+            error: e,
+          );
+        }
+        return false;
+      } finally {
+        if (mounted) setState(() => _deleting = false);
+      }
     }
 
     return Padding(
@@ -427,34 +487,6 @@ class CheckInCard extends ConsumerWidget {
         ),
       ),
     );
-  }
-
-  (IconData, Color, String) _moodDisplay(
-    ColorScheme colorScheme,
-    CheckInMood mood,
-    bool endedTrial,
-  ) {
-    final label = DisplayFormat.moodLabel(mood, endedTrial: endedTrial);
-    switch (mood) {
-      case CheckInMood.good:
-        return (
-          Icons.sentiment_satisfied_alt,
-          AppTheme.moodColor(colorScheme, mood),
-          label,
-        );
-      case CheckInMood.notSure:
-        return (
-          Icons.sentiment_neutral,
-          AppTheme.moodColor(colorScheme, mood),
-          label,
-        );
-      case CheckInMood.bad:
-        return (
-          Icons.sentiment_dissatisfied,
-          AppTheme.moodColor(colorScheme, mood),
-          label,
-        );
-    }
   }
 }
 

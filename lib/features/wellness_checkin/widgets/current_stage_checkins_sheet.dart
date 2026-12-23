@@ -70,7 +70,9 @@ class CurrentStageCheckInsSheet extends ConsumerWidget {
                             stageLabel,
                             style: Theme.of(context).textTheme.bodyMedium
                                 ?.copyWith(
-                                  color: Theme.of(context).colorScheme.outline,
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onSurfaceVariant,
                                 ),
                           ),
                       ],
@@ -111,7 +113,12 @@ class CurrentStageCheckInsSheet extends ConsumerWidget {
                     )
                   : ListView(
                       controller: scrollController,
-                      padding: const EdgeInsets.all(16),
+                      padding: EdgeInsets.fromLTRB(
+                        16,
+                        16,
+                        16,
+                        16 + MediaQuery.paddingOf(context).bottom,
+                      ),
                       children: [
                         for (final checkIn in checkIns)
                           CheckInCard(foodId: foodId, checkIn: checkIn),

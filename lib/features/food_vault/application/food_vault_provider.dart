@@ -24,6 +24,8 @@ final foodByIdProvider = FutureProvider.family<Food?, String>((ref, foodId) {
 });
 
 class FoodVaultNotifier extends Notifier<AsyncValue<void>> {
+  final Map<String, Future<FoodCategory>> _inFlightCategories = {};
+
   @override
   AsyncValue<void> build() => const AsyncData(null);
 
@@ -47,6 +49,34 @@ class FoodVaultNotifier extends Notifier<AsyncValue<void>> {
     await ref.read(foodRepositoryProvider).saveCategory(category);
     ref.invalidate(allFoodCategoriesProvider);
     return category;
+  }
+
+  /// Returns the existing category matching [name] (case/whitespace
+  /// insensitive) or creates it, deduplicating concurrent calls for the same
+  /// normalized name so rapid taps never insert duplicate categories.
+  Future<FoodCategory> getOrCreateCategory(String name) {
+    final normalized = name.trim().toLowerCase();
+    final existingFuture = _inFlightCategories[normalized];
+    if (existingFuture != null) return existingFuture;
+
+    final future = () async {
+      final repo = ref.read(foodRepositoryProvider);
+      final categories = await repo.getAllCategories();
+      for (final c in categories) {
+        if (c.name.trim().toLowerCase() == normalized) return c;
+      }
+      final category = FoodCategory(id: generateId(), name: name.trim());
+      await repo.saveCategory(category);
+      if (ref.mounted) ref.invalidate(allFoodCategoriesProvider);
+      return category;
+    }();
+
+    _inFlightCategories[normalized] = future;
+    return future.whenComplete(() {
+      if (identical(_inFlightCategories[normalized], future)) {
+        _inFlightCategories.remove(normalized);
+      }
+    });
   }
 
   /// Returns false without deleting if the food has an active trial, which
@@ -85,52 +115,68 @@ class FoodVaultNotifier extends Notifier<AsyncValue<void>> {
     return true;
   }
 
-  /// Bulk [deleteFood]: looks up the active trial once and invalidates
-  /// providers once. Returns the ids skipped because the active trial uses
-  /// them.
+  /// Bulk [deleteFood]: runs atomically in one transaction, looks up the active
+  /// trial once, and invalidates providers once (even on error). Returns the
+  /// ids skipped because the active trial uses them.
   Future<Set<String>> deleteFoods(Iterable<String> ids) async {
     final idList = ids.toList();
     if (idList.isEmpty) return const {};
 
-    final activeTrial = await ref
-        .read(trialRepositoryProvider)
-        .getActiveTrial();
     final foodRepository = ref.read(foodRepositoryProvider);
+    final trialRepository = ref.read(trialRepositoryProvider);
+    final runInTransaction = ref.read(transactionRunnerProvider);
     final skipped = <String>{};
+    final deletedIds = <String>[];
 
-    for (final id in idList) {
-      if (activeTrial != null && activeTrial.foodId == id) {
-        skipped.add(id);
-        continue;
+    try {
+      await runInTransaction(() async {
+        final activeTrial = await trialRepository.getActiveTrial();
+        for (final id in idList) {
+          if (activeTrial != null && activeTrial.foodId == id) {
+            skipped.add(id);
+            continue;
+          }
+          await foodRepository.deleteFood(id);
+          deletedIds.add(id);
+        }
+      });
+    } finally {
+      if (ref.mounted) {
+        for (final id in deletedIds) {
+          ref.invalidate(foodByIdProvider(id));
+        }
+        ref.invalidate(allFoodsProvider);
       }
-      await foodRepository.deleteFood(id);
-      ref.invalidate(foodByIdProvider(id));
     }
-
-    ref.invalidate(allFoodsProvider);
     return skipped;
   }
 
-  /// Bulk [deleteCategory]: one food fetch for all categories. Returns the ids
-  /// skipped because foods still use them.
+  /// Bulk [deleteCategory]: runs atomically in one transaction with one food
+  /// fetch for all categories. Returns the ids skipped because foods still
+  /// use them.
   Future<Set<String>> deleteCategories(Iterable<String> ids) async {
     final idList = ids.toList();
     if (idList.isEmpty) return const {};
 
-    final foods = await ref.read(foodRepositoryProvider).getAllFoods();
-    final inUseCategoryIds = foods.map((f) => f.categoryId).toSet();
     final foodRepository = ref.read(foodRepositoryProvider);
+    final runInTransaction = ref.read(transactionRunnerProvider);
     final skipped = <String>{};
 
-    for (final id in idList) {
-      if (inUseCategoryIds.contains(id)) {
-        skipped.add(id);
-        continue;
-      }
-      await foodRepository.deleteCategory(id);
+    try {
+      await runInTransaction(() async {
+        final foods = await foodRepository.getAllFoods();
+        final inUseCategoryIds = foods.map((f) => f.categoryId).toSet();
+        for (final id in idList) {
+          if (inUseCategoryIds.contains(id)) {
+            skipped.add(id);
+            continue;
+          }
+          await foodRepository.deleteCategory(id);
+        }
+      });
+    } finally {
+      if (ref.mounted) ref.invalidate(allFoodCategoriesProvider);
     }
-
-    ref.invalidate(allFoodCategoriesProvider);
     return skipped;
   }
 }

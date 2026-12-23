@@ -1,9 +1,16 @@
 import '../entities/active_trial.dart';
 import '../entities/trial_history.dart';
+import '../entities/trial_stage.dart';
 
 abstract class TrialRepository {
   Future<ActiveTrial?> getActiveTrial();
   Future<void> saveActiveTrial(ActiveTrial trial);
+
+  /// Atomically sets `stageComplete = true` on the active trial only if it is
+  /// still on [expectedStage], started, and not already complete — without
+  /// rewriting live check-ins. Returns whether a row was updated.
+  Future<bool> markStageComplete(TrialStage expectedStage);
+
   Future<void> clearActiveTrial();
 
   Future<List<TrialHistoryEntry>> getHistoryForFood(String foodId);

@@ -8,6 +8,8 @@ import '../../../core/utils/a11y_announce.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/glass_card.dart';
 import '../../../core/widgets/state_views.dart';
+import '../../food_vault/application/food_vault_provider.dart';
+import '../../history/application/history_provider.dart';
 import '../application/statistics_provider.dart';
 import '../widgets/category_performance_chart.dart';
 import '../widgets/intensity_bar_chart.dart';
@@ -49,7 +51,12 @@ class StatisticsScreen extends ConsumerWidget {
           loading: () => const LoadingStateView(),
           error: (e, st) => ErrorStateView(
             error: e,
-            onRetry: () => ref.invalidate(trialStatisticsProvider),
+            onRetry: () {
+              ref.invalidate(allHistoryProvider);
+              ref.invalidate(allHistoryWithFoodProvider);
+              ref.invalidate(allFoodCategoriesProvider);
+              ref.invalidate(allFoodsProvider);
+            },
           ),
           data: (stats) {
             if (!hasHistory) {

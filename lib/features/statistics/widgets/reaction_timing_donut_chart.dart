@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme/app_theme.dart';
@@ -204,5 +205,7 @@ class _DonutChartPainter extends CustomPainter {
   bool shouldRepaint(covariant _DonutChartPainter oldDelegate) =>
       oldDelegate.progress != progress ||
       oldDelegate.data != data ||
-      oldDelegate.colors != colors;
+      oldDelegate.trackColor != trackColor ||
+      oldDelegate.outlineColor != outlineColor ||
+      !listEquals(oldDelegate.colors, colors);
 }

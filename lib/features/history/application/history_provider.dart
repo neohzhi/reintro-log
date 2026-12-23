@@ -12,10 +12,16 @@ class HistoryEntryWithFood {
   const HistoryEntryWithFood({required this.entry, required this.food});
 }
 
+/// Raw closed-trial history, cached independently so Food Vault edits do not
+/// re-query check-ins and observation tags.
+final allHistoryProvider = FutureProvider<List<TrialHistoryEntry>>((ref) {
+  return ref.watch(trialRepositoryProvider).getAllHistory();
+});
+
 final allHistoryWithFoodProvider = FutureProvider<List<HistoryEntryWithFood>>((
   ref,
 ) async {
-  final entries = await ref.watch(trialRepositoryProvider).getAllHistory();
+  final entries = await ref.watch(allHistoryProvider.future);
   final foods = await ref.watch(allFoodsProvider.future);
   final foodsById = {for (final f in foods) f.id: f};
 

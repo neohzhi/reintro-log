@@ -17,6 +17,7 @@ import '../../domain/repositories/food_repository.dart';
 import '../../domain/repositories/trial_repository.dart';
 import '../utils/default_share_origin.dart';
 import '../utils/display_format_utils.dart';
+import '../utils/id_generator.dart';
 
 /// Thrown when a file passed to [ExportService.importFromJsonString] isn't a
 /// valid Reintro Log export. Distinct from FormatException so callers can show
@@ -98,7 +99,7 @@ class ExportService {
     final categories = await _foodRepository.getAllCategories();
     final history = await _trialRepository.getAllHistory();
 
-    final json = buildJsonExport(
+    final json = await _buildJsonInBackground(
       foods: foods,
       categories: categories,
       history: history,
@@ -124,7 +125,7 @@ class ExportService {
     final categories = await _foodRepository.getAllCategories();
     final history = await _trialRepository.getAllHistory();
 
-    final csvString = buildCsvExport(
+    final csvString = await _buildCsvInBackground(
       foods: foods,
       categories: categories,
       history: history,
@@ -187,11 +188,31 @@ class ExportService {
   static Future<_ParsedBackup> _parseInBackground(String json) =>
       Isolate.run(() => _parseBackup(json));
 
+  static Future<String> _buildJsonInBackground({
+    required List<Food> foods,
+    required List<FoodCategory> categories,
+    required List<TrialHistoryEntry> history,
+  }) => Isolate.run(
+    () =>
+        buildJsonExport(foods: foods, categories: categories, history: history),
+  );
+
+  static Future<String> _buildCsvInBackground({
+    required List<Food> foods,
+    required List<FoodCategory> categories,
+    required List<TrialHistoryEntry> history,
+  }) => Isolate.run(
+    () =>
+        buildCsvExport(foods: foods, categories: categories, history: history),
+  );
+
   Future<ImportSummary> _apply(_ParsedBackup backup) async {
     final existingCategories = await _foodRepository.getAllCategories();
     final categoryIdByName = <String, String>{
       for (final c in existingCategories) _normalizeName(c.name): c.id,
     };
+    final usedCategoryIds = <String>{for (final c in existingCategories) c.id};
+    final validCategoryIds = <String>{...usedCategoryIds};
     final categoryIdRemap = <String, String>{};
 
     for (final category in backup.categories) {
@@ -202,9 +223,19 @@ class ExportService {
         // creating a duplicate.
         categoryIdRemap[category.id] = localId;
       } else {
-        await _foodRepository.saveCategory(category);
-        categoryIdByName[key] = category.id;
-        categoryIdRemap[category.id] = category.id;
+        // Mint a fresh id only on collision with an unrelated local category so
+        // non-colliding backups keep their original ids.
+        final writeId = usedCategoryIds.contains(category.id)
+            ? generateId()
+            : category.id;
+        final resolved = writeId == category.id
+            ? category
+            : FoodCategory(id: writeId, name: category.name);
+        await _foodRepository.saveCategory(resolved);
+        categoryIdByName[key] = writeId;
+        usedCategoryIds.add(writeId);
+        validCategoryIds.add(writeId);
+        categoryIdRemap[category.id] = writeId;
       }
     }
 
@@ -227,6 +258,7 @@ class ExportService {
     final foodIdByKey = <String, String>{
       for (final f in existingFoods) _foodKey(f.categoryId, f.name): f.id,
     };
+    final usedFoodIds = <String>{for (final f in existingFoods) f.id};
     final foodIdRemap = <String, String>{};
 
     for (final food in backup.foods) {
@@ -234,7 +266,7 @@ class ExportService {
       // categories.
       final localCategoryId =
           categoryIdRemap[food.categoryId] ?? food.categoryId;
-      if (!categoryIdByName.containsValue(localCategoryId)) {
+      if (!validCategoryIds.contains(localCategoryId)) {
         // foods.category_id is a foreign key; without this check the write
         // fails with a raw SQLite error instead of a readable message.
         throw ImportFormatException(
@@ -243,17 +275,26 @@ class ExportService {
         );
       }
       final key = _foodKey(localCategoryId, food.name);
-      final writeId = foodIdByKey[key] ?? food.id;
+      final matchedLocalId = foodIdByKey[key];
+      final writeId =
+          matchedLocalId ??
+          (usedFoodIds.contains(food.id) ? generateId() : food.id);
 
       // The file's `status` is validated but not written; status is recomputed
       // from the latest closed trial across local and imported history.
-      final combinedHistory = [
-        ...?localHistoryByFoodId[writeId],
-        ...?importedHistoryByFoodId[food.id],
-      ];
-      final status = combinedHistory.isEmpty
+      // Deduplicate by entry id, letting imported entries override stale local
+      // rows with the same id.
+      final combinedById = <String, TrialHistoryEntry>{
+        for (final entry
+            in localHistoryByFoodId[writeId] ?? const <TrialHistoryEntry>[])
+          entry.id: entry,
+        for (final entry
+            in importedHistoryByFoodId[food.id] ?? const <TrialHistoryEntry>[])
+          entry.id: entry,
+      };
+      final status = combinedById.isEmpty
           ? FoodStatus.untested
-          : combinedHistory
+          : combinedById.values
                 .reduce((a, b) => a.endedAt.isAfter(b.endedAt) ? a : b)
                 .outcome;
 
@@ -266,12 +307,39 @@ class ExportService {
         ),
       );
       foodIdByKey[key] = writeId;
+      usedFoodIds.add(writeId);
       foodIdRemap[food.id] = writeId;
     }
 
+    final activeTrial = await _trialRepository.getActiveTrial();
+    final liveCheckInIds = <String>{
+      for (final c in activeTrial?.checkIns ?? const <WellnessCheckIn>[]) c.id,
+    };
+
     for (final entry in backup.history) {
       final localFoodId = foodIdRemap[entry.foodId] ?? entry.foodId;
-      final resolvedEntry = localFoodId == entry.foodId
+      final hasLiveCollision = entry.checkIns.any(
+        (c) => liveCheckInIds.contains(c.id),
+      );
+      final resolvedCheckIns = !hasLiveCollision
+          ? entry.checkIns
+          : [
+              for (final c in entry.checkIns)
+                liveCheckInIds.contains(c.id)
+                    ? WellnessCheckIn(
+                        id: generateId(),
+                        timestamp: c.timestamp,
+                        mood: c.mood,
+                        observationTags: c.observationTags,
+                        note: c.note,
+                        intensity: c.intensity,
+                        timeAfterEating: c.timeAfterEating,
+                        stage: c.stage,
+                        endedTrial: c.endedTrial,
+                      )
+                    : c,
+            ];
+      final resolvedEntry = localFoodId == entry.foodId && !hasLiveCollision
           ? entry
           : TrialHistoryEntry(
               id: entry.id,
@@ -279,7 +347,7 @@ class ExportService {
               startedAt: entry.startedAt,
               endedAt: entry.endedAt,
               outcome: entry.outcome,
-              checkIns: entry.checkIns,
+              checkIns: resolvedCheckIns,
             );
       await _trialRepository.updateHistoryEntry(resolvedEntry);
     }
@@ -327,16 +395,16 @@ class ExportService {
         categories: [
           for (final m in _objects(decoded['categories'], 'category'))
             FoodCategory(
-              id: _required<String>(m, 'id', 'category'),
-              name: _required<String>(m, 'name', 'category'),
+              id: _nonBlankString(m, 'id', 'category'),
+              name: _nonBlankString(m, 'name', 'category'),
             ),
         ],
         foods: [
           for (final m in _objects(decoded['foods'], 'food'))
             _ParsedFood(
-              id: _required<String>(m, 'id', 'food'),
-              name: _required<String>(m, 'name', 'food'),
-              categoryId: _required<String>(m, 'categoryId', 'food'),
+              id: _nonBlankString(m, 'id', 'food'),
+              name: _nonBlankString(m, 'name', 'food'),
+              categoryId: _nonBlankString(m, 'categoryId', 'food'),
               // Validated only; see _apply.
               status: _statusFromLabel(_required<String>(m, 'status', 'food')),
             ),
@@ -374,6 +442,20 @@ class ExportService {
     final value = map[key];
     if (value is T) return value;
     throw ImportFormatException('A $what in this backup is missing "$key".');
+  }
+
+  static String _nonBlankString(
+    Map<String, dynamic> map,
+    String key,
+    String what,
+  ) {
+    final value = _required<String>(map, key, what);
+    if (value.trim().isEmpty) {
+      throw ImportFormatException(
+        'A $what in this backup has an empty "$key".',
+      );
+    }
+    return value;
   }
 
   static T? _optional<T>(Map<String, dynamic> map, String key, String what) {
@@ -541,12 +623,20 @@ class ExportService {
   };
 
   static TrialHistoryEntry _historyEntryFromJson(Map<String, dynamic> map) {
+    final outcome = _statusFromLabel(
+      _required<String>(map, 'outcome', 'trial'),
+    );
+    if (outcome == FoodStatus.untested) {
+      throw const ImportFormatException(
+        'A trial in this backup has an invalid "outcome".',
+      );
+    }
     return TrialHistoryEntry(
-      id: _required<String>(map, 'id', 'trial'),
-      foodId: _required<String>(map, 'foodId', 'trial'),
+      id: _nonBlankString(map, 'id', 'trial'),
+      foodId: _nonBlankString(map, 'foodId', 'trial'),
       startedAt: _date(map, 'startedAt', 'trial'),
       endedAt: _date(map, 'endedAt', 'trial'),
-      outcome: _statusFromLabel(_required<String>(map, 'outcome', 'trial')),
+      outcome: outcome,
       checkIns: [
         for (final c in _objects(map['checkIns'] ?? const [], 'check-in'))
           _checkInFromJson(c),
@@ -563,19 +653,21 @@ class ExportService {
       );
     }
     final timeName = _optional<String>(map, 'timeAfterEating', 'check-in');
+    final rawTags = map['observationTags'] as List? ?? const [];
+    final uniqueTags = <String>{
+      for (final tag in rawTags)
+        if (tag is String)
+          tag
+        else
+          throw const ImportFormatException(
+            'A check-in in this backup has an invalid "observationTags".',
+          ),
+    }.toList();
     return WellnessCheckIn(
-      id: _required<String>(map, 'id', 'check-in'),
+      id: _nonBlankString(map, 'id', 'check-in'),
       timestamp: _date(map, 'timestamp', 'check-in'),
       mood: _moodFromName(_required<String>(map, 'mood', 'check-in')),
-      observationTags: [
-        for (final tag in (map['observationTags'] as List? ?? const []))
-          if (tag is String)
-            tag
-          else
-            throw const ImportFormatException(
-              'A check-in in this backup has an invalid "observationTags".',
-            ),
-      ],
+      observationTags: uniqueTags,
       // Clamped like any note so an imported or hand-edited file can't store an
       // over-limit note.
       note: WellnessCheckIn.normalizeNote(

@@ -1,5 +1,4 @@
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
 import '../constants/ui_copy.dart';
@@ -39,9 +38,14 @@ class NotificationService {
     priority: Priority.defaultPriority,
   );
 
-  Future<void> init() async {
-    tz_data.initializeTimeZones();
+  static const _darwinNotificationDetails = DarwinNotificationDetails(
+    presentAlert: true,
+    presentBanner: true,
+    presentList: true,
+    presentSound: true,
+  );
 
+  Future<void> init() async {
     const androidSettings = AndroidInitializationSettings(
       '@mipmap/ic_launcher',
     );
@@ -155,6 +159,7 @@ class NotificationService {
         scheduledDate: tz.TZDateTime.from(completesAt, tz.UTC),
         notificationDetails: const NotificationDetails(
           android: _stageCompleteChannel,
+          iOS: _darwinNotificationDetails,
         ),
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
       );
@@ -195,6 +200,7 @@ class NotificationService {
         scheduledDate: scheduledDate,
         notificationDetails: const NotificationDetails(
           android: _dailyReminderChannel,
+          iOS: _darwinNotificationDetails,
         ),
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
         matchDateTimeComponents: DateTimeComponents.time,

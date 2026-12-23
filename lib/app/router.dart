@@ -133,10 +133,16 @@ String? resolveOnboardingRedirect({
   final goingToOnboarding = location.startsWith('/onboarding');
   final goingToLegalDocument = location.startsWith('/legal/');
 
+  if (needsLegalReconsent) {
+    // Only the consent gate and legal documents are reachable before current
+    // legal/age consent is recorded; block direct navigation to /onboarding/*
+    // sub-routes.
+    if (location == '/onboarding' || goingToLegalDocument) return null;
+    return '/onboarding';
+  }
   if (stillOnboarding && !goingToOnboarding && !goingToLegalDocument) {
-    // Resume where the flow left off: the consent gate if consent is missing
-    // or stale, otherwise the tour.
-    return needsLegalReconsent ? '/onboarding' : '/onboarding/tour';
+    // Consent is current, so resume at the tour.
+    return '/onboarding/tour';
   }
   if (!stillOnboarding && goingToOnboarding) return '/';
   return null;

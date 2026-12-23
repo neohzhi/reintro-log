@@ -11,17 +11,36 @@ plugins {
 val keyPropertiesFile = rootProject.file("key.properties")
 val keyProperties = Properties()
 val hasReleaseSigning = keyPropertiesFile.exists()
+val allowDebugReleaseSigning =
+    (project.findProperty("allowDebugReleaseSigning")?.toString()?.toBoolean() == true)
 
 if (hasReleaseSigning) {
     keyProperties.load(FileInputStream(keyPropertiesFile))
-} else {
-    // Keep the fallback visible so an unsigned release build is not mistaken
-    // for a production-ready build.
+} else if (allowDebugReleaseSigning) {
+    // Explicit opt-in for local QA release builds only.
     logger.warn(
-        "WARNING: android/key.properties not found -- release builds will " +
-            "fall back to DEBUG signing. This build is NOT suitable for " +
-            "Google Play or real distribution."
+        "WARNING: android/key.properties not found -- proceeding with DEBUG " +
+            "signing because -PallowDebugReleaseSigning=true was set. " +
+            "This build is NOT suitable for Google Play or real distribution."
     )
+}
+
+gradle.taskGraph.whenReady {
+    val runsReleaseBuild = allTasks.any { task ->
+        task.project == project &&
+            task.name.contains("Release") &&
+            (task.name.startsWith("assemble") ||
+                task.name.startsWith("bundle") ||
+                task.name.startsWith("package") ||
+                task.name.startsWith("sign"))
+    }
+    if (runsReleaseBuild && !hasReleaseSigning && !allowDebugReleaseSigning) {
+        throw GradleException(
+            "Release build requires android/key.properties. " +
+                "Configure release signing credentials, or pass " +
+                "-PallowDebugReleaseSigning=true for local debug-signed testing."
+        )
+    }
 }
 
 android {

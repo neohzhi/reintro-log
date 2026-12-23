@@ -43,6 +43,9 @@ Future<Widget> buildApp() async {
     return ProviderScope(
       overrides: [
         storageServiceProvider.overrideWithValue(storageService),
+        transactionRunnerProvider.overrideWithValue(
+          storageService.runInTransaction,
+        ),
         trialRepositoryProvider.overrideWithValue(trialRepository),
         foodRepositoryProvider.overrideWithValue(foodRepository),
         settingsRepositoryProvider.overrideWithValue(
@@ -73,15 +76,23 @@ class ReintroLogApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final settings = ref.watch(settingsProvider).value;
-    final largeText = settings?.largeText ?? false;
-    final appThemeMode = settings?.themeMode ?? AppThemeMode.system;
+    final (largeText, appThemeMode, settingsHighContrast, reducedMotion) = ref
+        .watch(
+          settingsProvider.select((asyncSettings) {
+            final s = asyncSettings.value;
+            return (
+              s?.largeText ?? false,
+              s?.themeMode ?? AppThemeMode.system,
+              s?.highContrast ?? false,
+              s?.reducedMotion ?? false,
+            );
+          }),
+        );
     // Combined with the OS contrast setting: either one raises contrast. Read
     // here because it feeds `theme`/`darkTheme`, which MaterialApp needs before
     // `builder` runs.
     final highContrast =
-        (settings?.highContrast ?? false) || MediaQuery.highContrastOf(context);
-    final reducedMotion = settings?.reducedMotion ?? false;
+        settingsHighContrast || MediaQuery.highContrastOf(context);
 
     return MaterialApp.router(
       title: UiCopy.homeTitle,
@@ -108,6 +119,9 @@ class ReintroLogApp extends ConsumerWidget {
         return MediaQuery(
           data: mediaQuery.copyWith(
             textScaler: combinedScaler,
+            // Propagate the in-app Increase Contrast toggle so widgets calling
+            // MediaQuery.highContrastOf(context) stay in sync with AppTheme.
+            highContrast: highContrast,
             // Combined with the OS reduced-motion setting: either one disables
             // animations.
             disableAnimations: mediaQuery.disableAnimations || reducedMotion,

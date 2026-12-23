@@ -5,18 +5,29 @@ import '../../../core/providers/repository_providers.dart';
 import '../../../domain/entities/app_settings.dart';
 
 class SettingsNotifier extends AsyncNotifier<AppSettings> {
+  /// Serializes read-modify-write updates so overlapping toggles never
+  /// overwrite each other with stale state.
+  Future<void> _writeQueue = Future<void>.value();
+
   @override
   Future<AppSettings> build() {
     return ref.read(settingsRepositoryProvider).getSettings();
   }
 
-  Future<void> _update(AppSettings Function(AppSettings current) update) async {
-    // Wait for the stored settings rather than falling back to defaults, so an
-    // early write can never overwrite them (consent included) with defaults.
-    final current = state.value ?? await future;
-    final updated = update(current);
-    await ref.read(settingsRepositoryProvider).saveSettings(updated);
-    state = AsyncData(updated);
+  Future<void> _update(AppSettings Function(AppSettings current) update) {
+    final next = _writeQueue.then((_) async {
+      // Wait for the stored settings rather than falling back to defaults, so
+      // an early write can never overwrite them (consent included) with
+      // defaults.
+      final current = state.value ?? await future;
+      final updated = update(current);
+      await ref.read(settingsRepositoryProvider).saveSettings(updated);
+      if (ref.mounted) state = AsyncData(updated);
+    });
+    // Swallow errors on the queue tail so a failed write never poisons later
+    // updates, while the caller still awaits `next` and receives the error.
+    _writeQueue = next.then<void>((_) {}, onError: (_) {});
+    return next;
   }
 
   Future<void> setDeveloperMode(bool value) =>
@@ -68,9 +79,26 @@ class SettingsNotifier extends AsyncNotifier<AppSettings> {
     ),
   );
 
-  /// Marks the notification-permission priming flow as run, as soon as a
-  /// decision is made ("Not Now" or the OS prompt resolves). See
-  /// [AppSettings.hasRequestedNotificationPermission].
+  /// Marks the in-app notification primer sheet as shown without setting
+  /// [AppSettings.hasRequestedNotificationPermission] (so "Not Now" never
+  /// locks out the native OS permission prompt).
+  Future<void> setHasSeenNotificationPrimer(bool value) =>
+      _update((s) => s.copyWith(hasSeenNotificationPrimer: value));
+
+  /// Atomically marks the primer as seen and, when [osPromptRequested] is
+  /// true, marks the native OS prompt as requested.
+  Future<void> markNotificationPrompted({required bool osPromptRequested}) =>
+      _update(
+        (s) => s.copyWith(
+          hasSeenNotificationPrimer: true,
+          hasRequestedNotificationPermission: osPromptRequested
+              ? true
+              : s.hasRequestedNotificationPermission,
+        ),
+      );
+
+  /// Marks whether the native OS notification permission prompt has been
+  /// invoked. See [AppSettings.hasRequestedNotificationPermission].
   Future<void> setHasRequestedNotificationPermission(bool value) =>
       _update((s) => s.copyWith(hasRequestedNotificationPermission: value));
 }

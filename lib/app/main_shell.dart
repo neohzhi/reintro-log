@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart' show SystemNavigator;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -56,8 +55,6 @@ class _MainShellState extends ConsumerState<MainShell> {
     final shell = widget.navigationShell;
     if (shell.currentIndex != 0) {
       shell.goBranch(0);
-    } else {
-      SystemNavigator.pop();
     }
   }
 
@@ -66,9 +63,12 @@ class _MainShellState extends ConsumerState<MainShell> {
     final navigationShell = widget.navigationShell;
     final colorScheme = Theme.of(context).colorScheme;
     final indicatorColor = colorScheme.primaryContainer;
+    final isHomeTab = navigationShell.currentIndex == 0;
+    final expandNavBar = MediaQuery.textScalerOf(context).scale(1.0) > 1.3;
 
     return PopScope(
-      canPop: false,
+      // Allow native Android 14+ predictive back animation on the Home tab.
+      canPop: isHomeTab,
       onPopInvokedWithResult: _handleRootBack,
       child: Scaffold(
         body: navigationShell,
@@ -113,7 +113,7 @@ class _MainShellState extends ConsumerState<MainShell> {
                 ),
               ),
               child: NavigationBar(
-                height: 64,
+                height: expandNavBar ? null : 64,
                 backgroundColor: Colors.transparent,
                 surfaceTintColor: Colors.transparent,
                 indicatorColor: indicatorColor,

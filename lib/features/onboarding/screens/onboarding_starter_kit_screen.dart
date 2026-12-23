@@ -67,6 +67,12 @@ class _OnboardingStarterKitScreenState
         .map((f) => f.name.trim().toLowerCase())
         .toSet();
 
+    final addedFoodNames = <String>{
+      ...liveFoodNames,
+      for (final s in _foodSuggestions)
+        if (_addedKeys.contains(_keyFor(s))) s.foodName.trim().toLowerCase(),
+      ..._customAddedNames,
+    };
     final suggestionAddedCount = _foodSuggestions
         .where(
           (s) =>
@@ -74,7 +80,7 @@ class _OnboardingStarterKitScreenState
               liveFoodNames.contains(s.foodName.trim().toLowerCase()),
         )
         .length;
-    final addedCount = suggestionAddedCount + _customAddedNames.length;
+    final addedCount = addedFoodNames.length;
     final totalSuggestions = _foodSuggestions.length;
 
     return PopScope(
@@ -88,7 +94,7 @@ class _OnboardingStarterKitScreenState
                 child: Padding(
                   padding: const EdgeInsets.only(right: 8, top: 4),
                   child: TextButton(
-                    onPressed: _finishing ? null : _finish,
+                    onPressed: _finishing ? null : _skipToHome,
                     style: TextButton.styleFrom(
                       foregroundColor: colorScheme.onSurfaceVariant,
                     ),
@@ -182,7 +188,7 @@ class _OnboardingStarterKitScreenState
                                   label: suggestion.foodName,
                                   selected: added,
                                   exclusive: true,
-                                  onSelected: (pending || added)
+                                  onSelected: (pending || added || _finishing)
                                       ? null
                                       : (_) => _addSuggestion(suggestion),
                                 );
@@ -283,18 +289,11 @@ class _OnboardingStarterKitScreenState
     try {
       final notifier = ref.read(foodVaultProvider.notifier);
 
-      // Reuse a category with the same name (case-insensitive), as JSON import
-      // does, instead of creating a duplicate.
-      final categories = await ref.read(allFoodCategoriesProvider.future);
-      final normalizedCategoryName = suggestion.categoryName
-          .trim()
-          .toLowerCase();
-      final existingCategory = categories
-          .where((c) => c.name.trim().toLowerCase() == normalizedCategoryName)
-          .toList();
-      final categoryId = existingCategory.isNotEmpty
-          ? existingCategory.first.id
-          : (await notifier.addCategory(suggestion.categoryName)).id;
+      // Reuse or atomically create a category with the same name
+      // (case-insensitive) so rapid taps never insert duplicates.
+      final categoryId = (await notifier.getOrCreateCategory(
+        suggestion.categoryName,
+      )).id;
 
       // Same check for the food: skip if it's already in the vault.
       final foods = await ref.read(allFoodsProvider.future);
@@ -316,11 +315,22 @@ class _OnboardingStarterKitScreenState
             action: SnackBarAction(
               label: 'Undo',
               onPressed: () async {
-                await ref
-                    .read(foodVaultProvider.notifier)
-                    .deleteFood(addedFood.id);
-                if (mounted) {
-                  setState(() => _addedKeys.remove(key));
+                if (!mounted) return;
+                try {
+                  await ref
+                      .read(foodVaultProvider.notifier)
+                      .deleteFood(addedFood.id);
+                  if (mounted) {
+                    setState(() => _addedKeys.remove(key));
+                  }
+                } catch (e) {
+                  if (mounted) {
+                    AppSnackBar.error(
+                      context,
+                      'Couldn\'t undo adding "${suggestion.foodName}".',
+                      error: e,
+                    );
+                  }
                 }
               },
             ),
@@ -374,32 +384,55 @@ class _OnboardingStarterKitScreenState
     }
   }
 
+  Future<void> _skipToHome() async {
+    if (_finishing) return;
+    setState(() => _finishing = true);
+    try {
+      await ref.read(settingsProvider.notifier).completeOnboarding();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      context.go('/');
+    } catch (e) {
+      if (!mounted) return;
+      AppSnackBar.error(
+        context,
+        "Couldn't finish setup. Please try again.",
+        error: e,
+      );
+    } finally {
+      if (mounted) setState(() => _finishing = false);
+    }
+  }
+
   Future<void> _finish() async {
+    if (_finishing) return;
     setState(() => _finishing = true);
     try {
       // Recomputed because _finish runs outside the widget tree and can't reuse
-      // build()'s locals.
+      // build()'s locals. Union of live foods, added suggestions, and custom
+      // foods so custom foods added before an app restart are still counted.
       final liveFoodNames = (ref.read(allFoodsProvider).value ?? const [])
           .map((f) => f.name.trim().toLowerCase())
           .toSet();
-      final suggestionAddedCount = _foodSuggestions
-          .where(
-            (s) =>
-                _addedKeys.contains(_keyFor(s)) ||
-                liveFoodNames.contains(s.foodName.trim().toLowerCase()),
-          )
-          .length;
-      final addedCount = suggestionAddedCount + _customAddedNames.length;
+      final addedFoodNames = <String>{
+        ...liveFoodNames,
+        for (final s in _foodSuggestions)
+          if (_addedKeys.contains(_keyFor(s))) s.foodName.trim().toLowerCase(),
+        ..._customAddedNames,
+      };
+      final addedCount = addedFoodNames.length;
 
       // Foods were saved as added; this only decides where to go: home if none
       // were added, otherwise one more step offering a first trial.
       if (addedCount > 0) {
         if (!mounted) return;
+        ScaffoldMessenger.of(context).hideCurrentSnackBar();
         context.go('/onboarding/first-trial');
         return;
       }
       await ref.read(settingsProvider.notifier).completeOnboarding();
       if (!mounted) return;
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
       context.go('/');
     } catch (e) {
       if (!mounted) return;

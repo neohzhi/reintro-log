@@ -18,6 +18,7 @@ import '../../../core/widgets/state_views.dart';
 import '../../food_vault/application/food_vault_provider.dart';
 import '../../history/application/history_provider.dart';
 import '../../home/application/active_trial_provider.dart';
+import '../../trial_workflow/application/trial_workflow_provider.dart';
 import '../application/settings_provider.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../domain/entities/app_settings.dart';
@@ -31,8 +32,24 @@ class SettingsScreen extends ConsumerStatefulWidget {
   ConsumerState<SettingsScreen> createState() => _SettingsScreenState();
 }
 
+enum _DataOp { exportJson, exportCsv, importData, deleteAll }
+
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
-  bool _deletingAll = false;
+  _DataOp? _activeDataOp;
+
+  Future<void> _applySetting(Future<void> Function() action) async {
+    try {
+      await action();
+    } catch (e) {
+      if (mounted) {
+        AppSnackBar.error(
+          context,
+          'Couldn\'t save that setting. Please try again.',
+          error: e,
+        );
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -40,6 +57,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
     final settingsAsync = ref.watch(settingsProvider);
     final notifier = ref.read(settingsProvider.notifier);
+    final dataBusy = _activeDataOp != null;
 
     return Scaffold(
       appBar: AppBar(title: const Text(UiCopy.settingsTitle)),
@@ -68,7 +86,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   label: 'Theme',
                   child: _ThemeModeSelector(
                     value: settings.themeMode,
-                    onChanged: notifier.setThemeMode,
+                    onChanged: (mode) =>
+                        _applySetting(() => notifier.setThemeMode(mode)),
                   ),
                 ),
               ),
@@ -80,19 +99,22 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   _ToggleRow(
                     title: 'Reduce Motion',
                     value: settings.reducedMotion,
-                    onChanged: notifier.setReducedMotion,
+                    onChanged: (v) =>
+                        _applySetting(() => notifier.setReducedMotion(v)),
                   ),
                   const _RowDivider(),
                   _ToggleRow(
                     title: 'Large Text',
                     value: settings.largeText,
-                    onChanged: notifier.setLargeText,
+                    onChanged: (v) =>
+                        _applySetting(() => notifier.setLargeText(v)),
                   ),
                   const _RowDivider(),
                   _ToggleRow(
                     title: 'Increase Contrast',
                     value: settings.highContrast,
-                    onChanged: notifier.setHighContrast,
+                    onChanged: (v) =>
+                        _applySetting(() => notifier.setHighContrast(v)),
                   ),
                 ],
               ),
@@ -104,28 +126,43 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   _ActionRow(
                     icon: Icons.save_alt_outlined,
                     title: 'Back Up All Data',
-                    onTap: () => _export(context, ref, asJson: true),
+                    isLoading: _activeDataOp == _DataOp.exportJson,
+                    loadingLabel: 'Exporting…',
+                    onTap: dataBusy
+                        ? null
+                        : () => _export(context, ref, asJson: true),
                   ),
                   const _RowDivider(),
                   _ActionRow(
                     icon: Icons.table_chart_outlined,
                     title: 'Export as Spreadsheet',
-                    onTap: () => _export(context, ref, asJson: false),
+                    isLoading: _activeDataOp == _DataOp.exportCsv,
+                    loadingLabel: 'Exporting…',
+                    onTap: dataBusy
+                        ? null
+                        : () => _export(context, ref, asJson: false),
                   ),
                   const _RowDivider(),
                   _ActionRow(
                     icon: Icons.file_upload_outlined,
                     title: 'Import Data',
-                    onTap: () => _import(context, ref),
+                    isLoading: _activeDataOp == _DataOp.importData,
+                    loadingLabel: 'Importing…',
+                    onTap: dataBusy ? null : () => _import(context, ref),
                   ),
                   const _RowDivider(),
                   _ActionRow(
                     icon: Icons.delete_forever_outlined,
                     title: 'Delete All Data',
-                    color: AppTheme.destructive,
-                    isLoading: _deletingAll,
+                    color: AppTheme.destructiveText(
+                      Theme.of(context).brightness,
+                      highContrast: MediaQuery.highContrastOf(context),
+                    ),
+                    isLoading: _activeDataOp == _DataOp.deleteAll,
                     loadingLabel: 'Deleting…',
-                    onTap: () => _confirmDeleteAllData(context, ref),
+                    onTap: dataBusy
+                        ? null
+                        : () => _confirmDeleteAllData(context, ref),
                   ),
                 ],
               ),
@@ -166,7 +203,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   return Text(
                     label,
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: Theme.of(context).colorScheme.outline,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   );
                 },
@@ -183,6 +220,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     WidgetRef ref, {
     required bool asJson,
   }) async {
+    if (_activeDataOp != null) return;
     final saveToDevice = await showDialog<bool>(
       context: context,
       builder: (context) => SimpleDialog(
@@ -205,8 +243,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         ],
       ),
     );
-    if (saveToDevice == null) return;
+    if (saveToDevice == null || !mounted) return;
 
+    setState(
+      () => _activeDataOp = asJson ? _DataOp.exportJson : _DataOp.exportCsv,
+    );
     try {
       final exportService = ref.read(exportServiceProvider);
       final bool saved;
@@ -215,21 +256,24 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       } else {
         saved = await exportService.exportAsCsv(saveToDevice: saveToDevice);
       }
-      if (saveToDevice && saved && context.mounted) {
+      if (saveToDevice && saved && mounted && context.mounted) {
         AppSnackBar.success(context, 'Saved.');
       }
     } catch (e) {
-      if (context.mounted) {
+      if (mounted && context.mounted) {
         AppSnackBar.error(
           context,
           'Export failed. Please try again.',
           error: e,
         );
       }
+    } finally {
+      if (mounted) setState(() => _activeDataOp = null);
     }
   }
 
   Future<void> _import(BuildContext context, WidgetRef ref) async {
+    if (_activeDataOp != null) return;
     final confirmed = await confirmAction(
       context,
       title: 'Import data?',
@@ -238,17 +282,19 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           'added to this device. Matching entries are overwritten.',
       confirmLabel: 'Choose File',
     );
-    if (confirmed != true) return;
+    if (confirmed != true || !mounted) return;
 
+    setState(() => _activeDataOp = _DataOp.importData);
     try {
       final exportService = ref.read(exportServiceProvider);
       final summary = await exportService.pickAndImportJson();
-      if (summary == null) return;
+      if (summary == null || !mounted) return;
 
       // Every list provider a backup can touch: foods, categories, trial
       // history and check-ins.
       ref.invalidate(allFoodsProvider);
       ref.invalidate(allFoodCategoriesProvider);
+      ref.invalidate(allHistoryProvider);
       ref.invalidate(allHistoryWithFoodProvider);
       ref.invalidate(foodHistoryProvider);
       ref.invalidate(foodByIdProvider);
@@ -262,17 +308,19 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         );
       }
     } on ImportFormatException catch (e) {
-      if (context.mounted) {
+      if (mounted && context.mounted) {
         AppSnackBar.show(context, e.message, kind: AppSnackBarKind.error);
       }
     } catch (e) {
-      if (context.mounted) {
+      if (mounted && context.mounted) {
         AppSnackBar.error(
           context,
           'Import failed. Please try again.',
           error: e,
         );
       }
+    } finally {
+      if (mounted) setState(() => _activeDataOp = null);
     }
   }
 
@@ -280,6 +328,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     BuildContext context,
     WidgetRef ref,
   ) async {
+    if (_activeDataOp != null) return;
     final confirmed = await confirmDestructiveAction(
       context,
       title: 'Delete all data?',
@@ -289,20 +338,21 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           'kept wherever you saved or sent them and are not deleted.',
       confirmLabel: 'Delete Everything',
     );
-    if (confirmed != true) return;
-    if (!mounted) return;
+    if (confirmed != true || !mounted) return;
 
-    setState(() => _deletingAll = true);
+    setState(() => _activeDataOp = _DataOp.deleteAll);
     var succeeded = false;
     try {
       await ref.read(storageServiceProvider).clearAll();
       await ExportService.deleteTempExports();
       // Without this, a pending stage alarm and the repeating daily reminder
       // would keep firing for data that no longer exists.
-      await ref.read(notificationServiceProvider).cancelAll();
+      if (mounted) {
+        await ref.read(notificationServiceProvider).cancelAll();
+      }
       succeeded = true;
     } catch (e) {
-      if (context.mounted) {
+      if (mounted && context.mounted) {
         AppSnackBar.error(
           context,
           'Failed to delete data. Please try again.',
@@ -314,17 +364,20 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       // whether the delete succeeded or failed partway. Invalidating the
       // `foodHistoryProvider` family with no argument covers every created
       // instance.
-      ref.invalidate(settingsProvider);
-      ref.invalidate(allFoodsProvider);
-      ref.invalidate(allFoodCategoriesProvider);
-      ref.invalidate(foodHistoryProvider);
-      ref.invalidate(foodByIdProvider);
-      ref.invalidate(allHistoryWithFoodProvider);
-      ref.invalidate(activeTrialProvider);
-      if (mounted) setState(() => _deletingAll = false);
+      if (mounted) {
+        ref.invalidate(settingsProvider);
+        ref.invalidate(allFoodsProvider);
+        ref.invalidate(allFoodCategoriesProvider);
+        ref.invalidate(foodHistoryProvider);
+        ref.invalidate(foodByIdProvider);
+        ref.invalidate(allHistoryProvider);
+        ref.invalidate(allHistoryWithFoodProvider);
+        ref.invalidate(activeTrialProvider);
+        setState(() => _activeDataOp = null);
+      }
     }
 
-    if (succeeded && context.mounted) context.go('/');
+    if (succeeded && mounted && context.mounted) context.go('/');
   }
 }
 
@@ -375,13 +428,22 @@ class _RowDivider extends StatelessWidget {
   }
 }
 
-class _NotificationsSectionBody extends ConsumerWidget {
+class _NotificationsSectionBody extends ConsumerStatefulWidget {
   const _NotificationsSectionBody();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_NotificationsSectionBody> createState() =>
+      _NotificationsSectionBodyState();
+}
+
+class _NotificationsSectionBodyState
+    extends ConsumerState<_NotificationsSectionBody> {
+  bool _busy = false;
+
+  @override
+  Widget build(BuildContext context) {
     final statusAsync = ref.watch(notificationPermissionStatusProvider);
-    final hasAskedBefore =
+    final hasRequestedOsPermission =
         ref.watch(settingsProvider).value?.hasRequestedNotificationPermission ??
         false;
 
@@ -409,33 +471,58 @@ class _NotificationsSectionBody extends ConsumerWidget {
             title: 'Stage & Check-In Alerts',
             subtitle: status.notificationsEnabled
                 ? null
-                : 'Turn on in system settings',
+                : (hasRequestedOsPermission
+                      ? 'Turn on in system settings'
+                      : 'Allow reminders for stage timers and daily check-ins'),
             granted: status.notificationsEnabled,
             actionLabel: 'Enable',
-            onTap: () => _handleNotificationsTap(ref, hasAskedBefore),
+            onTap: () => _handleNotificationsTap(hasRequestedOsPermission),
           ),
         ],
       ),
     );
   }
 
-  Future<void> _handleNotificationsTap(
-    WidgetRef ref,
-    bool hasAskedBefore,
-  ) async {
-    final service = ref.read(notificationServiceProvider);
+  Future<void> _handleNotificationsTap(bool hasRequestedOsPermission) async {
+    if (_busy) return;
+    _busy = true;
+    try {
+      final service = ref.read(notificationServiceProvider);
+      if (hasRequestedOsPermission) {
+        await service.openNotificationSettings();
+        if (!mounted) return;
+        ref.invalidate(notificationPermissionStatusProvider);
+        if (await service.areNotificationsEnabled() && mounted) {
+          await ref
+              .read(trialWorkflowProvider.notifier)
+              .rescheduleActiveTrialNotifications();
+        }
+        return;
+      }
 
-    if (hasAskedBefore) {
-      await service.openNotificationSettings();
+      final result = await service.requestPermission();
+      if (!mounted) return;
+      await ref
+          .read(settingsProvider.notifier)
+          .markNotificationPrompted(osPromptRequested: true);
+      if (!mounted) return;
       ref.invalidate(notificationPermissionStatusProvider);
-      return;
+      if (result.notificationsEnabled) {
+        await ref
+            .read(trialWorkflowProvider.notifier)
+            .rescheduleActiveTrialNotifications();
+      }
+    } catch (e) {
+      if (mounted) {
+        AppSnackBar.error(
+          context,
+          'Couldn\'t update notification settings. Please try again.',
+          error: e,
+        );
+      }
+    } finally {
+      _busy = false;
     }
-
-    await service.requestPermission();
-    await ref
-        .read(settingsProvider.notifier)
-        .setHasRequestedNotificationPermission(true);
-    ref.invalidate(notificationPermissionStatusProvider);
   }
 }
 

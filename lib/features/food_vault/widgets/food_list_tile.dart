@@ -49,11 +49,58 @@ class FoodListTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final largeScale = MediaQuery.textScalerOf(context).scale(1.0) >= 1.6;
+    final actionTrailing = isSelecting
+        ? const SizedBox.shrink()
+        : isDeleting
+        ? const Padding(
+            padding: EdgeInsets.only(left: 12, right: 8),
+            child: SizedBox(
+              height: 16,
+              width: 16,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+          )
+        : (onEdit != null || onDelete != null)
+        ? AppPopupMenuButton<_FoodAction>(
+            tooltip: 'More options for ${food.name}',
+            onSelected: (action) {
+              switch (action) {
+                case _FoodAction.edit:
+                  onEdit?.call();
+                case _FoodAction.delete:
+                  onDelete?.call();
+              }
+            },
+            itemBuilder: (context) => [
+              if (onEdit != null)
+                appMenuItem(
+                  value: _FoodAction.edit,
+                  label: 'Edit',
+                  icon: Icons.edit_outlined,
+                ),
+              if (onEdit != null && onDelete != null) appMenuDivider,
+              if (onDelete != null)
+                appMenuItem(
+                  value: _FoodAction.delete,
+                  label: 'Delete',
+                  icon: Icons.delete_outline,
+                  destructive: true,
+                ),
+            ],
+          )
+        : const Padding(
+            padding: EdgeInsets.only(left: 4),
+            child: Icon(Icons.chevron_right),
+          );
+
     return GlassCard(
       margin: margin,
       child: ListTile(
-        dense: true,
-        visualDensity: VisualDensity.compact,
+        dense: !largeScale,
+        visualDensity: largeScale
+            ? VisualDensity.standard
+            : VisualDensity.compact,
         leading: isSelecting
             ? Checkbox(value: selected, onChanged: (_) => onTap())
             : null,
@@ -69,65 +116,35 @@ class FoodListTile extends StatelessWidget {
           style: Theme.of(context).textTheme.titleMedium
               ?.copyWith(color: glassCardTextColor(context)),
         ),
-        subtitle: categoryName == null
+        subtitle: (categoryName == null && !largeScale)
             ? null
-            : HighlightedText(
-                text: categoryName!,
-                query: highlightQuery,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
-              ),
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            StatusPill(status: food.status),
-            if (isSelecting)
-              const SizedBox.shrink()
-            else if (isDeleting)
-              const Padding(
-                padding: EdgeInsets.only(left: 12, right: 8),
-                child: SizedBox(
-                  height: 16,
-                  width: 16,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                ),
-              )
-            else if (onEdit != null || onDelete != null)
-              AppPopupMenuButton<_FoodAction>(
-                tooltip: 'More options for ${food.name}',
-                onSelected: (action) {
-                  switch (action) {
-                    case _FoodAction.edit:
-                      onEdit?.call();
-                    case _FoodAction.delete:
-                      onDelete?.call();
-                  }
-                },
-                itemBuilder: (context) => [
-                  if (onEdit != null)
-                    appMenuItem(
-                      value: _FoodAction.edit,
-                      label: 'Edit',
-                      icon: Icons.edit_outlined,
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (categoryName != null)
+                    HighlightedText(
+                      text: categoryName!,
+                      query: highlightQuery,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
                     ),
-                  if (onEdit != null && onDelete != null) appMenuDivider,
-                  if (onDelete != null)
-                    appMenuItem(
-                      value: _FoodAction.delete,
-                      label: 'Delete',
-                      icon: Icons.delete_outline,
-                      destructive: true,
-                    ),
+                  if (largeScale) ...[
+                    if (categoryName != null) const SizedBox(height: 6),
+                    StatusPill(status: food.status),
+                  ],
                 ],
-              )
-            else
-              const Padding(
-                padding: EdgeInsets.only(left: 4),
-                child: Icon(Icons.chevron_right),
               ),
-          ],
-        ),
+        trailing: largeScale
+            ? (isSelecting ? null : actionTrailing)
+            : Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  StatusPill(status: food.status),
+                  actionTrailing,
+                ],
+              ),
         onTap: onTap,
         onLongPress: onLongPress,
         minVerticalPadding: 10,

@@ -20,6 +20,7 @@ const double kDashboardBottomSpacing = 16;
 class ActiveTrialDashboard extends StatelessWidget {
   final ActiveTrial trial;
   final String foodName;
+  final bool isBusy;
   final VoidCallback onStartTimer;
   final VoidCallback onAdvanceStage;
   final VoidCallback onMarkSuccessful;
@@ -30,6 +31,7 @@ class ActiveTrialDashboard extends StatelessWidget {
     super.key,
     required this.trial,
     required this.foodName,
+    this.isBusy = false,
     required this.onStartTimer,
     required this.onAdvanceStage,
     required this.onMarkSuccessful,
@@ -42,6 +44,9 @@ class ActiveTrialDashboard extends StatelessWidget {
     // The countdown is watched only in the two small Consumers below, so the
     // rest doesn't rebuild every tick.
     final isComplete = trial.stage == TrialStage.complete;
+    final activeChildKey = isComplete
+        ? const ValueKey('complete')
+        : ValueKey('stage-${trial.stage}');
 
     return ListView(
       padding: EdgeInsets.only(
@@ -69,21 +74,27 @@ class ActiveTrialDashboard extends StatelessWidget {
                 : const Duration(milliseconds: 220),
             switchInCurve: Curves.easeOut,
             switchOutCurve: Curves.easeIn,
-            transitionBuilder: (child, animation) => FadeTransition(
-              opacity: animation,
-              child: ScaleTransition(
-                scale: Tween(begin: 0.98, end: 1.0).animate(animation),
-                child: child,
+            transitionBuilder: (child, animation) => IgnorePointer(
+              // Prevent taps on the outgoing stage card during fade-out from
+              // double-advancing the newly entered stage.
+              ignoring: child.key != activeChildKey,
+              child: FadeTransition(
+                opacity: animation,
+                child: ScaleTransition(
+                  scale: Tween(begin: 0.98, end: 1.0).animate(animation),
+                  child: child,
+                ),
               ),
             ),
             child: isComplete
                 ? TrialCompleteCard(
-                    key: const ValueKey('complete'),
+                    key: activeChildKey,
+                    isBusy: isBusy,
                     onMarkSuccessful: onMarkSuccessful,
                     onNeedsReview: onNeedsReview,
                   )
                 : Consumer(
-                    key: ValueKey('stage-${trial.stage}'),
+                    key: activeChildKey,
                     builder: (context, ref, _) => TrialStageCard(
                       stage: trial.stage,
                       remaining: ref.watch(trialCountdownProvider),
@@ -107,14 +118,22 @@ class ActiveTrialDashboard extends StatelessWidget {
                 builder: (context, ref, _) {
                   final observing =
                       trial.stage == TrialStage.fiveDayObservation;
+                  final elapsedDays = observing
+                      ? ref.watch(
+                          trialCountdownProvider.select(
+                            (rem) => DayProgressTimeline.elapsedDaysFor(
+                              remaining: rem,
+                              total: trial.stageDuration,
+                            ),
+                          ),
+                        )
+                      : 5;
                   return DayProgressTimeline(
-                    // Subscribe to the ticker only while it's displayed.
-                    remaining: observing
-                        ? ref.watch(trialCountdownProvider)
-                        : Duration.zero,
+                    remaining: Duration.zero,
                     total: observing
                         ? trial.stageDuration
                         : const Duration(days: 5),
+                    elapsedDaysOverride: elapsedDays,
                   );
                 },
               ),
@@ -202,8 +221,18 @@ class _StageCheckInsSection extends StatelessWidget {
   }
 
   String _summary(WellnessCheckIn checkIn) {
-    final moodLabel = DisplayFormat.moodLabel(checkIn.mood);
-    return '$moodLabel — ${_formatTime(checkIn.timestamp)}';
+    final moodLabel = DisplayFormat.moodLabel(
+      checkIn.mood,
+      endedTrial: checkIn.endedTrial,
+    );
+    final ts = checkIn.timestamp.toLocal();
+    final now = DateTime.now();
+    final isToday =
+        ts.year == now.year && ts.month == now.month && ts.day == now.day;
+    final when = isToday
+        ? _formatTime(ts)
+        : '${DisplayFormat.date(ts)}, ${_formatTime(ts)}';
+    return '$moodLabel — $when';
   }
 }
 

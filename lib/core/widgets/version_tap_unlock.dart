@@ -54,6 +54,7 @@ class _VersionTapUnlockState extends State<VersionTapUnlock> {
 
     if (_tapCount >= _hintFromTap) {
       final remaining = _requiredTaps - _tapCount;
+      final reducedMotion = MediaQuery.disableAnimationsOf(context);
       ScaffoldMessenger.of(context)
         ..clearSnackBars()
         ..showSnackBar(
@@ -65,6 +66,9 @@ class _VersionTapUnlockState extends State<VersionTapUnlock> {
                   : '$remaining more taps to toggle Developer Mode.',
             ),
           ),
+          snackBarAnimationStyle: reducedMotion
+              ? AnimationStyle.noAnimation
+              : null,
         );
     }
   }

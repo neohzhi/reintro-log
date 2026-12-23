@@ -42,12 +42,9 @@ flutter_launcher_icons:
   adaptive_icon_background: "#EAF5E4"
   adaptive_icon_monochrome: "assets/icons/leaf_adaptive_monochrome_1024.png"
   remove_alpha_ios: true
-  web:
-    generate: true
-    image_path: "assets/icons/leaf_fullbleed_1024.png"
 
 flutter:
   uses-material-design: true
   assets:
-    - assets/icons/leaf_rounded_1024.png
+    - assets/icons/leaf_rounded_256.png
     - assets/illustrations/

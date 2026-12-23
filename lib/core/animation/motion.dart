@@ -61,6 +61,7 @@ class _EntranceFadeState extends State<EntranceFade>
   late final AnimationController _controller;
   late final Animation<double> _fade;
   late final Animation<Offset> _slide;
+  bool _started = false;
 
   @override
   void initState() {
@@ -75,27 +76,35 @@ class _EntranceFadeState extends State<EntranceFade>
       begin: widget.beginOffset,
       end: Offset.zero,
     ).animate(curved);
-    if (widget.play) {
-      _play();
-    } else {
+    if (!widget.play) {
+      _started = true;
       _controller.value = 1;
     }
   }
 
-  Future<void> _play() async {
-    final reducedMotion = WidgetsBinding
-        .instance
-        .platformDispatcher
-        .accessibilityFeatures
-        .disableAnimations;
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final reducedMotion = MediaQuery.disableAnimationsOf(context);
     if (reducedMotion) {
-      _controller.value = 1;
+      _started = true;
+      if (_controller.value != 1) {
+        _controller.stop();
+        _controller.value = 1;
+      }
       return;
     }
+    if (!_started) {
+      _started = true;
+      _play();
+    }
+  }
+
+  Future<void> _play() async {
     if (widget.delay > Duration.zero) {
       await Future.delayed(widget.delay);
     }
-    if (!mounted) return;
+    if (!mounted || MediaQuery.disableAnimationsOf(context)) return;
     _controller.forward();
   }
 
@@ -107,10 +116,6 @@ class _EntranceFadeState extends State<EntranceFade>
 
   @override
   Widget build(BuildContext context) {
-    // Reduced Motion turned on mid-animation: snap to the end state.
-    if (MediaQuery.disableAnimationsOf(context) && _controller.value != 1) {
-      _controller.value = 1;
-    }
     return FadeTransition(
       opacity: _fade,
       child: SlideTransition(position: _slide, child: widget.child),
@@ -174,13 +179,16 @@ class _PressableScaleState extends State<PressableScale> {
 
   @override
   Widget build(BuildContext context) {
+    final reducedMotion = MediaQuery.disableAnimationsOf(context);
     return Listener(
       behavior: HitTestBehavior.deferToChild,
       onPointerDown: widget.enabled ? (_) => _setPressed(true) : null,
       onPointerUp: widget.enabled ? (_) => _setPressed(false) : null,
       onPointerCancel: widget.enabled ? (_) => _setPressed(false) : null,
       child: AnimatedScale(
-        scale: _pressed && widget.enabled ? widget.scale : 1.0,
+        scale: (!reducedMotion && _pressed && widget.enabled)
+            ? widget.scale
+            : 1.0,
         duration: AppMotion.resolve(context, AppMotion.fast),
         curve: AppMotion.pressCurve,
         child: widget.child,

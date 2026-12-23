@@ -7,22 +7,36 @@ class DayProgressTimeline extends StatelessWidget {
   final Duration remaining;
   final Duration total;
 
+  /// Optional precomputed integer elapsed day count (0..5) so callers watching
+  /// a 1-second timer can `.select(...)` only the discrete day change.
+  final int? elapsedDaysOverride;
+
   const DayProgressTimeline({
     super.key,
     required this.remaining,
     required this.total,
+    this.elapsedDaysOverride,
   });
+
+  static int elapsedDaysFor({
+    required Duration remaining,
+    required Duration total,
+  }) {
+    final elapsedFraction = total.inMilliseconds == 0
+        ? 1.0
+        : (1 - (remaining.inMilliseconds / total.inMilliseconds).clamp(0, 1))
+              .toDouble();
+    return (elapsedFraction * 5).floor().clamp(0, 5);
+  }
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
 
-    final elapsedFraction = total.inMilliseconds == 0
-        ? 1.0
-        : (1 - (remaining.inMilliseconds / total.inMilliseconds).clamp(0, 1))
-              .toDouble();
-    final elapsedDays = (elapsedFraction * 5).floor().clamp(0, 5);
+    final elapsedDays =
+        elapsedDaysOverride ??
+        elapsedDaysFor(remaining: remaining, total: total);
     // 1-based current day, capped at 5 so a finished window reads "Day 5 of 5".
     final currentDay = (elapsedDays + 1).clamp(1, 5);
     final remainingDays = (5 - elapsedDays).clamp(0, 5);
@@ -34,15 +48,17 @@ class DayProgressTimeline extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Expanded(
-                  child: Text(
-                    windowFinished
-                        ? '5-Day Observation Complete'
-                        : 'Day $currentDay of 5',
-                    style: textTheme.labelLarge,
-                  ),
+                Text(
+                  windowFinished
+                      ? '5-Day Observation Complete'
+                      : 'Day $currentDay of 5',
+                  style: textTheme.labelLarge,
                 ),
                 Text(
                   windowFinished

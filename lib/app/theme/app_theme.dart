@@ -53,7 +53,8 @@ class AppTheme {
     }
   }
 
-  /// Accessible text color for [mood], darkening/lightening [warning] as text.
+  /// Accessible text color for [mood], darkening/lightening [warning] and
+  /// [destructive] as text.
   static Color moodTextColor(
     Brightness brightness,
     ColorScheme colorScheme,
@@ -63,14 +64,34 @@ class AppTheme {
     if (mood == CheckInMood.notSure) {
       return warningText(brightness, highContrast: highContrast);
     }
+    if (mood == CheckInMood.bad) {
+      return destructiveText(brightness, highContrast: highContrast);
+    }
     return moodColor(colorScheme, mood);
   }
 
+  static final ThemeData _lightStandard = _base(
+    Brightness.light,
+    highContrast: false,
+  );
+  static final ThemeData _lightHighContrast = _base(
+    Brightness.light,
+    highContrast: true,
+  );
+  static final ThemeData _darkStandard = _base(
+    Brightness.dark,
+    highContrast: false,
+  );
+  static final ThemeData _darkHighContrast = _base(
+    Brightness.dark,
+    highContrast: true,
+  );
+
   static ThemeData light({bool highContrast = false}) =>
-      _base(Brightness.light, highContrast: highContrast);
+      highContrast ? _lightHighContrast : _lightStandard;
 
   static ThemeData dark({bool highContrast = false}) =>
-      _base(Brightness.dark, highContrast: highContrast);
+      highContrast ? _darkHighContrast : _darkStandard;
 
   static ThemeData _base(Brightness brightness, {required bool highContrast}) {
     final colorScheme = ColorScheme.fromSeed(
@@ -78,6 +99,7 @@ class AppTheme {
       brightness: brightness,
       contrastLevel: highContrast ? 1.0 : 0.0,
       error: destructive,
+      onError: Colors.white,
     );
 
     final base = ThemeData(

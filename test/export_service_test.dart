@@ -4,6 +4,7 @@ import 'package:reintro_log/domain/entities/active_trial.dart';
 import 'package:reintro_log/domain/entities/food.dart';
 import 'package:reintro_log/domain/entities/food_category.dart';
 import 'package:reintro_log/domain/entities/trial_history.dart';
+import 'package:reintro_log/domain/entities/trial_stage.dart';
 import 'package:reintro_log/domain/entities/wellness_checkin.dart';
 import 'package:reintro_log/domain/repositories/food_repository.dart';
 import 'package:reintro_log/domain/repositories/trial_repository.dart';
@@ -40,6 +41,7 @@ class _FakeFoodRepo implements FoodRepository {
 
 class _FakeTrialRepo implements TrialRepository {
   final history = <String, TrialHistoryEntry>{};
+  ActiveTrial? activeTrial;
   int writes = 0;
 
   @override
@@ -59,11 +61,13 @@ class _FakeTrialRepo implements TrialRepository {
   @override
   Future<void> deleteHistoryEntry(String id) async => history.remove(id);
   @override
-  Future<ActiveTrial?> getActiveTrial() async => null;
+  Future<ActiveTrial?> getActiveTrial() async => activeTrial;
   @override
-  Future<void> saveActiveTrial(ActiveTrial trial) async {}
+  Future<void> saveActiveTrial(ActiveTrial trial) async => activeTrial = trial;
   @override
-  Future<void> clearActiveTrial() async {}
+  Future<bool> markStageComplete(TrialStage expectedStage) async => false;
+  @override
+  Future<void> clearActiveTrial() async => activeTrial = null;
 }
 
 void main() {
@@ -245,5 +249,151 @@ void main() {
       expect(csv, contains('Cheese'));
       expect(csv, isNot(contains("'Cheese")));
     });
+  });
+
+  group('import integrity (AUDIT-02)', () {
+    test(
+      'remaps colliding category and food IDs without overwriting local rows',
+      () async {
+        foodRepo.categories['k1'] = const FoodCategory(
+          id: 'k1',
+          name: 'Grains',
+        );
+        foodRepo.foods['f1'] = const Food(
+          id: 'f1',
+          name: 'Oats',
+          categoryId: 'k1',
+          status: FoodStatus.untested,
+        );
+
+        final json = ExportService.buildJsonExport(
+          foods: [food],
+          categories: [category],
+          history: [entry],
+        );
+        await service.importFromJsonString(json);
+
+        // Existing local category and food remain intact.
+        expect(foodRepo.categories['k1']?.name, 'Grains');
+        expect(foodRepo.foods['f1']?.name, 'Oats');
+        expect(foodRepo.categories.length, 2);
+        expect(foodRepo.foods.length, 2);
+
+        final importedCheese = foodRepo.foods.values.singleWhere(
+          (f) => f.name == 'Cheese',
+        );
+        expect(importedCheese.id, isNot('f1'));
+        expect(trialRepo.history['h1']?.foodId, importedCheese.id);
+      },
+    );
+
+    test(
+      'deduplicates re-imported history by id before recomputing Food.status',
+      () async {
+        foodRepo.categories['k1'] = category;
+        foodRepo.foods['f1'] = food.copyWith(status: FoodStatus.successful);
+        trialRepo.history['h1'] = entry;
+
+        final updated = TrialHistoryEntry(
+          id: 'h1',
+          foodId: 'f1',
+          startedAt: DateTime.utc(2026, 1, 1),
+          endedAt: DateTime.utc(2026, 1, 5),
+          outcome: FoodStatus.needsReview,
+          checkIns: const [],
+        );
+        final json = ExportService.buildJsonExport(
+          foods: [food.copyWith(status: FoodStatus.needsReview)],
+          categories: [category],
+          history: [updated],
+        );
+        await service.importFromJsonString(json);
+
+        expect(foodRepo.foods['f1']?.status, FoodStatus.needsReview);
+        expect(trialRepo.history['h1']?.outcome, FoodStatus.needsReview);
+      },
+    );
+
+    test('deduplicates observationTags instead of failing', () async {
+      final dupEntry = TrialHistoryEntry(
+        id: 'h2',
+        foodId: 'f1',
+        startedAt: DateTime.utc(2026, 2, 1),
+        endedAt: DateTime.utc(2026, 2, 8),
+        outcome: FoodStatus.needsReview,
+        checkIns: [
+          WellnessCheckIn(
+            id: 'c2',
+            timestamp: DateTime.utc(2026, 2, 2),
+            mood: CheckInMood.bad,
+            observationTags: const ['Brain Fog', 'Brain Fog', 'Fatigue'],
+          ),
+        ],
+      );
+      final json = ExportService.buildJsonExport(
+        foods: [food],
+        categories: [category],
+        history: [dupEntry],
+      );
+      await service.importFromJsonString(json);
+
+      expect(trialRepo.history['h2']!.checkIns.single.observationTags, [
+        'Brain Fog',
+        'Fatigue',
+      ]);
+    });
+
+    test('rejects blank names/ids and untested trial outcomes', () async {
+      const blankName =
+          '{"categories": [{"id": "k1", "name": "   "}], '
+          '"foods": [], "trialHistory": []}';
+      await expectLater(
+        service.importFromJsonString(blankName),
+        throwsA(isA<ImportFormatException>()),
+      );
+
+      final untestedTrial =
+          '{"categories": [{"id": "k1", "name": "Dairy"}], '
+          '"foods": [{"id": "f1", "name": "Milk", "categoryId": "k1", "status": "untested"}], '
+          '"trialHistory": [{"id": "h1", "foodId": "f1", '
+          '"startedAt": "2026-01-01T00:00:00.000Z", '
+          '"endedAt": "2026-01-05T00:00:00.000Z", '
+          '"outcome": "untested", "checkIns": []}]}';
+      await expectLater(
+        service.importFromJsonString(untestedTrial),
+        throwsA(isA<ImportFormatException>()),
+      );
+    });
+
+    test(
+      'remaps imported check-in id colliding with an active trial check-in',
+      () async {
+        trialRepo.activeTrial = ActiveTrial(
+          foodId: 'live-food',
+          trialStartedAt: DateTime.utc(2026, 3, 1),
+          stage: TrialStage.halfTeaspoon,
+          stageStartedAt: DateTime.utc(2026, 3, 1),
+          stageDuration: const Duration(minutes: 15),
+          stageComplete: false,
+          timerStarted: true,
+          checkIns: [
+            WellnessCheckIn(
+              id: 'c1',
+              timestamp: DateTime.utc(2026, 3, 1),
+              mood: CheckInMood.good,
+            ),
+          ],
+        );
+
+        final json = ExportService.buildJsonExport(
+          foods: [food],
+          categories: [category],
+          history: [entry],
+        );
+        await service.importFromJsonString(json);
+
+        expect(trialRepo.history['h1']!.checkIns.single.id, isNot('c1'));
+      },
+    );
   });
 }

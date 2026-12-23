@@ -14,15 +14,23 @@ import '../../../core/providers/package_info_provider.dart';
 import '../../../core/widgets/confirm_dialog.dart';
 import '../../../core/widgets/app_snack_bar.dart';
 import '../../../core/widgets/glass_card.dart';
+import '../../../core/widgets/section_label.dart';
 import '../../../core/widgets/version_tap_unlock.dart';
 import '../application/settings_provider.dart';
 import '../../../core/widgets/semantic_heading.dart';
 
-class AboutScreen extends ConsumerWidget {
+class AboutScreen extends ConsumerStatefulWidget {
   const AboutScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<AboutScreen> createState() => _AboutScreenState();
+}
+
+class _AboutScreenState extends ConsumerState<AboutScreen> {
+  bool _togglingDeveloperMode = false;
+
+  @override
+  Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     final packageInfoAsync = ref.watch(packageInfoProvider);
@@ -68,44 +76,58 @@ class AboutScreen extends ConsumerWidget {
                       color: colorScheme.onSurfaceVariant,
                     ),
                     onUnlock: () async {
-                      final currentSettings = settingsAsync.value;
-                      final developerMode =
-                          currentSettings?.developerMode ?? false;
-                      final alreadyWarned =
-                          currentSettings
-                              ?.hasAcknowledgedDeveloperModeWarning ??
-                          false;
+                      if (_togglingDeveloperMode) return;
+                      _togglingDeveloperMode = true;
+                      try {
+                        final currentSettings = settingsAsync.value;
+                        final developerMode =
+                            currentSettings?.developerMode ?? false;
+                        final alreadyWarned =
+                            currentSettings
+                                ?.hasAcknowledgedDeveloperModeWarning ??
+                            false;
 
-                      // Turning it off, or on again after the warning was
-                      // shown, needs no dialog.
-                      if (developerMode || alreadyWarned) {
+                        // Turning it off, or on again after the warning was
+                        // shown, needs no dialog.
+                        if (developerMode || alreadyWarned) {
+                          await ref
+                              .read(settingsProvider.notifier)
+                              .setDeveloperMode(!developerMode);
+                          if (mounted && context.mounted) {
+                            AppSnackBar.show(
+                              context,
+                              developerMode
+                                  ? 'Developer Mode disabled.'
+                                  : 'Developer Mode enabled.',
+                            );
+                          }
+                          return;
+                        }
+
+                        final confirmed = await confirmDestructiveAction(
+                          context,
+                          title: UiCopy.developerModeWarningTitle,
+                          message: UiCopy.developerModeWarningBody,
+                          confirmLabel: UiCopy.developerModeWarningConfirm,
+                        );
+                        if (!confirmed || !mounted || !context.mounted) return;
+
                         await ref
                             .read(settingsProvider.notifier)
-                            .setDeveloperMode(!developerMode);
-                        if (context.mounted) {
-                          AppSnackBar.show(
+                            .enableDeveloperModeAfterWarning();
+                        if (mounted && context.mounted) {
+                          AppSnackBar.show(context, 'Developer Mode enabled.');
+                        }
+                      } catch (e) {
+                        if (mounted && context.mounted) {
+                          AppSnackBar.error(
                             context,
-                            developerMode
-                                ? 'Developer Mode disabled.'
-                                : 'Developer Mode enabled.',
+                            'Couldn\'t update Developer Mode. Please try again.',
+                            error: e,
                           );
                         }
-                        return;
-                      }
-
-                      final confirmed = await confirmDestructiveAction(
-                        context,
-                        title: UiCopy.developerModeWarningTitle,
-                        message: UiCopy.developerModeWarningBody,
-                        confirmLabel: UiCopy.developerModeWarningConfirm,
-                      );
-                      if (!confirmed) return;
-
-                      await ref
-                          .read(settingsProvider.notifier)
-                          .enableDeveloperModeAfterWarning();
-                      if (context.mounted) {
-                        AppSnackBar.show(context, 'Developer Mode enabled.');
+                      } finally {
+                        _togglingDeveloperMode = false;
                       }
                     },
                   ),
@@ -155,11 +177,13 @@ class AboutScreen extends ConsumerWidget {
                     ),
                     const SizedBox(width: 8),
                     Expanded(
-                      child: Text(
-                        'Not a certified medical device',
-                        style: textTheme.labelLarge?.copyWith(
-                          color: colorScheme.primary,
-                          fontWeight: FontWeight.w700,
+                      child: SemanticHeading(
+                        child: Text(
+                          'Not a certified medical device',
+                          style: textTheme.labelLarge?.copyWith(
+                            color: colorScheme.primary,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
                     ),
@@ -183,14 +207,9 @@ class AboutScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 24),
-          Padding(
-            padding: const EdgeInsets.only(left: 4, bottom: 8),
-            child: Text(
-              UiCopy.legalSectionLabel,
-              style: textTheme.labelLarge?.copyWith(
-                color: colorScheme.onSurfaceVariant,
-              ),
-            ),
+          const Padding(
+            padding: EdgeInsets.only(left: 4, bottom: 8),
+            child: SectionLabel(UiCopy.legalSectionLabel),
           ),
           GlassCard(
             margin: EdgeInsets.zero,
@@ -276,51 +295,78 @@ class AboutScreen extends ConsumerWidget {
     await showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
-      builder: (context) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SemanticHeading(
+      builder: (context) => const _FeedbackFallbackSheet(),
+    );
+  }
+}
+
+class _FeedbackFallbackSheet extends StatefulWidget {
+  const _FeedbackFallbackSheet();
+
+  @override
+  State<_FeedbackFallbackSheet> createState() => _FeedbackFallbackSheetState();
+}
+
+class _FeedbackFallbackSheetState extends State<_FeedbackFallbackSheet> {
+  bool _copied = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SemanticHeading(
+              child: Text('Send Feedback', style: textTheme.titleLarge),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Reach out any time at:',
+              style: textTheme.bodyMedium?.copyWith(
+                color: colorScheme.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    UiCopy.feedbackEmail,
+                    style: textTheme.titleMedium,
+                  ),
+                ),
+                IconButton(
+                  icon: Icon(
+                    _copied ? Icons.check : Icons.copy_outlined,
+                    color: _copied ? colorScheme.primary : null,
+                  ),
+                  tooltip: _copied ? 'Email copied' : 'Copy Email',
+                  onPressed: () async {
+                    await Clipboard.setData(
+                      const ClipboardData(text: UiCopy.feedbackEmail),
+                    );
+                    if (mounted) setState(() => _copied = true);
+                  },
+                ),
+              ],
+            ),
+            if (_copied)
+              Semantics(
+                liveRegion: true,
                 child: Text(
-                  'Send Feedback',
-                  style: Theme.of(context).textTheme.titleLarge,
+                  'Copied to clipboard.',
+                  style: textTheme.bodySmall?.copyWith(
+                    color: colorScheme.primary,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
-              const SizedBox(height: 8),
-              Text(
-                'Reach out any time at:',
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
-              ),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      UiCopy.feedbackEmail,
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.copy_outlined),
-                    tooltip: 'Copy Email',
-                    onPressed: () async {
-                      await Clipboard.setData(
-                        const ClipboardData(text: UiCopy.feedbackEmail),
-                      );
-                      if (context.mounted) {
-                        AppSnackBar.success(context, 'Email copied.');
-                      }
-                    },
-                  ),
-                ],
-              ),
-            ],
-          ),
+          ],
         ),
       ),
     );
@@ -335,25 +381,13 @@ class _AboutSectionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    final colorScheme = Theme.of(context).colorScheme;
-
     return GlassCard(
       margin: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              label,
-              style: textTheme.labelLarge?.copyWith(
-                color: colorScheme.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(height: 10),
-            child,
-          ],
+          children: [SectionLabel(label), const SizedBox(height: 10), child],
         ),
       ),
     );
@@ -376,24 +410,26 @@ class _LegalNavRow extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
 
-    return InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-        child: Row(
-          children: [
-            Icon(icon, color: colorScheme.primary),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Text(
-                title,
-                style: textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
+    return MergeSemantics(
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+          child: Row(
+            children: [
+              Icon(icon, color: colorScheme.primary),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Text(
+                  title,
+                  style: textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
-            ),
-            Icon(Icons.chevron_right, color: colorScheme.outline),
-          ],
+              Icon(Icons.chevron_right, color: colorScheme.onSurfaceVariant),
+            ],
+          ),
         ),
       ),
     );
@@ -407,6 +443,7 @@ class _AppIconBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final cachePx = (60 * MediaQuery.devicePixelRatioOf(context)).round();
 
     return Container(
       width: 92,
@@ -442,6 +479,8 @@ class _AppIconBadge extends StatelessWidget {
             child: Image.asset(
               'assets/icons/leaf_rounded_1024.png',
               fit: BoxFit.cover,
+              cacheWidth: cachePx,
+              cacheHeight: cachePx,
             ),
           ),
         ),

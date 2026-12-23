@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
+import '../utils/a11y_announce.dart';
 import 'dialog_dismiss_feedback.dart';
 
 /// Everything a dialog needs to block accidental dismissal and say "no" out
@@ -27,6 +28,10 @@ mixin DialogDiscardGuardMixin<T extends StatefulWidget> on State<T> {
   /// first one.
   bool get hasUnsavedChanges;
 
+  /// True while an async save/delete is in flight so dismissal is silently
+  /// blocked without flashing a discard warning.
+  bool get isBusy => false;
+
   /// Hint shown under the title when a dismissal is blocked, e.g. "Tap Cancel
   /// to discard this food."
   String get discardHintMessage;
@@ -41,20 +46,24 @@ mixin DialogDiscardGuardMixin<T extends StatefulWidget> on State<T> {
   /// Shakes the dialog and shows an inline hint; a SnackBar would render behind
   /// the dialog's barrier.
   void _handleBlockedPop() {
+    if (isBusy) return;
     HapticFeedback.lightImpact();
-    _shakeController.shake();
+    if (!MediaQuery.disableAnimationsOf(context)) {
+      _shakeController.shake();
+    }
+    announce(context, discardHintMessage);
     _discardHintTimer?.cancel();
     setState(() => _showDiscardHint = true);
-    _discardHintTimer = Timer(const Duration(seconds: 2), () {
+    _discardHintTimer = Timer(const Duration(seconds: 4), () {
       if (mounted) setState(() => _showDiscardHint = false);
     });
   }
 
   /// Wraps [dialog] (the `AlertDialog`) with the `PopScope` + `Shake` that
-  /// guard against dismissal while [hasUnsavedChanges].
+  /// guard against dismissal while [hasUnsavedChanges] or [isBusy].
   Widget buildDiscardGuard({required Widget dialog}) {
     return PopScope(
-      canPop: !hasUnsavedChanges,
+      canPop: !hasUnsavedChanges && !isBusy,
       onPopInvokedWithResult: (didPop, result) {
         if (didPop) return;
         // Blocked: explain why instead of leaving a silent no-op.

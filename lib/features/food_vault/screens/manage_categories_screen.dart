@@ -42,7 +42,24 @@ class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
 
   final Set<String> _selectedIds = {};
   bool _isBulkDeleting = false;
-  bool get _isSelecting => _selectedIds.isNotEmpty;
+  String _lastAppliedQuery = '';
+
+  List<FoodCategory>? _lastCategories;
+  String? _lastMemoQuery;
+  List<FoodCategory> _memoFiltered = const [];
+
+  void _ensureMemoized(List<FoodCategory> categories, String query) {
+    if (identical(_lastCategories, categories) && _lastMemoQuery == query) {
+      return;
+    }
+    _lastCategories = categories;
+    _lastMemoQuery = query;
+    _memoFiltered = query.isEmpty
+        ? categories
+        : _categoryIndex
+              .get(categories, () => buildCategorySearchIndex(categories))
+              .search(query);
+  }
 
   void _toggleSelected(String id) {
     HapticFeedback.selectionClick();
@@ -56,7 +73,7 @@ class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
   }
 
   @override
-  bool get hasActiveSelection => _isSelecting;
+  bool get hasActiveSelection => _selectedIds.isNotEmpty;
 
   @override
   void clearSelectionForTabChange() => _clearSelection();
@@ -65,19 +82,28 @@ class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
   Widget build(BuildContext context) {
     final categoriesAsync = ref.watch(allFoodCategoriesProvider);
     final categories = categoriesAsync.value ?? const <FoodCategory>[];
+    final query = searchQuery;
+
+    if (query != _lastAppliedQuery) {
+      _lastAppliedQuery = query;
+      _selectedIds.clear();
+    }
+
+    _ensureMemoized(categories, query);
+    final filtered = _memoFiltered;
     final validSelectedIds = _selectedIds.intersection(
-      categories.map((c) => c.id).toSet(),
+      filtered.map((c) => c.id).toSet(),
     );
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isSelecting = validSelectedIds.isNotEmpty;
 
     return PopScope(
-      canPop: !_isSelecting,
+      canPop: !isSelecting,
       onPopInvokedWithResult: (didPop, result) {
-        if (!didPop && _isSelecting) _clearSelection();
+        if (!didPop && isSelecting) _clearSelection();
       },
       child: Scaffold(
-        appBar: _isSelecting
-            ? _buildSelectionAppBar(context, categories, validSelectedIds)
+        appBar: isSelecting
+            ? _buildSelectionAppBar(context, filtered, validSelectedIds)
             : AppBar(title: const Text('Manage Categories')),
         body: categoriesAsync.when(
           loading: () => const LoadingStateView(),
@@ -94,16 +120,6 @@ class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
                 body: 'Your categories appear here.',
               );
             }
-
-            final query = searchQuery;
-            final filtered = query.isEmpty
-                ? categories
-                : _categoryIndex
-                      .get(
-                        categories,
-                        () => buildCategorySearchIndex(categories),
-                      )
-                      .search(query);
 
             return DismissKeyboardOnTap(
               behavior: HitTestBehavior.opaque,
@@ -150,7 +166,6 @@ class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
                             body: 'Nothing matches "$searchQuery".',
                           )
                         : ListView.builder(
-                            key: ValueKey(isDark),
                             keyboardDismissBehavior:
                                 ScrollViewKeyboardDismissBehavior.onDrag,
                             padding: EdgeInsets.fromLTRB(
@@ -188,7 +203,7 @@ class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
                                   dense: true,
                                   visualDensity: VisualDensity.compact,
                                   minVerticalPadding: 15,
-                                  leading: _isSelecting
+                                  leading: isSelecting
                                       ? Checkbox(
                                           value: selected,
                                           onChanged: (_) =>
@@ -210,7 +225,7 @@ class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
                                     query: query,
                                     style: categoryTitleStyle,
                                   ),
-                                  trailing: _isSelecting
+                                  trailing: isSelecting
                                       ? null
                                       : Row(
                                           mainAxisSize: MainAxisSize.min,
@@ -257,7 +272,7 @@ class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
                                             ),
                                           ],
                                         ),
-                                  onTap: _isSelecting
+                                  onTap: isSelecting
                                       ? () => _toggleSelected(category.id)
                                       : null,
                                   onLongPress: () =>
@@ -271,10 +286,14 @@ class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
                                 key: ValueKey(
                                   'category-entrance-${category.id}',
                                 ),
-                                play: _enteredCategoryIds.markAndCheckFirstTime(
-                                  category.id,
-                                ),
-                                delay: AppMotion.staggerFor(index),
+                                play:
+                                    index < 8 &&
+                                    _enteredCategoryIds.markAndCheckFirstTime(
+                                      category.id,
+                                    ),
+                                delay: index < 8
+                                    ? AppMotion.staggerFor(index)
+                                    : Duration.zero,
                                 child: Padding(
                                   // Applied outside the Dismissible so the card's
                                   // margin doesn't slide with the swipe and
@@ -284,7 +303,7 @@ class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
                                     vertical: 6,
                                   ),
                                   child: Semantics(
-                                    onDismiss: (deleting || _isSelecting)
+                                    onDismiss: (deleting || isSelecting)
                                         ? null
                                         : () => _confirmDelete(
                                             category.id,
@@ -294,7 +313,7 @@ class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
                                     // multi-select; expose it as a labeled
                                     // action. Rename and Delete are already
                                     // real buttons on the row.
-                                    customSemanticsActions: _isSelecting
+                                    customSemanticsActions: isSelecting
                                         ? null
                                         : {
                                             const CustomSemanticsAction(
@@ -306,12 +325,12 @@ class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
                                       key: ValueKey(
                                         'category-swipe-${category.id}',
                                       ),
-                                      direction: _isSelecting
+                                      direction: isSelecting
                                           ? DismissDirection.none
                                           : DismissDirection.endToStart,
                                       background:
                                           const SwipeToDeleteBackground(),
-                                      confirmDismiss: _isSelecting
+                                      confirmDismiss: isSelecting
                                           ? null
                                           : (deleting
                                                 ? (_) async => false
@@ -332,7 +351,7 @@ class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
             );
           },
         ),
-        floatingActionButton: _isSelecting
+        floatingActionButton: isSelecting
             ? null
             : FloatingActionButton(
                 tooltip: UiCopy.newCategoryCta,
@@ -420,13 +439,21 @@ class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
           .read(foodVaultProvider.notifier)
           .deleteCategory(categoryId);
 
-      if (!deleted && mounted) {
-        AppSnackBar.show(
-          context,
-          'This category still has foods in it — move or delete those first.',
-        );
+      if (!deleted) {
+        if (mounted) {
+          AppSnackBar.show(
+            context,
+            'This category still has foods in it — move or delete those first.',
+          );
+        }
+        return false;
       }
-      return deleted;
+      if (mounted) {
+        try {
+          final _ = await ref.refresh(allFoodCategoriesProvider.future);
+        } catch (_) {}
+      }
+      return true;
     } catch (e) {
       if (mounted) {
         AppSnackBar.error(
@@ -463,6 +490,14 @@ class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
           skipped.length == 1
               ? '1 category still has foods in it — move or delete those first.'
               : '${skipped.length} categories still have foods in them — move or delete those first.',
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        AppSnackBar.error(
+          context,
+          'Couldn\'t delete the selected categories. Please try again.',
+          error: e,
         );
       }
     } finally {

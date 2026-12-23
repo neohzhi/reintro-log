@@ -30,41 +30,55 @@ class FoodPickerTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final largeScale = MediaQuery.textScalerOf(context).scale(1.0) >= 1.6;
+    final indicator = isLoading
+        ? const SizedBox(
+            height: 16,
+            width: 16,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          )
+        : const Icon(Icons.chevron_right, size: 20);
+
     return GlassCard(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 3),
       child: ListTile(
-        dense: true,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
-        visualDensity: VisualDensity.compact,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+        minTileHeight: 48,
         title: HighlightedText(
           text: food.name,
           query: highlightQuery,
           style: Theme.of(context).textTheme.titleSmall,
         ),
-        subtitle: categoryName == null
+        subtitle: (categoryName == null && !largeScale)
             ? null
-            : HighlightedText(
-                text: categoryName!,
-                query: highlightQuery,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (categoryName != null)
+                    HighlightedText(
+                      text: categoryName!,
+                      query: highlightQuery,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  if (largeScale) ...[
+                    if (categoryName != null) const SizedBox(height: 6),
+                    StatusPill(status: food.status),
+                  ],
+                ],
               ),
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            StatusPill(status: food.status),
-            const SizedBox(width: 2),
-            if (isLoading)
-              const SizedBox(
-                height: 16,
-                width: 16,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              )
-            else
-              const Icon(Icons.chevron_right, size: 20),
-          ],
-        ),
+        trailing: largeScale
+            ? indicator
+            : Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  StatusPill(status: food.status),
+                  const SizedBox(width: 2),
+                  indicator,
+                ],
+              ),
         onTap: isLoading ? null : onTap,
         minVerticalPadding: 10, // still a comfortable tap target
       ),

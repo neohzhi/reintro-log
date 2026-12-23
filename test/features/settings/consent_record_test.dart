@@ -80,4 +80,37 @@ void main() {
     expect(storage.hasAcceptedCurrentLegalTerms, isFalse);
     expect(storage.hasCompletedOnboarding, isFalse);
   });
+
+  test('overlapping settings updates both persist (AUDIT-08)', () async {
+    final notifier = container.read(settingsProvider.notifier);
+    await container.read(settingsProvider.future);
+
+    await Future.wait([
+      notifier.setReducedMotion(true),
+      notifier.setLargeText(true),
+      notifier.setHighContrast(true),
+      notifier.setThemeMode(AppThemeMode.dark),
+    ]);
+
+    final saved = await storage.settingsDao.getSettings();
+    expect(saved.reducedMotion, isTrue);
+    expect(saved.largeText, isTrue);
+    expect(saved.highContrast, isTrue);
+    expect(saved.themeMode, AppThemeMode.dark);
+  });
+
+  test('hasSeenNotificationPrimer is decoupled from OS permission prompt (AUDIT-06)', () async {
+    final notifier = container.read(settingsProvider.notifier);
+    await container.read(settingsProvider.future);
+
+    await notifier.setHasSeenNotificationPrimer(true);
+    var saved = await storage.settingsDao.getSettings();
+    expect(saved.hasSeenNotificationPrimer, isTrue);
+    expect(saved.hasRequestedNotificationPermission, isFalse);
+
+    await notifier.markNotificationPrompted(osPromptRequested: true);
+    saved = await storage.settingsDao.getSettings();
+    expect(saved.hasSeenNotificationPrimer, isTrue);
+    expect(saved.hasRequestedNotificationPermission, isTrue);
+  });
 }

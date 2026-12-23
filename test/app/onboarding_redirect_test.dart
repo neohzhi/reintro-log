@@ -23,16 +23,22 @@ void main() {
       }
     });
 
-    test('onboarding and legal pages stay reachable', () {
-      for (final path in [
-        '/onboarding',
-        '/onboarding/tour',
-        '/legal/terms',
-        '/legal/privacy',
-      ]) {
+    test('only the consent gate and legal pages stay reachable', () {
+      for (final path in ['/onboarding', '/legal/terms', '/legal/privacy']) {
         expect(
           _go(path, onboarded: false, consentCurrent: false),
           isNull,
+          reason: path,
+        );
+      }
+      for (final path in [
+        '/onboarding/tour',
+        '/onboarding/starter-kit',
+        '/onboarding/first-trial',
+      ]) {
+        expect(
+          _go(path, onboarded: false, consentCurrent: false),
+          '/onboarding',
           reason: path,
         );
       }
@@ -45,6 +51,20 @@ void main() {
         _go('/', onboarded: false, consentCurrent: true),
         '/onboarding/tour',
       );
+    });
+
+    test('onboarding sub-routes stay reachable once consent is current', () {
+      for (final path in [
+        '/onboarding/tour',
+        '/onboarding/starter-kit',
+        '/onboarding/first-trial',
+      ]) {
+        expect(
+          _go(path, onboarded: false, consentCurrent: true),
+          isNull,
+          reason: path,
+        );
+      }
     });
   });
 
@@ -67,8 +87,12 @@ void main() {
   });
 
   group('outdated policy version (onboarded, consent stale)', () {
-    test('is sent to the gate, not the tour', () {
+    test('is sent to the gate from app and onboarding sub-routes', () {
       expect(_go('/', onboarded: true, consentCurrent: false), '/onboarding');
+      expect(
+        _go('/onboarding/tour', onboarded: true, consentCurrent: false),
+        '/onboarding',
+      );
     });
 
     test('can still read the documents from the gate', () {
