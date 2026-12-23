@@ -6,6 +6,7 @@ on:
     paths:
       - "docs/legal/**"
       - "lib/core/constants/legal_copy.dart"
+      - "lib/core/constants/ui_copy.dart"
       - "tool/export_legal_docs.py"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
@@ -21,6 +22,7 @@ concurrency:
 
 jobs:
   deploy:
-    uses: neohzhi/flutter-ci-templates/.github/workflows/reusable-legal-pages.yml@main
+    uses: neohzhi/flutter-ci-templates/.github/workflows/reusable-legal-pages.yml@v1
     with:
       site-title: "Reintro Log — Legal"
+      check-command: "python3 tool/export_legal_docs.py --check"
