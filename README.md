@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="assets/icons/leaf_rounded_1024.png" width="96" height="96" alt="Reintro Log app icon" />
+  <img src="assets/icons/leaf_rounded_256.png" width="96" height="96" alt="Reintro Log app icon" />
   <h1>Reintro Log</h1>
   <p>An offline-first food reintroduction trial journal built with Flutter. Track food trials, log wellness check-ins, review historical outcomes, and export your records—completely locally with no accounts, analytics, or network access.</p>
 </div>

@@ -477,7 +477,7 @@ class _AppIconBadge extends StatelessWidget {
           borderRadius: BorderRadius.circular(18),
           child: ExcludeSemantics(
             child: Image.asset(
-              'assets/icons/leaf_rounded_1024.png',
+              'assets/icons/leaf_rounded_256.png',
               fit: BoxFit.cover,
               cacheWidth: cachePx,
               cacheHeight: cachePx,
