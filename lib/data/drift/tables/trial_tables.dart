@@ -1,9 +1,9 @@
 import 'package:drift/drift.dart';
 
-import '../../../domain/entities/food.dart';
-import '../../../domain/entities/trial_stage.dart';
-import '../../../domain/entities/wellness_checkin.dart';
-import '../converters.dart';
+import 'package:reintro_log/domain/entities/food.dart';
+import 'package:reintro_log/domain/entities/trial_stage.dart';
+import 'package:reintro_log/domain/entities/wellness_checkin.dart';
+import 'package:reintro_log/data/drift/converters.dart';
 
 /// The single in-progress trial, if any. A singleton: [primaryKey] is always
 /// [ActiveTrialTable.singletonId] (0). Mirrors `ActiveTrial` minus `checkIns`,
@@ -25,7 +25,8 @@ class ActiveTrialTable extends Table {
 
   /// Stored as the stage name, not its index, so reordering or extending
   /// [TrialStage] is safe.
-  TextColumn get stage => text().map(EnumNameConverter(TrialStage.values))();
+  TextColumn get stage =>
+      text().map(const EnumNameConverter(TrialStage.values))();
 
   DateTimeColumn get stageStartedAt => dateTime()();
 
@@ -53,7 +54,8 @@ class TrialHistoryTable extends Table {
   DateTimeColumn get startedAt => dateTime()();
   DateTimeColumn get endedAt => dateTime()();
 
-  TextColumn get outcome => text().map(EnumNameConverter(FoodStatus.values))();
+  TextColumn get outcome =>
+      text().map(const EnumNameConverter(FoodStatus.values))();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -78,7 +80,8 @@ class CheckIns extends Table {
 
   DateTimeColumn get timestamp => dateTime()();
 
-  TextColumn get mood => text().map(EnumNameConverter(CheckInMood.values))();
+  TextColumn get mood =>
+      text().map(const EnumNameConverter(CheckInMood.values))();
 
   TextColumn get note => text().nullable()();
 

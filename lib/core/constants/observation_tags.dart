@@ -1,4 +1,4 @@
-import '../../domain/entities/wellness_checkin.dart';
+import 'package:reintro_log/domain/entities/wellness_checkin.dart';
 
 /// Observation tags for check-ins. Deliberately non-medical wording (see
 /// UiCopy's forbidden words).

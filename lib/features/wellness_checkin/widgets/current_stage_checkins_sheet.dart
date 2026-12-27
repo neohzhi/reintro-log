@@ -1,13 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/constants/ui_copy.dart';
-import '../../../core/widgets/empty_state.dart';
-import '../../../domain/entities/trial_stage.dart';
-import '../../../domain/entities/wellness_checkin.dart';
-import '../../home/application/active_trial_provider.dart';
-import 'checkin_timeline_sheet.dart';
-import '../../../core/widgets/semantic_heading.dart';
+import 'package:reintro_log/core/constants/ui_copy.dart';
+import 'package:reintro_log/core/widgets/empty_state.dart';
+import 'package:reintro_log/domain/entities/trial_stage.dart';
+import 'package:reintro_log/domain/entities/wellness_checkin.dart';
+import 'package:reintro_log/features/home/application/active_trial_provider.dart';
+import 'package:reintro_log/features/wellness_checkin/widgets/checkin_timeline_sheet.dart';
+import 'package:reintro_log/core/widgets/semantic_heading.dart';
 
 class CurrentStageCheckInsSheet extends ConsumerWidget {
   final String foodId;

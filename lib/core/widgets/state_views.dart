@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-import '../animation/motion.dart';
-import 'empty_state.dart';
-import 'semantic_heading.dart';
+import 'package:reintro_log/core/animation/motion.dart';
+import 'package:reintro_log/core/widgets/empty_state.dart';
+import 'package:reintro_log/core/widgets/semantic_heading.dart';
 
 class LoadingStateView extends StatelessWidget {
   const LoadingStateView({super.key});
@@ -19,7 +19,7 @@ class LoadingStateView extends StatelessWidget {
         child: Semantics(
           label: 'Loading',
           liveRegion: true,
-          child: CircularProgressIndicator(),
+          child: const CircularProgressIndicator(),
         ),
       ),
     );

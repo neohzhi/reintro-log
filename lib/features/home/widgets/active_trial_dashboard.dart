@@ -1,19 +1,19 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../app/theme/app_theme.dart';
-import '../../../core/animation/motion.dart';
-import '../../../core/utils/display_format_utils.dart';
-import '../../../domain/entities/active_trial.dart';
-import '../../../domain/entities/trial_stage.dart';
-import '../../../domain/entities/wellness_checkin.dart';
-import '../application/timer_provider.dart';
-import '../../wellness_checkin/widgets/current_stage_checkins_sheet.dart';
-import 'day_progress_timeline.dart';
-import 'trial_complete_card.dart';
-import 'trial_stage_card.dart';
-import 'trial_progress_header_card.dart';
-import '../../../core/widgets/glass_card.dart';
+import 'package:reintro_log/app/theme/app_theme.dart';
+import 'package:reintro_log/core/animation/motion.dart';
+import 'package:reintro_log/core/utils/display_format_utils.dart';
+import 'package:reintro_log/domain/entities/active_trial.dart';
+import 'package:reintro_log/domain/entities/trial_stage.dart';
+import 'package:reintro_log/domain/entities/wellness_checkin.dart';
+import 'package:reintro_log/features/home/application/timer_provider.dart';
+import 'package:reintro_log/features/wellness_checkin/widgets/current_stage_checkins_sheet.dart';
+import 'package:reintro_log/features/home/widgets/day_progress_timeline.dart';
+import 'package:reintro_log/features/home/widgets/trial_complete_card.dart';
+import 'package:reintro_log/features/home/widgets/trial_stage_card.dart';
+import 'package:reintro_log/features/home/widgets/trial_progress_header_card.dart';
+import 'package:reintro_log/core/widgets/glass_card.dart';
 
 const double kDashboardBottomSpacing = 16;
 

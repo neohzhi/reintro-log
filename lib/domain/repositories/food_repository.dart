@@ -1,5 +1,5 @@
-import '../entities/food.dart';
-import '../entities/food_category.dart';
+import 'package:reintro_log/domain/entities/food.dart';
+import 'package:reintro_log/domain/entities/food_category.dart';
 
 abstract class FoodRepository {
   Future<List<Food>> getAllFoods();

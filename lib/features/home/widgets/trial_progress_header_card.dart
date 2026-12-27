@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../app/theme/app_theme.dart';
-import '../../../domain/entities/trial_stage.dart';
-import '../../../core/animation/motion.dart';
-import '../../../core/widgets/glass_card.dart';
+import 'package:reintro_log/app/theme/app_theme.dart';
+import 'package:reintro_log/domain/entities/trial_stage.dart';
+import 'package:reintro_log/core/animation/motion.dart';
+import 'package:reintro_log/core/widgets/glass_card.dart';
 
 class TrialProgressHeaderCard extends StatelessWidget {
   final String foodName;

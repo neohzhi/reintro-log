@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/providers/repository_providers.dart';
-import '../../../domain/entities/active_trial.dart';
-import '../../../domain/entities/trial_stage.dart';
-import '../../../domain/repositories/trial_repository.dart';
+import 'package:reintro_log/core/providers/repository_providers.dart';
+import 'package:reintro_log/domain/entities/active_trial.dart';
+import 'package:reintro_log/domain/entities/trial_stage.dart';
+import 'package:reintro_log/domain/repositories/trial_repository.dart';
 
 /// Single source of truth for whether a trial is running and its state; Home
 /// chooses between the dashboard and the empty view from it.

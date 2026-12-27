@@ -1,6 +1,6 @@
-import '../../../core/search/text_search.dart';
-import '../../../domain/entities/food.dart';
-import '../../../domain/entities/food_category.dart';
+import 'package:reintro_log/core/search/text_search.dart';
+import 'package:reintro_log/domain/entities/food.dart';
+import 'package:reintro_log/domain/entities/food_category.dart';
 
 /// Search index over foods: a food's name is the primary text and its category
 /// name the secondary one (so "dairy" finds foods in the Dairy category, but

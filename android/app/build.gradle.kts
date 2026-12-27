@@ -1,5 +1,4 @@
 import java.util.Properties
-import java.io.FileInputStream
 
 plugins {
     id("com.android.application")
@@ -7,51 +6,65 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-// Load release signing credentials from the local, untracked key.properties file.
+// Load release signing credentials from the local, untracked android/key.properties file.
 val keyPropertiesFile = rootProject.file("key.properties")
 val keyProperties = Properties()
 val hasReleaseSigning = keyPropertiesFile.exists()
-val allowDebugReleaseSigning =
-    (project.findProperty("allowDebugReleaseSigning")?.toString()?.toBoolean() == true)
+
+val isCi = providers.environmentVariable("CI")
+    .map { it.equals("true", ignoreCase = true) }
+    .orElse(false)
+    .get()
+val allowDebugReleaseSigning = providers.gradleProperty("allowDebugReleaseSigning")
+    .map { it.equals("true", ignoreCase = true) }
+    .orElse(false)
+    .get()
 
 if (hasReleaseSigning) {
-    keyProperties.load(FileInputStream(keyPropertiesFile))
-} else if (allowDebugReleaseSigning) {
-    // Explicit opt-in for local QA release builds only.
-    logger.warn(
-        "WARNING: android/key.properties not found -- proceeding with DEBUG " +
-            "signing because -PallowDebugReleaseSigning=true was set. " +
-            "This build is NOT suitable for Google Play or real distribution."
-    )
-}
-
-gradle.taskGraph.whenReady {
-    val runsReleaseBuild = allTasks.any { task ->
-        task.project == project &&
-            task.name.contains("Release") &&
-            (task.name.startsWith("assemble") ||
-                task.name.startsWith("bundle") ||
-                task.name.startsWith("package") ||
-                task.name.startsWith("sign"))
-    }
-    if (runsReleaseBuild && !hasReleaseSigning && !allowDebugReleaseSigning) {
+    keyPropertiesFile.inputStream().use { keyProperties.load(it) }
+    val requiredKeys = listOf("storeFile", "storePassword", "keyAlias", "keyPassword")
+    val missingKeys = requiredKeys.filter { keyProperties.getProperty(it).isNullOrBlank() }
+    if (missingKeys.isNotEmpty()) {
         throw GradleException(
-            "Release build requires android/key.properties. " +
-                "Configure release signing credentials, or pass " +
-                "-PallowDebugReleaseSigning=true for local debug-signed testing."
+            "android/key.properties is missing required keys: ${missingKeys.joinToString(", ")}"
         )
     }
+    val keystoreFile = file(keyProperties.getProperty("storeFile"))
+    if (!keystoreFile.exists()) {
+        throw GradleException("Keystore file not found: ${keystoreFile.path}")
+    }
+} else {
+    val taskNames = gradle.startParameter.taskNames.map { it.lowercase() }
+    val isBundleRelease = taskNames.any { it.contains("bundle") && it.contains("release") }
+    val isAssembleRelease = taskNames.any { it.contains("assemble") && it.contains("release") }
+
+    if (isBundleRelease || (isAssembleRelease && (isCi || !allowDebugReleaseSigning))) {
+        throw GradleException(
+            "Release signing requires android/key.properties. " +
+                "For local testing with assembleRelease, pass -PallowDebugReleaseSigning=true."
+        )
+    }
+
+    // Keep the fallback visible so an unsigned release build is not mistaken
+    // for a production-ready build.
+    logger.warn(
+        "WARNING: android/key.properties not found -- release builds will " +
+            "fall back to DEBUG signing. This build is NOT suitable for " +
+            "Google Play or real distribution."
+    )
 }
 
 android {
     namespace = "com.reintrolog.app"
-    compileSdk = 37
+    // flutter_local_notifications needs at least 37.
+    compileSdk = maxOf(flutter.compileSdkVersion, 37)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
+        // flutter_local_notifications schedules with java.time on older Android.
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
-        isCoreLibraryDesugaringEnabled = true
     }
 
     defaultConfig {
@@ -108,10 +121,10 @@ kotlin {
     }
 }
 
-dependencies {
-    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
-}
-
 flutter {
     source = "../.."
+}
+
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
 }

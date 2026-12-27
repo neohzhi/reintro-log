@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/constants/ui_copy.dart';
-import '../../../core/widgets/glass_card.dart';
-import '../../../domain/entities/trial_stage.dart';
-import '../../home/widgets/trial_progress_header_card.dart';
+import 'package:reintro_log/core/constants/ui_copy.dart';
+import 'package:reintro_log/core/widgets/glass_card.dart';
+import 'package:reintro_log/domain/entities/trial_stage.dart';
+import 'package:reintro_log/features/home/widgets/trial_progress_header_card.dart';
 
 /// Frame for the tour's sample screens. They are built from the app's real
 /// widgets with made-up data (never the person's own), so they follow the

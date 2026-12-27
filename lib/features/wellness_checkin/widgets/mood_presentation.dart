@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../domain/entities/wellness_checkin.dart';
+import 'package:reintro_log/domain/entities/wellness_checkin.dart';
 
 /// Icons for [CheckInMood], kept out of the domain entity so `domain/` doesn't
 /// depend on Flutter's icon set. Text labels live in `DisplayFormat.moodLabel`.

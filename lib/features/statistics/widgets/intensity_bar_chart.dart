@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../app/theme/app_theme.dart';
-import '../../../core/animation/motion.dart';
-import '../../../domain/entities/food.dart';
-import '../application/statistics_provider.dart';
+import 'package:reintro_log/app/theme/app_theme.dart';
+import 'package:reintro_log/core/animation/motion.dart';
+import 'package:reintro_log/domain/entities/food.dart';
+import 'package:reintro_log/features/statistics/application/statistics_provider.dart';
 
 /// Segmented bars of average intensity (1–5) per outcome, e.g. "Needs Review
 /// ~3.4, Successful ~1.8", from [IntensityByOutcome].

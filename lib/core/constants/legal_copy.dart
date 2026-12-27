@@ -1,4 +1,4 @@
-import 'ui_copy.dart';
+import 'package:reintro_log/core/constants/ui_copy.dart';
 
 class LegalSection {
   final String heading;

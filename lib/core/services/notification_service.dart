@@ -1,9 +1,9 @@
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 
-import '../constants/ui_copy.dart';
-import '../utils/error_reporting.dart';
-import '../../domain/entities/notification_permission_status.dart';
+import 'package:reintro_log/core/constants/ui_copy.dart';
+import 'package:reintro_log/core/utils/error_reporting.dart';
+import 'package:reintro_log/domain/entities/notification_permission_status.dart';
 
 /// Schedules the app's local notifications.
 ///

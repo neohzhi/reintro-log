@@ -1,11 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/widgets/dialog_action_button_style.dart';
-import '../../../domain/entities/food.dart';
-import '../../../domain/entities/trial_history.dart';
-import '../../../domain/entities/wellness_checkin.dart';
-import '../../food_vault/application/food_vault_provider.dart';
+import 'package:reintro_log/core/widgets/dialog_action_button_style.dart';
+import 'package:reintro_log/domain/entities/food.dart';
+import 'package:reintro_log/domain/entities/trial_history.dart';
+import 'package:reintro_log/domain/entities/wellness_checkin.dart';
+import 'package:reintro_log/features/food_vault/application/food_vault_provider.dart';
 
 class PastTrialSummaryDialog extends StatelessWidget {
   final Food food;

@@ -1,6 +1,6 @@
-import '../../domain/entities/app_settings.dart';
-import '../../domain/repositories/settings_repository.dart';
-import '../drift/daos/settings_dao.dart';
+import 'package:reintro_log/domain/entities/app_settings.dart';
+import 'package:reintro_log/domain/repositories/settings_repository.dart';
+import 'package:reintro_log/data/drift/daos/settings_dao.dart';
 
 class SettingsRepositoryImpl implements SettingsRepository {
   final SettingsDao _dao;

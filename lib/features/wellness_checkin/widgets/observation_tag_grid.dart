@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/constants/ui_copy.dart';
-import '../../../core/widgets/selectable_pill.dart';
+import 'package:reintro_log/core/constants/ui_copy.dart';
+import 'package:reintro_log/core/widgets/selectable_pill.dart';
 
 class ObservationTagGrid extends StatefulWidget {
   final List<String> primaryTags;

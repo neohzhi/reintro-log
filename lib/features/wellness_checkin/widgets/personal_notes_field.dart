@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
-import '../../../core/constants/ui_copy.dart';
-import '../../../domain/entities/wellness_checkin.dart';
+import 'package:reintro_log/core/constants/ui_copy.dart';
+import 'package:reintro_log/domain/entities/wellness_checkin.dart';
 
 /// Optional personal notes box shared by the check-in sheet and edit dialog.
 ///

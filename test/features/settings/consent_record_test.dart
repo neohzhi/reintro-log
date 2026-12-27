@@ -63,7 +63,7 @@ void main() {
 
   test('a stale version needs consent again', () async {
     await storage.settingsDao.saveSettings(
-      AppSettings(
+      const AppSettings(
         hasAcceptedLegalTerms: true,
         legalTermsAcceptedVersion: LegalCopy.legalVersion - 1,
         hasCompletedOnboarding: true,

@@ -2,23 +2,23 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/utils/display_format_utils.dart';
-import '../../../core/widgets/app_snack_bar.dart';
-import '../../../core/widgets/empty_state.dart';
-import '../../../core/widgets/state_views.dart';
-import '../../../core/widgets/swipe_to_delete_background.dart';
-import '../../../domain/entities/trial_history.dart';
-import '../../../domain/entities/trial_stage.dart';
-import '../../../domain/entities/wellness_checkin.dart';
-import '../../food_vault/application/food_vault_provider.dart';
-import '../../home/application/active_trial_provider.dart';
-import '../application/checkin_provider.dart';
-import 'confirm_delete_checkin.dart';
-import 'edit_checkin_dialog.dart';
-import 'mood_presentation.dart';
-import '../../../core/widgets/glass_card.dart';
-import '../../../app/theme/app_theme.dart';
-import '../../../core/widgets/semantic_heading.dart';
+import 'package:reintro_log/core/utils/display_format_utils.dart';
+import 'package:reintro_log/core/widgets/app_snack_bar.dart';
+import 'package:reintro_log/core/widgets/empty_state.dart';
+import 'package:reintro_log/core/widgets/state_views.dart';
+import 'package:reintro_log/core/widgets/swipe_to_delete_background.dart';
+import 'package:reintro_log/domain/entities/trial_history.dart';
+import 'package:reintro_log/domain/entities/trial_stage.dart';
+import 'package:reintro_log/domain/entities/wellness_checkin.dart';
+import 'package:reintro_log/features/food_vault/application/food_vault_provider.dart';
+import 'package:reintro_log/features/home/application/active_trial_provider.dart';
+import 'package:reintro_log/features/wellness_checkin/application/checkin_provider.dart';
+import 'package:reintro_log/features/wellness_checkin/widgets/confirm_delete_checkin.dart';
+import 'package:reintro_log/features/wellness_checkin/widgets/edit_checkin_dialog.dart';
+import 'package:reintro_log/features/wellness_checkin/widgets/mood_presentation.dart';
+import 'package:reintro_log/core/widgets/glass_card.dart';
+import 'package:reintro_log/app/theme/app_theme.dart';
+import 'package:reintro_log/core/widgets/semantic_heading.dart';
 
 class CheckInTimelineSheet extends ConsumerWidget {
   final String foodId;
@@ -378,11 +378,12 @@ class _CheckInCardState extends ConsumerState<CheckInCard> {
       child: Semantics(
         onDismiss: () => confirmAndDelete(),
         customSemanticsActions: {
-          const CustomSemanticsAction(label: 'Edit check-in'): () => showDialog(
-            context: context,
-            builder: (context) =>
-                EditCheckInDialog(foodId: foodId, checkIn: checkIn),
-          ),
+          const CustomSemanticsAction(label: 'Edit check-in'): () =>
+              showDialog<void>(
+                context: context,
+                builder: (context) =>
+                    EditCheckInDialog(foodId: foodId, checkIn: checkIn),
+              ),
           const CustomSemanticsAction(label: 'Delete check-in'): () =>
               confirmAndDelete(),
         },
@@ -394,7 +395,7 @@ class _CheckInCardState extends ConsumerState<CheckInCard> {
           child: GlassCard(
             margin: EdgeInsets.zero,
             child: InkWell(
-              onTap: () => showDialog(
+              onTap: () => showDialog<void>(
                 context: context,
                 builder: (context) =>
                     EditCheckInDialog(foodId: foodId, checkIn: checkIn),

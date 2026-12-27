@@ -2,23 +2,23 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../app/theme/app_theme.dart';
-import '../../../core/constants/ui_copy.dart';
-import '../../../core/utils/debounced_search.dart';
-import '../../../core/widgets/dismiss_keyboard_on_tap.dart';
-import '../../../core/widgets/empty_state.dart';
-import '../../../core/widgets/notification_permission_sheet.dart';
-import '../../../core/widgets/selectable_pill.dart';
-import '../../../core/widgets/state_views.dart';
-import '../../../domain/entities/food.dart';
-import '../../../domain/entities/food_category.dart';
-import '../../food_vault/application/food_search.dart';
-import '../../food_vault/application/food_vault_provider.dart';
-import '../application/trial_workflow_provider.dart';
-import '../widgets/food_picker_tile.dart';
-import '../widgets/past_trial_summary_dialog.dart';
-import '../../../core/widgets/app_snack_bar.dart';
-import '../../../core/widgets/chip_row.dart';
+import 'package:reintro_log/app/theme/app_theme.dart';
+import 'package:reintro_log/core/constants/ui_copy.dart';
+import 'package:reintro_log/core/utils/debounced_search.dart';
+import 'package:reintro_log/core/widgets/dismiss_keyboard_on_tap.dart';
+import 'package:reintro_log/core/widgets/empty_state.dart';
+import 'package:reintro_log/core/widgets/notification_permission_sheet.dart';
+import 'package:reintro_log/core/widgets/selectable_pill.dart';
+import 'package:reintro_log/core/widgets/state_views.dart';
+import 'package:reintro_log/domain/entities/food.dart';
+import 'package:reintro_log/domain/entities/food_category.dart';
+import 'package:reintro_log/features/food_vault/application/food_search.dart';
+import 'package:reintro_log/features/food_vault/application/food_vault_provider.dart';
+import 'package:reintro_log/features/trial_workflow/application/trial_workflow_provider.dart';
+import 'package:reintro_log/features/trial_workflow/widgets/food_picker_tile.dart';
+import 'package:reintro_log/features/trial_workflow/widgets/past_trial_summary_dialog.dart';
+import 'package:reintro_log/core/widgets/app_snack_bar.dart';
+import 'package:reintro_log/core/widgets/chip_row.dart';
 
 int _statusSortOrder(FoodStatus status) => switch (status) {
   FoodStatus.untested => 0,

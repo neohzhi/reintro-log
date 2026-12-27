@@ -1,21 +1,23 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../app/theme/app_theme.dart';
-import '../../../core/animation/motion.dart';
-import '../../../core/constants/ui_copy.dart';
-import '../../../core/utils/a11y_announce.dart';
-import '../../../core/widgets/button_spinner.dart';
-import '../../../core/widgets/dialog_action_button_style.dart';
-import '../../../core/widgets/dialog_discard_guard.dart';
-import '../../../core/widgets/dismiss_keyboard_on_tap.dart';
-import '../../../core/widgets/selectable_pill.dart';
-import '../../../core/widgets/state_views.dart';
-import '../../../domain/entities/food.dart';
-import '../../../domain/entities/food_category.dart';
-import '../application/food_vault_provider.dart';
-import 'add_category_dialog.dart';
+import 'package:reintro_log/app/theme/app_theme.dart';
+import 'package:reintro_log/core/animation/motion.dart';
+import 'package:reintro_log/core/constants/ui_copy.dart';
+import 'package:reintro_log/core/utils/a11y_announce.dart';
+import 'package:reintro_log/core/widgets/button_spinner.dart';
+import 'package:reintro_log/core/widgets/dialog_action_button_style.dart';
+import 'package:reintro_log/core/widgets/dialog_discard_guard.dart';
+import 'package:reintro_log/core/widgets/dismiss_keyboard_on_tap.dart';
+import 'package:reintro_log/core/widgets/selectable_pill.dart';
+import 'package:reintro_log/core/widgets/state_views.dart';
+import 'package:reintro_log/domain/entities/food.dart';
+import 'package:reintro_log/domain/entities/food_category.dart';
+import 'package:reintro_log/features/food_vault/application/food_vault_provider.dart';
+import 'package:reintro_log/features/food_vault/widgets/add_category_dialog.dart';
 
 /// Above this many categories the picker adds a search field.
 ///
@@ -333,7 +335,7 @@ class _AddFoodDialogState extends ConsumerState<AddFoodDialog>
     }
 
     if (!isNameValid || !isCategoryValid) {
-      HapticFeedback.lightImpact();
+      unawaited(HapticFeedback.lightImpact());
       if (!isNameValid) {
         _nameFocusNode.requestFocus();
       }

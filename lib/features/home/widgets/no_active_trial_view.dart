@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/constants/ui_copy.dart';
-import '../../../core/widgets/empty_state.dart';
+import 'package:reintro_log/core/constants/ui_copy.dart';
+import 'package:reintro_log/core/widgets/empty_state.dart';
 
 class NoActiveTrialView extends StatelessWidget {
   final VoidCallback onStartTrial;

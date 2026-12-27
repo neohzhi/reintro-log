@@ -1,16 +1,18 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../app/theme/app_theme.dart';
-import '../../../core/constants/ui_copy.dart';
-import '../../../core/utils/a11y_announce.dart';
-import '../../../core/widgets/button_spinner.dart';
-import '../../../core/widgets/dialog_action_button_style.dart';
-import '../../../core/widgets/dialog_discard_guard.dart';
-import '../../../core/widgets/dismiss_keyboard_on_tap.dart';
-import '../../../domain/entities/food_category.dart';
-import '../application/food_vault_provider.dart';
+import 'package:reintro_log/app/theme/app_theme.dart';
+import 'package:reintro_log/core/constants/ui_copy.dart';
+import 'package:reintro_log/core/utils/a11y_announce.dart';
+import 'package:reintro_log/core/widgets/button_spinner.dart';
+import 'package:reintro_log/core/widgets/dialog_action_button_style.dart';
+import 'package:reintro_log/core/widgets/dialog_discard_guard.dart';
+import 'package:reintro_log/core/widgets/dismiss_keyboard_on_tap.dart';
+import 'package:reintro_log/domain/entities/food_category.dart';
+import 'package:reintro_log/features/food_vault/application/food_vault_provider.dart';
 
 /// Add or rename: pass [existing] to edit in place. Pops with the category id,
 /// or null if cancelled.
@@ -191,7 +193,7 @@ class _AddCategoryDialogState extends ConsumerState<AddCategoryDialog>
     if (_saving) return;
     final isValid = _formKey.currentState?.validate() ?? false;
     if (!isValid) {
-      HapticFeedback.lightImpact();
+      unawaited(HapticFeedback.lightImpact());
       _focusNode.requestFocus();
       // Input focus moves to the field, but a screen reader's focus stays on
       // the Add/Save button, so speak the error explicitly.

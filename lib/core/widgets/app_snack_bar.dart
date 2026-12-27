@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../app/theme/app_theme.dart';
-import '../utils/error_reporting.dart';
+import 'package:reintro_log/app/theme/app_theme.dart';
+import 'package:reintro_log/core/utils/error_reporting.dart';
 
 /// What a bottom notice is telling the person. The kind picks the icon, its
 /// accent and how long the notice stays, so meaning never rests on colour

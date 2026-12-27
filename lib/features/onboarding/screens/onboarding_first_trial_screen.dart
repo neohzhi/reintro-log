@@ -3,18 +3,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/constants/ui_copy.dart';
-import '../../../core/widgets/empty_state.dart' show illustrationAssetPath;
-import '../../../core/widgets/notification_permission_sheet.dart';
-import '../../../core/widgets/state_views.dart';
-import '../../../domain/entities/food.dart';
-import '../../food_vault/application/food_vault_provider.dart';
-import '../../home/application/active_trial_provider.dart';
-import '../../settings/application/settings_provider.dart';
-import '../../trial_workflow/application/trial_workflow_provider.dart';
-import '../../trial_workflow/widgets/food_picker_tile.dart';
-import '../../../core/widgets/app_snack_bar.dart';
-import '../../../core/widgets/semantic_heading.dart';
+import 'package:reintro_log/core/constants/ui_copy.dart';
+import 'package:reintro_log/core/widgets/empty_state.dart'
+    show illustrationAssetPath;
+import 'package:reintro_log/core/widgets/notification_permission_sheet.dart';
+import 'package:reintro_log/core/widgets/state_views.dart';
+import 'package:reintro_log/domain/entities/food.dart';
+import 'package:reintro_log/features/food_vault/application/food_vault_provider.dart';
+import 'package:reintro_log/features/home/application/active_trial_provider.dart';
+import 'package:reintro_log/features/settings/application/settings_provider.dart';
+import 'package:reintro_log/features/trial_workflow/application/trial_workflow_provider.dart';
+import 'package:reintro_log/features/trial_workflow/widgets/food_picker_tile.dart';
+import 'package:reintro_log/core/widgets/app_snack_bar.dart';
+import 'package:reintro_log/core/widgets/semantic_heading.dart';
 
 /// Last onboarding step, reached from the starter-kit step only when a food was
 /// just added. Not a redirect to StartTrialScreen: that screen pops on success
@@ -39,8 +40,9 @@ class _OnboardingFirstTrialScreenState
     final colorScheme = Theme.of(context).colorScheme;
     final foodsAsync = ref.watch(allFoodsProvider);
     final categoriesAsync = ref.watch(allFoodCategoriesProvider);
-    final categoriesById = {
-      for (final c in categoriesAsync.value ?? const []) c.id: c.name,
+    final categoriesById = <String, String>{
+      if (categoriesAsync.value case final categories?)
+        for (final c in categories) c.id: c.name,
     };
 
     return PopScope(

@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../app/theme/app_theme.dart';
-import 'dialog_action_button_style.dart';
+import 'package:reintro_log/app/theme/app_theme.dart';
+import 'package:reintro_log/core/widgets/dialog_action_button_style.dart';
 
 Future<bool> _showConfirmDialog(
   BuildContext context, {

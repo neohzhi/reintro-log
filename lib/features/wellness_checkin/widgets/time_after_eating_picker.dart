@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/widgets/selectable_pill.dart';
-import '../../../domain/entities/wellness_checkin.dart';
+import 'package:reintro_log/core/widgets/selectable_pill.dart';
+import 'package:reintro_log/domain/entities/wellness_checkin.dart';
 
 class TimeAfterEatingPicker extends StatelessWidget {
   final TimeAfterEating? value;

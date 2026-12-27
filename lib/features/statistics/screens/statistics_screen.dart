@@ -2,22 +2,22 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/animation/motion.dart';
-import '../../../core/constants/ui_copy.dart';
-import '../../../core/utils/a11y_announce.dart';
-import '../../../core/widgets/empty_state.dart';
-import '../../../core/widgets/glass_card.dart';
-import '../../../core/widgets/state_views.dart';
-import '../../food_vault/application/food_vault_provider.dart';
-import '../../history/application/history_provider.dart';
-import '../application/statistics_provider.dart';
-import '../widgets/category_performance_chart.dart';
-import '../widgets/intensity_bar_chart.dart';
-import '../widgets/outcome_pie_chart.dart';
-import '../widgets/reaction_timing_donut_chart.dart';
-import '../widgets/statistics_date_range_bar.dart';
-import '../widgets/symptom_frequency_chart.dart';
-import '../../../core/widgets/semantic_heading.dart';
+import 'package:reintro_log/core/animation/motion.dart';
+import 'package:reintro_log/core/constants/ui_copy.dart';
+import 'package:reintro_log/core/utils/a11y_announce.dart';
+import 'package:reintro_log/core/widgets/empty_state.dart';
+import 'package:reintro_log/core/widgets/glass_card.dart';
+import 'package:reintro_log/core/widgets/state_views.dart';
+import 'package:reintro_log/features/food_vault/application/food_vault_provider.dart';
+import 'package:reintro_log/features/history/application/history_provider.dart';
+import 'package:reintro_log/features/statistics/application/statistics_provider.dart';
+import 'package:reintro_log/features/statistics/widgets/category_performance_chart.dart';
+import 'package:reintro_log/features/statistics/widgets/intensity_bar_chart.dart';
+import 'package:reintro_log/features/statistics/widgets/outcome_pie_chart.dart';
+import 'package:reintro_log/features/statistics/widgets/reaction_timing_donut_chart.dart';
+import 'package:reintro_log/features/statistics/widgets/statistics_date_range_bar.dart';
+import 'package:reintro_log/features/statistics/widgets/symptom_frequency_chart.dart';
+import 'package:reintro_log/core/widgets/semantic_heading.dart';
 
 /// Aggregate reporting across completed trials (outcome distribution, intensity
 /// patterns), computed from [allHistoryWithFoodProvider]. HistoryScreen, opened

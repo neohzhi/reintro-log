@@ -2,14 +2,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-import '../../features/settings/application/settings_provider.dart';
-import '../constants/ui_copy.dart';
-import '../providers/notification_permission_provider.dart';
-import '../providers/service_providers.dart';
-import 'dialog_discard_guard.dart';
-import 'empty_state.dart' show illustrationAssetPath;
-import 'glass_card.dart';
-import 'semantic_heading.dart';
+import 'package:reintro_log/features/settings/application/settings_provider.dart';
+import 'package:reintro_log/core/constants/ui_copy.dart';
+import 'package:reintro_log/core/providers/notification_permission_provider.dart';
+import 'package:reintro_log/core/providers/service_providers.dart';
+import 'package:reintro_log/core/widgets/dialog_discard_guard.dart';
+import 'package:reintro_log/core/widgets/empty_state.dart'
+    show illustrationAssetPath;
+import 'package:reintro_log/core/widgets/glass_card.dart';
+import 'package:reintro_log/core/widgets/semantic_heading.dart';
 
 enum NotificationPrimerChoice { enable, notNow }
 

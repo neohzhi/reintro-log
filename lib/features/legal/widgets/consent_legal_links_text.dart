@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../app/router.dart';
+import 'package:reintro_log/app/router.dart';
 
 class ConsentLegalLinksText extends StatelessWidget {
   final TextStyle? style;

@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/animation/motion.dart';
-import '../../../core/widgets/glass_card.dart';
+import 'package:reintro_log/core/animation/motion.dart';
+import 'package:reintro_log/core/widgets/glass_card.dart';
 
 class DayProgressTimeline extends StatelessWidget {
   final Duration remaining;

@@ -1,5 +1,5 @@
-import 'food.dart';
-import 'wellness_checkin.dart';
+import 'package:reintro_log/domain/entities/food.dart';
+import 'package:reintro_log/domain/entities/wellness_checkin.dart';
 
 class TrialHistoryEntry {
   final String id;

@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'semantic_heading.dart';
+import 'package:reintro_log/core/widgets/semantic_heading.dart';
 
 class SectionLabel extends StatelessWidget {
   final String text;

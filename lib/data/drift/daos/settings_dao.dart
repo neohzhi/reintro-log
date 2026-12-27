@@ -1,8 +1,8 @@
 import 'package:drift/drift.dart';
 
-import '../../../domain/entities/app_settings.dart';
-import '../app_database.dart';
-import '../tables/settings_table.dart';
+import 'package:reintro_log/domain/entities/app_settings.dart';
+import 'package:reintro_log/data/drift/app_database.dart';
+import 'package:reintro_log/data/drift/tables/settings_table.dart';
 
 part 'settings_dao.g.dart';
 

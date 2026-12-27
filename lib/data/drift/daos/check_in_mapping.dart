@@ -1,7 +1,7 @@
 import 'package:drift/drift.dart';
 
-import '../../../domain/entities/wellness_checkin.dart';
-import '../app_database.dart';
+import 'package:reintro_log/domain/entities/wellness_checkin.dart';
+import 'package:reintro_log/data/drift/app_database.dart';
 
 WellnessCheckIn checkInRowToDomain(CheckInRow row, List<String> tags) =>
     WellnessCheckIn(

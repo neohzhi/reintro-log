@@ -2,10 +2,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../../core/constants/legal_copy.dart';
-import '../../../core/widgets/app_snack_bar.dart';
-import '../../../core/widgets/glass_card.dart';
-import '../../../core/widgets/semantic_heading.dart';
+import 'package:reintro_log/core/constants/legal_copy.dart';
+import 'package:reintro_log/core/widgets/app_snack_bar.dart';
+import 'package:reintro_log/core/widgets/glass_card.dart';
+import 'package:reintro_log/core/widgets/semantic_heading.dart';
 
 enum LegalDocumentType { termsOfService, privacyPolicy }
 
