@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/utils/time_utils.dart';
+import 'package:reintro_log/core/utils/time_utils.dart';
 
 class CountdownRing extends StatelessWidget {
   final Duration remaining;

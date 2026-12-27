@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../app/theme/app_theme.dart';
+import 'package:reintro_log/app/theme/app_theme.dart';
 
 /// Drop-in [Card] replacement: an opaque fill (via [CardThemeData.color]) with
 /// a crisp hairline border over [AppBackground]'s quiet gradient.

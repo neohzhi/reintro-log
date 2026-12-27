@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../app/theme/app_theme.dart';
+import 'package:reintro_log/app/theme/app_theme.dart';
 
 /// Compact [FilledButton] style for a dialog's primary action. The global
 /// filled style is a 56dp CTA, too tall beside TextButtons: three actions no

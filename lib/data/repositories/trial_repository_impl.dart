@@ -1,9 +1,9 @@
-import '../../domain/entities/active_trial.dart';
-import '../../domain/entities/trial_history.dart';
-import '../../domain/entities/trial_stage.dart';
-import '../../domain/repositories/trial_repository.dart';
-import '../drift/daos/active_trial_dao.dart';
-import '../drift/daos/trial_history_dao.dart';
+import 'package:reintro_log/domain/entities/active_trial.dart';
+import 'package:reintro_log/domain/entities/trial_history.dart';
+import 'package:reintro_log/domain/entities/trial_stage.dart';
+import 'package:reintro_log/domain/repositories/trial_repository.dart';
+import 'package:reintro_log/data/drift/daos/active_trial_dao.dart';
+import 'package:reintro_log/data/drift/daos/trial_history_dao.dart';
 
 class TrialRepositoryImpl implements TrialRepository {
   final ActiveTrialDao _activeTrialDao;

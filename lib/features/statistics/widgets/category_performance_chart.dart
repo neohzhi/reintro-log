@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/widgets/animated_stat_bar.dart';
-import '../application/statistics_provider.dart';
+import 'package:reintro_log/core/widgets/animated_stat_bar.dart';
+import 'package:reintro_log/features/statistics/application/statistics_provider.dart';
 
 class CategoryPerformanceChart extends StatelessWidget {
   final List<CategoryPerformance> data;

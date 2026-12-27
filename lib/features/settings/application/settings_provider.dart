@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/constants/legal_copy.dart';
-import '../../../core/providers/repository_providers.dart';
-import '../../../domain/entities/app_settings.dart';
+import 'package:reintro_log/core/constants/legal_copy.dart';
+import 'package:reintro_log/core/providers/repository_providers.dart';
+import 'package:reintro_log/domain/entities/app_settings.dart';
 
 class SettingsNotifier extends AsyncNotifier<AppSettings> {
   /// Serializes read-modify-write updates so overlapping toggles never

@@ -3,10 +3,10 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:material_ui/material_ui.dart';
 
-import '../../../app/theme/app_theme.dart';
-import '../../../core/animation/motion.dart';
-import '../../../domain/entities/wellness_checkin.dart';
-import '../application/statistics_provider.dart';
+import 'package:reintro_log/app/theme/app_theme.dart';
+import 'package:reintro_log/core/animation/motion.dart';
+import 'package:reintro_log/domain/entities/wellness_checkin.dart';
+import 'package:reintro_log/features/statistics/application/statistics_provider.dart';
 
 /// Donut showing when after eating "Needs Review" reactions were logged.
 ///

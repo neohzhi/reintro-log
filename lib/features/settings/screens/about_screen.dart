@@ -7,17 +7,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../../app/router.dart';
-import '../../../app/theme/app_theme.dart';
-import '../../../core/constants/ui_copy.dart';
-import '../../../core/providers/package_info_provider.dart';
-import '../../../core/widgets/confirm_dialog.dart';
-import '../../../core/widgets/app_snack_bar.dart';
-import '../../../core/widgets/glass_card.dart';
-import '../../../core/widgets/section_label.dart';
-import '../../../core/widgets/version_tap_unlock.dart';
-import '../application/settings_provider.dart';
-import '../../../core/widgets/semantic_heading.dart';
+import 'package:reintro_log/app/router.dart';
+import 'package:reintro_log/app/theme/app_theme.dart';
+import 'package:reintro_log/core/constants/ui_copy.dart';
+import 'package:reintro_log/core/providers/package_info_provider.dart';
+import 'package:reintro_log/core/widgets/confirm_dialog.dart';
+import 'package:reintro_log/core/widgets/app_snack_bar.dart';
+import 'package:reintro_log/core/widgets/glass_card.dart';
+import 'package:reintro_log/core/widgets/section_label.dart';
+import 'package:reintro_log/core/widgets/version_tap_unlock.dart';
+import 'package:reintro_log/features/settings/application/settings_provider.dart';
+import 'package:reintro_log/core/widgets/semantic_heading.dart';
 
 class AboutScreen extends ConsumerStatefulWidget {
   const AboutScreen({super.key});

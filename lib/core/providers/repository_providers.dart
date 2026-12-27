@@ -1,10 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../domain/repositories/food_repository.dart';
-import '../../domain/repositories/settings_repository.dart';
-import '../../domain/repositories/trial_repository.dart';
-import '../services/export_service.dart' show TransactionRunner;
-import '../services/storage_service.dart';
+import 'package:reintro_log/domain/repositories/food_repository.dart';
+import 'package:reintro_log/domain/repositories/settings_repository.dart';
+import 'package:reintro_log/domain/repositories/trial_repository.dart';
+import 'package:reintro_log/core/services/export_service.dart'
+    show TransactionRunner;
+import 'package:reintro_log/core/services/storage_service.dart';
 
 // Repository providers. Each throws until app/app.dart overrides it with a
 // Drift-backed implementation, which keeps feature providers testable with

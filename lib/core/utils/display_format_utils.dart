@@ -1,6 +1,6 @@
-import '../../domain/entities/food.dart';
-import '../../domain/entities/wellness_checkin.dart';
-import '../constants/ui_copy.dart';
+import 'package:reintro_log/domain/entities/food.dart';
+import 'package:reintro_log/domain/entities/wellness_checkin.dart';
+import 'package:reintro_log/core/constants/ui_copy.dart';
 
 /// Shared date and enum-label formatting so every screen shows trial dates,
 /// timestamps, outcomes and moods the same way.

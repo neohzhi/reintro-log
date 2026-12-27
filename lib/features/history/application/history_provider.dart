@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/providers/repository_providers.dart';
-import '../../../domain/entities/food.dart';
-import '../../../domain/entities/trial_history.dart';
-import '../../food_vault/application/food_vault_provider.dart';
+import 'package:reintro_log/core/providers/repository_providers.dart';
+import 'package:reintro_log/domain/entities/food.dart';
+import 'package:reintro_log/domain/entities/trial_history.dart';
+import 'package:reintro_log/features/food_vault/application/food_vault_provider.dart';
 
 class HistoryEntryWithFood {
   final TrialHistoryEntry entry;

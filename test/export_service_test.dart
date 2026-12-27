@@ -352,7 +352,7 @@ void main() {
         throwsA(isA<ImportFormatException>()),
       );
 
-      final untestedTrial =
+      const untestedTrial =
           '{"categories": [{"id": "k1", "name": "Dairy"}], '
           '"foods": [{"id": "f1", "name": "Milk", "categoryId": "k1", "status": "untested"}], '
           '"trialHistory": [{"id": "h1", "foodId": "f1", '

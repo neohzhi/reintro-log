@@ -1,15 +1,15 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/utils/id_generator.dart';
-import '../../../core/providers/repository_providers.dart';
-import '../../../domain/entities/active_trial.dart';
-import '../../../domain/entities/food.dart';
-import '../../../domain/entities/trial_history.dart';
-import '../../../domain/entities/wellness_checkin.dart';
-import '../../food_vault/application/food_vault_provider.dart';
-import '../../history/application/history_provider.dart';
-import '../../home/application/active_trial_provider.dart';
-import '../../trial_workflow/application/trial_workflow_provider.dart';
+import 'package:reintro_log/core/utils/id_generator.dart';
+import 'package:reintro_log/core/providers/repository_providers.dart';
+import 'package:reintro_log/domain/entities/active_trial.dart';
+import 'package:reintro_log/domain/entities/food.dart';
+import 'package:reintro_log/domain/entities/trial_history.dart';
+import 'package:reintro_log/domain/entities/wellness_checkin.dart';
+import 'package:reintro_log/features/food_vault/application/food_vault_provider.dart';
+import 'package:reintro_log/features/history/application/history_provider.dart';
+import 'package:reintro_log/features/home/application/active_trial_provider.dart';
+import 'package:reintro_log/features/trial_workflow/application/trial_workflow_provider.dart';
 
 /// Submits, edits and deletes check-ins. A check-in lives either in the open
 /// active trial or in a closed trial in history, so each mutation checks both.

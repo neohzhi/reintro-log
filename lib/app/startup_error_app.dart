@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
-import '../core/constants/ui_copy.dart';
-import '../core/widgets/app_snack_bar.dart';
-import 'theme/app_theme.dart';
+import 'package:reintro_log/core/constants/ui_copy.dart';
+import 'package:reintro_log/core/widgets/app_snack_bar.dart';
+import 'package:reintro_log/app/theme/app_theme.dart';
 
 /// Shown instead of a blank screen when the app can't start (for example the
 /// local database fails to open). Deliberately self-contained: no providers,

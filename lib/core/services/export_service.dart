@@ -8,16 +8,16 @@ import 'package:file_picker/file_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
-import '../../domain/entities/food.dart';
-import '../../domain/entities/food_category.dart';
-import '../../domain/entities/trial_history.dart';
-import '../../domain/entities/trial_stage.dart';
-import '../../domain/entities/wellness_checkin.dart';
-import '../../domain/repositories/food_repository.dart';
-import '../../domain/repositories/trial_repository.dart';
-import '../utils/default_share_origin.dart';
-import '../utils/display_format_utils.dart';
-import '../utils/id_generator.dart';
+import 'package:reintro_log/domain/entities/food.dart';
+import 'package:reintro_log/domain/entities/food_category.dart';
+import 'package:reintro_log/domain/entities/trial_history.dart';
+import 'package:reintro_log/domain/entities/trial_stage.dart';
+import 'package:reintro_log/domain/entities/wellness_checkin.dart';
+import 'package:reintro_log/domain/repositories/food_repository.dart';
+import 'package:reintro_log/domain/repositories/trial_repository.dart';
+import 'package:reintro_log/core/utils/default_share_origin.dart';
+import 'package:reintro_log/core/utils/display_format_utils.dart';
+import 'package:reintro_log/core/utils/id_generator.dart';
 
 /// Thrown when a file passed to [ExportService.importFromJsonString] isn't a
 /// valid Reintro Log export. Distinct from FormatException so callers can show

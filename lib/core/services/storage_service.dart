@@ -1,9 +1,9 @@
-import '../../data/drift/app_database.dart';
-import '../../data/drift/daos/active_trial_dao.dart';
-import '../../data/drift/daos/food_dao.dart';
-import '../../data/drift/daos/settings_dao.dart';
-import '../../data/drift/daos/trial_history_dao.dart';
-import '../constants/legal_copy.dart';
+import 'package:reintro_log/data/drift/app_database.dart';
+import 'package:reintro_log/data/drift/daos/active_trial_dao.dart';
+import 'package:reintro_log/data/drift/daos/food_dao.dart';
+import 'package:reintro_log/data/drift/daos/settings_dao.dart';
+import 'package:reintro_log/data/drift/daos/trial_history_dao.dart';
+import 'package:reintro_log/core/constants/legal_copy.dart';
 
 class StorageService {
   final AppDatabase db;

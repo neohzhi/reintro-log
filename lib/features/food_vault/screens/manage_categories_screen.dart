@@ -3,24 +3,24 @@ import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../app/theme/app_theme.dart';
-import '../../../core/animation/motion.dart';
-import '../../../core/constants/ui_copy.dart';
-import '../../../core/utils/clears_selection_on_tab_change.dart';
-import '../../../core/utils/debounced_search.dart';
-import '../../../core/widgets/confirm_dialog.dart';
-import '../../../core/widgets/dismiss_keyboard_on_tap.dart';
-import '../../../core/widgets/empty_state.dart';
-import '../../../core/widgets/fab_scroll_clearance.dart';
-import '../../../core/widgets/highlighted_text.dart';
-import '../../../core/widgets/state_views.dart';
-import '../../../core/widgets/swipe_to_delete_background.dart';
-import '../application/food_search.dart';
-import '../application/food_vault_provider.dart';
-import '../widgets/add_category_dialog.dart';
-import '../../../core/widgets/glass_card.dart';
-import '../../../domain/entities/food_category.dart';
-import '../../../core/widgets/app_snack_bar.dart';
+import 'package:reintro_log/app/theme/app_theme.dart';
+import 'package:reintro_log/core/animation/motion.dart';
+import 'package:reintro_log/core/constants/ui_copy.dart';
+import 'package:reintro_log/core/utils/clears_selection_on_tab_change.dart';
+import 'package:reintro_log/core/utils/debounced_search.dart';
+import 'package:reintro_log/core/widgets/confirm_dialog.dart';
+import 'package:reintro_log/core/widgets/dismiss_keyboard_on_tap.dart';
+import 'package:reintro_log/core/widgets/empty_state.dart';
+import 'package:reintro_log/core/widgets/fab_scroll_clearance.dart';
+import 'package:reintro_log/core/widgets/highlighted_text.dart';
+import 'package:reintro_log/core/widgets/state_views.dart';
+import 'package:reintro_log/core/widgets/swipe_to_delete_background.dart';
+import 'package:reintro_log/features/food_vault/application/food_search.dart';
+import 'package:reintro_log/features/food_vault/application/food_vault_provider.dart';
+import 'package:reintro_log/features/food_vault/widgets/add_category_dialog.dart';
+import 'package:reintro_log/core/widgets/glass_card.dart';
+import 'package:reintro_log/domain/entities/food_category.dart';
+import 'package:reintro_log/core/widgets/app_snack_bar.dart';
 
 class ManageCategoriesScreen extends ConsumerStatefulWidget {
   const ManageCategoriesScreen({super.key});
@@ -239,7 +239,7 @@ class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
                                                   ? null
                                                   : () {
                                                       unfocusSearch();
-                                                      showDialog(
+                                                      showDialog<void>(
                                                         context: context,
                                                         builder: (context) =>
                                                             AddCategoryDialog(
@@ -357,7 +357,7 @@ class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
                 tooltip: UiCopy.newCategoryCta,
                 onPressed: () {
                   unfocusSearch();
-                  showDialog(
+                  showDialog<void>(
                     context: context,
                     builder: (context) => const AddCategoryDialog(),
                   );

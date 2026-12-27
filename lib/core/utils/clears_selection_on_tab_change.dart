@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../app/navigation_shell_provider.dart';
+import 'package:reintro_log/app/navigation_shell_provider.dart';
 
 /// For a `ConsumerState` with its own multi-select mode inside
 /// `StatefulShellRoute.indexedStack`: clears the selection when the bottom-nav

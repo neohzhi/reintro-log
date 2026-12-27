@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../domain/entities/food.dart';
-import '../../../core/widgets/glass_card.dart';
-import '../../../core/widgets/highlighted_text.dart';
-import '../../../core/widgets/status_pill.dart';
+import 'package:reintro_log/domain/entities/food.dart';
+import 'package:reintro_log/core/widgets/glass_card.dart';
+import 'package:reintro_log/core/widgets/highlighted_text.dart';
+import 'package:reintro_log/core/widgets/status_pill.dart';
 
 class FoodPickerTile extends StatelessWidget {
   final Food food;

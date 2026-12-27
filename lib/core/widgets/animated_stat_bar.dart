@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../animation/motion.dart';
+import 'package:reintro_log/core/animation/motion.dart';
 
 /// A horizontal bar that animates its fill from 0 to [fraction] once, shared by
 /// the Statistics bar charts (see [AppMotion.chartReveal]).

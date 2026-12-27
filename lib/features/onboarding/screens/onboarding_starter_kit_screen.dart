@@ -3,17 +3,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/animation/motion.dart';
-import '../../../core/constants/ui_copy.dart';
-import '../../../core/widgets/button_spinner.dart';
-import '../../../core/widgets/empty_state.dart' show illustrationAssetPath;
-import '../../../core/widgets/glass_card.dart';
-import '../../../core/widgets/selectable_pill.dart';
-import '../../food_vault/application/food_vault_provider.dart';
-import '../../food_vault/widgets/add_food_dialog.dart';
-import '../../settings/application/settings_provider.dart';
-import '../../../core/widgets/app_snack_bar.dart';
-import '../../../core/widgets/semantic_heading.dart';
+import 'package:reintro_log/core/animation/motion.dart';
+import 'package:reintro_log/core/constants/ui_copy.dart';
+import 'package:reintro_log/core/widgets/button_spinner.dart';
+import 'package:reintro_log/core/widgets/empty_state.dart'
+    show illustrationAssetPath;
+import 'package:reintro_log/core/widgets/glass_card.dart';
+import 'package:reintro_log/core/widgets/selectable_pill.dart';
+import 'package:reintro_log/features/food_vault/application/food_vault_provider.dart';
+import 'package:reintro_log/features/food_vault/widgets/add_food_dialog.dart';
+import 'package:reintro_log/features/settings/application/settings_provider.dart';
+import 'package:reintro_log/core/widgets/app_snack_bar.dart';
+import 'package:reintro_log/core/widgets/semantic_heading.dart';
 
 class _FoodSuggestion {
   final String categoryName;

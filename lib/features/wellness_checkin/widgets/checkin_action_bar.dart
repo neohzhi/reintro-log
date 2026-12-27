@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/animation/motion.dart';
-import '../../../core/constants/ui_copy.dart';
-import '../../../core/widgets/button_spinner.dart';
+import 'package:reintro_log/core/animation/motion.dart';
+import 'package:reintro_log/core/constants/ui_copy.dart';
+import 'package:reintro_log/core/widgets/button_spinner.dart';
 
 /// Cancel / Save row for the check-in form.
 ///

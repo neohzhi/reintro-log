@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../app/theme/app_theme.dart';
-import '../../../core/widgets/labeled_stat_bar_row.dart';
-import '../application/statistics_provider.dart';
+import 'package:reintro_log/app/theme/app_theme.dart';
+import 'package:reintro_log/core/widgets/labeled_stat_bar_row.dart';
+import 'package:reintro_log/features/statistics/application/statistics_provider.dart';
 
 class SymptomFrequencyChart extends StatelessWidget {
   final List<SymptomFrequency> data;
@@ -12,7 +12,7 @@ class SymptomFrequencyChart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (data.isEmpty) {
-      return _NoReactionDataNote(
+      return const _NoReactionDataNote(
         text: 'Observations from Needs Review trials appear here.',
       );
     }

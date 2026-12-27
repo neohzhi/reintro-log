@@ -1,8 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../domain/entities/notification_permission_status.dart';
-import 'service_providers.dart';
+import 'package:reintro_log/domain/entities/notification_permission_status.dart';
+import 'package:reintro_log/core/providers/service_providers.dart';
 
 final notificationPermissionStatusProvider =
     FutureProvider<NotificationPermissionStatus>((ref) {

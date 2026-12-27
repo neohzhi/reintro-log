@@ -1,4 +1,4 @@
-import 'trial_stage.dart';
+import 'package:reintro_log/domain/entities/trial_stage.dart';
 
 enum CheckInMood { good, notSure, bad }
 

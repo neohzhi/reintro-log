@@ -3,10 +3,10 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:material_ui/material_ui.dart';
 
-import '../../../app/theme/app_theme.dart';
-import '../../../core/animation/motion.dart';
-import '../../../domain/entities/food.dart';
-import '../application/statistics_provider.dart';
+import 'package:reintro_log/app/theme/app_theme.dart';
+import 'package:reintro_log/core/animation/motion.dart';
+import 'package:reintro_log/domain/entities/food.dart';
+import 'package:reintro_log/features/statistics/application/statistics_provider.dart';
 
 (String, Color) _statusLabelAndColor(BuildContext context, FoodStatus status) {
   final colorScheme = Theme.of(context).colorScheme;

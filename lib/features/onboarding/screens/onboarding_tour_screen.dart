@@ -2,13 +2,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/animation/motion.dart';
-import '../../../core/constants/ui_copy.dart';
-import '../../../core/utils/display_format_utils.dart';
-import '../../../core/widgets/glass_card.dart';
-import '../../../core/widgets/semantic_heading.dart';
-import '../../settings/application/settings_provider.dart';
-import '../widgets/onboarding_previews.dart';
+import 'package:reintro_log/core/animation/motion.dart';
+import 'package:reintro_log/core/constants/ui_copy.dart';
+import 'package:reintro_log/core/utils/display_format_utils.dart';
+import 'package:reintro_log/core/widgets/glass_card.dart';
+import 'package:reintro_log/core/widgets/semantic_heading.dart';
+import 'package:reintro_log/features/settings/application/settings_provider.dart';
+import 'package:reintro_log/features/onboarding/widgets/onboarding_previews.dart';
 
 class _TourFeature {
   final IconData icon;

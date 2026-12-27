@@ -2,10 +2,10 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/utils/error_reporting.dart';
-import '../../../core/utils/time_utils.dart';
-import '../../../domain/entities/trial_stage.dart';
-import 'active_trial_provider.dart';
+import 'package:reintro_log/core/utils/error_reporting.dart';
+import 'package:reintro_log/core/utils/time_utils.dart';
+import 'package:reintro_log/domain/entities/trial_stage.dart';
+import 'package:reintro_log/features/home/application/active_trial_provider.dart';
 
 typedef _TimingSnapshot = ({
   TrialStage stage,

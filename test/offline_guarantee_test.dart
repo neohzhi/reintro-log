@@ -53,13 +53,20 @@ void main() {
   });
 
   test('release manifest strips INTERNET and exact-alarm permissions', () {
+    final releaseManifest = File('android/app/src/release/AndroidManifest.xml')
+        .readAsStringSync();
     final manifest = File('android/app/src/main/AndroidManifest.xml')
         .readAsStringSync();
     expect(
       RegExp(r'android\.permission\.INTERNET"\s+tools:node="remove"')
-          .hasMatch(manifest),
+          .hasMatch(releaseManifest),
       isTrue,
-      reason: 'INTERNET must be removed in the main manifest.',
+      reason: 'INTERNET must be removed in the release manifest.',
+    );
+    expect(
+      manifest.contains('android.permission.INTERNET'),
+      isFalse,
+      reason: 'Main manifest must not declare INTERNET.',
     );
     for (final alarm in const ['SCHEDULE_EXACT_ALARM', 'USE_EXACT_ALARM']) {
       expect(

@@ -7,17 +7,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../app/theme/app_theme.dart';
-import '../../../core/animation/motion.dart';
-import '../../../core/constants/ui_copy.dart';
-import '../../../core/providers/repository_providers.dart';
-import '../../../core/widgets/button_spinner.dart';
-import '../../../core/widgets/empty_state.dart' show illustrationAssetPath;
-import '../../../core/widgets/glass_card.dart';
-import '../../legal/widgets/consent_legal_links_text.dart';
-import '../../settings/application/settings_provider.dart';
-import '../../../core/widgets/app_snack_bar.dart';
-import '../../../core/widgets/semantic_heading.dart';
+import 'package:reintro_log/app/theme/app_theme.dart';
+import 'package:reintro_log/core/animation/motion.dart';
+import 'package:reintro_log/core/constants/ui_copy.dart';
+import 'package:reintro_log/core/providers/repository_providers.dart';
+import 'package:reintro_log/core/widgets/button_spinner.dart';
+import 'package:reintro_log/core/widgets/empty_state.dart'
+    show illustrationAssetPath;
+import 'package:reintro_log/core/widgets/glass_card.dart';
+import 'package:reintro_log/features/legal/widgets/consent_legal_links_text.dart';
+import 'package:reintro_log/features/settings/application/settings_provider.dart';
+import 'package:reintro_log/core/widgets/app_snack_bar.dart';
+import 'package:reintro_log/core/widgets/semantic_heading.dart';
 
 class OnboardingScreen extends ConsumerStatefulWidget {
   const OnboardingScreen({super.key});
@@ -175,11 +176,11 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                             ),
                           ],
                           const SizedBox(height: 28),
-                          Wrap(
+                          const Wrap(
                             alignment: WrapAlignment.center,
                             spacing: 10,
                             runSpacing: 10,
-                            children: const [
+                            children: [
                               _TrustBadge(
                                 icon: Icons.lock_outline,
                                 label: UiCopy.onboardingTrustPrivate,

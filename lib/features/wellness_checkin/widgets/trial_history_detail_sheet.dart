@@ -1,14 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../app/theme/app_theme.dart';
-import '../../../core/utils/display_format_utils.dart';
-import '../../../core/widgets/empty_state.dart';
-import '../../../core/widgets/state_views.dart';
-import '../../../domain/entities/trial_history.dart';
-import '../../food_vault/application/food_vault_provider.dart';
-import 'checkin_timeline_sheet.dart' show StageGroup, groupCheckInsByStage;
-import '../../../core/widgets/semantic_heading.dart';
+import 'package:reintro_log/app/theme/app_theme.dart';
+import 'package:reintro_log/core/utils/display_format_utils.dart';
+import 'package:reintro_log/core/widgets/empty_state.dart';
+import 'package:reintro_log/core/widgets/state_views.dart';
+import 'package:reintro_log/domain/entities/trial_history.dart';
+import 'package:reintro_log/features/food_vault/application/food_vault_provider.dart';
+import 'package:reintro_log/features/wellness_checkin/widgets/checkin_timeline_sheet.dart'
+    show StageGroup, groupCheckInsByStage;
+import 'package:reintro_log/core/widgets/semantic_heading.dart';
 
 class TrialHistoryDetailSheet extends ConsumerWidget {
   final String foodId;

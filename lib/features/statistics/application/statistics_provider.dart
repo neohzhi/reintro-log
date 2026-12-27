@@ -2,10 +2,10 @@ import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../domain/entities/food.dart';
-import '../../../domain/entities/wellness_checkin.dart';
-import '../../food_vault/application/food_vault_provider.dart';
-import '../../history/application/history_provider.dart';
+import 'package:reintro_log/domain/entities/food.dart';
+import 'package:reintro_log/domain/entities/wellness_checkin.dart';
+import 'package:reintro_log/features/food_vault/application/food_vault_provider.dart';
+import 'package:reintro_log/features/history/application/history_provider.dart';
 
 /// Window of completed trials the Statistics screen reports on. A display
 /// filter only; storage is untouched.

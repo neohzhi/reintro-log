@@ -1,11 +1,11 @@
 import 'package:drift/drift.dart';
 
-import '../../../domain/entities/active_trial.dart';
-import '../../../domain/entities/trial_stage.dart';
-import '../../../domain/entities/wellness_checkin.dart';
-import '../app_database.dart';
-import '../tables/trial_tables.dart';
-import 'check_in_mapping.dart';
+import 'package:reintro_log/domain/entities/active_trial.dart';
+import 'package:reintro_log/domain/entities/trial_stage.dart';
+import 'package:reintro_log/domain/entities/wellness_checkin.dart';
+import 'package:reintro_log/data/drift/app_database.dart';
+import 'package:reintro_log/data/drift/tables/trial_tables.dart';
+import 'package:reintro_log/data/drift/daos/check_in_mapping.dart';
 
 part 'active_trial_dao.g.dart';
 

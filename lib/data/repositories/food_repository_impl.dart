@@ -1,7 +1,7 @@
-import '../../domain/entities/food.dart';
-import '../../domain/entities/food_category.dart';
-import '../../domain/repositories/food_repository.dart';
-import '../drift/daos/food_dao.dart';
+import 'package:reintro_log/domain/entities/food.dart';
+import 'package:reintro_log/domain/entities/food_category.dart';
+import 'package:reintro_log/domain/repositories/food_repository.dart';
+import 'package:reintro_log/data/drift/daos/food_dao.dart';
 
 class FoodRepositoryImpl implements FoodRepository {
   final FoodDao _dao;

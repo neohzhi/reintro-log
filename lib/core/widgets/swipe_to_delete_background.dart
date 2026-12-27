@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../app/theme/app_theme.dart';
+import 'package:reintro_log/app/theme/app_theme.dart';
 
 class SwipeToDeleteBackground extends StatelessWidget {
   final EdgeInsetsGeometry margin;

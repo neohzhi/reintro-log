@@ -1,5 +1,5 @@
-import 'trial_stage.dart';
-import 'wellness_checkin.dart';
+import 'package:reintro_log/domain/entities/trial_stage.dart';
+import 'package:reintro_log/domain/entities/wellness_checkin.dart';
 
 /// The single trial that may be in progress at a time.
 ///

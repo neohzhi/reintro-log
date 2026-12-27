@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/widgets/confirm_dialog.dart';
+import 'package:reintro_log/core/widgets/confirm_dialog.dart';
 
 Future<bool> confirmDeleteCheckIn(BuildContext context) {
   return confirmDestructiveAction(

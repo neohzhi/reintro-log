@@ -1,10 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/providers/repository_providers.dart';
-import '../../../core/utils/id_generator.dart';
-import '../../../domain/entities/food.dart';
-import '../../../domain/entities/food_category.dart';
-import '../../../domain/entities/trial_history.dart';
+import 'package:reintro_log/core/providers/repository_providers.dart';
+import 'package:reintro_log/core/utils/id_generator.dart';
+import 'package:reintro_log/domain/entities/food.dart';
+import 'package:reintro_log/domain/entities/food_category.dart';
+import 'package:reintro_log/domain/entities/trial_history.dart';
 
 final allFoodsProvider = FutureProvider<List<Food>>((ref) {
   return ref.watch(foodRepositoryProvider).getAllFoods();

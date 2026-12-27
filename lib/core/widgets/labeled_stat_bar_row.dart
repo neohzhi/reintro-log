@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'animated_stat_bar.dart';
+import 'package:reintro_log/core/widgets/animated_stat_bar.dart';
 
 /// A "label, animated bar, trailing value" row, shared by Reaction Timing and
 /// Top Reported Observations.

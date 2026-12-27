@@ -2,20 +2,20 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../core/constants/ui_copy.dart';
-import '../core/providers/repository_providers.dart';
-import '../core/providers/service_providers.dart';
-import '../core/services/export_service.dart';
-import '../core/services/notification_service.dart';
-import '../core/services/storage_service.dart';
-import '../core/utils/error_reporting.dart';
-import '../data/repositories/food_repository_impl.dart';
-import '../data/repositories/settings_repository_impl.dart';
-import '../data/repositories/trial_repository_impl.dart';
-import '../domain/entities/app_settings.dart';
-import '../features/settings/application/settings_provider.dart';
-import 'router.dart';
-import 'theme/app_theme.dart';
+import 'package:reintro_log/core/constants/ui_copy.dart';
+import 'package:reintro_log/core/providers/repository_providers.dart';
+import 'package:reintro_log/core/providers/service_providers.dart';
+import 'package:reintro_log/core/services/export_service.dart';
+import 'package:reintro_log/core/services/notification_service.dart';
+import 'package:reintro_log/core/services/storage_service.dart';
+import 'package:reintro_log/core/utils/error_reporting.dart';
+import 'package:reintro_log/data/repositories/food_repository_impl.dart';
+import 'package:reintro_log/data/repositories/settings_repository_impl.dart';
+import 'package:reintro_log/data/repositories/trial_repository_impl.dart';
+import 'package:reintro_log/domain/entities/app_settings.dart';
+import 'package:reintro_log/features/settings/application/settings_provider.dart';
+import 'package:reintro_log/app/router.dart';
+import 'package:reintro_log/app/theme/app_theme.dart';
 
 /// Boots the local database and notifications and wires them in as provider
 /// overrides. Features depend only on domain interfaces, so this is the single

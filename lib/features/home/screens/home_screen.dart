@@ -2,19 +2,19 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/animation/motion.dart';
-import '../../../core/constants/ui_copy.dart';
-import '../../../core/widgets/app_popup_menu.dart';
-import '../../../core/widgets/confirm_dialog.dart';
-import '../../../core/widgets/state_views.dart';
-import '../../../domain/entities/food.dart';
-import '../../../domain/entities/trial_stage.dart';
-import '../../food_vault/application/food_vault_provider.dart';
-import '../../trial_workflow/application/trial_workflow_provider.dart';
-import '../application/active_trial_provider.dart';
-import '../widgets/active_trial_dashboard.dart';
-import '../widgets/no_active_trial_view.dart';
-import '../../../core/widgets/app_snack_bar.dart';
+import 'package:reintro_log/core/animation/motion.dart';
+import 'package:reintro_log/core/constants/ui_copy.dart';
+import 'package:reintro_log/core/widgets/app_popup_menu.dart';
+import 'package:reintro_log/core/widgets/confirm_dialog.dart';
+import 'package:reintro_log/core/widgets/state_views.dart';
+import 'package:reintro_log/domain/entities/food.dart';
+import 'package:reintro_log/domain/entities/trial_stage.dart';
+import 'package:reintro_log/features/food_vault/application/food_vault_provider.dart';
+import 'package:reintro_log/features/trial_workflow/application/trial_workflow_provider.dart';
+import 'package:reintro_log/features/home/application/active_trial_provider.dart';
+import 'package:reintro_log/features/home/widgets/active_trial_dashboard.dart';
+import 'package:reintro_log/features/home/widgets/no_active_trial_view.dart';
+import 'package:reintro_log/core/widgets/app_snack_bar.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});

@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../animation/motion.dart';
+import 'package:reintro_log/core/animation/motion.dart';
 
 class ShakeController extends ChangeNotifier {
   AnimationController? _animationController;

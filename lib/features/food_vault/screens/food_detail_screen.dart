@@ -3,26 +3,26 @@ import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/constants/ui_copy.dart';
-import '../../../core/utils/display_format_utils.dart';
-import '../../../core/widgets/confirm_delete_food.dart';
-import '../../../core/widgets/confirm_delete_trial.dart';
-import '../../../core/widgets/empty_state.dart';
-import '../../../core/widgets/notification_permission_sheet.dart';
-import '../../../core/widgets/state_views.dart';
-import '../../../core/widgets/swipe_to_delete_background.dart';
-import '../../../domain/entities/food.dart';
-import '../../home/application/active_trial_provider.dart';
-import '../../trial_workflow/application/trial_workflow_provider.dart';
-import '../../trial_workflow/widgets/past_trial_summary_dialog.dart';
-import '../../wellness_checkin/widgets/checkin_timeline_sheet.dart';
-import '../../wellness_checkin/widgets/trial_history_detail_sheet.dart';
-import '../application/food_vault_provider.dart';
-import '../widgets/add_food_dialog.dart';
-import '../../../core/widgets/glass_card.dart';
-import '../../../core/widgets/status_pill.dart';
-import '../../../core/widgets/app_snack_bar.dart';
-import '../../../core/widgets/semantic_heading.dart';
+import 'package:reintro_log/core/constants/ui_copy.dart';
+import 'package:reintro_log/core/utils/display_format_utils.dart';
+import 'package:reintro_log/core/widgets/confirm_delete_food.dart';
+import 'package:reintro_log/core/widgets/confirm_delete_trial.dart';
+import 'package:reintro_log/core/widgets/empty_state.dart';
+import 'package:reintro_log/core/widgets/notification_permission_sheet.dart';
+import 'package:reintro_log/core/widgets/state_views.dart';
+import 'package:reintro_log/core/widgets/swipe_to_delete_background.dart';
+import 'package:reintro_log/domain/entities/food.dart';
+import 'package:reintro_log/features/home/application/active_trial_provider.dart';
+import 'package:reintro_log/features/trial_workflow/application/trial_workflow_provider.dart';
+import 'package:reintro_log/features/trial_workflow/widgets/past_trial_summary_dialog.dart';
+import 'package:reintro_log/features/wellness_checkin/widgets/checkin_timeline_sheet.dart';
+import 'package:reintro_log/features/wellness_checkin/widgets/trial_history_detail_sheet.dart';
+import 'package:reintro_log/features/food_vault/application/food_vault_provider.dart';
+import 'package:reintro_log/features/food_vault/widgets/add_food_dialog.dart';
+import 'package:reintro_log/core/widgets/glass_card.dart';
+import 'package:reintro_log/core/widgets/status_pill.dart';
+import 'package:reintro_log/core/widgets/app_snack_bar.dart';
+import 'package:reintro_log/core/widgets/semantic_heading.dart';
 
 class FoodDetailScreen extends ConsumerStatefulWidget {
   final String foodId;
@@ -52,7 +52,7 @@ class _FoodDetailScreenState extends ConsumerState<FoodDetailScreen> {
                 IconButton(
                   icon: const Icon(Icons.edit_outlined),
                   tooltip: 'Edit Food',
-                  onPressed: () => showDialog(
+                  onPressed: () => showDialog<void>(
                     context: context,
                     builder: (context) => AddFoodDialog(existing: food),
                   ),
@@ -185,8 +185,8 @@ class _FoodDetailBodyState extends ConsumerState<_FoodDetailBody> {
                 // with no name.
                 ? Semantics(
                     label: 'Starting trial',
-                    child: ExcludeSemantics(
-                      child: const SizedBox(
+                    child: const ExcludeSemantics(
+                      child: SizedBox(
                         height: 24,
                         width: 24,
                         child: CircularProgressIndicator(strokeWidth: 2),
@@ -230,11 +230,11 @@ class _FoodDetailBodyState extends ConsumerState<_FoodDetailBody> {
         historyAsync.when(
           loading: () => Center(
             child: Padding(
-              padding: EdgeInsets.symmetric(vertical: 16),
+              padding: const EdgeInsets.symmetric(vertical: 16),
               child: Semantics(
                 label: 'Loading trial history',
                 liveRegion: true,
-                child: CircularProgressIndicator(),
+                child: const CircularProgressIndicator(),
               ),
             ),
           ),

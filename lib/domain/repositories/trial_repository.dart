@@ -1,6 +1,6 @@
-import '../entities/active_trial.dart';
-import '../entities/trial_history.dart';
-import '../entities/trial_stage.dart';
+import 'package:reintro_log/domain/entities/active_trial.dart';
+import 'package:reintro_log/domain/entities/trial_history.dart';
+import 'package:reintro_log/domain/entities/trial_stage.dart';
 
 abstract class TrialRepository {
   Future<ActiveTrial?> getActiveTrial();

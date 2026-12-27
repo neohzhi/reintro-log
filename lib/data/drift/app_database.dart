@@ -7,19 +7,21 @@ import 'package:path_provider/path_provider.dart';
 
 // Needed by the generated app_database.g.dart, a `part of` this file that only
 // sees this file's imports.
-import '../../domain/entities/app_settings.dart' show AppThemeMode;
-import '../../domain/entities/food.dart' show FoodStatus;
-import '../../domain/entities/trial_stage.dart' show TrialStage;
-import '../../domain/entities/wellness_checkin.dart'
+import 'package:reintro_log/domain/entities/app_settings.dart'
+    show AppThemeMode;
+import 'package:reintro_log/domain/entities/food.dart' show FoodStatus;
+import 'package:reintro_log/domain/entities/trial_stage.dart' show TrialStage;
+import 'package:reintro_log/domain/entities/wellness_checkin.dart'
     show CheckInMood, TimeAfterEating;
-import 'converters.dart' show NullableEnumNameConverter;
-import 'daos/active_trial_dao.dart';
-import 'daos/food_dao.dart';
-import 'daos/settings_dao.dart';
-import 'daos/trial_history_dao.dart';
-import 'tables/food_tables.dart';
-import 'tables/settings_table.dart';
-import 'tables/trial_tables.dart';
+import 'package:reintro_log/data/drift/converters.dart'
+    show NullableEnumNameConverter;
+import 'package:reintro_log/data/drift/daos/active_trial_dao.dart';
+import 'package:reintro_log/data/drift/daos/food_dao.dart';
+import 'package:reintro_log/data/drift/daos/settings_dao.dart';
+import 'package:reintro_log/data/drift/daos/trial_history_dao.dart';
+import 'package:reintro_log/data/drift/tables/food_tables.dart';
+import 'package:reintro_log/data/drift/tables/settings_table.dart';
+import 'package:reintro_log/data/drift/tables/trial_tables.dart';
 
 part 'app_database.g.dart';
 

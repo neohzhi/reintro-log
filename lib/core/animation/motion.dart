@@ -102,7 +102,7 @@ class _EntranceFadeState extends State<EntranceFade>
 
   Future<void> _play() async {
     if (widget.delay > Duration.zero) {
-      await Future.delayed(widget.delay);
+      await Future<void>.delayed(widget.delay);
     }
     if (!mounted || MediaQuery.disableAnimationsOf(context)) return;
     _controller.forward();

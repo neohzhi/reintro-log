@@ -3,8 +3,8 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
-import '../utils/a11y_announce.dart';
-import 'dialog_dismiss_feedback.dart';
+import 'package:reintro_log/core/utils/a11y_announce.dart';
+import 'package:reintro_log/core/widgets/dialog_dismiss_feedback.dart';
 
 /// Everything a dialog needs to block accidental dismissal and say "no" out
 /// loud: shake, haptic, timed inline hint and the [PopScope]/[Shake] wiring,

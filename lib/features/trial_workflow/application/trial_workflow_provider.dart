@@ -1,16 +1,16 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/providers/repository_providers.dart';
-import '../../../core/providers/service_providers.dart';
-import '../../../core/utils/id_generator.dart';
-import '../../../domain/entities/active_trial.dart';
-import '../../../domain/entities/food.dart';
-import '../../../domain/entities/trial_history.dart';
-import '../../../domain/entities/trial_stage.dart';
-import '../../../domain/entities/wellness_checkin.dart';
-import '../../food_vault/application/food_vault_provider.dart';
-import '../../history/application/history_provider.dart';
-import '../../home/application/active_trial_provider.dart';
+import 'package:reintro_log/core/providers/repository_providers.dart';
+import 'package:reintro_log/core/providers/service_providers.dart';
+import 'package:reintro_log/core/utils/id_generator.dart';
+import 'package:reintro_log/domain/entities/active_trial.dart';
+import 'package:reintro_log/domain/entities/food.dart';
+import 'package:reintro_log/domain/entities/trial_history.dart';
+import 'package:reintro_log/domain/entities/trial_stage.dart';
+import 'package:reintro_log/domain/entities/wellness_checkin.dart';
+import 'package:reintro_log/features/food_vault/application/food_vault_provider.dart';
+import 'package:reintro_log/features/history/application/history_provider.dart';
+import 'package:reintro_log/features/home/application/active_trial_provider.dart';
 
 /// Owns every rule for moving a trial forward, so screens call a method instead
 /// of assembling `ActiveTrial.copyWith`. It:

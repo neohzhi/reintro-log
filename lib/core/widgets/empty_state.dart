@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-import '../animation/motion.dart';
-import 'semantic_heading.dart';
+import 'package:reintro_log/core/animation/motion.dart';
+import 'package:reintro_log/core/widgets/semantic_heading.dart';
 
 /// Resolves a base illustration name (e.g. 'empty_vault') to its light or dark
 /// asset under assets/illustrations/.

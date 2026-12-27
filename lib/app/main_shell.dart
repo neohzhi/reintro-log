@@ -2,8 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../core/constants/ui_copy.dart';
-import 'navigation_shell_provider.dart';
+import 'package:reintro_log/core/constants/ui_copy.dart';
+import 'package:reintro_log/app/navigation_shell_provider.dart';
 
 class MainShell extends ConsumerStatefulWidget {
   final StatefulNavigationShell navigationShell;

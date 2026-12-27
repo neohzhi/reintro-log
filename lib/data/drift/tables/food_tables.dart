@@ -1,6 +1,6 @@
 import 'package:drift/drift.dart';
 
-import '../../../domain/entities/food.dart';
+import 'package:reintro_log/domain/entities/food.dart';
 
 @DataClassName('FoodRow')
 class Foods extends Table {
@@ -17,7 +17,8 @@ class Foods extends Table {
 
   /// Stored as the enum name ("untested", "successful", "needsReview"), not its
   /// index, so reordering the enum can't misread old rows.
-  TextColumn get status => text().map(EnumNameConverter(FoodStatus.values))();
+  TextColumn get status =>
+      text().map(const EnumNameConverter(FoodStatus.values))();
 
   @override
   Set<Column> get primaryKey => {id};

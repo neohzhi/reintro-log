@@ -1,22 +1,22 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/constants/observation_tags.dart';
-import '../../../core/utils/a11y_announce.dart';
-import '../../../core/utils/display_format_utils.dart';
-import '../../../core/widgets/button_spinner.dart';
-import '../../../core/widgets/dialog_action_button_style.dart';
-import '../../../core/widgets/dialog_discard_guard.dart';
-import '../../../core/widgets/dismiss_keyboard_on_tap.dart';
-import '../../../domain/entities/wellness_checkin.dart';
-import '../application/checkin_provider.dart';
-import 'confirm_delete_checkin.dart';
-import 'intensity_selector.dart';
-import 'observation_tag_grid.dart';
-import 'personal_notes_field.dart';
-import 'time_after_eating_picker.dart';
-import '../../../app/theme/app_theme.dart';
-import '../../../core/widgets/semantic_heading.dart';
+import 'package:reintro_log/core/constants/observation_tags.dart';
+import 'package:reintro_log/core/utils/a11y_announce.dart';
+import 'package:reintro_log/core/utils/display_format_utils.dart';
+import 'package:reintro_log/core/widgets/button_spinner.dart';
+import 'package:reintro_log/core/widgets/dialog_action_button_style.dart';
+import 'package:reintro_log/core/widgets/dialog_discard_guard.dart';
+import 'package:reintro_log/core/widgets/dismiss_keyboard_on_tap.dart';
+import 'package:reintro_log/domain/entities/wellness_checkin.dart';
+import 'package:reintro_log/features/wellness_checkin/application/checkin_provider.dart';
+import 'package:reintro_log/features/wellness_checkin/widgets/confirm_delete_checkin.dart';
+import 'package:reintro_log/features/wellness_checkin/widgets/intensity_selector.dart';
+import 'package:reintro_log/features/wellness_checkin/widgets/observation_tag_grid.dart';
+import 'package:reintro_log/features/wellness_checkin/widgets/personal_notes_field.dart';
+import 'package:reintro_log/features/wellness_checkin/widgets/time_after_eating_picker.dart';
+import 'package:reintro_log/app/theme/app_theme.dart';
+import 'package:reintro_log/core/widgets/semantic_heading.dart';
 
 class EditCheckInDialog extends ConsumerStatefulWidget {
   final String foodId;

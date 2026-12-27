@@ -1,8 +1,8 @@
 import 'package:flutter/widgets.dart';
 
-import '../core/utils/error_reporting.dart';
-import 'app.dart';
-import 'startup_error_app.dart';
+import 'package:reintro_log/core/utils/error_reporting.dart';
+import 'package:reintro_log/app/app.dart';
+import 'package:reintro_log/app/startup_error_app.dart';
 
 /// Builds the app and runs it. If startup fails (database won't open, ...) it
 /// runs a [StartupErrorApp] with a Retry button instead of leaving a blank

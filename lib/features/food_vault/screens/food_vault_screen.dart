@@ -4,27 +4,27 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../app/theme/app_theme.dart';
-import '../../../core/animation/motion.dart';
-import '../../../core/constants/ui_copy.dart';
-import '../../../core/utils/clears_selection_on_tab_change.dart';
-import '../../../core/utils/debounced_search.dart';
-import '../../../core/widgets/confirm_delete_food.dart';
-import '../../../core/widgets/confirm_dialog.dart';
-import '../../../core/widgets/dismiss_keyboard_on_tap.dart';
-import '../../../core/widgets/empty_state.dart';
-import '../../../core/widgets/fab_scroll_clearance.dart';
-import '../../../core/widgets/selectable_pill.dart';
-import '../../../core/widgets/state_views.dart';
-import '../../../core/widgets/swipe_to_delete_background.dart';
-import '../../../domain/entities/food.dart';
-import '../../../domain/entities/food_category.dart';
-import '../application/food_search.dart';
-import '../application/food_vault_provider.dart';
-import '../widgets/add_food_dialog.dart';
-import '../widgets/food_list_tile.dart';
-import '../../../core/widgets/app_snack_bar.dart';
-import '../../../core/widgets/chip_row.dart';
+import 'package:reintro_log/app/theme/app_theme.dart';
+import 'package:reintro_log/core/animation/motion.dart';
+import 'package:reintro_log/core/constants/ui_copy.dart';
+import 'package:reintro_log/core/utils/clears_selection_on_tab_change.dart';
+import 'package:reintro_log/core/utils/debounced_search.dart';
+import 'package:reintro_log/core/widgets/confirm_delete_food.dart';
+import 'package:reintro_log/core/widgets/confirm_dialog.dart';
+import 'package:reintro_log/core/widgets/dismiss_keyboard_on_tap.dart';
+import 'package:reintro_log/core/widgets/empty_state.dart';
+import 'package:reintro_log/core/widgets/fab_scroll_clearance.dart';
+import 'package:reintro_log/core/widgets/selectable_pill.dart';
+import 'package:reintro_log/core/widgets/state_views.dart';
+import 'package:reintro_log/core/widgets/swipe_to_delete_background.dart';
+import 'package:reintro_log/domain/entities/food.dart';
+import 'package:reintro_log/domain/entities/food_category.dart';
+import 'package:reintro_log/features/food_vault/application/food_search.dart';
+import 'package:reintro_log/features/food_vault/application/food_vault_provider.dart';
+import 'package:reintro_log/features/food_vault/widgets/add_food_dialog.dart';
+import 'package:reintro_log/features/food_vault/widgets/food_list_tile.dart';
+import 'package:reintro_log/core/widgets/app_snack_bar.dart';
+import 'package:reintro_log/core/widgets/chip_row.dart';
 
 enum _FoodFilter { all, untested, successful, needsReview }
 
@@ -277,7 +277,7 @@ class _FoodVaultScreenState extends ConsumerState<FoodVaultScreen>
                                       ? null
                                       : () {
                                           unfocusSearch();
-                                          showDialog(
+                                          showDialog<void>(
                                             context: context,
                                             builder: (context) =>
                                                 AddFoodDialog(existing: food),
@@ -326,7 +326,7 @@ class _FoodVaultScreenState extends ConsumerState<FoodVaultScreen>
                                                 label: 'Edit',
                                               ): () {
                                                 unfocusSearch();
-                                                showDialog(
+                                                showDialog<void>(
                                                   context: context,
                                                   builder: (context) =>
                                                       AddFoodDialog(
@@ -370,7 +370,7 @@ class _FoodVaultScreenState extends ConsumerState<FoodVaultScreen>
                   tooltip: 'Add Food',
                   onPressed: () {
                     unfocusSearch();
-                    showDialog(
+                    showDialog<void>(
                       context: context,
                       builder: (context) => const AddFoodDialog(),
                     );

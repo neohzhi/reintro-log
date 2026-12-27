@@ -1,9 +1,9 @@
 import 'package:drift/drift.dart';
 
-import '../../../domain/entities/food.dart';
-import '../../../domain/entities/food_category.dart';
-import '../app_database.dart';
-import '../tables/food_tables.dart';
+import 'package:reintro_log/domain/entities/food.dart';
+import 'package:reintro_log/domain/entities/food_category.dart';
+import 'package:reintro_log/data/drift/app_database.dart';
+import 'package:reintro_log/data/drift/tables/food_tables.dart';
 
 part 'food_dao.g.dart';
 

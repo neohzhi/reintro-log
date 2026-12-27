@@ -1,6 +1,6 @@
 import 'package:drift/drift.dart';
 
-import '../../../domain/entities/app_settings.dart';
+import 'package:reintro_log/domain/entities/app_settings.dart';
 
 @DataClassName('SettingsRow')
 class Settings extends Table {
@@ -13,7 +13,7 @@ class Settings extends Table {
       boolean().withDefault(const Constant(false))();
 
   TextColumn get themeMode => text()
-      .map(EnumNameConverter(AppThemeMode.values))
+      .map(const EnumNameConverter(AppThemeMode.values))
       .withDefault(Constant(AppThemeMode.system.name))();
 
   BoolColumn get largeText => boolean().withDefault(const Constant(false))();

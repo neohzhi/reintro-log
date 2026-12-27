@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 
-import '../../domain/entities/wellness_checkin.dart';
+import 'package:reintro_log/domain/entities/wellness_checkin.dart';
 
 class AppTheme {
   static const _seed = Color(0xFF1F7A54);

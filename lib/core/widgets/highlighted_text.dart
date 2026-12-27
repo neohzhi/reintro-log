@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../search/text_search.dart';
+import 'package:reintro_log/core/search/text_search.dart';
 
 /// Text with the parts matching [query] highlighted, using the same matching
 /// rules as the search itself (ignores case, accents and punctuation, and
