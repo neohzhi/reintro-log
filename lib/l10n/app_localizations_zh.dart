@@ -1,4 +1,4 @@
-// ignore_for_file: deprecated_member_use, always_use_package_imports
+// ignore_for_file: deprecated_member_use
 
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;

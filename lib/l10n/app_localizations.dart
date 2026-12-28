@@ -1,4 +1,4 @@
-// ignore_for_file: deprecated_member_use, always_use_package_imports
+// ignore_for_file: deprecated_member_use
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
