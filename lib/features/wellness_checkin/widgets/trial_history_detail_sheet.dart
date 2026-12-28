@@ -1,15 +1,15 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
+import 'package:material_ui/material_ui.dart';
 import 'package:reintro_log/app/theme/app_theme.dart';
+import 'package:reintro_log/core/l10n/domain_l10n.dart';
 import 'package:reintro_log/core/utils/display_format_utils.dart';
 import 'package:reintro_log/core/widgets/empty_state.dart';
+import 'package:reintro_log/core/widgets/semantic_heading.dart';
 import 'package:reintro_log/core/widgets/state_views.dart';
 import 'package:reintro_log/domain/entities/trial_history.dart';
 import 'package:reintro_log/features/food_vault/application/food_vault_provider.dart';
 import 'package:reintro_log/features/wellness_checkin/widgets/checkin_timeline_sheet.dart'
     show StageGroup, groupCheckInsByStage;
-import 'package:reintro_log/core/widgets/semantic_heading.dart';
 
 class TrialHistoryDetailSheet extends ConsumerWidget {
   final String foodId;
@@ -42,6 +42,8 @@ class TrialHistoryDetailSheet extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final locale = Localizations.localeOf(context);
     final historyAsync = ref.watch(foodHistoryProvider(foodId));
     final foodAsync = ref.watch(foodByIdProvider(foodId));
     final isDeletedFood = foodAsync.maybeWhen(
@@ -69,7 +71,7 @@ class TrialHistoryDetailSheet extends ConsumerWidget {
         return Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+              padding: const EdgeInsetsDirectional.fromSTEB(20, 16, 20, 8),
               child: Row(
                 children: [
                   Expanded(
@@ -84,7 +86,7 @@ class TrialHistoryDetailSheet extends ConsumerWidget {
                         ),
                         if (isDeletedFood)
                           Padding(
-                            padding: const EdgeInsets.only(top: 2),
+                            padding: const EdgeInsetsDirectional.only(top: 2),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
@@ -96,8 +98,7 @@ class TrialHistoryDetailSheet extends ConsumerWidget {
                                 const SizedBox(width: 4),
                                 Flexible(
                                   child: Text(
-                                    'Removed from Food Vault — history '
-                                    'preserved',
+                                    l10n.trialHistoryDetailDeletedFood,
                                     style: Theme.of(context).textTheme.bodySmall
                                         ?.copyWith(color: destructiveColor),
                                   ),
@@ -107,9 +108,9 @@ class TrialHistoryDetailSheet extends ConsumerWidget {
                           ),
                         if (entry != null)
                           Text(
-                            '${DisplayFormat.outcomeLabel(entry.outcome)} · '
-                            '${DisplayFormat.date(entry.startedAt)} – '
-                            '${DisplayFormat.date(entry.endedAt)}',
+                            '${DisplayFormat.outcomeLabel(entry.outcome, l10n)} · '
+                            '${DisplayFormat.date(entry.startedAt, locale)} – '
+                            '${DisplayFormat.date(entry.endedAt, locale)}',
                             style: Theme.of(context).textTheme.bodyMedium
                                 ?.copyWith(
                                   color: Theme.of(context)
@@ -122,7 +123,7 @@ class TrialHistoryDetailSheet extends ConsumerWidget {
                   ),
                   IconButton(
                     icon: const Icon(Icons.close),
-                    tooltip: 'Close',
+                    tooltip: l10n.commonClose,
                     onPressed: () => Navigator.of(context).pop(),
                   ),
                 ],
@@ -133,15 +134,15 @@ class TrialHistoryDetailSheet extends ConsumerWidget {
               child: historyAsync.when(
                 loading: () => SingleChildScrollView(
                   controller: scrollController,
-                  padding: EdgeInsets.only(bottom: bottomInset),
+                  padding: EdgeInsetsDirectional.only(bottom: bottomInset),
                   child: const LoadingStateView(),
                 ),
                 error: (e, st) => SingleChildScrollView(
                   controller: scrollController,
-                  padding: EdgeInsets.only(bottom: bottomInset),
+                  padding: EdgeInsetsDirectional.only(bottom: bottomInset),
                   child: InlineErrorState(
                     error: e,
-                    message: 'This trial\'s history couldn\'t be loaded.',
+                    message: l10n.trialHistoryDetailLoadError,
                     onRetry: () => ref.invalidate(foodHistoryProvider(foodId)),
                   ),
                 ),
@@ -156,29 +157,35 @@ class TrialHistoryDetailSheet extends ConsumerWidget {
                   if (resolved == null) {
                     return SingleChildScrollView(
                       controller: scrollController,
-                      padding: EdgeInsets.all(24 + bottomInset),
-                      child: const Center(
-                        child: Text('This trial is no longer available.'),
+                      padding: EdgeInsetsDirectional.all(24 + bottomInset),
+                      child: Center(
+                        child: Text(l10n.trialHistoryDetailUnavailable),
                       ),
                     );
                   }
                   if (resolved.checkIns.isEmpty) {
                     return SingleChildScrollView(
                       controller: scrollController,
-                      padding: EdgeInsets.only(bottom: bottomInset),
-                      child: const EmptyStateView(
+                      padding: EdgeInsetsDirectional.only(bottom: bottomInset),
+                      child: EmptyStateView(
                         icon: Icons.favorite_border,
                         illustrationAsset: 'empty_checkins',
-                        title: 'No check-ins logged',
+                        title: l10n.trialHistoryDetailEmpty,
                       ),
                     );
                   }
                   return ListView(
                     controller: scrollController,
-                    padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + bottomInset),
+                    padding: EdgeInsetsDirectional.fromSTEB(
+                      16,
+                      16,
+                      16,
+                      16 + bottomInset,
+                    ),
                     children: [
                       for (final (label, checkIns) in groupCheckInsByStage(
                         resolved.checkIns,
+                        l10n,
                       ))
                         StageGroup(
                           foodId: foodId,

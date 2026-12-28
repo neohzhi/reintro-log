@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
-
 import 'package:reintro_log/app/theme/app_theme.dart';
-import 'package:reintro_log/domain/entities/trial_stage.dart';
 import 'package:reintro_log/core/animation/motion.dart';
+import 'package:reintro_log/core/l10n/domain_l10n.dart';
 import 'package:reintro_log/core/widgets/glass_card.dart';
+import 'package:reintro_log/domain/entities/trial_stage.dart';
 
 class TrialProgressHeaderCard extends StatelessWidget {
   final String foodName;
@@ -37,11 +37,12 @@ class TrialProgressHeaderCard extends StatelessWidget {
         ? _stages.length - 1
         : _stages.indexOf(stage).clamp(0, _stages.length - 1);
 
+    final l10n = context.l10n;
     return GlassCard(
-      margin: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+      margin: const EdgeInsetsDirectional.fromSTEB(16, 16, 16, 8),
       borderRadius: BorderRadius.circular(AppTheme.radiusHero),
       child: Padding(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsetsDirectional.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -52,13 +53,13 @@ class TrialProgressHeaderCard extends StatelessWidget {
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 Text(
-                  'Current food trial',
+                  l10n.homeCurrentFoodTrialLabel,
                   style: textTheme.labelLarge?.copyWith(
                     color: colorScheme.onSurfaceVariant,
                   ),
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(
+                  padding: const EdgeInsetsDirectional.symmetric(
                     horizontal: 10,
                     vertical: 5,
                   ),
@@ -68,8 +69,13 @@ class TrialProgressHeaderCard extends StatelessWidget {
                   ),
                   child: Text(
                     isComplete
-                        ? 'Complete'
-                        : 'Stage ${currentIndex + 1} of ${_stages.length}',
+                        ? l10n.homeCompleteBadge
+                        : l10n.homeStageProgressBadge(
+                            currentIndex + 1,
+                            _stages.length,
+                          ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: textTheme.labelSmall?.copyWith(
                       color: colorScheme.primary,
                       fontWeight: FontWeight.w700,
@@ -90,8 +96,12 @@ class TrialProgressHeaderCard extends StatelessWidget {
             // read as a separate stop after this label.
             Semantics(
               label: isComplete
-                  ? 'All ${_stages.length} stages complete'
-                  : 'Stage ${currentIndex + 1} of ${_stages.length}: ${_stages[currentIndex].shortLabel}',
+                  ? l10n.homeAllStagesCompleteSemantics(_stages.length)
+                  : l10n.homeStageProgressSemantics(
+                      currentIndex + 1,
+                      _stages.length,
+                      localizedStageShortLabel(_stages[currentIndex], l10n),
+                    ),
               child: ExcludeSemantics(
                 child: Row(
                   children: [
@@ -121,7 +131,8 @@ class TrialProgressHeaderCard extends StatelessWidget {
               const SizedBox(height: 16),
               Center(
                 child: Text(
-                  stage.prompt,
+                  localizedStagePrompt(stage, l10n),
+                  textAlign: TextAlign.center,
                   style: textTheme.titleLarge?.copyWith(
                     color: colorScheme.primary,
                     fontWeight: FontWeight.w700,

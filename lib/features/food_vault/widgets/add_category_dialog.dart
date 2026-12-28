@@ -1,11 +1,10 @@
 import 'dart:async';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
+import 'package:material_ui/material_ui.dart';
 import 'package:reintro_log/app/theme/app_theme.dart';
-import 'package:reintro_log/core/constants/ui_copy.dart';
+import 'package:reintro_log/core/l10n/domain_l10n.dart';
 import 'package:reintro_log/core/utils/a11y_announce.dart';
 import 'package:reintro_log/core/widgets/button_spinner.dart';
 import 'package:reintro_log/core/widgets/dialog_action_button_style.dart';
@@ -51,7 +50,7 @@ class _AddCategoryDialogState extends ConsumerState<AddCategoryDialog>
   }
 
   @override
-  String get discardHintMessage => 'Tap Cancel to discard this category.';
+  String get discardHintMessage => context.l10n.addCategoryDiscardHint;
 
   @override
   void initState() {
@@ -75,20 +74,23 @@ class _AddCategoryDialogState extends ConsumerState<AddCategoryDialog>
     // loads or changes.
     ref.watch(allFoodCategoriesProvider);
 
+    final l10n = context.l10n;
     return buildDiscardGuard(
       dialog: AlertDialog(
         title: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(_isEditing ? 'Rename Category' : UiCopy.newCategoryCta),
+            Text(
+              _isEditing ? l10n.addCategoryRenameTitle : l10n.categoriesNewCta,
+            ),
             discardHintBanner,
           ],
         ),
         content: DismissKeyboardOnTap(
           child: SingleChildScrollView(
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            padding: const EdgeInsets.only(top: 8),
+            padding: const EdgeInsetsDirectional.only(top: 8),
             child: Form(
               key: _formKey,
               child: Column(
@@ -100,9 +102,9 @@ class _AddCategoryDialogState extends ConsumerState<AddCategoryDialog>
                     focusNode: _focusNode,
                     enabled: !_saving,
                     autofocus: true,
-                    decoration: const InputDecoration(
-                      labelText: 'Category name',
-                      hintText: 'e.g. Nightshades',
+                    decoration: InputDecoration(
+                      labelText: l10n.addCategoryNameLabel,
+                      hintText: l10n.addCategoryNameHint,
                     ),
                     textCapitalization: TextCapitalization.words,
                     textInputAction: TextInputAction.done,
@@ -156,14 +158,18 @@ class _AddCategoryDialogState extends ConsumerState<AddCategoryDialog>
         actions: [
           TextButton(
             onPressed: _saving ? null : () => Navigator.of(context).pop(),
-            child: const Text('Cancel'),
+            child: Text(l10n.commonCancel),
           ),
           FilledButton(
             style: compactDialogFilledButtonStyle(context),
             onPressed: _saving ? null : _save,
             child: _saving
-                ? ButtonSpinner(semanticLabel: _isEditing ? 'Saving' : 'Adding')
-                : Text(_isEditing ? 'Save' : 'Add'),
+                ? ButtonSpinner(
+                    semanticLabel: _isEditing
+                        ? l10n.commonSaving
+                        : l10n.commonAdding,
+                  )
+                : Text(_isEditing ? l10n.commonSave : l10n.commonAdd),
           ),
         ],
       ),
@@ -171,8 +177,9 @@ class _AddCategoryDialogState extends ConsumerState<AddCategoryDialog>
   }
 
   String? _validateName(String? value) {
+    final l10n = context.l10n;
     final trimmed = (value ?? '').trim();
-    if (trimmed.isEmpty) return 'Enter a category name.';
+    if (trimmed.isEmpty) return l10n.addCategoryValidationEmpty;
 
     final existingCategories = ref.read(allFoodCategoriesProvider).value;
     if (existingCategories != null) {
@@ -183,7 +190,7 @@ class _AddCategoryDialogState extends ConsumerState<AddCategoryDialog>
             c.name.trim().toLowerCase() == normalized,
       );
       if (isDuplicate) {
-        return 'A category named "$trimmed" already exists.';
+        return l10n.addCategoryValidationDuplicate(trimmed);
       }
     }
     return null;
@@ -220,8 +227,8 @@ class _AddCategoryDialogState extends ConsumerState<AddCategoryDialog>
             c.name.trim().toLowerCase() == normalized,
       );
       if (isDuplicate) {
-        final msg = 'A category named "$name" already exists.';
         if (mounted) {
+          final msg = context.l10n.addCategoryValidationDuplicate(name);
           setState(() {
             _saving = false;
             _saveError = msg;
@@ -240,8 +247,8 @@ class _AddCategoryDialogState extends ConsumerState<AddCategoryDialog>
         if (mounted) Navigator.of(context).pop(category.id);
       }
     } catch (_) {
-      final msg = 'Couldn\'t save "$name". Please try again.';
       if (mounted) {
+        final msg = context.l10n.addCategorySaveError(name);
         setState(() {
           _saving = false;
           _saveError = msg;

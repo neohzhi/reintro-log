@@ -1,26 +1,25 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
+import 'package:material_ui/material_ui.dart';
 import 'package:reintro_log/app/theme/app_theme.dart';
 import 'package:reintro_log/core/animation/motion.dart';
-import 'package:reintro_log/core/constants/ui_copy.dart';
+import 'package:reintro_log/core/l10n/domain_l10n.dart';
 import 'package:reintro_log/core/utils/clears_selection_on_tab_change.dart';
 import 'package:reintro_log/core/utils/debounced_search.dart';
+import 'package:reintro_log/core/widgets/app_snack_bar.dart';
 import 'package:reintro_log/core/widgets/confirm_dialog.dart';
 import 'package:reintro_log/core/widgets/dismiss_keyboard_on_tap.dart';
 import 'package:reintro_log/core/widgets/empty_state.dart';
 import 'package:reintro_log/core/widgets/fab_scroll_clearance.dart';
+import 'package:reintro_log/core/widgets/glass_card.dart';
 import 'package:reintro_log/core/widgets/highlighted_text.dart';
 import 'package:reintro_log/core/widgets/state_views.dart';
 import 'package:reintro_log/core/widgets/swipe_to_delete_background.dart';
+import 'package:reintro_log/domain/entities/food_category.dart';
 import 'package:reintro_log/features/food_vault/application/food_search.dart';
 import 'package:reintro_log/features/food_vault/application/food_vault_provider.dart';
 import 'package:reintro_log/features/food_vault/widgets/add_category_dialog.dart';
-import 'package:reintro_log/core/widgets/glass_card.dart';
-import 'package:reintro_log/domain/entities/food_category.dart';
-import 'package:reintro_log/core/widgets/app_snack_bar.dart';
 
 class ManageCategoriesScreen extends ConsumerStatefulWidget {
   const ManageCategoriesScreen({super.key});
@@ -96,6 +95,7 @@ class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
     );
     final isSelecting = validSelectedIds.isNotEmpty;
 
+    final l10n = context.l10n;
     return PopScope(
       canPop: !isSelecting,
       onPopInvokedWithResult: (didPop, result) {
@@ -104,7 +104,7 @@ class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
       child: Scaffold(
         appBar: isSelecting
             ? _buildSelectionAppBar(context, filtered, validSelectedIds)
-            : AppBar(title: const Text('Manage Categories')),
+            : AppBar(title: Text(l10n.categoriesTitle)),
         body: categoriesAsync.when(
           loading: () => const LoadingStateView(),
           error: (e, st) => ErrorStateView(
@@ -113,11 +113,11 @@ class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
           ),
           data: (categories) {
             if (categories.isEmpty) {
-              return const EmptyStateView(
+              return EmptyStateView(
                 icon: Icons.category_outlined,
                 illustrationAsset: 'empty_category',
-                title: 'No categories yet',
-                body: 'Your categories appear here.',
+                title: l10n.categoriesEmptyTitle,
+                body: l10n.categoriesEmptyBody,
               );
             }
 
@@ -127,13 +127,18 @@ class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
               child: Column(
                 children: [
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                    padding: const EdgeInsetsDirectional.fromSTEB(
+                      16,
+                      12,
+                      16,
+                      4,
+                    ),
                     child: TextField(
                       controller: searchController,
                       focusNode: searchFocusNode,
                       textInputAction: TextInputAction.search,
                       decoration: InputDecoration(
-                        labelText: 'Search categories',
+                        labelText: l10n.categoriesSearchHint,
                         floatingLabelBehavior: FloatingLabelBehavior.never,
                         labelStyle: Theme.of(context)
                             .inputDecorationTheme
@@ -143,7 +148,7 @@ class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
                             ? null
                             : IconButton(
                                 icon: const Icon(Icons.clear),
-                                tooltip: UiCopy.clearSearchTooltip,
+                                tooltip: l10n.commonClearSearchTooltip,
                                 onPressed: clearSearch,
                               ),
                         border: OutlineInputBorder(
@@ -162,8 +167,8 @@ class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
                         ? EmptyStateView(
                             icon: Icons.search_off,
                             illustrationAsset: 'empty_search',
-                            title: 'No categories found',
-                            body: 'Nothing matches "$searchQuery".',
+                            title: l10n.categoriesNoSearchTitle,
+                            body: l10n.categoriesNoSearchBody(searchQuery),
                           )
                         : ListView.builder(
                             keyboardDismissBehavior:
@@ -234,7 +239,7 @@ class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
                                               icon: const Icon(
                                                 Icons.edit_outlined,
                                               ),
-                                              tooltip: 'Rename',
+                                              tooltip: l10n.commonRename,
                                               onPressed: deleting
                                                   ? null
                                                   : () {
@@ -262,7 +267,7 @@ class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
                                                   : const Icon(
                                                       Icons.delete_outline,
                                                     ),
-                                              tooltip: 'Delete',
+                                              tooltip: l10n.commonDelete,
                                               onPressed: deleting
                                                   ? null
                                                   : () => _confirmDelete(
@@ -316,8 +321,8 @@ class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
                                     customSemanticsActions: isSelecting
                                         ? null
                                         : {
-                                            const CustomSemanticsAction(
-                                              label: 'Select',
+                                            CustomSemanticsAction(
+                                              label: l10n.commonSelect,
                                             ): () =>
                                                 _toggleSelected(category.id),
                                           },
@@ -354,7 +359,7 @@ class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
         floatingActionButton: isSelecting
             ? null
             : FloatingActionButton(
-                tooltip: UiCopy.newCategoryCta,
+                tooltip: l10n.categoriesNewCta,
                 onPressed: () {
                   unfocusSearch();
                   showDialog<void>(
@@ -373,21 +378,22 @@ class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
     List<FoodCategory> categories,
     Set<String> validSelectedIds,
   ) {
+    final l10n = context.l10n;
     final allSelected =
         categories.isNotEmpty && validSelectedIds.length == categories.length;
     return AppBar(
       leading: IconButton(
         icon: const Icon(Icons.close),
-        tooltip: UiCopy.cancelSelectionTooltip,
+        tooltip: l10n.commonCancelSelectionTooltip,
         onPressed: _clearSelection,
       ),
-      title: Text('${validSelectedIds.length} selected'),
+      title: Text(l10n.commonSelectedCountTitle(validSelectedIds.length)),
       actions: [
         IconButton(
           icon: Icon(allSelected ? Icons.deselect : Icons.select_all),
           tooltip: allSelected
-              ? UiCopy.deselectAllTooltip
-              : UiCopy.selectAllTooltip,
+              ? l10n.commonDeselectAllTooltip
+              : l10n.commonSelectAllTooltip,
           onPressed: () {
             HapticFeedback.lightImpact();
             setState(() {
@@ -409,7 +415,7 @@ class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
               : const Icon(Icons.delete_outline),
-          tooltip: UiCopy.deleteSelectedTooltip,
+          tooltip: l10n.commonDeleteSelectedTooltip,
           onPressed: validSelectedIds.isEmpty || _isBulkDeleting
               ? null
               : () => _confirmBulkDelete(
@@ -424,11 +430,12 @@ class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
 
   Future<bool> _confirmDelete(String categoryId, String categoryName) async {
     if (_deletingCategoryIds.contains(categoryId)) return false;
+    final l10n = context.l10n;
     unfocusSearch();
     final confirmed = await confirmDestructiveAction(
       context,
-      title: 'Delete "$categoryName"?',
-      message: 'This cannot be undone.',
+      title: l10n.categoryDeleteConfirmTitle(categoryName),
+      message: l10n.categoryDeleteConfirmMessage,
     );
     if (confirmed != true) return false;
     if (!mounted) return false;
@@ -441,10 +448,7 @@ class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
 
       if (!deleted) {
         if (mounted) {
-          AppSnackBar.show(
-            context,
-            'This category still has foods in it — move or delete those first.',
-          );
+          AppSnackBar.show(context, context.l10n.categoryDeleteInUse);
         }
         return false;
       }
@@ -458,7 +462,7 @@ class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
       if (mounted) {
         AppSnackBar.error(
           context,
-          'Couldn\'t delete "$categoryName". Please try again.',
+          context.l10n.categoryDeleteError(categoryName),
           error: e,
         );
       }
@@ -470,11 +474,12 @@ class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
 
   Future<void> _confirmBulkDelete(List<FoodCategory> categories) async {
     final count = categories.length;
+    final l10n = context.l10n;
     unfocusSearch();
     final confirmed = await confirmDestructiveAction(
       context,
-      title: 'Delete $count categor${count == 1 ? 'y' : 'ies'}?',
-      message: 'This cannot be undone.',
+      title: l10n.categoryBulkDeleteConfirmTitle(count),
+      message: l10n.categoryDeleteConfirmMessage,
     );
     if (confirmed != true) return;
     if (!mounted) return;
@@ -487,16 +492,14 @@ class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
       if (skipped.isNotEmpty && mounted) {
         AppSnackBar.show(
           context,
-          skipped.length == 1
-              ? '1 category still has foods in it — move or delete those first.'
-              : '${skipped.length} categories still have foods in them — move or delete those first.',
+          context.l10n.categoryBulkDeleteSkipped(skipped.length),
         );
       }
     } catch (e) {
       if (mounted) {
         AppSnackBar.error(
           context,
-          'Couldn\'t delete the selected categories. Please try again.',
+          context.l10n.categoryBulkDeleteError,
           error: e,
         );
       }

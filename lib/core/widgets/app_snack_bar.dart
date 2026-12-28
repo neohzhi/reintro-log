@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
-
 import 'package:reintro_log/app/theme/app_theme.dart';
 import 'package:reintro_log/core/utils/error_reporting.dart';
+import 'package:reintro_log/l10n/app_localizations.dart';
 
 /// What a bottom notice is telling the person. The kind picks the icon, its
 /// accent and how long the notice stays, so meaning never rests on colour
@@ -44,6 +44,7 @@ class AppSnackBar {
         ? Brightness.dark
         : Brightness.light;
 
+    final l10n = Localizations.of<AppLocalizations>(context, AppLocalizations);
     final (
       IconData icon,
       Color accent,
@@ -53,13 +54,13 @@ class AppSnackBar {
       AppSnackBarKind.success => (
         Icons.check_circle_outline,
         colorScheme.inversePrimary,
-        'Done',
+        l10n?.commonDone ?? 'Done',
         const Duration(seconds: 3),
       ),
       AppSnackBarKind.error => (
         Icons.error_outline,
         AppTheme.destructiveText(barBrightness, highContrast: highContrast),
-        'Error',
+        l10n?.commonError ?? 'Error',
         const Duration(seconds: 6),
       ),
       AppSnackBarKind.info => (

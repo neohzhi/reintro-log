@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:reintro_log/core/l10n/domain_l10n.dart';
 
 /// Developer-mode gesture: tap [label] 7 times.
 ///
@@ -60,11 +61,7 @@ class _VersionTapUnlockState extends State<VersionTapUnlock> {
         ..showSnackBar(
           SnackBar(
             duration: const Duration(milliseconds: 700),
-            content: Text(
-              remaining == 1
-                  ? 'One more tap to toggle Developer Mode.'
-                  : '$remaining more taps to toggle Developer Mode.',
-            ),
+            content: Text(context.l10n.devModeTapHint(remaining)),
           ),
           snackBarAnimationStyle: reducedMotion
               ? AnimationStyle.noAnimation

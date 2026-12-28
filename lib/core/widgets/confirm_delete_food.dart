@@ -1,11 +1,12 @@
 import 'package:material_ui/material_ui.dart';
-
+import 'package:reintro_log/core/l10n/domain_l10n.dart';
 import 'package:reintro_log/core/widgets/confirm_dialog.dart';
 
 Future<bool> confirmDeleteFood(BuildContext context, String foodName) {
+  final l10n = context.l10n;
   return confirmDestructiveAction(
     context,
-    title: 'Delete "$foodName"?',
-    message: 'Removes it from your Food Vault. Trial history is kept.',
+    title: l10n.foodDeleteConfirmTitle(foodName),
+    message: l10n.foodDeleteConfirmMessage,
   );
 }

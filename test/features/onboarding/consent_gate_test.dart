@@ -1,14 +1,16 @@
 import 'package:drift/native.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:reintro_log/app/theme/app_theme.dart';
-import 'package:reintro_log/core/constants/ui_copy.dart';
+import 'package:reintro_log/core/l10n/locale_engine.dart';
 import 'package:reintro_log/core/providers/repository_providers.dart';
 import 'package:reintro_log/core/services/storage_service.dart';
 import 'package:reintro_log/data/drift/app_database.dart';
 import 'package:reintro_log/data/repositories/settings_repository_impl.dart';
 import 'package:reintro_log/features/onboarding/screens/onboarding_screen.dart';
+
+import '../../l10n/test_l10n_app.dart';
 
 void main() {
   late StorageService storage;
@@ -37,6 +39,8 @@ void main() {
         ],
         child: MaterialApp(
           theme: AppTheme.light(),
+          localizationsDelegates: kTestLocalizationsDelegates,
+          supportedLocales: kSupportedLocales,
           builder: (context, child) => MediaQuery(
             data: MediaQuery.of(context)
                 .copyWith(textScaler: TextScaler.linear(textScale)),
@@ -179,7 +183,7 @@ void main() {
 
     await answerAge(tester, yearsOld: 15);
 
-    expect(find.text(UiCopy.onboardingAgeGateUnderageBody), findsOneWidget);
+    expect(find.text(enL10n.onboardingAgeGateUnderageBody), findsOneWidget);
     expect(getStartedAction(tester), isNull);
   });
 
@@ -193,7 +197,7 @@ void main() {
     // once it has fully passed).
     await answerAge(tester, yearsOld: 17);
 
-    expect(find.text(UiCopy.onboardingAgeGateUnderageBody), findsNothing);
+    expect(find.text(enL10n.onboardingAgeGateUnderageBody), findsNothing);
     expect(getStartedAction(tester), isNotNull);
   });
 }

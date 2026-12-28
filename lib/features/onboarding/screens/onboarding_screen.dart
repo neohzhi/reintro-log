@@ -2,23 +2,23 @@ import 'dart:math' as math;
 
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoPicker;
 import 'package:flutter/services.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
-
+import 'package:material_ui/material_ui.dart';
 import 'package:reintro_log/app/theme/app_theme.dart';
 import 'package:reintro_log/core/animation/motion.dart';
-import 'package:reintro_log/core/constants/ui_copy.dart';
+import 'package:reintro_log/core/l10n/domain_l10n.dart';
 import 'package:reintro_log/core/providers/repository_providers.dart';
+import 'package:reintro_log/core/utils/display_format_utils.dart';
+import 'package:reintro_log/core/widgets/app_snack_bar.dart';
 import 'package:reintro_log/core/widgets/button_spinner.dart';
 import 'package:reintro_log/core/widgets/empty_state.dart'
     show illustrationAssetPath;
 import 'package:reintro_log/core/widgets/glass_card.dart';
+import 'package:reintro_log/core/widgets/semantic_heading.dart';
 import 'package:reintro_log/features/legal/widgets/consent_legal_links_text.dart';
 import 'package:reintro_log/features/settings/application/settings_provider.dart';
-import 'package:reintro_log/core/widgets/app_snack_bar.dart';
-import 'package:reintro_log/core/widgets/semantic_heading.dart';
 
 class OnboardingScreen extends ConsumerStatefulWidget {
   const OnboardingScreen({super.key});
@@ -35,20 +35,6 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   static const _minimumAge = 16;
   static const double _pagePadding = 24;
-  static const _monthNames = [
-    'January',
-    'February',
-    'March',
-    'April',
-    'May',
-    'June',
-    'July',
-    'August',
-    'September',
-    'October',
-    'November',
-    'December',
-  ];
 
   bool get _yearChosen => _birthYear != null && _birthMonth != null;
 
@@ -94,6 +80,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final locale = Localizations.localeOf(context);
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
     final canContinue = _agreedToTerms && _isOldEnough && !_continuing;
@@ -115,7 +103,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           // Scrolls so Get Started stays reachable at large text.
           child: LayoutBuilder(
             builder: (context, constraints) => SingleChildScrollView(
-              padding: const EdgeInsets.all(_pagePadding),
+              padding: const EdgeInsetsDirectional.all(_pagePadding),
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               child: ConstrainedBox(
                 constraints: BoxConstraints(
@@ -149,7 +137,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                           if (isReconsent) ...[
                             SemanticHeading(
                               child: Text(
-                                UiCopy.onboardingReconsentTitle,
+                                l10n.onboardingReconsentTitle,
                                 style: textTheme.headlineMedium?.copyWith(
                                   fontWeight: FontWeight.w700,
                                 ),
@@ -158,7 +146,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                             ),
                             const SizedBox(height: 8),
                             Text(
-                              UiCopy.onboardingReconsentTagline,
+                              l10n.onboardingReconsentTagline,
                               style: textTheme.bodyLarge?.copyWith(
                                 color: colorScheme.onSurfaceVariant,
                               ),
@@ -167,7 +155,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                           ] else ...[
                             SemanticHeading(
                               child: Text(
-                                UiCopy.onboardingTagline,
+                                l10n.onboardingTagline,
                                 style: textTheme.headlineMedium?.copyWith(
                                   fontWeight: FontWeight.w700,
                                 ),
@@ -176,18 +164,18 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                             ),
                           ],
                           const SizedBox(height: 28),
-                          const Wrap(
+                          Wrap(
                             alignment: WrapAlignment.center,
                             spacing: 10,
                             runSpacing: 10,
                             children: [
                               _TrustBadge(
                                 icon: Icons.lock_outline,
-                                label: UiCopy.onboardingTrustPrivate,
+                                label: l10n.onboardingTrustPrivate,
                               ),
                               _TrustBadge(
                                 icon: Icons.info_outline,
-                                label: UiCopy.onboardingTrustNotMedical,
+                                label: l10n.onboardingTrustNotMedical,
                               ),
                             ],
                           ),
@@ -207,7 +195,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                               ),
                               onTap: _continuing ? null : _pickBirthYear,
                               child: Padding(
-                                padding: const EdgeInsets.symmetric(
+                                padding: const EdgeInsetsDirectional.symmetric(
                                   horizontal: 16,
                                   vertical: 14,
                                 ),
@@ -221,9 +209,15 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                                     Expanded(
                                       child: Text(
                                         _birthYear == null
-                                            ? UiCopy.onboardingAgeGateLabel
-                                            : '${UiCopy.onboardingAgeGateLabel}: '
-                                                  '${_monthNames[_birthMonth! - 1]} $_birthYear',
+                                            ? l10n.onboardingAgeGateLabel
+                                            : l10n.onboardingAgeGateValue(
+                                                l10n.onboardingAgeGateLabel,
+                                                DisplayFormat.monthName(
+                                                  _birthMonth!,
+                                                  locale,
+                                                ),
+                                                _birthYear!,
+                                              ),
                                         style: textTheme.bodyMedium,
                                       ),
                                     ),
@@ -237,7 +231,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                             ),
                           ),
                           Padding(
-                            padding: const EdgeInsets.only(top: 8, bottom: 4),
+                            padding: const EdgeInsetsDirectional.only(
+                              top: 8,
+                              bottom: 4,
+                            ),
                             child: _yearChosen && !_isOldEnough
                                 ? Semantics(
                                     liveRegion: true,
@@ -248,9 +245,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                                           CrossAxisAlignment.start,
                                       children: [
                                         Padding(
-                                          padding: const EdgeInsets.only(
-                                            top: 2,
-                                          ),
+                                          padding:
+                                              const EdgeInsetsDirectional.only(
+                                                top: 2,
+                                              ),
                                           child: Icon(
                                             Icons.error_outline,
                                             size: 18,
@@ -260,8 +258,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                                         const SizedBox(width: 6),
                                         Flexible(
                                           child: Text(
-                                            UiCopy
-                                                .onboardingAgeGateUnderageBody,
+                                            l10n.onboardingAgeGateUnderageBody,
                                             style: textTheme.bodyMedium
                                                 ?.copyWith(
                                                   color: colorScheme.error,
@@ -273,7 +270,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                                     ),
                                   )
                                 : Text(
-                                    UiCopy.onboardingAgeGateHint,
+                                    l10n.onboardingAgeGateHint,
                                     style: textTheme.labelSmall?.copyWith(
                                       color: colorScheme.onSurfaceVariant,
                                     ),
@@ -284,7 +281,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                           GlassCard(
                             margin: EdgeInsets.zero,
                             child: Padding(
-                              padding: const EdgeInsets.symmetric(
+                              padding: const EdgeInsetsDirectional.symmetric(
                                 horizontal: 12,
                                 vertical: 8,
                               ),
@@ -292,7 +289,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.center,
                                 children: [
                                   Semantics(
-                                    label: 'Agree to Terms of Service and Privacy Policy',
+                                    label:
+                                        l10n.onboardingAgreeCheckboxSemantics,
                                     child: Checkbox(
                                       value: _agreedToTerms,
                                       onChanged: _continuing
@@ -318,13 +316,15 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                               AppMotion.fast,
                             ),
                             curve: Curves.easeOut,
-                            alignment: Alignment.topCenter,
+                            alignment: AlignmentDirectional.topCenter,
                             child: _agreedToTerms
                                 ? const SizedBox(width: double.infinity)
                                 : Padding(
-                                    padding: const EdgeInsets.only(top: 8),
+                                    padding: const EdgeInsetsDirectional.only(
+                                      top: 8,
+                                    ),
                                     child: Text(
-                                      UiCopy.onboardingAgreementHint,
+                                      l10n.onboardingAgreementHint,
                                       style: textTheme.labelSmall?.copyWith(
                                         color: colorScheme.onSurfaceVariant,
                                       ),
@@ -340,12 +340,13 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                               child: FilledButton(
                                 onPressed: canContinue ? _getStarted : null,
                                 child: _continuing
-                                    ? const ButtonSpinner(
-                                        semanticLabel: 'Getting started',
+                                    ? ButtonSpinner(
+                                        semanticLabel: l10n
+                                            .onboardingGettingStartedSemantics,
                                         size: 24,
                                       )
-                                    : const Text(
-                                        'Get Started',
+                                    : Text(
+                                        l10n.onboardingGetStartedCta,
                                         textAlign: TextAlign.center,
                                       ),
                               ),
@@ -388,7 +389,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       if (!mounted) return;
       AppSnackBar.error(
         context,
-        "Couldn't save your consent. Please try again.",
+        context.l10n.onboardingConsentSaveError,
         error: e,
       );
     } finally {
@@ -488,9 +489,9 @@ class _BirthSheetState extends State<_BirthSheet> {
     super.dispose();
   }
 
-  Widget _blank() => Center(
+  Widget _blank(BuildContext context) => Center(
     child: Semantics(
-      label: 'Not selected',
+      label: context.l10n.commonNotSelected,
       excludeSemantics: true,
       child: const Text('\u2014'),
     ),
@@ -498,6 +499,8 @@ class _BirthSheetState extends State<_BirthSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final locale = Localizations.localeOf(context);
     final textTheme = Theme.of(context).textTheme;
     final screenHeight = MediaQuery.sizeOf(context).height;
     // 40dp at 1x; grows with text size so wheel rows aren't clipped, while
@@ -509,11 +512,11 @@ class _BirthSheetState extends State<_BirthSheet> {
       child: ConstrainedBox(
         constraints: BoxConstraints(maxHeight: screenHeight * 0.85),
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
+          padding: const EdgeInsetsDirectional.all(20),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(UiCopy.onboardingAgeGateLabel, style: textTheme.titleMedium),
+              Text(l10n.onboardingAgeGateLabel, style: textTheme.titleMedium),
               const SizedBox(height: 12),
               SizedBox(
                 height: wheelHeight,
@@ -522,23 +525,22 @@ class _BirthSheetState extends State<_BirthSheet> {
                     Expanded(
                       flex: 3,
                       child: Semantics(
-                        label: 'Birth month',
+                        label: l10n.onboardingBirthMonthSemantics,
                         child: CupertinoPicker(
                           itemExtent: pickerItemExtent,
                           scrollController: _monthController,
                           onSelectedItemChanged: (index) =>
                               setState(() => _month = index),
                           children: [
-                            _blank(),
-                            ..._OnboardingScreenState._monthNames.map(
-                              (name) => Center(
+                            _blank(context),
+                            for (var m = 1; m <= 12; m++)
+                              Center(
                                 child: Text(
-                                  name,
+                                  DisplayFormat.monthName(m, locale),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                 ),
                               ),
-                            ),
                           ],
                         ),
                       ),
@@ -546,7 +548,7 @@ class _BirthSheetState extends State<_BirthSheet> {
                     Expanded(
                       flex: 2,
                       child: Semantics(
-                        label: 'Birth year',
+                        label: l10n.onboardingBirthYearSemantics,
                         child: CupertinoPicker(
                           itemExtent: pickerItemExtent,
                           scrollController: _yearController,
@@ -554,7 +556,7 @@ class _BirthSheetState extends State<_BirthSheet> {
                             () => _year = index == 0 ? 0 : _years[index - 1],
                           ),
                           children: [
-                            _blank(),
+                            _blank(context),
                             ..._years.map(
                               (year) => Center(child: Text('$year')),
                             ),
@@ -576,7 +578,7 @@ class _BirthSheetState extends State<_BirthSheet> {
                   onPressed: answered
                       ? () => Navigator.of(context).pop((_month, _year))
                       : null,
-                  child: const Text('Done'),
+                  child: Text(l10n.commonDone),
                 ),
               ),
             ],

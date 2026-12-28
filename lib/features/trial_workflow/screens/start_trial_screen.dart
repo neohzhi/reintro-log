@@ -1,10 +1,11 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-
+import 'package:material_ui/material_ui.dart';
 import 'package:reintro_log/app/theme/app_theme.dart';
-import 'package:reintro_log/core/constants/ui_copy.dart';
+import 'package:reintro_log/core/l10n/domain_l10n.dart';
 import 'package:reintro_log/core/utils/debounced_search.dart';
+import 'package:reintro_log/core/widgets/app_snack_bar.dart';
+import 'package:reintro_log/core/widgets/chip_row.dart';
 import 'package:reintro_log/core/widgets/dismiss_keyboard_on_tap.dart';
 import 'package:reintro_log/core/widgets/empty_state.dart';
 import 'package:reintro_log/core/widgets/notification_permission_sheet.dart';
@@ -17,8 +18,6 @@ import 'package:reintro_log/features/food_vault/application/food_vault_provider.
 import 'package:reintro_log/features/trial_workflow/application/trial_workflow_provider.dart';
 import 'package:reintro_log/features/trial_workflow/widgets/food_picker_tile.dart';
 import 'package:reintro_log/features/trial_workflow/widgets/past_trial_summary_dialog.dart';
-import 'package:reintro_log/core/widgets/app_snack_bar.dart';
-import 'package:reintro_log/core/widgets/chip_row.dart';
 
 int _statusSortOrder(FoodStatus status) => switch (status) {
   FoodStatus.untested => 0,
@@ -103,8 +102,9 @@ class _StartTrialScreenState extends ConsumerState<StartTrialScreen>
     final foodsAsync = ref.watch(allFoodsProvider);
     final categoriesAsync = ref.watch(allFoodCategoriesProvider);
 
+    final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: const Text(UiCopy.startTrialCta)),
+      appBar: AppBar(title: Text(l10n.homeStartTrialCta)),
       body: foodsAsync.when(
         loading: () => const LoadingStateView(),
         error: (e, st) => ErrorStateView(
@@ -135,7 +135,7 @@ class _StartTrialScreenState extends ConsumerState<StartTrialScreen>
                     focusNode: searchFocusNode,
                     textInputAction: TextInputAction.search,
                     decoration: InputDecoration(
-                      labelText: 'Search foods or categories',
+                      labelText: l10n.foodVaultSearchHint,
                       floatingLabelBehavior: FloatingLabelBehavior.never,
                       labelStyle: Theme.of(context)
                           .inputDecorationTheme
@@ -145,7 +145,7 @@ class _StartTrialScreenState extends ConsumerState<StartTrialScreen>
                           ? null
                           : IconButton(
                               icon: const Icon(Icons.clear),
-                              tooltip: UiCopy.clearSearchTooltip,
+                              tooltip: l10n.commonClearSearchTooltip,
                               onPressed: clearSearch,
                             ),
                       border: OutlineInputBorder(
@@ -228,7 +228,7 @@ class _StartTrialScreenState extends ConsumerState<StartTrialScreen>
       context.pop();
     } catch (e) {
       if (mounted) {
-        AppSnackBar.error(context, UiCopy.couldntStartTrial, error: e);
+        AppSnackBar.error(context, context.l10n.couldntStartTrial, error: e);
       }
     } finally {
       if (mounted) setState(() => _startingFoodId = null);
@@ -244,20 +244,20 @@ class _NoResultsView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final trimmedQuery = query.trim();
     final String body;
     if (trimmedQuery.isNotEmpty && hasCategoryFilter) {
-      body = 'Nothing matches "$trimmedQuery" in the selected category.';
+      body = l10n.startTrialNoMatchCategory(trimmedQuery);
     } else if (trimmedQuery.isNotEmpty) {
-      body =
-          'Nothing in your Food Vault matches "$trimmedQuery" by name or category.';
+      body = l10n.foodVaultNoSearchAllBody(trimmedQuery);
     } else {
-      body = 'No foods in the selected category.';
+      body = l10n.startTrialNoFoodsInCategory;
     }
     return EmptyStateView(
       icon: Icons.search_off,
       illustrationAsset: 'empty_search',
-      title: 'No foods found',
+      title: l10n.foodVaultNoSearchTitle,
       body: body,
     );
   }
@@ -268,12 +268,13 @@ class _EmptyFoodVaultView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return EmptyStateView(
       icon: Icons.inventory_2_outlined,
       illustrationAsset: 'empty_vault',
-      title: 'No foods yet',
-      body: 'Add a food to your Food Vault before starting a trial.',
-      ctaLabel: 'Go to Food Vault',
+      title: l10n.foodVaultEmptyAllTitle,
+      body: l10n.startTrialEmptyVaultBody,
+      ctaLabel: l10n.startTrialGoToVault,
       onCta: () {
         context.pop();
         context.go('/food-vault');

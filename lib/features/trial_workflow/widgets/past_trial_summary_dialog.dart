@@ -1,11 +1,12 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
+import 'package:material_ui/material_ui.dart';
+import 'package:reintro_log/core/l10n/domain_l10n.dart';
 import 'package:reintro_log/core/widgets/dialog_action_button_style.dart';
 import 'package:reintro_log/domain/entities/food.dart';
 import 'package:reintro_log/domain/entities/trial_history.dart';
 import 'package:reintro_log/domain/entities/wellness_checkin.dart';
 import 'package:reintro_log/features/food_vault/application/food_vault_provider.dart';
+import 'package:reintro_log/l10n/app_localizations.dart';
 
 class PastTrialSummaryDialog extends StatelessWidget {
   final Food food;
@@ -46,39 +47,43 @@ class PastTrialSummaryDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return AlertDialog(
-      title: const Text('Past Trial on This Food'),
-      content: Text(summarize(food.name, mostRecentEntry)),
+      title: Text(l10n.pastTrialDialogTitle),
+      content: Text(summarize(food.name, mostRecentEntry, l10n)),
       actionsPadding: compactDialogActionsPadding,
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(false),
-          child: const Text('Cancel'),
+          child: Text(l10n.commonCancel),
         ),
         FilledButton(
           style: compactDialogFilledButtonStyle(context),
           onPressed: () => Navigator.of(context).pop(true),
-          child: const Text('Start New Trial'),
+          child: Text(l10n.pastTrialStartNew),
         ),
       ],
     );
   }
 
-  static String summarize(String foodName, TrialHistoryEntry entry) {
+  static String summarize(
+    String foodName,
+    TrialHistoryEntry entry,
+    AppLocalizations l10n,
+  ) {
     if (entry.outcome == FoodStatus.successful) {
-      return 'You previously completed a trial on $foodName with no '
-          'concerns noted.';
+      return l10n.pastTrialSummarySuccessful(foodName);
     }
 
     final tag = _mostCommonTag(entry.checkIns);
     if (tag != null) {
-      // Wording works for both nouns and adjectives.
-      return 'You previously ended a trial on $foodName. Your most '
-          'common observation was "$tag".';
+      return l10n.pastTrialSummaryWithTag(
+        foodName,
+        localizedObservationTag(tag, l10n),
+      );
     }
 
-    return 'You previously ended a trial on $foodName that needed '
-        'a closer look.';
+    return l10n.pastTrialSummaryNeedsLook(foodName);
   }
 
   static String? _mostCommonTag(List<WellnessCheckIn> checkIns) {

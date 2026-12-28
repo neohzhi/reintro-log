@@ -1,10 +1,13 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
+import 'package:material_ui/material_ui.dart';
+import 'package:reintro_log/app/theme/app_theme.dart';
+import 'package:reintro_log/core/l10n/domain_l10n.dart';
 import 'package:reintro_log/core/utils/display_format_utils.dart';
 import 'package:reintro_log/core/widgets/app_snack_bar.dart';
 import 'package:reintro_log/core/widgets/empty_state.dart';
+import 'package:reintro_log/core/widgets/glass_card.dart';
+import 'package:reintro_log/core/widgets/semantic_heading.dart';
 import 'package:reintro_log/core/widgets/state_views.dart';
 import 'package:reintro_log/core/widgets/swipe_to_delete_background.dart';
 import 'package:reintro_log/domain/entities/trial_history.dart';
@@ -16,9 +19,7 @@ import 'package:reintro_log/features/wellness_checkin/application/checkin_provid
 import 'package:reintro_log/features/wellness_checkin/widgets/confirm_delete_checkin.dart';
 import 'package:reintro_log/features/wellness_checkin/widgets/edit_checkin_dialog.dart';
 import 'package:reintro_log/features/wellness_checkin/widgets/mood_presentation.dart';
-import 'package:reintro_log/core/widgets/glass_card.dart';
-import 'package:reintro_log/app/theme/app_theme.dart';
-import 'package:reintro_log/core/widgets/semantic_heading.dart';
+import 'package:reintro_log/l10n/app_localizations.dart';
 
 class CheckInTimelineSheet extends ConsumerWidget {
   final String foodId;
@@ -57,23 +58,25 @@ class CheckInTimelineSheet extends ConsumerWidget {
       expand: false,
       builder: (context, scrollController) {
         final bottomInset = MediaQuery.paddingOf(context).bottom;
+        final l10n = context.l10n;
+        final locale = Localizations.localeOf(context);
         return Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+              padding: const EdgeInsetsDirectional.fromSTEB(20, 16, 20, 8),
               child: Row(
                 children: [
                   Expanded(
                     child: SemanticHeading(
                       child: Text(
-                        '$foodName — Check-In History',
+                        l10n.timelineSheetTitle(foodName),
                         style: Theme.of(context).textTheme.titleLarge,
                       ),
                     ),
                   ),
                   IconButton(
                     icon: const Icon(Icons.close),
-                    tooltip: 'Close',
+                    tooltip: l10n.commonClose,
                     onPressed: () => Navigator.of(context).pop(),
                   ),
                 ],
@@ -84,15 +87,15 @@ class CheckInTimelineSheet extends ConsumerWidget {
               child: historyAsync.when(
                 loading: () => SingleChildScrollView(
                   controller: scrollController,
-                  padding: EdgeInsets.only(bottom: bottomInset),
+                  padding: EdgeInsetsDirectional.only(bottom: bottomInset),
                   child: const LoadingStateView(),
                 ),
                 error: (e, st) => SingleChildScrollView(
                   controller: scrollController,
-                  padding: EdgeInsets.only(bottom: bottomInset),
+                  padding: EdgeInsetsDirectional.only(bottom: bottomInset),
                   child: InlineErrorState(
                     error: e,
-                    message: 'Check-in history couldn\'t be loaded.',
+                    message: l10n.timelineLoadError,
                     onRetry: () => ref.invalidate(foodHistoryProvider(foodId)),
                   ),
                 ),
@@ -105,24 +108,32 @@ class CheckInTimelineSheet extends ConsumerWidget {
                   if (isEmpty) {
                     return SingleChildScrollView(
                       controller: scrollController,
-                      padding: EdgeInsets.only(bottom: bottomInset),
-                      child: const EmptyStateView(
+                      padding: EdgeInsetsDirectional.only(bottom: bottomInset),
+                      child: EmptyStateView(
                         icon: Icons.favorite_border,
-                        title: 'No check-ins logged yet',
-                        body: 'Check-ins for this food appear here.',
+                        title: l10n.timelineEmptyTitle,
+                        body: l10n.timelineEmptyBody,
                       ),
                     );
                   }
                   return ListView(
                     controller: scrollController,
-                    padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + bottomInset),
+                    padding: EdgeInsetsDirectional.fromSTEB(
+                      16,
+                      16,
+                      16,
+                      16 + bottomInset,
+                    ),
                     children: [
                       if (hasLiveTrialForFood)
                         _CurrentTrialSection(
                           foodId: foodId,
-                          title:
-                              'Current Trial (Began '
-                              '${DisplayFormat.date(activeTrial.trialStartedAt)})',
+                          title: l10n.timelineCurrentTrialTitle(
+                            DisplayFormat.date(
+                              activeTrial.trialStartedAt,
+                              locale,
+                            ),
+                          ),
                           checkIns: activeTrial.checkIns,
                         ),
                       for (final entry in sortedPastEntries)
@@ -141,6 +152,7 @@ class CheckInTimelineSheet extends ConsumerWidget {
 
 List<(String, List<WellnessCheckIn>)> groupCheckInsByStage(
   List<WellnessCheckIn> checkIns,
+  AppLocalizations l10n,
 ) {
   final byStage = <TrialStage, List<WellnessCheckIn>>{};
   final untagged = <WellnessCheckIn>[];
@@ -155,10 +167,16 @@ List<(String, List<WellnessCheckIn>)> groupCheckInsByStage(
   final groups = <(String, List<WellnessCheckIn>)>[
     for (final stage in TrialStage.values)
       if (byStage[stage] != null)
-        ('Stage ${stage.ordinal}: ${stage.shortLabel}', byStage[stage]!),
+        (
+          l10n.stageGroupHeader(
+            stage.ordinal,
+            localizedStageShortLabel(stage, l10n),
+          ),
+          byStage[stage]!,
+        ),
   ];
   if (untagged.isNotEmpty) {
-    groups.add(('Other Check-Ins', untagged));
+    groups.add((l10n.stageOtherCheckIns, untagged));
   }
   return groups;
 }
@@ -178,15 +196,16 @@ class _CurrentTrialSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final stageGroups = groupCheckInsByStage(checkIns);
+    final l10n = context.l10n;
+    final stageGroups = groupCheckInsByStage(checkIns, l10n);
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsetsDirectional.only(bottom: 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
+            padding: const EdgeInsetsDirectional.fromSTEB(4, 0, 4, 8),
             child: Text(
               title,
               style: Theme.of(context).textTheme.titleSmall?.copyWith(
@@ -196,11 +215,11 @@ class _CurrentTrialSection extends StatelessWidget {
             ),
           ),
           if (stageGroups.isEmpty)
-            const Padding(
-              padding: EdgeInsets.only(bottom: 8),
+            Padding(
+              padding: const EdgeInsetsDirectional.only(bottom: 8),
               child: InlineEmptyState(
                 icon: Icons.favorite_border,
-                label: 'No check-ins logged for this trial yet.',
+                label: l10n.timelineCurrentTrialEmpty,
               ),
             )
           else
@@ -222,31 +241,35 @@ class _PastTrialSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final stageGroups = groupCheckInsByStage(entry.checkIns);
+    final l10n = context.l10n;
+    final locale = Localizations.localeOf(context);
+    final stageGroups = groupCheckInsByStage(entry.checkIns, l10n);
     final textTheme = Theme.of(context).textTheme;
 
     return GlassCard(
-      margin: const EdgeInsets.only(bottom: 12),
+      margin: const EdgeInsetsDirectional.only(bottom: 12),
       clipBehavior: Clip.antiAlias,
       child: Theme(
         // Drop ExpansionTile's default divider; it clashes with the Card edge.
         data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
         child: ExpansionTile(
           title: Text(
-            'Previous Trial (${DisplayFormat.date(entry.startedAt)} – '
-            '${DisplayFormat.date(entry.endedAt)})',
+            l10n.timelinePreviousTrialTitle(
+              DisplayFormat.date(entry.startedAt, locale),
+              DisplayFormat.date(entry.endedAt, locale),
+            ),
             style: textTheme.titleSmall,
           ),
           subtitle: Text(
-            DisplayFormat.outcomeLabel(entry.outcome),
+            DisplayFormat.outcomeLabel(entry.outcome, l10n),
             style: textTheme.bodySmall,
           ),
-          childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+          childrenPadding: const EdgeInsetsDirectional.fromSTEB(12, 0, 12, 12),
           children: [
             if (stageGroups.isEmpty)
-              const InlineEmptyState(
+              InlineEmptyState(
                 icon: Icons.favorite_border,
-                label: 'No check-ins were logged during this trial.',
+                label: l10n.timelinePreviousTrialEmpty,
               )
             else
               for (final (label, groupCheckIns) in stageGroups)
@@ -331,8 +354,11 @@ class _CheckInCardState extends ConsumerState<CheckInCard> {
       checkIn.mood,
       highContrast: highContrast,
     );
+    final l10n = context.l10n;
+    final locale = Localizations.localeOf(context);
     final label = DisplayFormat.moodLabel(
       checkIn.mood,
+      l10n,
       endedTrial: checkIn.endedTrial,
     );
 
@@ -361,11 +387,7 @@ class _CheckInCardState extends ConsumerState<CheckInCard> {
         return true;
       } catch (e) {
         if (mounted && context.mounted) {
-          AppSnackBar.error(
-            context,
-            'Couldn\'t delete this check-in. Please try again.',
-            error: e,
-          );
+          AppSnackBar.error(context, context.l10n.checkInDeleteError, error: e);
         }
         return false;
       } finally {
@@ -374,17 +396,17 @@ class _CheckInCardState extends ConsumerState<CheckInCard> {
     }
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsetsDirectional.only(bottom: 12),
       child: Semantics(
         onDismiss: () => confirmAndDelete(),
         customSemanticsActions: {
-          const CustomSemanticsAction(label: 'Edit check-in'): () =>
+          CustomSemanticsAction(label: l10n.checkInEditAction): () =>
               showDialog<void>(
                 context: context,
                 builder: (context) =>
                     EditCheckInDialog(foodId: foodId, checkIn: checkIn),
               ),
-          const CustomSemanticsAction(label: 'Delete check-in'): () =>
+          CustomSemanticsAction(label: l10n.checkInDeleteAction): () =>
               confirmAndDelete(),
         },
         child: Dismissible(
@@ -422,7 +444,10 @@ class _CheckInCardState extends ConsumerState<CheckInCard> {
                             children: [
                               Text(label, style: textTheme.titleSmall),
                               Text(
-                                DisplayFormat.dateTime(checkIn.timestamp),
+                                DisplayFormat.dateTime(
+                                  checkIn.timestamp,
+                                  locale,
+                                ),
                                 style: textTheme.bodySmall,
                               ),
                             ],
@@ -444,7 +469,7 @@ class _CheckInCardState extends ConsumerState<CheckInCard> {
                         children: checkIn.observationTags
                             .map(
                               (t) => Chip(
-                                label: Text(t),
+                                label: Text(localizedObservationTag(t, l10n)),
                                 visualDensity: VisualDensity.compact,
                                 materialTapTargetSize:
                                     MaterialTapTargetSize.shrinkWrap,
@@ -464,13 +489,18 @@ class _CheckInCardState extends ConsumerState<CheckInCard> {
                           if (checkIn.intensity != null)
                             _MetaBadge(
                               icon: Icons.speed_outlined,
-                              label: 'Intensity ${checkIn.intensity}/5',
+                              label: l10n.checkInIntensityBadge(
+                                checkIn.intensity!,
+                              ),
                               color: color,
                             ),
                           if (checkIn.timeAfterEating != null)
                             _MetaBadge(
                               icon: Icons.schedule_outlined,
-                              label: checkIn.timeAfterEating!.displayLabel,
+                              label: localizedTimeAfterEatingDisplay(
+                                checkIn.timeAfterEating!,
+                                l10n,
+                              ),
                               color: colorScheme.onSurfaceVariant,
                             ),
                         ],

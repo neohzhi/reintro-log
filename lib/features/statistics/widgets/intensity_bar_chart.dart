@@ -1,7 +1,8 @@
 import 'package:material_ui/material_ui.dart';
-
 import 'package:reintro_log/app/theme/app_theme.dart';
 import 'package:reintro_log/core/animation/motion.dart';
+import 'package:reintro_log/core/l10n/domain_l10n.dart';
+import 'package:reintro_log/core/utils/display_format_utils.dart';
 import 'package:reintro_log/domain/entities/food.dart';
 import 'package:reintro_log/features/statistics/application/statistics_provider.dart';
 
@@ -40,29 +41,27 @@ class _IntensityBarRow extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final brightness = Theme.of(context).brightness;
     final highContrast = MediaQuery.highContrastOf(context);
-    final (label, barColor, valueTextColor) = switch (entry.status) {
-      FoodStatus.successful => (
-        'Successful',
-        colorScheme.primary,
-        colorScheme.primary,
-      ),
+    final l10n = context.l10n;
+    final locale = Localizations.localeOf(context);
+    final label = localizedFoodStatus(entry.status, l10n);
+    final (barColor, valueTextColor) = switch (entry.status) {
+      FoodStatus.successful => (colorScheme.primary, colorScheme.primary),
       FoodStatus.needsReview => (
-        'Needs Review',
-        // Keep AppTheme.warning for bar segments (>=3:1 graphical contrast);
-        // use warningText for readable numeric text (>=4.5:1).
         AppTheme.warning,
         AppTheme.warningText(brightness, highContrast: highContrast),
       ),
       FoodStatus.untested => (
-        'Untested',
         colorScheme.onSurfaceVariant,
         colorScheme.onSurfaceVariant,
       ),
     };
     final hasData = entry.hasData;
     final sampleNote = hasData
-        ? '${entry.sampleSize} rated check-in${entry.sampleSize == 1 ? '' : 's'}'
-        : 'No ratings logged yet';
+        ? l10n.statisticsRatedCheckInsCount(entry.sampleSize)
+        : l10n.statisticsNoRatingsLogged;
+    final formattedAvg = hasData
+        ? DisplayFormat.decimal(entry.average!, locale)
+        : '—';
     // Muted color for an unrated outcome, distinct from a genuine low score
     // (one filled segment).
     final mutedColor = colorScheme.onSurfaceVariant.withValues(alpha: 0.5);
@@ -72,7 +71,11 @@ class _IntensityBarRow extends StatelessWidget {
 
     return Semantics(
       label: hasData
-          ? '$label, average intensity ${entry.average!.toStringAsFixed(1)} of 5, from $sampleNote'
+          ? l10n.statisticsIntensityRowSemantics(
+              label,
+              formattedAvg,
+              sampleNote,
+            )
           : '$label, $sampleNote',
       child: ExcludeSemantics(
         child: Column(
@@ -88,8 +91,9 @@ class _IntensityBarRow extends StatelessWidget {
                     ),
                   ),
                 ),
+                const SizedBox(width: 8),
                 Text(
-                  hasData ? entry.average!.toStringAsFixed(1) : '—',
+                  formattedAvg,
                   style: textTheme.labelLarge?.copyWith(
                     fontWeight: FontWeight.w800,
                     color: hasData ? valueTextColor : mutedColor,
@@ -104,9 +108,6 @@ class _IntensityBarRow extends StatelessWidget {
                   if (level > 1) const SizedBox(width: 4),
                   Expanded(
                     child: _IntensitySegment(
-                      // Fill of this segment: 1.0 below the average, a partial
-                      // fraction where it falls, 0.0 above. E.g. 3.4 gives
-                      // segments 1–3 full, 4 at 40%, 5 empty.
                       fraction: hasData
                           ? (entry.average! - (level - 1)).clamp(0.0, 1.0)
                           : 0.0,
@@ -122,9 +123,9 @@ class _IntensityBarRow extends StatelessWidget {
             const SizedBox(height: 3),
             Row(
               children: [
-                Text('Mild', style: captionStyle),
+                Text(l10n.intensityLevel1, style: captionStyle),
                 const Spacer(),
-                Text('Intense', style: captionStyle),
+                Text(l10n.intensityLevel5, style: captionStyle),
               ],
             ),
             const SizedBox(height: 4),

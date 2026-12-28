@@ -1,9 +1,12 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:reintro_log/app/theme/app_theme.dart';
+import 'package:reintro_log/core/l10n/locale_engine.dart';
 import 'package:reintro_log/core/widgets/glass_card.dart';
 import 'package:reintro_log/core/widgets/status_pill.dart';
 import 'package:reintro_log/domain/entities/food.dart';
+
+import 'l10n/test_l10n_app.dart';
 
 void main() {
   group('Design System & Theme Tests', () {
@@ -28,6 +31,8 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             theme: AppTheme.light(),
+            localizationsDelegates: kTestLocalizationsDelegates,
+            supportedLocales: kSupportedLocales,
             home: const Scaffold(
               body: Column(
                 children: [

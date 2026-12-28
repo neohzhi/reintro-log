@@ -1,15 +1,9 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-
-import 'package:reintro_log/core/constants/ui_copy.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:reintro_log/core/l10n/domain_l10n.dart';
 import 'package:reintro_log/domain/entities/wellness_checkin.dart';
 
 /// Optional personal notes box shared by the check-in sheet and edit dialog.
-///
-/// Grows from [minLines] up to [maxLines], then scrolls internally so the
-/// Save action never gets pushed off screen. Input is capped at
-/// [WellnessCheckIn.maxNoteLength] characters (an emoji counts as one), and
-/// the counter only appears once the limit is near.
 class PersonalNotesField extends StatelessWidget {
   final TextEditingController controller;
   final String? hintText;
@@ -38,7 +32,7 @@ class PersonalNotesField extends StatelessWidget {
       maxLengthEnforcement: MaxLengthEnforcement.enforced,
       buildCounter: _buildCounter,
       decoration: InputDecoration(
-        labelText: UiCopy.checkInNotesLabel,
+        labelText: context.l10n.checkInNotesLabel,
         hintText: hintText,
         alignLabelWithHint: true,
       ),

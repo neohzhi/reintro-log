@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-
-import 'package:reintro_log/core/constants/ui_copy.dart';
+import 'package:reintro_log/core/l10n/domain_l10n.dart';
 import 'package:reintro_log/core/widgets/empty_state.dart';
 
 class NoActiveTrialView extends StatelessWidget {
@@ -10,12 +9,13 @@ class NoActiveTrialView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return EmptyStateView(
       icon: Icons.restaurant_menu,
       illustrationAsset: 'empty_no_trial',
-      title: UiCopy.noActiveTrialTitle,
-      body: UiCopy.noActiveTrialBody,
-      ctaLabel: UiCopy.startTrialCta,
+      title: l10n.homeNoActiveTrialTitle,
+      body: l10n.homeNoActiveTrialBody,
+      ctaLabel: l10n.homeStartTrialCta,
       onCta: onStartTrial,
     );
   }

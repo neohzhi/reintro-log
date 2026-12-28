@@ -99,7 +99,7 @@ class DiscardHintBanner extends StatelessWidget {
     final color = Theme.of(context).colorScheme.error;
     return AnimatedSize(
       duration: AppMotion.resolve(context, AppMotion.normal),
-      alignment: Alignment.topLeft,
+      alignment: AlignmentDirectional.topStart,
       child: !visible
           ? const SizedBox.shrink()
           : Padding(

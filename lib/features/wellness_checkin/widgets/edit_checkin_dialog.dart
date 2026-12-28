@@ -1,7 +1,8 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
+import 'package:material_ui/material_ui.dart';
+import 'package:reintro_log/app/theme/app_theme.dart';
 import 'package:reintro_log/core/constants/observation_tags.dart';
+import 'package:reintro_log/core/l10n/domain_l10n.dart';
 import 'package:reintro_log/core/utils/a11y_announce.dart';
 import 'package:reintro_log/core/utils/display_format_utils.dart';
 import 'package:reintro_log/core/widgets/button_spinner.dart';
@@ -15,7 +16,6 @@ import 'package:reintro_log/features/wellness_checkin/widgets/intensity_selector
 import 'package:reintro_log/features/wellness_checkin/widgets/observation_tag_grid.dart';
 import 'package:reintro_log/features/wellness_checkin/widgets/personal_notes_field.dart';
 import 'package:reintro_log/features/wellness_checkin/widgets/time_after_eating_picker.dart';
-import 'package:reintro_log/app/theme/app_theme.dart';
 import 'package:reintro_log/core/widgets/semantic_heading.dart';
 
 class EditCheckInDialog extends ConsumerStatefulWidget {
@@ -63,7 +63,7 @@ class _EditCheckInDialogState extends ConsumerState<EditCheckInDialog>
   }
 
   @override
-  String get discardHintMessage => 'Tap Cancel to discard these changes.';
+  String get discardHintMessage => context.l10n.editCheckInDiscardHint;
 
   @override
   void initState() {
@@ -91,8 +91,11 @@ class _EditCheckInDialogState extends ConsumerState<EditCheckInDialog>
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final l10n = context.l10n;
+    final locale = Localizations.localeOf(context);
     final moodLabel = DisplayFormat.moodLabel(
       widget.checkIn.mood,
+      l10n,
       endedTrial: widget.checkIn.endedTrial,
     );
     final showReactionDetails = widget.checkIn.mood.hasReactionDetails;
@@ -102,7 +105,7 @@ class _EditCheckInDialogState extends ConsumerState<EditCheckInDialog>
         title: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: [const Text('Edit Check-In'), discardHintBanner],
+          children: [Text(l10n.editCheckInTitle), discardHintBanner],
         ),
         content: DismissKeyboardOnTap(
           // AlertDialog sizes to intrinsic width, which a wrapping multiline
@@ -118,14 +121,14 @@ class _EditCheckInDialogState extends ConsumerState<EditCheckInDialog>
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '$moodLabel · ${DisplayFormat.dateTime(widget.checkIn.timestamp)}',
+                    '$moodLabel · ${DisplayFormat.dateTime(widget.checkIn.timestamp, locale)}',
                     style: textTheme.bodySmall,
                   ),
                   if (showReactionDetails) ...[
                     const SizedBox(height: 16),
                     SemanticHeading(
                       child: Text(
-                        'Observations',
+                        l10n.editCheckInObservationsLabel,
                         style: Theme.of(context).textTheme.labelLarge,
                       ),
                     ),
@@ -149,7 +152,7 @@ class _EditCheckInDialogState extends ConsumerState<EditCheckInDialog>
                     const SizedBox(height: 16),
                     SemanticHeading(
                       child: Text(
-                        'Intensity',
+                        l10n.editCheckInIntensityLabel,
                         style: Theme.of(context).textTheme.labelLarge,
                       ),
                     ),
@@ -160,7 +163,7 @@ class _EditCheckInDialogState extends ConsumerState<EditCheckInDialog>
                     ),
                     const SizedBox(height: 16),
                     Text(
-                      'Time After Eating',
+                      l10n.editCheckInTimeLabel,
                       style: Theme.of(context).textTheme.labelLarge,
                     ),
                     const SizedBox(height: 8),
@@ -232,7 +235,7 @@ class _EditCheckInDialogState extends ConsumerState<EditCheckInDialog>
             ),
             onPressed: _saving ? null : _delete,
             icon: const Icon(Icons.delete_outline, size: 18),
-            label: const Text('Delete'),
+            label: Text(l10n.commonDelete),
           ),
           Wrap(
             spacing: 4,
@@ -241,14 +244,14 @@ class _EditCheckInDialogState extends ConsumerState<EditCheckInDialog>
             children: [
               TextButton(
                 onPressed: _saving ? null : () => Navigator.of(context).pop(),
-                child: const Text('Cancel'),
+                child: Text(l10n.commonCancel),
               ),
               FilledButton(
                 style: compactDialogFilledButtonStyle(context),
                 onPressed: _saving ? null : _save,
                 child: _saving
-                    ? const ButtonSpinner(semanticLabel: 'Saving')
-                    : const Text('Save'),
+                    ? ButtonSpinner(semanticLabel: l10n.commonSaving)
+                    : Text(l10n.commonSave),
               ),
             ],
           ),
@@ -279,10 +282,10 @@ class _EditCheckInDialogState extends ConsumerState<EditCheckInDialog>
       if (!mounted) return;
       Navigator.of(context).pop();
     } catch (_) {
-      const msg = 'Couldn\'t save this check-in. Please try again.';
       if (mounted) {
+        final msg = context.l10n.editCheckInSaveError;
         setState(() => _errorMessage = msg);
-        announceValidationErrors(context, const [msg]);
+        announceValidationErrors(context, [msg]);
       }
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -306,10 +309,10 @@ class _EditCheckInDialogState extends ConsumerState<EditCheckInDialog>
       if (!mounted) return;
       Navigator.of(context).pop();
     } catch (_) {
-      const msg = 'Couldn\'t delete this check-in. Please try again.';
       if (mounted) {
+        final msg = context.l10n.checkInDeleteError;
         setState(() => _errorMessage = msg);
-        announceValidationErrors(context, const [msg]);
+        announceValidationErrors(context, [msg]);
       }
     } finally {
       if (mounted) setState(() => _saving = false);

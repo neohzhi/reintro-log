@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:reintro_log/app/theme/app_theme.dart';
-import 'package:reintro_log/core/constants/ui_copy.dart';
+import 'package:reintro_log/core/l10n/locale_engine.dart';
 import 'package:reintro_log/domain/entities/food.dart';
 import 'package:reintro_log/domain/entities/food_category.dart';
 import 'package:reintro_log/domain/entities/trial_history.dart';
@@ -12,6 +12,8 @@ import 'package:reintro_log/features/history/application/history_provider.dart';
 import 'package:reintro_log/features/statistics/application/statistics_provider.dart';
 import 'package:reintro_log/features/statistics/screens/statistics_screen.dart';
 import 'package:reintro_log/features/statistics/widgets/statistics_date_range_bar.dart';
+
+import '../../l10n/test_l10n_app.dart';
 
 HistoryEntryWithFood _trial(String id, {required int endedDaysAgo}) {
   final now = DateTime.now();
@@ -52,6 +54,8 @@ void main() {
         ],
         child: MaterialApp(
           theme: AppTheme.light(),
+          localizationsDelegates: kTestLocalizationsDelegates,
+          supportedLocales: kSupportedLocales,
           // Announcements are skipped on platforms that don't support them.
           builder: (context, child) => MediaQuery(
             data: MediaQuery.of(context).copyWith(supportsAnnounce: true),
@@ -86,14 +90,14 @@ void main() {
     // Not the "nothing yet" screen: trials exist, just not in this range.
     expect(find.text('No Statistics Yet'), findsNothing);
     expect(find.byType(StatisticsDateRangeBar), findsOneWidget);
-    expect(find.text(UiCopy.statisticsNoTrialsInRangeTitle), findsOneWidget);
+    expect(find.text(enL10n.statisticsNoTrialsInRangeTitle), findsOneWidget);
     expect(find.text('Total Trials'), findsNothing);
 
-    await tester.tap(find.text(UiCopy.statisticsShowAllTime));
+    await tester.tap(find.text(enL10n.statisticsShowAllTime));
     await tester.pumpAndSettle();
 
     expect(find.text('Total Trials'), findsOneWidget);
-    expect(find.text(UiCopy.statisticsNoTrialsInRangeTitle), findsNothing);
+    expect(find.text(enL10n.statisticsNoTrialsInRangeTitle), findsNothing);
   });
 
   testWidgets('a range that contains a trial shows its statistics', (
@@ -107,7 +111,7 @@ void main() {
     await tester.tap(find.text('Last 30 Days'));
     await tester.pumpAndSettle();
 
-    expect(find.text(UiCopy.statisticsNoTrialsInRangeTitle), findsNothing);
+    expect(find.text(enL10n.statisticsNoTrialsInRangeTitle), findsNothing);
     expect(find.text('Total Trials'), findsOneWidget);
   });
 
@@ -140,10 +144,10 @@ void main() {
       reason: 'choosing a range alone says nothing extra',
     );
 
-    await tester.tap(find.text(UiCopy.statisticsShowAllTime));
+    await tester.tap(find.text(enL10n.statisticsShowAllTime));
     await tester.pumpAndSettle();
 
-    expect(spoken, [UiCopy.statisticsShowingAllTime]);
+    expect(spoken, [enL10n.statisticsShowingAllTime]);
   });
 
   test('last6Months cutoff clamps month-end dates (AUDIT-20)', () {
@@ -173,6 +177,8 @@ void main() {
         ],
         child: MaterialApp(
           theme: AppTheme.light(),
+          localizationsDelegates: kTestLocalizationsDelegates,
+          supportedLocales: kSupportedLocales,
           home: const StatisticsScreen(),
         ),
       ),

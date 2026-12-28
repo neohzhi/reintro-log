@@ -57,7 +57,7 @@ class LabeledStatBarRow extends StatelessWidget {
               constraints: BoxConstraints(minWidth: trailingWidth),
               child: Text(
                 trailing,
-                textAlign: TextAlign.right,
+                textAlign: TextAlign.end,
                 softWrap: false,
                 overflow: TextOverflow.visible,
                 style: textTheme.bodyMedium?.copyWith(

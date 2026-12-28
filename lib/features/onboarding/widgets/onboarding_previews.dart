@@ -1,14 +1,11 @@
 import 'package:material_ui/material_ui.dart';
-
-import 'package:reintro_log/core/constants/ui_copy.dart';
+import 'package:reintro_log/core/l10n/domain_l10n.dart';
 import 'package:reintro_log/core/widgets/glass_card.dart';
 import 'package:reintro_log/domain/entities/trial_stage.dart';
 import 'package:reintro_log/features/home/widgets/trial_progress_header_card.dart';
 
-/// Frame for the tour's sample screens. They are built from the app's real
-/// widgets with made-up data (never the person's own), so they follow the
-/// theme and can't go stale like screenshots. Non-interactive and hidden from
-/// assistive tech; [label] is the one description they get.
+/// Frame for the tour's sample screens. Built from the app's real widgets with
+/// localized sample copy.
 class OnboardingPreview extends StatelessWidget {
   const OnboardingPreview({
     super.key,
@@ -29,8 +26,6 @@ class OnboardingPreview extends StatelessWidget {
       child: ExcludeSemantics(
         child: ExcludeFocus(
           child: IgnorePointer(
-            // Decoration, so it stays compact when the OS text size is large;
-            // the slide's own title and body still scale fully.
             child: MediaQuery.withClampedTextScaling(
               maxScaleFactor: 1.3,
               child: ConstrainedBox(
@@ -48,12 +43,12 @@ class OnboardingPreview extends StatelessWidget {
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Padding(
-                          padding: const EdgeInsets.symmetric(
+                          padding: const EdgeInsetsDirectional.symmetric(
                             horizontal: 8,
                             vertical: 2,
                           ),
                           child: Text(
-                            UiCopy.tourSampleBadge,
+                            context.l10n.tourSampleBadge,
                             style: Theme.of(context).textTheme.labelSmall
                                 ?.copyWith(
                                   color: colorScheme.onPrimary,
@@ -80,20 +75,24 @@ class GuidedTrialsPreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const TrialProgressHeaderCard(
-          foodName: 'Oats',
+        TrialProgressHeaderCard(
+          foodName: l10n.tourSampleFoodName,
           stage: TrialStage.oneTeaspoon,
         ),
         GlassCard(
-          margin: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+          margin: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 8),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            padding: const EdgeInsetsDirectional.symmetric(
+              horizontal: 16,
+              vertical: 12,
+            ),
             child: Row(
               children: [
                 Icon(
@@ -104,7 +103,7 @@ class GuidedTrialsPreview extends StatelessWidget {
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    'Next check-in in',
+                    l10n.tourNextCheckInIn,
                     style: textTheme.bodyMedium?.copyWith(
                       color: colorScheme.onSurfaceVariant,
                     ),

@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-
 import 'package:reintro_log/app/theme/app_theme.dart';
+import 'package:reintro_log/core/l10n/domain_l10n.dart';
 import 'package:reintro_log/core/widgets/dialog_action_button_style.dart';
 
 Future<bool> _showConfirmDialog(
@@ -48,16 +48,17 @@ Future<bool> confirmDestructiveAction(
   BuildContext context, {
   required String title,
   required String message,
-  String confirmLabel = 'Delete',
-  String cancelLabel = 'Cancel',
+  String? confirmLabel,
+  String? cancelLabel,
 }) {
   final highContrast = MediaQuery.highContrastOf(context);
+  final l10n = context.l10n;
   return _showConfirmDialog(
     context,
     title: title,
     message: message,
-    cancelLabel: cancelLabel,
-    confirmLabel: confirmLabel,
+    cancelLabel: cancelLabel ?? l10n.commonCancel,
+    confirmLabel: confirmLabel ?? l10n.commonDelete,
     confirmColor: AppTheme.destructiveText(
       Brightness.light,
       highContrast: highContrast,
@@ -74,13 +75,13 @@ Future<bool> confirmAction(
   required String title,
   required String message,
   required String confirmLabel,
-  String cancelLabel = 'Cancel',
+  String? cancelLabel,
 }) {
   return _showConfirmDialog(
     context,
     title: title,
     message: message,
-    cancelLabel: cancelLabel,
+    cancelLabel: cancelLabel ?? context.l10n.commonCancel,
     confirmLabel: confirmLabel,
   );
 }

@@ -1,9 +1,8 @@
 import 'package:material_ui/material_ui.dart';
-
-import 'package:reintro_log/domain/entities/food.dart';
 import 'package:reintro_log/core/widgets/glass_card.dart';
 import 'package:reintro_log/core/widgets/highlighted_text.dart';
 import 'package:reintro_log/core/widgets/status_pill.dart';
+import 'package:reintro_log/domain/entities/food.dart';
 
 class FoodPickerTile extends StatelessWidget {
   final Food food;
@@ -30,7 +29,8 @@ class FoodPickerTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final largeScale = MediaQuery.textScalerOf(context).scale(1.0) >= 1.6;
+    // Drop StatusPill below subtitle at >= 1.4x to avoid overflow at 1.5x.
+    final largeScale = MediaQuery.textScalerOf(context).scale(1.0) >= 1.4;
     final indicator = isLoading
         ? const SizedBox(
             height: 16,
@@ -40,9 +40,15 @@ class FoodPickerTile extends StatelessWidget {
         : const Icon(Icons.chevron_right, size: 20);
 
     return GlassCard(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 3),
+      margin: const EdgeInsetsDirectional.symmetric(
+        horizontal: 16,
+        vertical: 3,
+      ),
       child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+        contentPadding: const EdgeInsetsDirectional.symmetric(
+          horizontal: 14,
+          vertical: 4,
+        ),
         minTileHeight: 48,
         title: HighlightedText(
           text: food.name,
@@ -80,7 +86,7 @@ class FoodPickerTile extends StatelessWidget {
                 ],
               ),
         onTap: isLoading ? null : onTap,
-        minVerticalPadding: 10, // still a comfortable tap target
+        minVerticalPadding: 10,
       ),
     );
   }

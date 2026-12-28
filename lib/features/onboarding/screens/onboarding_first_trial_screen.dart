@@ -1,12 +1,13 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
-
-import 'package:reintro_log/core/constants/ui_copy.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:reintro_log/core/l10n/domain_l10n.dart';
+import 'package:reintro_log/core/widgets/app_snack_bar.dart';
 import 'package:reintro_log/core/widgets/empty_state.dart'
     show illustrationAssetPath;
 import 'package:reintro_log/core/widgets/notification_permission_sheet.dart';
+import 'package:reintro_log/core/widgets/semantic_heading.dart';
 import 'package:reintro_log/core/widgets/state_views.dart';
 import 'package:reintro_log/domain/entities/food.dart';
 import 'package:reintro_log/features/food_vault/application/food_vault_provider.dart';
@@ -14,13 +15,8 @@ import 'package:reintro_log/features/home/application/active_trial_provider.dart
 import 'package:reintro_log/features/settings/application/settings_provider.dart';
 import 'package:reintro_log/features/trial_workflow/application/trial_workflow_provider.dart';
 import 'package:reintro_log/features/trial_workflow/widgets/food_picker_tile.dart';
-import 'package:reintro_log/core/widgets/app_snack_bar.dart';
-import 'package:reintro_log/core/widgets/semantic_heading.dart';
 
-/// Last onboarding step, reached from the starter-kit step only when a food was
-/// just added. Not a redirect to StartTrialScreen: that screen pops on success
-/// and assumes it was pushed, but onboarding uses `go` with no back stack. This
-/// screen starts the trial itself, then finishes onboarding.
+/// Last onboarding step, reached from the starter-kit step when a food was added.
 class OnboardingFirstTrialScreen extends ConsumerStatefulWidget {
   const OnboardingFirstTrialScreen({super.key});
 
@@ -36,6 +32,7 @@ class _OnboardingFirstTrialScreenState
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
     final foodsAsync = ref.watch(allFoodsProvider);
@@ -52,9 +49,9 @@ class _OnboardingFirstTrialScreenState
           child: Column(
             children: [
               Align(
-                alignment: Alignment.topRight,
+                alignment: AlignmentDirectional.topEnd,
                 child: Padding(
-                  padding: const EdgeInsets.only(right: 8, top: 4),
+                  padding: const EdgeInsetsDirectional.only(end: 8, top: 4),
                   child: TextButton(
                     onPressed: (_finishing || _startingFoodId != null)
                         ? null
@@ -62,12 +59,12 @@ class _OnboardingFirstTrialScreenState
                     style: TextButton.styleFrom(
                       foregroundColor: colorScheme.onSurfaceVariant,
                     ),
-                    child: const Text(UiCopy.firstTrialSkipCta),
+                    child: Text(l10n.firstTrialSkipCta),
                   ),
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(24, 4, 24, 16),
+                padding: const EdgeInsetsDirectional.fromSTEB(24, 4, 24, 16),
                 child: Column(
                   children: [
                     Semantics(
@@ -84,14 +81,14 @@ class _OnboardingFirstTrialScreenState
                     const SizedBox(height: 16),
                     SemanticHeading(
                       child: Text(
-                        UiCopy.firstTrialTitle,
+                        l10n.firstTrialTitle,
                         style: textTheme.headlineMedium,
                         textAlign: TextAlign.center,
                       ),
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      UiCopy.firstTrialBody,
+                      l10n.firstTrialBody,
                       style: textTheme.bodyMedium?.copyWith(
                         color: colorScheme.onSurfaceVariant,
                       ),
@@ -108,14 +105,11 @@ class _OnboardingFirstTrialScreenState
                     onRetry: () => ref.invalidate(allFoodsProvider),
                   ),
                   data: (foods) => foods.isEmpty
-                      // Defensive: if the added food vanished before this frame,
-                      // don't strand the person on an empty list.
                       ? Center(
                           child: Padding(
-                            padding: const EdgeInsets.all(24),
+                            padding: const EdgeInsetsDirectional.all(24),
                             child: Text(
-                              'No foods to pick from yet — you can start a '
-                              'trial anytime from the Home screen.',
+                              l10n.firstTrialEmptyFallback,
                               style: textTheme.bodyMedium?.copyWith(
                                 color: colorScheme.onSurfaceVariant,
                               ),
@@ -124,7 +118,7 @@ class _OnboardingFirstTrialScreenState
                           ),
                         )
                       : ListView.builder(
-                          padding: EdgeInsets.only(
+                          padding: EdgeInsetsDirectional.only(
                             top: 4,
                             bottom: 8 + MediaQuery.paddingOf(context).bottom,
                           ),
@@ -158,8 +152,6 @@ class _OnboardingFirstTrialScreenState
       await maybePrimeNotificationPermission(context, ref);
       if (!mounted) return;
 
-      // If a previous attempt started this trial but completeOnboarding failed,
-      // skip re-creating the active trial and finish setup.
       final activeTrial = await ref.read(activeTrialProvider.future);
       if (activeTrial?.foodId != food.id) {
         await ref.read(trialWorkflowProvider.notifier).startTrial(food.id);
@@ -168,7 +160,7 @@ class _OnboardingFirstTrialScreenState
       await _finish();
     } catch (e) {
       if (mounted) {
-        AppSnackBar.error(context, UiCopy.couldntStartTrial, error: e);
+        AppSnackBar.error(context, context.l10n.couldntStartTrial, error: e);
       }
     } finally {
       if (mounted) setState(() => _startingFoodId = null);
@@ -188,11 +180,7 @@ class _OnboardingFirstTrialScreenState
       context.go('/');
     } catch (e) {
       if (!mounted) return;
-      AppSnackBar.error(
-        context,
-        "Couldn't finish setup. Please try again.",
-        error: e,
-      );
+      AppSnackBar.error(context, context.l10n.starterKitFinishError, error: e);
       if (mounted) setState(() => _finishing = false);
     }
   }

@@ -1,12 +1,13 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-
+import 'package:material_ui/material_ui.dart';
 import 'package:reintro_log/core/animation/motion.dart';
-import 'package:reintro_log/core/constants/ui_copy.dart';
+import 'package:reintro_log/core/l10n/domain_l10n.dart';
 import 'package:reintro_log/core/utils/a11y_announce.dart';
+import 'package:reintro_log/core/utils/display_format_utils.dart';
 import 'package:reintro_log/core/widgets/empty_state.dart';
 import 'package:reintro_log/core/widgets/glass_card.dart';
+import 'package:reintro_log/core/widgets/semantic_heading.dart';
 import 'package:reintro_log/core/widgets/state_views.dart';
 import 'package:reintro_log/features/food_vault/application/food_vault_provider.dart';
 import 'package:reintro_log/features/history/application/history_provider.dart';
@@ -17,7 +18,6 @@ import 'package:reintro_log/features/statistics/widgets/outcome_pie_chart.dart';
 import 'package:reintro_log/features/statistics/widgets/reaction_timing_donut_chart.dart';
 import 'package:reintro_log/features/statistics/widgets/statistics_date_range_bar.dart';
 import 'package:reintro_log/features/statistics/widgets/symptom_frequency_chart.dart';
-import 'package:reintro_log/core/widgets/semantic_heading.dart';
 
 /// Aggregate reporting across completed trials (outcome distribution, intensity
 /// patterns), computed from [allHistoryWithFoodProvider]. HistoryScreen, opened
@@ -27,16 +27,17 @@ class StatisticsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final statsAsync = ref.watch(trialStatisticsProvider);
     final hasHistory = ref.watch(hasTrialHistoryProvider);
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Statistics'),
+        title: Text(l10n.statisticsTitle),
         actions: [
           IconButton(
             icon: const Icon(Icons.history_outlined),
-            tooltip: 'Trial History',
+            tooltip: l10n.foodDetailHistoryTitle,
             onPressed: () => context.push('/statistics/history'),
           ),
         ],
@@ -60,15 +61,15 @@ class StatisticsScreen extends ConsumerWidget {
           ),
           data: (stats) {
             if (!hasHistory) {
-              return const EmptyStateView(
+              return EmptyStateView(
                 icon: Icons.bar_chart_outlined,
                 illustrationAsset: 'empty_statistics',
-                title: 'No Statistics Yet',
-                body: 'Complete a trial to see your results here.',
+                title: l10n.statisticsEmptyTitle,
+                body: l10n.statisticsEmptyBody,
               );
             }
             return ListView(
-              padding: EdgeInsets.fromLTRB(
+              padding: EdgeInsetsDirectional.fromSTEB(
                 16,
                 16,
                 16,
@@ -83,7 +84,7 @@ class StatisticsScreen extends ConsumerWidget {
                   _KpiGrid(stats: stats),
                   const SizedBox(height: 16),
                   _SectionCard(
-                    title: 'Outcome Distribution',
+                    title: l10n.statisticsOutcomeDistributionTitle,
                     child: OutcomePieChart(
                       slices: stats.outcomeDistribution,
                       total: stats.totalTrials,
@@ -91,25 +92,25 @@ class StatisticsScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: 16),
                   _SectionCard(
-                    title: 'Intensity by Outcome',
-                    subtitle: 'Average of 1–5 ratings',
+                    title: l10n.statisticsIntensityTitle,
+                    subtitle: l10n.statisticsIntensitySubtitle,
                     child: IntensityBarChart(data: stats.intensityByOutcome),
                   ),
                   const SizedBox(height: 16),
                   _SectionCard(
-                    title: 'Top Reported Observations',
-                    subtitle: 'From Needs Review trials',
+                    title: l10n.statisticsTopObservationsTitle,
+                    subtitle: l10n.statisticsTopObservationsSubtitle,
                     child: SymptomFrequencyChart(data: stats.topSymptoms),
                   ),
                   const SizedBox(height: 16),
                   _SectionCard(
-                    title: 'Reaction Timing',
-                    subtitle: 'Time after eating, Needs Review trials',
+                    title: l10n.statisticsReactionTimingTitle,
+                    subtitle: l10n.statisticsReactionTimingSubtitle,
                     child: ReactionTimingDonutChart(data: stats.reactionTiming),
                   ),
                   const SizedBox(height: 16),
                   _SectionCard(
-                    title: 'Category Performance',
+                    title: l10n.statisticsCategoryPerfTitle,
                     child: CategoryPerformanceChart(
                       data: stats.categoryPerformance,
                     ),
@@ -131,32 +132,31 @@ class _KpiGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final locale = Localizations.localeOf(context);
     final cards = [
       _KpiCard(
         icon: Icons.checklist_rtl,
-        label: 'Total Trials',
-        value: '${stats.totalTrials}',
+        label: l10n.statisticsKpiTotalTrials,
+        value: DisplayFormat.integer(stats.totalTrials, locale),
       ),
       _KpiCard(
         icon: Icons.check_circle_outline,
-        label: 'Success Rate',
-        value: '${stats.successRatePercent.round()}%',
+        label: l10n.statisticsKpiSuccessRate,
+        value: DisplayFormat.percent(stats.successRatePercent.round(), locale),
       ),
       _KpiCard(
         icon: Icons.fact_check_outlined,
-        label: 'Check-ins Logged',
-        value: '${stats.totalCheckIns}',
+        label: l10n.statisticsKpiCheckInsLogged,
+        value: DisplayFormat.integer(stats.totalCheckIns, locale),
       ),
       _KpiCard(
         icon: Icons.equalizer,
-        label: 'Avg Check-ins / Trial',
-        value: stats.avgCheckInsPerTrial.toStringAsFixed(1),
+        label: l10n.statisticsKpiAvgCheckIns,
+        value: DisplayFormat.decimal(stats.avgCheckInsPerTrial, locale),
       ),
     ];
 
-    // Two content-sized rows instead of a fixed-aspect GridView: fixed cell
-    // heights overflow at large text sizes. IntrinsicHeight with stretch keeps
-    // paired cards equal in height.
     return Column(
       children: [
         IntrinsicHeight(
@@ -207,11 +207,9 @@ class _KpiCard extends StatelessWidget {
         child: GlassCard(
           margin: EdgeInsets.zero,
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsetsDirectional.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              // Sized to content so the card grows with large text instead of
-              // overflowing.
               mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(icon, color: colorScheme.primary, size: 22),
@@ -253,7 +251,7 @@ class _SectionCard extends StatelessWidget {
     return GlassCard(
       margin: EdgeInsets.zero,
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsetsDirectional.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -290,21 +288,21 @@ class _NoTrialsInRange extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
 
-    // A live region, so a screen reader hears the result of pressing a range.
     return Semantics(
       liveRegion: true,
       child: GlassCard(
         margin: EdgeInsets.zero,
         child: Padding(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsetsDirectional.all(20),
           child: Column(
             children: [
               SemanticHeading(
                 child: Text(
-                  UiCopy.statisticsNoTrialsInRangeTitle,
+                  l10n.statisticsNoTrialsInRangeTitle,
                   style: textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w700,
                   ),
@@ -313,7 +311,7 @@ class _NoTrialsInRange extends ConsumerWidget {
               ),
               const SizedBox(height: 8),
               Text(
-                UiCopy.statisticsNoTrialsInRangeBody,
+                l10n.statisticsNoTrialsInRangeBody,
                 style: textTheme.bodyMedium?.copyWith(
                   color: colorScheme.onSurfaceVariant,
                 ),
@@ -322,14 +320,15 @@ class _NoTrialsInRange extends ConsumerWidget {
               const SizedBox(height: 16),
               OutlinedButton(
                 onPressed: () {
-                  // This button disappears as the charts replace it, so say
-                  // what happened.
-                  announce(context, UiCopy.statisticsShowingAllTime);
+                  announce(context, l10n.statisticsShowingAllTime);
                   ref
                       .read(statisticsDateRangeProvider.notifier)
                       .select(StatisticsDateRange.allTime);
                 },
-                child: const Text(UiCopy.statisticsShowAllTime),
+                child: Text(
+                  l10n.statisticsShowAllTime,
+                  textAlign: TextAlign.center,
+                ),
               ),
             ],
           ),

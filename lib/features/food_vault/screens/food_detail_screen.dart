@@ -1,28 +1,27 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-
-import 'package:reintro_log/core/constants/ui_copy.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:reintro_log/core/l10n/domain_l10n.dart';
 import 'package:reintro_log/core/utils/display_format_utils.dart';
+import 'package:reintro_log/core/widgets/app_snack_bar.dart';
 import 'package:reintro_log/core/widgets/confirm_delete_food.dart';
 import 'package:reintro_log/core/widgets/confirm_delete_trial.dart';
 import 'package:reintro_log/core/widgets/empty_state.dart';
+import 'package:reintro_log/core/widgets/glass_card.dart';
 import 'package:reintro_log/core/widgets/notification_permission_sheet.dart';
+import 'package:reintro_log/core/widgets/semantic_heading.dart';
 import 'package:reintro_log/core/widgets/state_views.dart';
+import 'package:reintro_log/core/widgets/status_pill.dart';
 import 'package:reintro_log/core/widgets/swipe_to_delete_background.dart';
 import 'package:reintro_log/domain/entities/food.dart';
+import 'package:reintro_log/features/food_vault/application/food_vault_provider.dart';
+import 'package:reintro_log/features/food_vault/widgets/add_food_dialog.dart';
 import 'package:reintro_log/features/home/application/active_trial_provider.dart';
 import 'package:reintro_log/features/trial_workflow/application/trial_workflow_provider.dart';
 import 'package:reintro_log/features/trial_workflow/widgets/past_trial_summary_dialog.dart';
 import 'package:reintro_log/features/wellness_checkin/widgets/checkin_timeline_sheet.dart';
 import 'package:reintro_log/features/wellness_checkin/widgets/trial_history_detail_sheet.dart';
-import 'package:reintro_log/features/food_vault/application/food_vault_provider.dart';
-import 'package:reintro_log/features/food_vault/widgets/add_food_dialog.dart';
-import 'package:reintro_log/core/widgets/glass_card.dart';
-import 'package:reintro_log/core/widgets/status_pill.dart';
-import 'package:reintro_log/core/widgets/app_snack_bar.dart';
-import 'package:reintro_log/core/widgets/semantic_heading.dart';
 
 class FoodDetailScreen extends ConsumerStatefulWidget {
   final String foodId;
@@ -43,15 +42,16 @@ class _FoodDetailScreenState extends ConsumerState<FoodDetailScreen> {
     final activeTrial = ref.watch(activeTrialProvider).value;
     final hasActiveTrial = activeTrial?.foodId == widget.foodId;
 
+    final l10n = context.l10n;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Food Details'),
+        title: Text(l10n.foodDetailTitle),
         actions: food == null
             ? null
             : [
                 IconButton(
                   icon: const Icon(Icons.edit_outlined),
-                  tooltip: 'Edit Food',
+                  tooltip: l10n.foodDetailEditTooltip,
                   onPressed: () => showDialog<void>(
                     context: context,
                     builder: (context) => AddFoodDialog(existing: food),
@@ -66,8 +66,8 @@ class _FoodDetailScreenState extends ConsumerState<FoodDetailScreen> {
                         )
                       : const Icon(Icons.delete_outline),
                   tooltip: hasActiveTrial
-                      ? 'End or discard the active trial first'
-                      : 'Delete Food',
+                      ? l10n.foodDetailDeleteBlockedTooltip
+                      : l10n.foodDetailDeleteTooltip,
                   onPressed: (_deleting || hasActiveTrial)
                       ? null
                       : () => _confirmDelete(food.name),
@@ -82,7 +82,7 @@ class _FoodDetailScreenState extends ConsumerState<FoodDetailScreen> {
         ),
         data: (food) {
           if (food == null) {
-            return const Center(child: Text('This food no longer exists.'));
+            return Center(child: Text(l10n.foodDetailMissing));
           }
           return _FoodDetailBody(food: food);
         },
@@ -103,10 +103,7 @@ class _FoodDetailScreenState extends ConsumerState<FoodDetailScreen> {
           .deleteFood(widget.foodId);
       if (!mounted) return;
       if (!deleted) {
-        AppSnackBar.show(
-          context,
-          'This food has an active trial running — end or discard that trial first.',
-        );
+        AppSnackBar.show(context, context.l10n.foodDeleteActiveTrialBlocked);
         return;
       }
       context.pop();
@@ -114,7 +111,7 @@ class _FoodDetailScreenState extends ConsumerState<FoodDetailScreen> {
       if (mounted) {
         AppSnackBar.error(
           context,
-          'Couldn\'t delete this food. Please try again.',
+          context.l10n.foodDetailDeleteError,
           error: e,
         );
       }
@@ -157,8 +154,10 @@ class _FoodDetailBodyState extends ConsumerState<_FoodDetailBody> {
       orElse: () => null,
     );
 
+    final l10n = context.l10n;
+    final locale = Localizations.localeOf(context);
     return ListView(
-      padding: EdgeInsets.fromLTRB(
+      padding: EdgeInsetsDirectional.fromSTEB(
         16,
         16,
         16,
@@ -172,7 +171,7 @@ class _FoodDetailBodyState extends ConsumerState<_FoodDetailBody> {
         ],
         const SizedBox(height: 10),
         Align(
-          alignment: Alignment.centerLeft,
+          alignment: AlignmentDirectional.centerStart,
           child: StatusPill(status: food.status),
         ),
         const SizedBox(height: 24),
@@ -184,7 +183,7 @@ class _FoodDetailBodyState extends ConsumerState<_FoodDetailBody> {
                 // A spinner needs a label, or the disabled button is announced
                 // with no name.
                 ? Semantics(
-                    label: 'Starting trial',
+                    label: l10n.foodDetailStartingTrialSemantics,
                     child: const ExcludeSemantics(
                       child: SizedBox(
                         height: 24,
@@ -195,10 +194,10 @@ class _FoodDetailBodyState extends ConsumerState<_FoodDetailBody> {
                   )
                 : Text(
                     activeTrial == null
-                        ? UiCopy.startTrialCta
+                        ? l10n.homeStartTrialCta
                         : isThisFoodsTrial
-                        ? 'Trial Ongoing…'
-                        : 'Finish your current trial first',
+                        ? l10n.foodDetailTrialOngoing
+                        : l10n.foodDetailFinishCurrentFirst,
                     textAlign: TextAlign.center,
                   ),
           ),
@@ -212,7 +211,7 @@ class _FoodDetailBodyState extends ConsumerState<_FoodDetailBody> {
           children: [
             SemanticHeading(
               child: Text(
-                UiCopy.trialHistoryTitle,
+                l10n.foodDetailHistoryTitle,
                 style: textTheme.titleLarge,
               ),
             ),
@@ -222,7 +221,7 @@ class _FoodDetailBodyState extends ConsumerState<_FoodDetailBody> {
                 foodId: food.id,
                 foodName: food.name,
               ),
-              child: const Text(UiCopy.viewFullHistoryCta),
+              child: Text(l10n.foodDetailViewFullHistory),
             ),
           ],
         ),
@@ -230,9 +229,9 @@ class _FoodDetailBodyState extends ConsumerState<_FoodDetailBody> {
         historyAsync.when(
           loading: () => Center(
             child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 16),
+              padding: const EdgeInsetsDirectional.symmetric(vertical: 16),
               child: Semantics(
-                label: 'Loading trial history',
+                label: l10n.foodDetailLoadingHistorySemantics,
                 liveRegion: true,
                 child: const CircularProgressIndicator(),
               ),
@@ -240,17 +239,16 @@ class _FoodDetailBodyState extends ConsumerState<_FoodDetailBody> {
           ),
           error: (e, st) => InlineErrorRow(
             error: e,
-            message: 'Trial history couldn\'t be loaded.',
+            message: l10n.foodDetailHistoryLoadError,
             onRetry: () => ref.invalidate(foodHistoryProvider(food.id)),
           ),
           data: (entries) {
             if (entries.isEmpty) {
-              return const EmptyStateView(
+              return EmptyStateView(
                 icon: Icons.history,
                 illustrationAsset: 'empty_food_trials',
-                title: 'No past trials yet',
-                body:
-                    'Once you run a trial for this food, it\'ll show up here.',
+                title: l10n.foodDetailNoPastTrialsTitle,
+                body: l10n.foodDetailNoPastTrialsBody,
               );
             }
             return Column(
@@ -282,7 +280,7 @@ class _FoodDetailBodyState extends ConsumerState<_FoodDetailBody> {
                     if (mounted && context.mounted) {
                       AppSnackBar.error(
                         context,
-                        'Couldn\'t delete this trial. Please try again.',
+                        context.l10n.historyDeleteTrialError,
                         error: e,
                       );
                     }
@@ -295,11 +293,13 @@ class _FoodDetailBodyState extends ConsumerState<_FoodDetailBody> {
                 }
 
                 return Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  padding: const EdgeInsetsDirectional.symmetric(vertical: 6),
                   child: Semantics(
                     onDismiss: () => confirmAndDelete(),
                     customSemanticsActions: {
-                      const CustomSemanticsAction(label: 'Delete trial'): () =>
+                      CustomSemanticsAction(
+                        label: l10n.foodDetailDeleteTrialAction,
+                      ): () =>
                           confirmAndDelete(),
                     },
                     child: Dismissible(
@@ -311,10 +311,10 @@ class _FoodDetailBodyState extends ConsumerState<_FoodDetailBody> {
                         margin: EdgeInsets.zero,
                         child: ListTile(
                           title: Text(
-                            DisplayFormat.outcomeLabel(entry.outcome),
+                            DisplayFormat.outcomeLabel(entry.outcome, l10n),
                           ),
                           subtitle: Text(
-                            '${DisplayFormat.date(entry.startedAt)} – ${DisplayFormat.date(entry.endedAt)}',
+                            '${DisplayFormat.date(entry.startedAt, locale)} – ${DisplayFormat.date(entry.endedAt, locale)}',
                           ),
                           trailing: const Icon(Icons.chevron_right),
                           onTap: () => TrialHistoryDetailSheet.show(
@@ -356,7 +356,7 @@ class _FoodDetailBodyState extends ConsumerState<_FoodDetailBody> {
       context.go('/');
     } catch (e) {
       if (mounted) {
-        AppSnackBar.error(context, UiCopy.couldntStartTrial, error: e);
+        AppSnackBar.error(context, context.l10n.couldntStartTrial, error: e);
       }
     } finally {
       if (mounted) setState(() => _startingTrial = false);

@@ -20,19 +20,6 @@ enum TimeAfterEating {
   overEightHours,
 }
 
-extension TimeAfterEatingCopy on TimeAfterEating {
-  String get chipLabel => switch (this) {
-    TimeAfterEating.under30Min => '< 30 min',
-    TimeAfterEating.thirtyTo60Min => '30–60 min',
-    TimeAfterEating.oneToTwoHours => '1–2 hrs',
-    TimeAfterEating.twoToFourHours => '2–4 hrs',
-    TimeAfterEating.fourToEightHours => '4–8 hrs',
-    TimeAfterEating.overEightHours => '8+ hrs',
-  };
-
-  String get displayLabel => '$chipLabel after eating';
-}
-
 class WellnessCheckIn {
   /// Longest personal note, in characters. Keeps notes from bloating the
   /// database, backups, CSV cells (spreadsheets cap a cell at 32,767

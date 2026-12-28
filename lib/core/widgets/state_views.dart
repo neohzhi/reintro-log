@@ -1,7 +1,7 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-
+import 'package:material_ui/material_ui.dart';
 import 'package:reintro_log/core/animation/motion.dart';
+import 'package:reintro_log/core/l10n/domain_l10n.dart';
 import 'package:reintro_log/core/widgets/empty_state.dart';
 import 'package:reintro_log/core/widgets/semantic_heading.dart';
 
@@ -17,7 +17,7 @@ class LoadingStateView extends StatelessWidget {
         delay: const Duration(milliseconds: 120),
         beginOffset: Offset.zero,
         child: Semantics(
-          label: 'Loading',
+          label: context.l10n.commonLoading,
           liveRegion: true,
           child: const CircularProgressIndicator(),
         ),
@@ -29,29 +29,30 @@ class LoadingStateView extends StatelessWidget {
 class InlineErrorState extends StatelessWidget {
   final Object error;
   final VoidCallback onRetry;
-  final String message;
+  final String? message;
 
   const InlineErrorState({
     super.key,
     required this.error,
     required this.onRetry,
-    this.message = 'This couldn\'t be loaded.',
+    this.message,
   });
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final l10n = context.l10n;
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsetsDirectional.all(24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(Icons.error_outline, color: colorScheme.error, size: 32),
             const SizedBox(height: 12),
             Text(
-              message,
+              message ?? l10n.commonInlineLoadError,
               style: textTheme.bodyMedium?.copyWith(
                 color: colorScheme.onSurfaceVariant,
               ),
@@ -63,7 +64,7 @@ class InlineErrorState extends StatelessWidget {
               child: OutlinedButton.icon(
                 onPressed: onRetry,
                 icon: const Icon(Icons.refresh, size: 18),
-                label: const Text('Retry'),
+                label: Text(l10n.commonRetry),
               ),
             ),
           ],
@@ -76,34 +77,35 @@ class InlineErrorState extends StatelessWidget {
 class InlineErrorRow extends StatelessWidget {
   final Object error;
   final VoidCallback onRetry;
-  final String message;
+  final String? message;
 
   const InlineErrorRow({
     super.key,
     required this.error,
     required this.onRetry,
-    this.message = 'This couldn\'t be loaded.',
+    this.message,
   });
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final l10n = context.l10n;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
+      padding: const EdgeInsetsDirectional.symmetric(vertical: 8),
       child: Row(
         children: [
           Icon(Icons.error_outline, color: colorScheme.error, size: 20),
           const SizedBox(width: 12),
           Expanded(
             child: Text(
-              message,
+              message ?? l10n.commonInlineLoadError,
               style: textTheme.bodyMedium?.copyWith(
                 color: colorScheme.onSurfaceVariant,
               ),
             ),
           ),
-          TextButton(onPressed: onRetry, child: const Text('Retry')),
+          TextButton(onPressed: onRetry, child: Text(l10n.commonRetry)),
         ],
       ),
     );
@@ -113,25 +115,29 @@ class InlineErrorRow extends StatelessWidget {
 class ErrorStateView extends StatelessWidget {
   final Object error;
   final VoidCallback onRetry;
-  final String title;
-  final String body;
+  final String? title;
+  final String? body;
 
   const ErrorStateView({
     super.key,
     required this.error,
     required this.onRetry,
-    this.title = "Couldn't load this",
-    this.body = 'This couldn\'t be loaded. Please try again.',
+    this.title,
+    this.body,
   });
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
+    final l10n = context.l10n;
     return LayoutBuilder(
       builder: (context, constraints) {
         return SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 24),
+          padding: const EdgeInsetsDirectional.symmetric(
+            horizontal: 32,
+            vertical: 24,
+          ),
           child: ConstrainedBox(
             constraints: constraints.maxHeight.isFinite
                 ? BoxConstraints(
@@ -157,14 +163,14 @@ class ErrorStateView extends StatelessWidget {
                     const SizedBox(height: 24),
                     SemanticHeading(
                       child: Text(
-                        title,
+                        title ?? l10n.commonErrorLoadTitle,
                         style: textTheme.headlineSmall,
                         textAlign: TextAlign.center,
                       ),
                     ),
                     const SizedBox(height: 12),
                     Text(
-                      body,
+                      body ?? l10n.commonErrorLoadBody,
                       style: textTheme.bodyLarge,
                       textAlign: TextAlign.center,
                     ),
@@ -175,7 +181,7 @@ class ErrorStateView extends StatelessWidget {
                         child: FilledButton.icon(
                           onPressed: onRetry,
                           icon: const Icon(Icons.refresh),
-                          label: const Text('Try Again'),
+                          label: Text(l10n.commonTryAgain),
                         ),
                       ),
                     ),
@@ -183,14 +189,14 @@ class ErrorStateView extends StatelessWidget {
                     ExpansionTile(
                       tilePadding: EdgeInsets.zero,
                       title: Text(
-                        'Details',
+                        l10n.commonDetails,
                         style: textTheme.labelLarge?.copyWith(
                           color: colorScheme.onSurfaceVariant,
                         ),
                       ),
                       children: [
                         Align(
-                          alignment: Alignment.centerLeft,
+                          alignment: AlignmentDirectional.centerStart,
                           child: Text(
                             '$error',
                             style: textTheme.bodySmall?.copyWith(

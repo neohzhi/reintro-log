@@ -1,54 +1,57 @@
+import 'dart:ui' show Locale;
+
+import 'package:intl/intl.dart';
+import 'package:reintro_log/core/l10n/domain_l10n.dart';
+import 'package:reintro_log/core/l10n/locale_engine.dart';
 import 'package:reintro_log/domain/entities/food.dart';
 import 'package:reintro_log/domain/entities/wellness_checkin.dart';
-import 'package:reintro_log/core/constants/ui_copy.dart';
+import 'package:reintro_log/l10n/app_localizations.dart';
 
-/// Shared date and enum-label formatting so every screen shows trial dates,
-/// timestamps, outcomes and moods the same way.
+/// Shared locale-aware date, time, number, and enum-label formatting so every
+/// screen formats trial dates, timestamps, metrics, outcomes, and moods
+/// consistently using explicit BCP-47 tags.
 class DisplayFormat {
-  static const _months = [
-    'Jan',
-    'Feb',
-    'Mar',
-    'Apr',
-    'May',
-    'Jun',
-    'Jul',
-    'Aug',
-    'Sep',
-    'Oct',
-    'Nov',
-    'Dec',
-  ];
+  static String _tag(Locale locale) => intlLocaleTag(locale);
 
-  /// e.g. "Jun 15, 2026". Always includes the year, since the same food can be
-  /// tried in different years.
-  static String date(DateTime d) =>
-      '${_months[d.month - 1]} ${d.day}, ${d.year}';
+  /// Localized medium date including the year (e.g. "Jun 15, 2026").
+  static String date(DateTime d, Locale locale) =>
+      DateFormat.yMMMd(_tag(locale)).format(d);
 
-  /// e.g. "Jun 15, 2026 · 3:45 PM".
-  static String dateTime(DateTime d) {
-    final hour12 = d.hour % 12 == 0 ? 12 : d.hour % 12;
-    final period = d.hour >= 12 ? 'PM' : 'AM';
-    final minute = d.minute.toString().padLeft(2, '0');
-    return '${date(d)} · $hour12:$minute $period';
-  }
+  /// Localized clock time (e.g. "3:45 PM").
+  static String time(DateTime d, Locale locale) =>
+      DateFormat.jm(_tag(locale)).format(d);
 
-  /// A closed trial's outcome label (Food Vault, History, CSV); the one place
-  /// its wording lives.
-  static String outcomeLabel(FoodStatus status) => switch (status) {
-    FoodStatus.successful => 'Successful',
-    FoodStatus.needsReview => 'Needs Review',
-    FoodStatus.untested => 'Untested',
-  };
+  /// Localized date and time separated by a middle dot.
+  static String dateTime(DateTime d, Locale locale) =>
+      '${date(d, locale)} · ${time(d, locale)}';
 
-  /// A check-in's mood label. [endedTrial] wins over [mood]: the check-in that
-  /// ended the trial reads "End Trial".
-  static String moodLabel(CheckInMood mood, {bool endedTrial = false}) {
-    if (endedTrial) return 'End Trial';
-    return switch (mood) {
-      CheckInMood.good => UiCopy.checkInGoodLabel,
-      CheckInMood.notSure => UiCopy.checkInNotSureLabel,
-      CheckInMood.bad => UiCopy.checkInBadLabel,
-    };
-  }
+  /// Localized full month name for 1-based [month] (1..12).
+  static String monthName(int month, Locale locale) =>
+      DateFormat.MMMM(_tag(locale)).format(DateTime(2026, month.clamp(1, 12)));
+
+  /// Locale-formatted integer.
+  static String integer(int value, Locale locale) =>
+      NumberFormat.decimalPattern(_tag(locale)).format(value);
+
+  /// Locale-formatted fixed-decimal number.
+  static String decimal(double value, Locale locale, {int decimalDigits = 1}) =>
+      NumberFormat.decimalPatternDigits(
+        locale: _tag(locale),
+        decimalDigits: decimalDigits,
+      ).format(value);
+
+  /// Locale-formatted percentage where [percentWhole] is in 0..100.
+  static String percent(num percentWhole, Locale locale) =>
+      NumberFormat.percentPattern(_tag(locale)).format(percentWhole / 100);
+
+  /// A closed trial's localized outcome label.
+  static String outcomeLabel(FoodStatus status, AppLocalizations l10n) =>
+      localizedFoodStatus(status, l10n);
+
+  /// A check-in's localized mood label. [endedTrial] wins over [mood].
+  static String moodLabel(
+    CheckInMood mood,
+    AppLocalizations l10n, {
+    bool endedTrial = false,
+  }) => localizedCheckInMood(mood, l10n, endedTrial: endedTrial);
 }

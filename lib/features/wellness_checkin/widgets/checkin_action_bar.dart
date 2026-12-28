@@ -1,28 +1,20 @@
 import 'package:material_ui/material_ui.dart';
-
 import 'package:reintro_log/core/animation/motion.dart';
-import 'package:reintro_log/core/constants/ui_copy.dart';
+import 'package:reintro_log/core/l10n/domain_l10n.dart';
 import 'package:reintro_log/core/widgets/button_spinner.dart';
 
 /// Cancel / Save row for the check-in form.
 ///
-/// The global button themes are 56dp CTAs, so in a 50/50 [Row] "Save Check-In"
-/// wraps at the hyphen and the button grows taller than its sibling. Larger
-/// text scales hit the same wall, so the fix is structural:
-///
-///  * Save gets more width than Cancel (3:2).
-///  * Labels use a slightly smaller local style and never wrap side by side.
-///  * Both labels are measured with the real style and text scaler; if either
-///    wouldn't fit, the actions stack vertically (Save on top), so a label is
-///    never wrapped, clipped or shrunk.
+/// Measures both localized labels with the real style and text scaler; if
+/// either wouldn't fit side by side, the actions stack vertically (Save on top).
 class CheckInActionBar extends StatelessWidget {
   const CheckInActionBar({
     super.key,
     required this.onCancel,
     required this.onSave,
     required this.saving,
-    this.cancelLabel = UiCopy.cancelCta,
-    this.saveLabel = UiCopy.checkInSaveCta,
+    this.cancelLabel,
+    this.saveLabel,
   });
 
   final VoidCallback? onCancel;
@@ -31,8 +23,8 @@ class CheckInActionBar extends StatelessWidget {
   /// While true, Save shows a spinner (same footprint, no layout jump) and both
   /// buttons are inert.
   final bool saving;
-  final String cancelLabel;
-  final String saveLabel;
+  final String? cancelLabel;
+  final String? saveLabel;
 
   static const double _gap = 12;
   static const double _horizontalPadding = 16;
@@ -46,6 +38,10 @@ class CheckInActionBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final resolvedCancel = cancelLabel ?? l10n.commonCancel;
+    final resolvedSave = saveLabel ?? l10n.checkInSaveCta;
+
     // No color here: the label must inherit the button's themed foreground;
     // copying labelLarge's color would turn Save's label dark on green.
     final base = Theme.of(context).textTheme.labelLarge;
@@ -61,9 +57,16 @@ class CheckInActionBar extends StatelessWidget {
           context,
           constraints.maxWidth,
           style,
+          resolvedCancel,
+          resolvedSave,
         );
-        final cancel = _buildCancel(style, wrap: !sideBySide);
-        final save = _buildSave(context, style, wrap: !sideBySide);
+        final cancel = _buildCancel(resolvedCancel, style, wrap: !sideBySide);
+        final save = _buildSave(
+          context,
+          resolvedSave,
+          style,
+          wrap: !sideBySide,
+        );
 
         if (sideBySide) {
           return Row(
@@ -74,8 +77,6 @@ class CheckInActionBar extends StatelessWidget {
             ],
           );
         }
-        // Primary action first: closest to the thumb and first in screen-reader
-        // order.
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -88,7 +89,13 @@ class CheckInActionBar extends StatelessWidget {
     );
   }
 
-  bool _fitsSideBySide(BuildContext context, double maxWidth, TextStyle style) {
+  bool _fitsSideBySide(
+    BuildContext context,
+    double maxWidth,
+    TextStyle style,
+    String cancelText,
+    String saveText,
+  ) {
     if (!maxWidth.isFinite) return true;
     final available = maxWidth - _gap;
     final cancelWidth = available * _cancelFlex / (_cancelFlex + _saveFlex);
@@ -109,8 +116,8 @@ class CheckInActionBar extends StatelessWidget {
       return width;
     }
 
-    return measure(cancelLabel) + chrome <= cancelWidth &&
-        measure(saveLabel) + chrome <= saveWidth;
+    return measure(cancelText) + chrome <= cancelWidth &&
+        measure(saveText) + chrome <= saveWidth;
   }
 
   static const ButtonStyle _buttonStyle = ButtonStyle(
@@ -126,26 +133,25 @@ class CheckInActionBar extends StatelessWidget {
     text,
     style: style,
     textAlign: TextAlign.center,
-    // Side by side is guaranteed single-line (measured); stacked may wrap
-    // only as a last resort at extreme text scales.
     maxLines: wrap ? 2 : 1,
     softWrap: wrap,
     overflow: TextOverflow.ellipsis,
   );
 
-  Widget _buildCancel(TextStyle style, {required bool wrap}) {
+  Widget _buildCancel(String label, TextStyle style, {required bool wrap}) {
     return PressableScale(
       enabled: !saving,
       child: OutlinedButton(
         style: _buttonStyle,
         onPressed: saving ? null : onCancel,
-        child: _label(cancelLabel, style, wrap: wrap),
+        child: _label(label, style, wrap: wrap),
       ),
     );
   }
 
   Widget _buildSave(
     BuildContext context,
+    String label,
     TextStyle style, {
     required bool wrap,
   }) {
@@ -155,12 +161,12 @@ class CheckInActionBar extends StatelessWidget {
         style: _buttonStyle,
         onPressed: saving ? null : onSave,
         child: saving
-            ? const ButtonSpinner(
-                semanticLabel: 'Saving',
+            ? ButtonSpinner(
+                semanticLabel: context.l10n.commonSaving,
                 size: 20,
                 strokeWidth: 2.5,
               )
-            : _label(saveLabel, style, wrap: wrap),
+            : _label(label, style, wrap: wrap),
       ),
     );
   }

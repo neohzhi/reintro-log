@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-
 import 'package:reintro_log/app/theme/app_theme.dart';
+import 'package:reintro_log/core/l10n/domain_l10n.dart';
 import 'package:reintro_log/core/widgets/labeled_stat_bar_row.dart';
 import 'package:reintro_log/features/statistics/application/statistics_provider.dart';
 
@@ -12,8 +12,8 @@ class SymptomFrequencyChart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (data.isEmpty) {
-      return const _NoReactionDataNote(
-        text: 'Observations from Needs Review trials appear here.',
+      return _NoReactionDataNote(
+        text: context.l10n.statisticsTopObservationsEmpty,
       );
     }
 
@@ -38,17 +38,21 @@ class _SymptomBarRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final localizedTag = localizedObservationTag(entry.tag, l10n);
     final fraction = maxCount == 0 ? 0.0 : entry.count / maxCount;
 
     return LabeledStatBarRow(
-      label: entry.tag,
+      label: localizedTag,
       labelWidth: 132,
       fraction: fraction,
       barColor: AppTheme.warning,
       trailing: '${entry.count}',
       trailingWidth: 20,
-      semanticsLabel:
-          '${entry.tag}, logged ${entry.count} time${entry.count == 1 ? '' : 's'}',
+      semanticsLabel: l10n.statisticsObservationLoggedSemantics(
+        localizedTag,
+        entry.count,
+      ),
     );
   }
 }

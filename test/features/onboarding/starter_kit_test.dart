@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:reintro_log/app/theme/app_theme.dart';
-import 'package:reintro_log/core/constants/ui_copy.dart';
+import 'package:reintro_log/core/l10n/locale_engine.dart';
 import 'package:reintro_log/core/providers/repository_providers.dart';
 import 'package:reintro_log/core/providers/service_providers.dart';
 import 'package:reintro_log/core/services/notification_service.dart';
@@ -18,6 +18,8 @@ import 'package:reintro_log/domain/entities/food_category.dart';
 import 'package:reintro_log/domain/entities/notification_permission_status.dart';
 import 'package:reintro_log/features/onboarding/screens/onboarding_starter_kit_screen.dart';
 import 'package:reintro_log/features/settings/application/settings_provider.dart';
+
+import '../../l10n/test_l10n_app.dart';
 
 class _DisabledNotifications extends NotificationService {
   int requestPermissionCalls = 0;
@@ -93,13 +95,15 @@ void main() {
           ],
           child: MaterialApp.router(
             theme: AppTheme.light(),
+            localizationsDelegates: kTestLocalizationsDelegates,
+            supportedLocales: kSupportedLocales,
             routerConfig: router,
           ),
         ),
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text(UiCopy.starterKitSkipCta));
+      await tester.tap(find.text(enL10n.commonSkip));
       await tester.pumpAndSettle();
 
       expect(find.text('Home'), findsOneWidget);
@@ -125,6 +129,8 @@ void main() {
           ],
           child: MaterialApp(
             theme: AppTheme.light(),
+            localizationsDelegates: kTestLocalizationsDelegates,
+            supportedLocales: kSupportedLocales,
             home: Scaffold(
               body: Consumer(
                 builder: (context, ref, _) {
@@ -145,9 +151,9 @@ void main() {
 
       await tester.tap(find.text('Prime'));
       await tester.pumpAndSettle();
-      expect(find.text(UiCopy.notificationPrimerNotNowCta), findsOneWidget);
+      expect(find.text(enL10n.notifPrimerNotNowCta), findsOneWidget);
 
-      await tester.tap(find.text(UiCopy.notificationPrimerNotNowCta));
+      await tester.tap(find.text(enL10n.notifPrimerNotNowCta));
       await tester.pumpAndSettle();
 
       expect(notifications.requestPermissionCalls, 0);

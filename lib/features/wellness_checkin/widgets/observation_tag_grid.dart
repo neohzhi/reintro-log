@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-
-import 'package:reintro_log/core/constants/ui_copy.dart';
+import 'package:reintro_log/core/l10n/domain_l10n.dart';
 import 'package:reintro_log/core/widgets/selectable_pill.dart';
 
 class ObservationTagGrid extends StatefulWidget {
@@ -26,12 +25,11 @@ class _ObservationTagGridState extends State<ObservationTagGrid> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final hasHiddenSelection = widget.selectedTags.any(
       widget.moreTags.contains,
     );
     final expanded = _expanded || hasHiddenSelection;
-    // Collapsing would hide selected tags, so the list stays open (no "Show
-    // less") while an extra tag is selected.
     final canCollapse = expanded && !hasHiddenSelection;
     final visibleTags = [
       ...widget.primaryTags,
@@ -46,30 +44,39 @@ class _ObservationTagGridState extends State<ObservationTagGrid> {
         if (!expanded && widget.moreTags.isNotEmpty)
           ActionPill(
             icon: Icons.expand_more,
-            label: '${widget.moreTags.length} more',
+            label: l10n.checkInMoreTags(widget.moreTags.length),
             onPressed: () => setState(() => _expanded = true),
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            padding: const EdgeInsetsDirectional.symmetric(
+              horizontal: 8,
+              vertical: 4,
+            ),
             visualDensity: VisualDensity.comfortable,
           ),
         if (canCollapse && widget.moreTags.isNotEmpty)
           ActionPill(
             icon: Icons.expand_less,
-            label: UiCopy.checkInShowLess,
+            label: l10n.checkInShowLess,
             onPressed: () => setState(() => _expanded = false),
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            padding: const EdgeInsetsDirectional.symmetric(
+              horizontal: 8,
+              vertical: 4,
+            ),
             visualDensity: VisualDensity.comfortable,
           ),
       ],
     );
   }
 
-  Widget _buildChip(BuildContext context, String tag) {
-    final selected = widget.selectedTags.contains(tag);
+  Widget _buildChip(BuildContext context, String canonicalTag) {
+    final selected = widget.selectedTags.contains(canonicalTag);
     return SelectablePill(
-      label: tag,
+      label: localizedObservationTag(canonicalTag, context.l10n),
       selected: selected,
-      onSelected: (_) => widget.onToggle(tag),
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      onSelected: (_) => widget.onToggle(canonicalTag),
+      padding: const EdgeInsetsDirectional.symmetric(
+        horizontal: 8,
+        vertical: 4,
+      ),
       visualDensity: VisualDensity.comfortable,
     );
   }

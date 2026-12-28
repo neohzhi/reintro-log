@@ -4,17 +4,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:reintro_log/app/theme/app_theme.dart';
-import 'package:reintro_log/core/constants/ui_copy.dart';
+import 'package:reintro_log/core/l10n/locale_engine.dart';
+import 'package:reintro_log/core/providers/repository_providers.dart';
 import 'package:reintro_log/core/widgets/confirm_dialog.dart';
 import 'package:reintro_log/core/widgets/notification_permission_sheet.dart';
 import 'package:reintro_log/core/widgets/selectable_pill.dart';
 import 'package:reintro_log/domain/entities/food.dart';
 import 'package:reintro_log/domain/entities/food_category.dart';
 import 'package:reintro_log/domain/repositories/food_repository.dart';
-import 'package:reintro_log/core/providers/repository_providers.dart';
 import 'package:reintro_log/features/food_vault/application/food_vault_provider.dart';
 import 'package:reintro_log/features/food_vault/screens/food_vault_screen.dart';
 import 'package:reintro_log/features/food_vault/widgets/add_category_dialog.dart';
+
+import '../../l10n/test_l10n_app.dart';
 
 double _luminance(Color c) {
   double ch(double v) =>
@@ -90,6 +92,8 @@ void main() {
           ],
           child: MaterialApp(
             theme: AppTheme.light(),
+            localizationsDelegates: kTestLocalizationsDelegates,
+            supportedLocales: kSupportedLocales,
             home: const FoodVaultScreen(),
           ),
         ),
@@ -108,7 +112,7 @@ void main() {
       expect(find.text('1 selected'), findsOneWidget);
 
       // Select All is already active (1 of 1 visible selected) — never 3!
-      expect(find.byTooltip(UiCopy.deselectAllTooltip), findsOneWidget);
+      expect(find.byTooltip(enL10n.commonDeselectAllTooltip), findsOneWidget);
     },
   );
 
@@ -121,6 +125,8 @@ void main() {
         overrides: [foodRepositoryProvider.overrideWithValue(repo)],
         child: MaterialApp(
           theme: AppTheme.light(),
+          localizationsDelegates: kTestLocalizationsDelegates,
+          supportedLocales: kSupportedLocales,
           home: const Scaffold(body: AddCategoryDialog()),
         ),
       ),
@@ -142,6 +148,8 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           theme: AppTheme.dark(),
+          localizationsDelegates: kTestLocalizationsDelegates,
+          supportedLocales: kSupportedLocales,
           home: Scaffold(
             body: Builder(
               builder: (context) => ElevatedButton(
@@ -179,6 +187,8 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           theme: AppTheme.light(),
+          localizationsDelegates: kTestLocalizationsDelegates,
+          supportedLocales: kSupportedLocales,
           builder: (context, child) => MediaQuery(
             data: MediaQuery.of(context)
                 .copyWith(textScaler: const TextScaler.linear(2.6)),
@@ -204,8 +214,8 @@ void main() {
       await tester.pump(const Duration(milliseconds: 200));
       expect(find.text('Tap Enable or Not Now to continue.'), findsOneWidget);
 
-      await tester.ensureVisible(find.text(UiCopy.notificationPrimerNotNowCta));
-      await tester.tap(find.text(UiCopy.notificationPrimerNotNowCta));
+      await tester.ensureVisible(find.text(enL10n.notifPrimerNotNowCta));
+      await tester.tap(find.text(enL10n.notifPrimerNotNowCta));
       await tester.pumpAndSettle();
     },
   );

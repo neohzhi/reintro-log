@@ -1,15 +1,18 @@
 import 'package:drift/native.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:reintro_log/app/theme/app_theme.dart';
+import 'package:reintro_log/core/l10n/locale_engine.dart';
 import 'package:reintro_log/core/providers/repository_providers.dart';
 import 'package:reintro_log/core/services/storage_service.dart';
 import 'package:reintro_log/data/drift/app_database.dart';
 import 'package:reintro_log/data/repositories/settings_repository_impl.dart';
 import 'package:reintro_log/domain/entities/app_settings.dart';
 import 'package:reintro_log/features/onboarding/screens/onboarding_tour_screen.dart';
+
+import '../../l10n/test_l10n_app.dart';
 
 Future<void> _pumpTour(
   WidgetTester tester, {
@@ -24,6 +27,8 @@ Future<void> _pumpTour(
   await tester.pumpWidget(
     MaterialApp(
       theme: theme,
+      localizationsDelegates: kTestLocalizationsDelegates,
+      supportedLocales: kSupportedLocales,
       builder: (context, child) => MediaQuery(
         data: MediaQuery.of(context)
             .copyWith(textScaler: TextScaler.linear(textScale)),
@@ -149,6 +154,8 @@ void main() {
           ],
           child: MaterialApp.router(
             theme: AppTheme.light(),
+            localizationsDelegates: kTestLocalizationsDelegates,
+            supportedLocales: kSupportedLocales,
             routerConfig: router,
           ),
         ),

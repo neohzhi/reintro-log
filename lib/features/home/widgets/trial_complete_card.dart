@@ -1,7 +1,7 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-
+import 'package:material_ui/material_ui.dart';
 import 'package:reintro_log/core/animation/motion.dart';
+import 'package:reintro_log/core/l10n/domain_l10n.dart';
 import 'package:reintro_log/core/widgets/button_spinner.dart';
 import 'package:reintro_log/core/widgets/empty_state.dart'
     show illustrationAssetPath;
@@ -23,11 +23,12 @@ class TrialCompleteCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final l10n = context.l10n;
 
     return GlassCard(
-      margin: const EdgeInsets.all(16),
+      margin: const EdgeInsetsDirectional.all(16),
       child: Padding(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsetsDirectional.all(24),
         child: Column(
           children: [
             Semantics(
@@ -41,14 +42,14 @@ class TrialCompleteCard extends StatelessWidget {
             const SizedBox(height: 16),
             SemanticHeading(
               child: Text(
-                'Food Trial Complete',
+                l10n.homeTrialCompleteTitle,
                 style: textTheme.headlineSmall,
                 textAlign: TextAlign.center,
               ),
             ),
             const SizedBox(height: 8),
             Text(
-              'How did this food go overall?',
+              l10n.homeTrialCompleteQuestion,
               style: textTheme.bodyLarge,
               textAlign: TextAlign.center,
             ),
@@ -60,11 +61,14 @@ class TrialCompleteCard extends StatelessWidget {
                 child: FilledButton.icon(
                   onPressed: isBusy ? null : onMarkSuccessful,
                   icon: isBusy
-                      ? const ButtonSpinner(
-                          semanticLabel: 'Saving trial outcome',
+                      ? ButtonSpinner(
+                          semanticLabel: l10n.homeSavingOutcomeSemantics,
                         )
                       : const Icon(Icons.check),
-                  label: const Text('Mark Successful'),
+                  label: Text(
+                    l10n.homeMarkSuccessful,
+                    textAlign: TextAlign.center,
+                  ),
                 ),
               ),
             ),
@@ -76,7 +80,10 @@ class TrialCompleteCard extends StatelessWidget {
                 child: OutlinedButton.icon(
                   onPressed: isBusy ? null : onNeedsReview,
                   icon: const Icon(Icons.flag_outlined),
-                  label: const Text('Needs Review'),
+                  label: Text(
+                    l10n.statusNeedsReview,
+                    textAlign: TextAlign.center,
+                  ),
                 ),
               ),
             ),

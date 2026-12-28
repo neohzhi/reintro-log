@@ -1,9 +1,10 @@
-import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:timezone/timezone.dart' as tz;
+import 'dart:ui' show Locale;
 
-import 'package:reintro_log/core/constants/ui_copy.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:reintro_log/core/l10n/locale_engine.dart';
 import 'package:reintro_log/core/utils/error_reporting.dart';
 import 'package:reintro_log/domain/entities/notification_permission_status.dart';
+import 'package:timezone/timezone.dart' as tz;
 
 /// Schedules the app's local notifications.
 ///
@@ -15,28 +16,16 @@ import 'package:reintro_log/domain/entities/notification_permission_status.dart'
 /// - Daily reminder: a recurring nudge during the 5-day check-in window, the
 ///   stretch most likely to be forgotten.
 class NotificationService {
+  NotificationService({Locale Function()? resolveLocale})
+    : _resolveLocale = resolveLocale ?? _defaultLocale;
+
   final _plugin = FlutterLocalNotificationsPlugin();
+  final Locale Function() _resolveLocale;
+
+  static Locale _defaultLocale() => const Locale('en');
 
   static const _stageCompleteId = 1001;
   static const _dailyReminderId = 1002;
-
-  static const _stageCompleteChannel = AndroidNotificationDetails(
-    'stage_complete',
-    'Stage Timer Complete',
-    channelDescription: 'Notifies when a food trial stage timer finishes',
-    importance: Importance.high,
-    priority: Priority.high,
-  );
-
-  static const _dailyReminderChannel = AndroidNotificationDetails(
-    'daily_checkin_reminder',
-    'Daily Check-In Reminder',
-    channelDescription:
-        "A friendly daily nudge to log how you're feeling during your "
-        '5-day check-in window',
-    importance: Importance.defaultImportance,
-    priority: Priority.defaultPriority,
-  );
 
   static const _darwinNotificationDetails = DarwinNotificationDetails(
     presentAlert: true,
@@ -44,6 +33,28 @@ class NotificationService {
     presentList: true,
     presentSound: true,
   );
+
+  AndroidNotificationDetails _stageCompleteChannel() {
+    final l10n = lookupSafeAppLocalizations(_resolveLocale());
+    return AndroidNotificationDetails(
+      'stage_complete',
+      l10n.notifChannelStageName,
+      channelDescription: l10n.notifChannelStageDesc,
+      importance: Importance.high,
+      priority: Priority.high,
+    );
+  }
+
+  AndroidNotificationDetails _dailyReminderChannel() {
+    final l10n = lookupSafeAppLocalizations(_resolveLocale());
+    return AndroidNotificationDetails(
+      'daily_checkin_reminder',
+      l10n.notifChannelDailyName,
+      channelDescription: l10n.notifChannelDailyDesc,
+      importance: Importance.defaultImportance,
+      priority: Priority.defaultPriority,
+    );
+  }
 
   Future<void> init() async {
     const androidSettings = AndroidInitializationSettings(
@@ -150,15 +161,16 @@ class NotificationService {
       await _plugin.cancel(id: _stageCompleteId);
       if (!completesAt.isAfter(DateTime.now())) return;
 
+      final l10n = lookupSafeAppLocalizations(_resolveLocale());
       await _plugin.zonedSchedule(
         id: _stageCompleteId,
-        title: UiCopy.stageCompleteTitle,
+        title: l10n.notifStageCompleteTitle,
         body: stagePrompt.isEmpty
-            ? UiCopy.stageCompleteBodyFallback
-            : UiCopy.stageCompleteBody(stagePrompt),
+            ? l10n.notifStageCompleteBodyFallback
+            : l10n.notifStageCompleteBody(stagePrompt),
         scheduledDate: tz.TZDateTime.from(completesAt, tz.UTC),
-        notificationDetails: const NotificationDetails(
-          android: _stageCompleteChannel,
+        notificationDetails: NotificationDetails(
+          android: _stageCompleteChannel(),
           iOS: _darwinNotificationDetails,
         ),
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
@@ -178,28 +190,21 @@ class NotificationService {
 
   /// Starts the daily check-in nudge: first tomorrow, at this time of day, then
   /// at the same clock time every day.
-  ///
-  /// The time is counted in UTC, because the app never sets the phone's time
-  /// zone (`tz.local` stays UTC). Where the clock does not change for daylight
-  /// saving the nudge lands at the same local time every day; where it does, it
-  /// moves by an hour twice a year. Keeping it fixed on the wall clock needs the
-  /// phone's time zone name (for example from `flutter_timezone`) passed to
-  /// `tz.setLocalLocation`, and a `tz.TZDateTime` built in `tz.local`.
   Future<void> startDailyReminder() async {
     try {
       await _plugin.cancel(id: _dailyReminderId);
 
-      // First nudge tomorrow at this time of day, then every day after that.
+      final l10n = lookupSafeAppLocalizations(_resolveLocale());
       final scheduledDate = tz.TZDateTime.now(tz.UTC)
           .add(const Duration(days: 1));
 
       await _plugin.zonedSchedule(
         id: _dailyReminderId,
-        title: UiCopy.dailyReminderTitle,
-        body: UiCopy.dailyReminderBody,
+        title: l10n.notifDailyReminderTitle,
+        body: l10n.notifDailyReminderBody,
         scheduledDate: scheduledDate,
-        notificationDetails: const NotificationDetails(
-          android: _dailyReminderChannel,
+        notificationDetails: NotificationDetails(
+          android: _dailyReminderChannel(),
           iOS: _darwinNotificationDetails,
         ),
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,

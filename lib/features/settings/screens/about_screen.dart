@@ -1,23 +1,23 @@
 import 'dart:io' show Platform;
 
 import 'package:flutter/foundation.dart' show kIsWeb;
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:url_launcher/url_launcher.dart';
-
+import 'package:material_ui/material_ui.dart';
 import 'package:reintro_log/app/router.dart';
 import 'package:reintro_log/app/theme/app_theme.dart';
 import 'package:reintro_log/core/constants/ui_copy.dart';
+import 'package:reintro_log/core/l10n/domain_l10n.dart';
 import 'package:reintro_log/core/providers/package_info_provider.dart';
-import 'package:reintro_log/core/widgets/confirm_dialog.dart';
 import 'package:reintro_log/core/widgets/app_snack_bar.dart';
+import 'package:reintro_log/core/widgets/confirm_dialog.dart';
 import 'package:reintro_log/core/widgets/glass_card.dart';
 import 'package:reintro_log/core/widgets/section_label.dart';
+import 'package:reintro_log/core/widgets/semantic_heading.dart';
 import 'package:reintro_log/core/widgets/version_tap_unlock.dart';
 import 'package:reintro_log/features/settings/application/settings_provider.dart';
-import 'package:reintro_log/core/widgets/semantic_heading.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class AboutScreen extends ConsumerStatefulWidget {
   const AboutScreen({super.key});
@@ -36,10 +36,11 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
     final packageInfoAsync = ref.watch(packageInfoProvider);
     final settingsAsync = ref.watch(settingsProvider);
 
+    final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: const Text(UiCopy.aboutTheAppTitle)),
+      appBar: AppBar(title: Text(l10n.settingsAboutTheApp)),
       body: ListView(
-        padding: EdgeInsets.fromLTRB(
+        padding: EdgeInsetsDirectional.fromSTEB(
           20,
           12,
           20,
@@ -52,7 +53,7 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
                 const _AppIconBadge(),
                 const SizedBox(height: 16),
                 SemanticHeading(
-                  child: Text(UiCopy.homeTitle, style: textTheme.headlineSmall),
+                  child: Text(l10n.appTitle, style: textTheme.headlineSmall),
                 ),
                 const SizedBox(height: 6),
                 packageInfoAsync.when(
@@ -62,7 +63,7 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
                     child: CircularProgressIndicator(strokeWidth: 2),
                   ),
                   error: (e, st) => Text(
-                    'Version unavailable',
+                    l10n.aboutVersionUnavailable,
                     style: textTheme.bodyMedium?.copyWith(
                       color: colorScheme.onSurfaceVariant,
                     ),
@@ -71,7 +72,7 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
                   // not Settings', whose label sits where this gesture's
                   // countdown SnackBar renders.
                   data: (info) => VersionTapUnlock(
-                    label: 'Version ${info.displayBuildNumber}',
+                    label: l10n.aboutVersionLabel(info.displayBuildNumber),
                     style: textTheme.bodyMedium?.copyWith(
                       color: colorScheme.onSurfaceVariant,
                     ),
@@ -87,8 +88,6 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
                                 ?.hasAcknowledgedDeveloperModeWarning ??
                             false;
 
-                        // Turning it off, or on again after the warning was
-                        // shown, needs no dialog.
                         if (developerMode || alreadyWarned) {
                           await ref
                               .read(settingsProvider.notifier)
@@ -97,8 +96,8 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
                             AppSnackBar.show(
                               context,
                               developerMode
-                                  ? 'Developer Mode disabled.'
-                                  : 'Developer Mode enabled.',
+                                  ? context.l10n.devModeDisabled
+                                  : context.l10n.devModeEnabled,
                             );
                           }
                           return;
@@ -106,9 +105,9 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
 
                         final confirmed = await confirmDestructiveAction(
                           context,
-                          title: UiCopy.developerModeWarningTitle,
-                          message: UiCopy.developerModeWarningBody,
-                          confirmLabel: UiCopy.developerModeWarningConfirm,
+                          title: l10n.devModeWarningTitle,
+                          message: l10n.devModeWarningBody,
+                          confirmLabel: l10n.devModeWarningConfirm,
                         );
                         if (!confirmed || !mounted || !context.mounted) return;
 
@@ -116,13 +115,16 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
                             .read(settingsProvider.notifier)
                             .enableDeveloperModeAfterWarning();
                         if (mounted && context.mounted) {
-                          AppSnackBar.show(context, 'Developer Mode enabled.');
+                          AppSnackBar.show(
+                            context,
+                            context.l10n.devModeEnabled,
+                          );
                         }
                       } catch (e) {
                         if (mounted && context.mounted) {
                           AppSnackBar.error(
                             context,
-                            'Couldn\'t update Developer Mode. Please try again.',
+                            context.l10n.devModeUpdateError,
                             error: e,
                           );
                         }
@@ -137,14 +139,14 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
           ),
           const SizedBox(height: 28),
           _AboutSectionCard(
-            label: 'What it does',
-            child: Text(UiCopy.aboutWhatItDoes, style: textTheme.bodyLarge),
+            label: l10n.aboutWhatItDoesTitle,
+            child: Text(l10n.aboutWhatItDoesBody, style: textTheme.bodyLarge),
           ),
           const SizedBox(height: 16),
           _AboutSectionCard(
-            label: UiCopy.aboutDeveloperBioTitle,
+            label: l10n.aboutMissionTitle,
             child: Text(
-              UiCopy.aboutDeveloperBio,
+              l10n.aboutMissionBody,
               style: textTheme.bodyMedium?.copyWith(
                 color: colorScheme.onSurfaceVariant,
                 height: 1.5,
@@ -160,7 +162,7 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
                 color: colorScheme.primary.withValues(alpha: 0.25),
               ),
             ),
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsetsDirectional.all(20),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -168,7 +170,7 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Padding(
-                      padding: const EdgeInsets.only(top: 1),
+                      padding: const EdgeInsetsDirectional.only(top: 1),
                       child: Icon(
                         Icons.verified_outlined,
                         size: 18,
@@ -179,7 +181,7 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
                     Expanded(
                       child: SemanticHeading(
                         child: Text(
-                          'Not a certified medical device',
+                          l10n.aboutNotCertifiedTitle,
                           style: textTheme.labelLarge?.copyWith(
                             color: colorScheme.primary,
                             fontWeight: FontWeight.w700,
@@ -191,14 +193,14 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
                 ),
                 const SizedBox(height: 10),
                 Text(
-                  UiCopy.aboutUncertifiedNotice,
+                  l10n.aboutUncertifiedNotice,
                   style: textTheme.bodyMedium?.copyWith(
                     color: colorScheme.onSurfaceVariant,
                   ),
                 ),
                 const SizedBox(height: 14),
                 Text(
-                  UiCopy.wellnessDisclaimer,
+                  l10n.aboutWellnessDisclaimer,
                   style: textTheme.bodyMedium?.copyWith(
                     color: colorScheme.onSurfaceVariant,
                   ),
@@ -207,9 +209,9 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
             ),
           ),
           const SizedBox(height: 24),
-          const Padding(
-            padding: EdgeInsets.only(left: 4, bottom: 8),
-            child: SectionLabel(UiCopy.legalSectionLabel),
+          Padding(
+            padding: const EdgeInsetsDirectional.only(start: 4, bottom: 8),
+            child: SectionLabel(l10n.aboutLegalSectionLabel),
           ),
           GlassCard(
             margin: EdgeInsets.zero,
@@ -217,7 +219,7 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
               children: [
                 _LegalNavRow(
                   icon: Icons.description_outlined,
-                  title: UiCopy.termsOfServiceNavTitle,
+                  title: l10n.aboutTermsNavTitle,
                   onTap: () => context.pushNamed(legalTermsRouteName),
                 ),
                 Divider(
@@ -229,7 +231,7 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
                 ),
                 _LegalNavRow(
                   icon: Icons.privacy_tip_outlined,
-                  title: UiCopy.privacyPolicyNavTitle,
+                  title: l10n.aboutPrivacyNavTitle,
                   onTap: () => context.pushNamed(legalPrivacyRouteName),
                 ),
               ],
@@ -244,7 +246,7 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
                 packageInfoAsync.value?.displayVersion,
               ),
               icon: const Icon(Icons.mail_outline),
-              label: const Text('Send Feedback'),
+              label: Text(l10n.aboutSendFeedback),
             ),
           ),
         ],
@@ -314,19 +316,20 @@ class _FeedbackFallbackSheetState extends State<_FeedbackFallbackSheet> {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final l10n = context.l10n;
     return SafeArea(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+        padding: const EdgeInsetsDirectional.fromSTEB(20, 4, 20, 24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             SemanticHeading(
-              child: Text('Send Feedback', style: textTheme.titleLarge),
+              child: Text(l10n.aboutSendFeedback, style: textTheme.titleLarge),
             ),
             const SizedBox(height: 8),
             Text(
-              'Reach out any time at:',
+              l10n.aboutFeedbackFallbackBody,
               style: textTheme.bodyMedium?.copyWith(
                 color: colorScheme.onSurfaceVariant,
               ),
@@ -345,7 +348,9 @@ class _FeedbackFallbackSheetState extends State<_FeedbackFallbackSheet> {
                     _copied ? Icons.check : Icons.copy_outlined,
                     color: _copied ? colorScheme.primary : null,
                   ),
-                  tooltip: _copied ? 'Email copied' : 'Copy Email',
+                  tooltip: _copied
+                      ? l10n.aboutEmailCopiedTooltip
+                      : l10n.aboutCopyEmailTooltip,
                   onPressed: () async {
                     await Clipboard.setData(
                       const ClipboardData(text: UiCopy.feedbackEmail),
@@ -359,7 +364,7 @@ class _FeedbackFallbackSheetState extends State<_FeedbackFallbackSheet> {
               Semantics(
                 liveRegion: true,
                 child: Text(
-                  'Copied to clipboard.',
+                  l10n.commonCopiedToClipboard,
                   style: textTheme.bodySmall?.copyWith(
                     color: colorScheme.primary,
                     fontWeight: FontWeight.w600,

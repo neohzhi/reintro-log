@@ -1,42 +1,82 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
-
+import 'package:material_ui/material_ui.dart';
 import 'package:reintro_log/core/animation/motion.dart';
-import 'package:reintro_log/core/constants/ui_copy.dart';
+import 'package:reintro_log/core/l10n/domain_l10n.dart';
+import 'package:reintro_log/core/widgets/app_snack_bar.dart';
 import 'package:reintro_log/core/widgets/button_spinner.dart';
 import 'package:reintro_log/core/widgets/empty_state.dart'
     show illustrationAssetPath;
 import 'package:reintro_log/core/widgets/glass_card.dart';
 import 'package:reintro_log/core/widgets/selectable_pill.dart';
+import 'package:reintro_log/core/widgets/semantic_heading.dart';
 import 'package:reintro_log/features/food_vault/application/food_vault_provider.dart';
 import 'package:reintro_log/features/food_vault/widgets/add_food_dialog.dart';
 import 'package:reintro_log/features/settings/application/settings_provider.dart';
-import 'package:reintro_log/core/widgets/app_snack_bar.dart';
-import 'package:reintro_log/core/widgets/semantic_heading.dart';
+import 'package:reintro_log/l10n/app_localizations.dart';
 
 class _FoodSuggestion {
-  final String categoryName;
-  final String foodName;
-  const _FoodSuggestion(this.categoryName, this.foodName);
+  final String id;
+  final String Function(AppLocalizations) categoryName;
+  final String Function(AppLocalizations) foodName;
+
+  const _FoodSuggestion({
+    required this.id,
+    required this.categoryName,
+    required this.foodName,
+  });
 }
 
-const _foodSuggestions = [
-  _FoodSuggestion('Dairy', 'Milk'),
-  _FoodSuggestion('Dairy', 'Cheese'),
-  _FoodSuggestion('Gluten', 'Pasta'),
-  _FoodSuggestion('Eggs', 'Eggs'),
-  _FoodSuggestion('Nuts', 'Peanuts'),
-  _FoodSuggestion('Nuts', 'Almonds'),
-  _FoodSuggestion('Soy', 'Tofu'),
-  _FoodSuggestion('Nightshades', 'Tomatoes'),
-  _FoodSuggestion('Legumes', 'Chickpeas'),
+final _foodSuggestions = <_FoodSuggestion>[
+  _FoodSuggestion(
+    id: 'dairy::milk',
+    categoryName: (l) => l.starterCatDairy,
+    foodName: (l) => l.starterFoodMilk,
+  ),
+  _FoodSuggestion(
+    id: 'dairy::cheese',
+    categoryName: (l) => l.starterCatDairy,
+    foodName: (l) => l.starterFoodCheese,
+  ),
+  _FoodSuggestion(
+    id: 'gluten::pasta',
+    categoryName: (l) => l.starterCatGluten,
+    foodName: (l) => l.starterFoodPasta,
+  ),
+  _FoodSuggestion(
+    id: 'eggs::eggs',
+    categoryName: (l) => l.starterCatEggs,
+    foodName: (l) => l.starterFoodEggs,
+  ),
+  _FoodSuggestion(
+    id: 'nuts::peanuts',
+    categoryName: (l) => l.starterCatNuts,
+    foodName: (l) => l.starterFoodPeanuts,
+  ),
+  _FoodSuggestion(
+    id: 'nuts::almonds',
+    categoryName: (l) => l.starterCatNuts,
+    foodName: (l) => l.starterFoodAlmonds,
+  ),
+  _FoodSuggestion(
+    id: 'soy::tofu',
+    categoryName: (l) => l.starterCatSoy,
+    foodName: (l) => l.starterFoodTofu,
+  ),
+  _FoodSuggestion(
+    id: 'nightshades::tomatoes',
+    categoryName: (l) => l.starterCatNightshades,
+    foodName: (l) => l.starterFoodTomatoes,
+  ),
+  _FoodSuggestion(
+    id: 'legumes::chickpeas',
+    categoryName: (l) => l.starterCatLegumes,
+    foodName: (l) => l.starterFoodChickpeas,
+  ),
 ];
 
-/// Optional second step of the first-launch flow, after the consent gate: a
-/// nudge to add a food or two so the app isn't empty on first open. Always
-/// skippable.
+/// Optional step of the first-launch flow offering common starter foods.
 class OnboardingStarterKitScreen extends ConsumerStatefulWidget {
   const OnboardingStarterKitScreen({super.key});
 
@@ -47,20 +87,15 @@ class OnboardingStarterKitScreen extends ConsumerStatefulWidget {
 
 class _OnboardingStarterKitScreenState
     extends ConsumerState<OnboardingStarterKitScreen> {
-  /// Suggestions added this session, keyed "categoryName::foodName", so a chip
-  /// flips instantly without waiting for [allFoodsProvider] to refetch.
   final Set<String> _addedKeys = {};
   final Set<String> _pendingKeys = {};
-
-  /// Foods added via "Add Your Own" rather than a suggestion chip, so the
-  /// running total counts them. Names matching a suggestion are excluded (see
-  /// [_addOwn]) to avoid double-counting.
   final Set<String> _customAddedNames = {};
 
   bool _finishing = false;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
     final existingFoodsAsync = ref.watch(allFoodsProvider);
@@ -71,14 +106,14 @@ class _OnboardingStarterKitScreenState
     final addedFoodNames = <String>{
       ...liveFoodNames,
       for (final s in _foodSuggestions)
-        if (_addedKeys.contains(_keyFor(s))) s.foodName.trim().toLowerCase(),
+        if (_addedKeys.contains(s.id)) s.foodName(l10n).trim().toLowerCase(),
       ..._customAddedNames,
     };
     final suggestionAddedCount = _foodSuggestions
         .where(
           (s) =>
-              _addedKeys.contains(_keyFor(s)) ||
-              liveFoodNames.contains(s.foodName.trim().toLowerCase()),
+              _addedKeys.contains(s.id) ||
+              liveFoodNames.contains(s.foodName(l10n).trim().toLowerCase()),
         )
         .length;
     final addedCount = addedFoodNames.length;
@@ -91,21 +126,21 @@ class _OnboardingStarterKitScreenState
           child: Column(
             children: [
               Align(
-                alignment: Alignment.topRight,
+                alignment: AlignmentDirectional.topEnd,
                 child: Padding(
-                  padding: const EdgeInsets.only(right: 8, top: 4),
+                  padding: const EdgeInsetsDirectional.only(end: 8, top: 4),
                   child: TextButton(
                     onPressed: _finishing ? null : _skipToHome,
                     style: TextButton.styleFrom(
                       foregroundColor: colorScheme.onSurfaceVariant,
                     ),
-                    child: const Text(UiCopy.starterKitSkipCta),
+                    child: Text(l10n.commonSkip),
                   ),
                 ),
               ),
               Expanded(
                 child: ListView(
-                  padding: const EdgeInsets.fromLTRB(24, 4, 24, 24),
+                  padding: const EdgeInsetsDirectional.fromSTEB(24, 4, 24, 24),
                   children: [
                     Semantics(
                       excludeSemantics: true,
@@ -118,14 +153,14 @@ class _OnboardingStarterKitScreenState
                     const SizedBox(height: 16),
                     SemanticHeading(
                       child: Text(
-                        UiCopy.starterKitTitle,
+                        l10n.starterKitTitle,
                         style: textTheme.headlineMedium,
                         textAlign: TextAlign.center,
                       ),
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      UiCopy.starterKitBody,
+                      l10n.starterKitBody,
                       style: textTheme.bodyMedium?.copyWith(
                         color: colorScheme.onSurfaceVariant,
                       ),
@@ -135,7 +170,7 @@ class _OnboardingStarterKitScreenState
                     GlassCard(
                       margin: EdgeInsets.zero,
                       child: Padding(
-                        padding: const EdgeInsets.all(20),
+                        padding: const EdgeInsetsDirectional.all(20),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -143,28 +178,33 @@ class _OnboardingStarterKitScreenState
                               children: [
                                 Expanded(
                                   child: Text(
-                                    UiCopy.starterKitSectionLabel,
+                                    l10n.starterKitSectionLabel,
                                     style: textTheme.labelLarge?.copyWith(
                                       color: glassCardTextColor(context),
                                       fontWeight: FontWeight.w700,
                                     ),
                                   ),
                                 ),
-                                Text(
-                                  UiCopy.starterKitProgressLabel(
-                                    suggestionAddedCount,
-                                    totalSuggestions,
-                                  ),
-                                  style: textTheme.bodySmall?.copyWith(
-                                    color: colorScheme.onSurfaceVariant,
-                                    fontWeight: FontWeight.w600,
+                                const SizedBox(width: 8),
+                                Flexible(
+                                  child: Text(
+                                    l10n.starterKitProgressLabel(
+                                      suggestionAddedCount,
+                                      totalSuggestions,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: textTheme.bodySmall?.copyWith(
+                                      color: colorScheme.onSurfaceVariant,
+                                      fontWeight: FontWeight.w600,
+                                    ),
                                   ),
                                 ),
                               ],
                             ),
                             const SizedBox(height: 12),
                             Text(
-                              UiCopy.starterKitSectionHint,
+                              l10n.starterKitSectionHint,
                               style: textTheme.bodySmall?.copyWith(
                                 color: colorScheme.onSurfaceVariant,
                               ),
@@ -174,8 +214,11 @@ class _OnboardingStarterKitScreenState
                               spacing: 8,
                               runSpacing: 8,
                               children: _foodSuggestions.map((suggestion) {
-                                final key = _keyFor(suggestion);
-                                final normalizedName = suggestion.foodName
+                                final key = suggestion.id;
+                                final displayFoodName = suggestion.foodName(
+                                  l10n,
+                                );
+                                final normalizedName = displayFoodName
                                     .trim()
                                     .toLowerCase();
                                 final added =
@@ -183,10 +226,8 @@ class _OnboardingStarterKitScreenState
                                     liveFoodNames.contains(normalizedName);
                                 final pending = _pendingKeys.contains(key);
 
-                                // An added chip is final; it can't be removed
-                                // from here.
                                 final chip = SelectablePill(
-                                  label: suggestion.foodName,
+                                  label: displayFoodName,
                                   selected: added,
                                   exclusive: true,
                                   onSelected: (pending || added || _finishing)
@@ -215,7 +256,7 @@ class _OnboardingStarterKitScreenState
                               child: OutlinedButton.icon(
                                 onPressed: _finishing ? null : _addOwn,
                                 icon: const Icon(Icons.add, size: 18),
-                                label: const Text(UiCopy.starterKitAddOwnCta),
+                                label: Text(l10n.starterKitAddOwnCta),
                               ),
                             ),
                           ],
@@ -228,7 +269,9 @@ class _OnboardingStarterKitScreenState
                       child: addedCount > 0
                           ? Padding(
                               key: const ValueKey('count'),
-                              padding: const EdgeInsets.symmetric(vertical: 4),
+                              padding: const EdgeInsetsDirectional.symmetric(
+                                vertical: 4,
+                              ),
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
@@ -240,7 +283,7 @@ class _OnboardingStarterKitScreenState
                                   const SizedBox(width: 8),
                                   Flexible(
                                     child: Text(
-                                      UiCopy.starterKitCountLabel(addedCount),
+                                      l10n.starterKitCountLabel(addedCount),
                                       style: textTheme.bodyMedium?.copyWith(
                                         color: colorScheme.primary,
                                       ),
@@ -261,12 +304,13 @@ class _OnboardingStarterKitScreenState
                       child: FilledButton(
                         onPressed: _finishing ? null : _finish,
                         child: _finishing
-                            ? const ButtonSpinner(
-                                semanticLabel: 'Finishing setup',
+                            ? ButtonSpinner(
+                                semanticLabel:
+                                    l10n.starterKitFinishingSemantics,
                                 size: 24,
                               )
                             : Text(
-                                UiCopy.starterKitContinueCta(addedCount),
+                                l10n.starterKitContinueCta(addedCount),
                                 textAlign: TextAlign.center,
                               ),
                       ),
@@ -281,40 +325,35 @@ class _OnboardingStarterKitScreenState
     );
   }
 
-  String _keyFor(_FoodSuggestion s) =>
-      '${s.categoryName.trim().toLowerCase()}::${s.foodName.trim().toLowerCase()}';
-
   Future<void> _addSuggestion(_FoodSuggestion suggestion) async {
-    final key = _keyFor(suggestion);
+    final l10n = context.l10n;
+    final key = suggestion.id;
+    final foodName = suggestion.foodName(l10n);
+    final categoryName = suggestion.categoryName(l10n);
+
     setState(() => _pendingKeys.add(key));
     try {
       final notifier = ref.read(foodVaultProvider.notifier);
+      final categoryId = (await notifier.getOrCreateCategory(categoryName)).id;
 
-      // Reuse or atomically create a category with the same name
-      // (case-insensitive) so rapid taps never insert duplicates.
-      final categoryId = (await notifier.getOrCreateCategory(
-        suggestion.categoryName,
-      )).id;
-
-      // Same check for the food: skip if it's already in the vault.
       final foods = await ref.read(allFoodsProvider.future);
-      final normalizedFoodName = suggestion.foodName.trim().toLowerCase();
+      final normalizedFoodName = foodName.trim().toLowerCase();
       final existingFood = foods
           .where((f) => f.name.trim().toLowerCase() == normalizedFoodName)
           .toList();
 
       if (existingFood.isEmpty) {
         final addedFood = await notifier.addFood(
-          name: suggestion.foodName,
+          name: foodName,
           categoryId: categoryId,
         );
         if (mounted) {
           setState(() => _addedKeys.add(key));
           AppSnackBar.success(
             context,
-            'Added ${suggestion.foodName} to your Food Vault.',
+            context.l10n.starterKitAddedSnack(foodName),
             action: SnackBarAction(
-              label: 'Undo',
+              label: context.l10n.starterKitUndo,
               onPressed: () async {
                 if (!mounted) return;
                 try {
@@ -328,7 +367,7 @@ class _OnboardingStarterKitScreenState
                   if (mounted) {
                     AppSnackBar.error(
                       context,
-                      'Couldn\'t undo adding "${suggestion.foodName}".',
+                      context.l10n.starterKitUndoError(foodName),
                       error: e,
                     );
                   }
@@ -344,7 +383,7 @@ class _OnboardingStarterKitScreenState
       if (mounted) {
         AppSnackBar.error(
           context,
-          'Couldn\'t add "${suggestion.foodName}". Please try again.',
+          context.l10n.starterKitAddError(foodName),
           error: e,
         );
       }
@@ -354,8 +393,7 @@ class _OnboardingStarterKitScreenState
   }
 
   Future<void> _addOwn() async {
-    // Snapshot before the dialog opens to tell whether it created a food; the
-    // dialog pops with no return value.
+    final l10n = context.l10n;
     final beforeNames = (ref.read(allFoodsProvider).value ?? const [])
         .map((f) => f.name.trim().toLowerCase())
         .toSet();
@@ -366,11 +404,9 @@ class _OnboardingStarterKitScreenState
     );
     if (!mounted) return;
 
-    // addFood invalidates [allFoodsProvider], so re-reading `.future` sees the
-    // saved food, not a stale list.
     final afterFoods = await ref.read(allFoodsProvider.future);
     final suggestionNames = _foodSuggestions
-        .map((s) => s.foodName.trim().toLowerCase())
+        .map((s) => s.foodName(l10n).trim().toLowerCase())
         .toSet();
     final newNames = afterFoods
         .map((f) => f.name.trim().toLowerCase())
@@ -395,11 +431,7 @@ class _OnboardingStarterKitScreenState
       context.go('/');
     } catch (e) {
       if (!mounted) return;
-      AppSnackBar.error(
-        context,
-        "Couldn't finish setup. Please try again.",
-        error: e,
-      );
+      AppSnackBar.error(context, context.l10n.starterKitFinishError, error: e);
     } finally {
       if (mounted) setState(() => _finishing = false);
     }
@@ -407,24 +439,20 @@ class _OnboardingStarterKitScreenState
 
   Future<void> _finish() async {
     if (_finishing) return;
+    final l10n = context.l10n;
     setState(() => _finishing = true);
     try {
-      // Recomputed because _finish runs outside the widget tree and can't reuse
-      // build()'s locals. Union of live foods, added suggestions, and custom
-      // foods so custom foods added before an app restart are still counted.
       final liveFoodNames = (ref.read(allFoodsProvider).value ?? const [])
           .map((f) => f.name.trim().toLowerCase())
           .toSet();
       final addedFoodNames = <String>{
         ...liveFoodNames,
         for (final s in _foodSuggestions)
-          if (_addedKeys.contains(_keyFor(s))) s.foodName.trim().toLowerCase(),
+          if (_addedKeys.contains(s.id)) s.foodName(l10n).trim().toLowerCase(),
         ..._customAddedNames,
       };
       final addedCount = addedFoodNames.length;
 
-      // Foods were saved as added; this only decides where to go: home if none
-      // were added, otherwise one more step offering a first trial.
       if (addedCount > 0) {
         if (!mounted) return;
         ScaffoldMessenger.of(context).hideCurrentSnackBar();
@@ -437,11 +465,7 @@ class _OnboardingStarterKitScreenState
       context.go('/');
     } catch (e) {
       if (!mounted) return;
-      AppSnackBar.error(
-        context,
-        "Couldn't finish setup. Please try again.",
-        error: e,
-      );
+      AppSnackBar.error(context, context.l10n.starterKitFinishError, error: e);
     } finally {
       if (mounted) setState(() => _finishing = false);
     }

@@ -2,18 +2,19 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:material_ui/material_ui.dart';
-
 import 'package:reintro_log/app/theme/app_theme.dart';
 import 'package:reintro_log/core/animation/motion.dart';
+import 'package:reintro_log/core/l10n/domain_l10n.dart';
 import 'package:reintro_log/domain/entities/food.dart';
 import 'package:reintro_log/features/statistics/application/statistics_provider.dart';
 
 (String, Color) _statusLabelAndColor(BuildContext context, FoodStatus status) {
   final colorScheme = Theme.of(context).colorScheme;
+  final label = localizedFoodStatus(status, context.l10n);
   return switch (status) {
-    FoodStatus.successful => ('Successful', colorScheme.primary),
-    FoodStatus.needsReview => ('Needs Review', AppTheme.warning),
-    FoodStatus.untested => ('Untested', colorScheme.onSurfaceVariant),
+    FoodStatus.successful => (label, colorScheme.primary),
+    FoodStatus.needsReview => (label, AppTheme.warning),
+    FoodStatus.untested => (label, colorScheme.onSurfaceVariant),
   };
 }
 
@@ -42,8 +43,10 @@ class OutcomePieChart extends StatelessWidget {
         .join(', ');
 
     return Semantics(
-      label:
-          'Outcome distribution across $total trial${total == 1 ? '' : 's'}. $semanticSummary.',
+      label: context.l10n.statisticsOutcomeDistributionSemantics(
+        total,
+        semanticSummary,
+      ),
       child: ExcludeSemantics(
         child: SizedBox(
           // Forces the column to the card's full width so the pie and legend

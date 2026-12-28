@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-
 import 'package:reintro_log/core/animation/motion.dart';
+import 'package:reintro_log/core/l10n/domain_l10n.dart';
 import 'package:reintro_log/core/widgets/glass_card.dart';
 
 class DayProgressTimeline extends StatelessWidget {
@@ -42,9 +42,13 @@ class DayProgressTimeline extends StatelessWidget {
     final remainingDays = (5 - elapsedDays).clamp(0, 5);
     final windowFinished = elapsedDays >= 5;
 
+    final l10n = context.l10n;
     return GlassCard(
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        padding: const EdgeInsetsDirectional.symmetric(
+          horizontal: 16,
+          vertical: 14,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -56,14 +60,14 @@ class DayProgressTimeline extends StatelessWidget {
               children: [
                 Text(
                   windowFinished
-                      ? '5-Day Observation Complete'
-                      : 'Day $currentDay of 5',
+                      ? l10n.dayProgressCompleteTitle
+                      : l10n.dayProgressTitle(currentDay, 5),
                   style: textTheme.labelLarge,
                 ),
                 Text(
                   windowFinished
-                      ? 'All 5 days observed'
-                      : '$remainingDays day${remainingDays == 1 ? '' : 's'} left',
+                      ? l10n.dayProgressAllObserved
+                      : l10n.dayProgressRemaining(remainingDays),
                   style: textTheme.labelMedium?.copyWith(
                     color: colorScheme.onSurfaceVariant,
                   ),
@@ -73,8 +77,8 @@ class DayProgressTimeline extends StatelessWidget {
             const SizedBox(height: 12),
             Semantics(
               label: windowFinished
-                  ? 'All 5 observation days complete'
-                  : 'Day $currentDay of 5 in the observation window',
+                  ? l10n.dayProgressCompleteSemantics
+                  : l10n.dayProgressSemantics(currentDay, 5),
               child: Row(
                 children: List.generate(5, (i) {
                   final dayNumber = i + 1;
@@ -82,7 +86,7 @@ class DayProgressTimeline extends StatelessWidget {
                   final isToday = !windowFinished && dayNumber == currentDay;
                   return Expanded(
                     child: Padding(
-                      padding: EdgeInsets.only(right: i == 4 ? 0 : 8),
+                      padding: EdgeInsetsDirectional.only(end: i == 4 ? 0 : 8),
                       child: _DayDot(completed: completed, isToday: isToday),
                     ),
                   );

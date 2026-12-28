@@ -1,10 +1,10 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-
+import 'package:material_ui/material_ui.dart';
+import 'package:reintro_log/app/theme/app_theme.dart';
 import 'package:reintro_log/core/animation/motion.dart';
 import 'package:reintro_log/core/constants/observation_tags.dart';
-import 'package:reintro_log/core/constants/ui_copy.dart';
+import 'package:reintro_log/core/l10n/domain_l10n.dart';
 import 'package:reintro_log/core/utils/display_format_utils.dart';
 import 'package:reintro_log/core/widgets/app_snack_bar.dart';
 import 'package:reintro_log/core/widgets/confirm_dialog.dart';
@@ -18,10 +18,9 @@ import 'package:reintro_log/features/wellness_checkin/widgets/checkin_action_bar
 import 'package:reintro_log/features/wellness_checkin/widgets/intensity_selector.dart';
 import 'package:reintro_log/features/wellness_checkin/widgets/mood_option_button.dart';
 import 'package:reintro_log/features/wellness_checkin/widgets/mood_presentation.dart';
-import 'package:reintro_log/features/wellness_checkin/widgets/personal_notes_field.dart';
 import 'package:reintro_log/features/wellness_checkin/widgets/observation_tag_grid.dart';
+import 'package:reintro_log/features/wellness_checkin/widgets/personal_notes_field.dart';
 import 'package:reintro_log/features/wellness_checkin/widgets/time_after_eating_picker.dart';
-import 'package:reintro_log/app/theme/app_theme.dart';
 
 class CheckInSheet extends ConsumerStatefulWidget {
   const CheckInSheet({super.key});
@@ -73,12 +72,13 @@ class _CheckInSheetState extends ConsumerState<CheckInSheet> {
 
   Future<void> _confirmDiscard() async {
     if (_submitting) return;
+    final l10n = context.l10n;
     final confirmed = await confirmDestructiveAction(
       context,
-      title: 'Discard check-in?',
-      message: 'Your notes and observations won\'t be saved.',
-      confirmLabel: 'Discard',
-      cancelLabel: 'Keep Editing',
+      title: l10n.checkInDiscardTitle,
+      message: l10n.checkInDiscardMessage,
+      confirmLabel: l10n.checkInDiscardConfirm,
+      cancelLabel: l10n.checkInKeepEditing,
     );
     if (confirmed == true && mounted) {
       context.pop();
@@ -99,6 +99,7 @@ class _CheckInSheetState extends ConsumerState<CheckInSheet> {
     final showReactionDetails = reactionMood != null;
     final animDuration = AppMotion.resolve(context, AppMotion.normal);
 
+    final l10n = context.l10n;
     return PopScope(
       canPop: !_submitting && !_isDirty,
       onPopInvokedWithResult: (didPop, _) {
@@ -107,7 +108,7 @@ class _CheckInSheetState extends ConsumerState<CheckInSheet> {
         }
       },
       child: Scaffold(
-        appBar: AppBar(title: const Text(UiCopy.checkInScreenTitle)),
+        appBar: AppBar(title: Text(l10n.checkInTitle)),
         body: IgnorePointer(
           ignoring: _submitting,
           // A tap recognizer only: a drag recognizer could contest ListView's
@@ -116,7 +117,7 @@ class _CheckInSheetState extends ConsumerState<CheckInSheet> {
             onTap: _unfocus,
             child: ListView(
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              padding: EdgeInsets.fromLTRB(
+              padding: EdgeInsetsDirectional.fromSTEB(
                 16,
                 16,
                 16,
@@ -125,15 +126,17 @@ class _CheckInSheetState extends ConsumerState<CheckInSheet> {
               children: [
                 if (stage != null) ...[
                   Text(
-                    'Log your current experience during '
-                    'Stage ${stage.ordinal}: ${stage.shortLabel}.',
+                    l10n.checkInStagePrompt(
+                      stage.ordinal,
+                      localizedStageShortLabel(stage, l10n),
+                    ),
                     style: textTheme.bodyLarge?.copyWith(
                       color: colorScheme.onSurfaceVariant,
                     ),
                   ),
                   const SizedBox(height: 20),
                 ],
-                const SectionLabel('How are you feeling?'),
+                SectionLabel(l10n.checkInHowFeeling),
                 const SizedBox(height: 12),
                 IntrinsicHeight(
                   child: Row(
@@ -144,7 +147,7 @@ class _CheckInSheetState extends ConsumerState<CheckInSheet> {
                         Expanded(
                           child: MoodOptionButton(
                             icon: option.icon,
-                            label: DisplayFormat.moodLabel(option),
+                            label: DisplayFormat.moodLabel(option, l10n),
                             selected: mood == option,
                             selectedColor: AppTheme.moodColor(
                               colorScheme,
@@ -294,8 +297,9 @@ class _CheckInSheetState extends ConsumerState<CheckInSheet> {
         setState(() => _submitting = false);
         AppSnackBar.error(
           context,
-          'Couldn\'t ${endTrial ? 'end trial' : 'save check-in'}. '
-          'Please try again.',
+          endTrial
+              ? context.l10n.checkInEndTrialError
+              : context.l10n.checkInSaveError,
           error: e,
         );
       }
@@ -327,10 +331,11 @@ class _ReactionDetailsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SectionLabel(UiCopy.checkInObservationsHeader),
+        SectionLabel(l10n.checkInObservationsHeader),
         const SizedBox(height: 12),
         ObservationTagGrid(
           primaryTags: ObservationTags.primaryFor(mood),
@@ -339,11 +344,11 @@ class _ReactionDetailsSection extends StatelessWidget {
           onToggle: onToggleTag,
         ),
         const SizedBox(height: 24),
-        const SectionLabel(UiCopy.checkInIntensityHeader),
+        SectionLabel(l10n.checkInIntensityHeader),
         const SizedBox(height: 12),
         IntensitySelector(value: intensity, onChanged: onIntensityChanged),
         const SizedBox(height: 24),
-        const SectionLabel(UiCopy.checkInTimeHeader),
+        SectionLabel(l10n.checkInTimeHeader),
         const SizedBox(height: 12),
         TimeAfterEatingPicker(value: timeAfterEating, onChanged: onTimeChanged),
       ],
@@ -358,14 +363,15 @@ class _NotesSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SectionLabel(UiCopy.checkInNotesHeader),
+        SectionLabel(l10n.checkInNotesHeader),
         const SizedBox(height: 12),
         PersonalNotesField(
           controller: controller,
-          hintText: UiCopy.checkInNotesHint,
+          hintText: l10n.checkInNotesHint,
         ),
       ],
     );
@@ -403,10 +409,13 @@ class _EndTrialSwitchCard extends StatelessWidget {
         // which clashes with this red destructive track. onError is the
         // matching foreground for the error/destructive color.
         activeThumbColor: theme.colorScheme.onError,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+        contentPadding: const EdgeInsetsDirectional.symmetric(
+          horizontal: 16,
+          vertical: 6,
+        ),
         shape: shape,
         title: Text(
-          'End this trial and mark Needs Review',
+          context.l10n.checkInEndTrialSwitch,
           style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
         ),
       ),

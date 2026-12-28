@@ -1,13 +1,11 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import 'package:reintro_log/core/constants/ui_copy.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:reintro_log/core/l10n/domain_l10n.dart';
 import 'package:reintro_log/core/widgets/empty_state.dart';
-import 'package:reintro_log/domain/entities/trial_stage.dart';
+import 'package:reintro_log/core/widgets/semantic_heading.dart';
 import 'package:reintro_log/domain/entities/wellness_checkin.dart';
 import 'package:reintro_log/features/home/application/active_trial_provider.dart';
 import 'package:reintro_log/features/wellness_checkin/widgets/checkin_timeline_sheet.dart';
-import 'package:reintro_log/core/widgets/semantic_heading.dart';
 
 class CurrentStageCheckInsSheet extends ConsumerWidget {
   final String foodId;
@@ -34,11 +32,12 @@ class CurrentStageCheckInsSheet extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final trial = ref.watch(activeTrialProvider).value;
-    // The trial may end or move to another stage/food while the sheet is open;
-    // fall back to an empty list.
     final matchesFood = trial != null && trial.foodId == foodId;
-    final stageLabel = matchesFood ? trial.stage.shortLabel : null;
+    final stageLabel = matchesFood
+        ? localizedStageShortLabel(trial.stage, l10n)
+        : null;
     final checkIns = matchesFood
         ? trial.currentStageCheckIns
         : const <WellnessCheckIn>[];
@@ -52,7 +51,7 @@ class CurrentStageCheckInsSheet extends ConsumerWidget {
         return Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+              padding: const EdgeInsetsDirectional.fromSTEB(20, 16, 20, 8),
               child: Row(
                 children: [
                   Expanded(
@@ -61,7 +60,7 @@ class CurrentStageCheckInsSheet extends ConsumerWidget {
                       children: [
                         SemanticHeading(
                           child: Text(
-                            UiCopy.currentStageCheckInsTitle,
+                            l10n.currentStageCheckInsTitle,
                             style: Theme.of(context).textTheme.titleLarge,
                           ),
                         ),
@@ -80,7 +79,7 @@ class CurrentStageCheckInsSheet extends ConsumerWidget {
                   ),
                   IconButton(
                     icon: const Icon(Icons.close),
-                    tooltip: 'Close',
+                    tooltip: l10n.commonClose,
                     onPressed: () => Navigator.of(context).pop(),
                   ),
                 ],
@@ -88,9 +87,9 @@ class CurrentStageCheckInsSheet extends ConsumerWidget {
             ),
             const Divider(height: 1),
             Padding(
-              padding: const EdgeInsets.fromLTRB(12, 2, 12, 2),
+              padding: const EdgeInsetsDirectional.fromSTEB(12, 2, 12, 2),
               child: Align(
-                alignment: Alignment.centerRight,
+                alignment: AlignmentDirectional.centerEnd,
                 child: TextButton(
                   onPressed: () {
                     Navigator.of(context).pop();
@@ -100,20 +99,20 @@ class CurrentStageCheckInsSheet extends ConsumerWidget {
                       foodName: foodName,
                     );
                   },
-                  child: const Text(UiCopy.viewFullHistoryCta),
+                  child: Text(l10n.foodDetailViewFullHistory),
                 ),
               ),
             ),
             Expanded(
               child: checkIns.isEmpty
-                  ? const EmptyStateView(
+                  ? EmptyStateView(
                       icon: Icons.favorite_border,
-                      title: 'No check-ins for this stage',
-                      body: 'Check-ins for this stage appear here.',
+                      title: l10n.currentStageCheckInsEmptyTitle,
+                      body: l10n.currentStageCheckInsEmptyBody,
                     )
                   : ListView(
                       controller: scrollController,
-                      padding: EdgeInsets.fromLTRB(
+                      padding: EdgeInsetsDirectional.fromSTEB(
                         16,
                         16,
                         16,

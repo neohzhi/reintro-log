@@ -2,8 +2,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:reintro_log/app/theme/app_theme.dart';
+import 'package:reintro_log/core/l10n/locale_engine.dart';
 import 'package:reintro_log/domain/entities/food.dart';
 import 'package:reintro_log/features/food_vault/widgets/food_list_tile.dart';
+
+import '../../l10n/test_l10n_app.dart';
 
 const _almonds = Food(
   id: 'f1',
@@ -22,6 +25,8 @@ Future<void> _pumpTile(
     ProviderScope(
       child: MaterialApp(
         theme: AppTheme.dark(),
+        localizationsDelegates: kTestLocalizationsDelegates,
+        supportedLocales: kSupportedLocales,
         home: Scaffold(
           body: FoodListTile(
             food: _almonds,

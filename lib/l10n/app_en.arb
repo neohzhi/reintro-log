@@ -1,0 +1,2545 @@
+{
+  "@@locale": "en",
+  "appTitle": "Reintro Log",
+  "@appTitle": {
+    "description": "The application title"
+  },
+  "commonCancel": "Cancel",
+  "@commonCancel": {
+    "description": "Generic cancel action button"
+  },
+  "commonDelete": "Delete",
+  "@commonDelete": {
+    "description": "Generic delete action button"
+  },
+  "commonSave": "Save",
+  "@commonSave": {
+    "description": "Generic save action button"
+  },
+  "commonAdd": "Add",
+  "@commonAdd": {
+    "description": "Generic add action button"
+  },
+  "commonEdit": "Edit",
+  "@commonEdit": {
+    "description": "Generic edit action button"
+  },
+  "commonRename": "Rename",
+  "@commonRename": {
+    "description": "Generic rename action button"
+  },
+  "commonClose": "Close",
+  "@commonClose": {
+    "description": "Generic close tooltip or button"
+  },
+  "commonDone": "Done",
+  "@commonDone": {
+    "description": "Generic done button"
+  },
+  "commonSkip": "Skip",
+  "@commonSkip": {
+    "description": "Generic skip button"
+  },
+  "commonRetry": "Retry",
+  "@commonRetry": {
+    "description": "Generic inline retry button"
+  },
+  "commonTryAgain": "Try Again",
+  "@commonTryAgain": {
+    "description": "Full-screen retry button"
+  },
+  "commonLoading": "Loading",
+  "@commonLoading": {
+    "description": "Accessibility label for loading spinner"
+  },
+  "commonDetails": "Details",
+  "@commonDetails": {
+    "description": "Expandable technical details heading"
+  },
+  "commonError": "Error",
+  "@commonError": {
+    "description": "Accessibility label for error icon"
+  },
+  "commonSelect": "Select",
+  "@commonSelect": {
+    "description": "Custom semantics action to enter multi-select mode"
+  },
+  "commonSaving": "Saving",
+  "@commonSaving": {
+    "description": "Accessibility label for spinner while saving"
+  },
+  "commonAdding": "Adding",
+  "@commonAdding": {
+    "description": "Accessibility label for spinner while adding"
+  },
+  "commonErrorLoadTitle": "Couldn't load this",
+  "@commonErrorLoadTitle": {
+    "description": "Default full-screen error heading"
+  },
+  "commonErrorLoadBody": "This couldn't be loaded. Please try again.",
+  "@commonErrorLoadBody": {
+    "description": "Default full-screen error description"
+  },
+  "commonInlineLoadError": "This couldn't be loaded.",
+  "@commonInlineLoadError": {
+    "description": "Default inline error message"
+  },
+  "commonClearSearchTooltip": "Clear search",
+  "@commonClearSearchTooltip": {
+    "description": "Tooltip for clear search button"
+  },
+  "commonCancelSelectionTooltip": "Cancel selection",
+  "@commonCancelSelectionTooltip": {
+    "description": "Tooltip to exit multi-select mode"
+  },
+  "commonSelectAllTooltip": "Select all",
+  "@commonSelectAllTooltip": {
+    "description": "Tooltip to select all visible items"
+  },
+  "commonDeselectAllTooltip": "Deselect all",
+  "@commonDeselectAllTooltip": {
+    "description": "Tooltip to deselect all items"
+  },
+  "commonDeleteSelectedTooltip": "Delete selected",
+  "@commonDeleteSelectedTooltip": {
+    "description": "Tooltip to delete selected items"
+  },
+  "commonSelectedCountTitle": "{count} selected",
+  "@commonSelectedCountTitle": {
+    "description": "AppBar title showing number of selected items",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "commonActionCannotBeUndone": "This action cannot be undone.",
+  "@commonActionCannotBeUndone": {
+    "description": "Generic irreversible action warning"
+  },
+  "commonCopiedToClipboard": "Copied to clipboard.",
+  "@commonCopiedToClipboard": {
+    "description": "Confirmation snackbar after copying text"
+  },
+  "commonEmailCopied": "Email address copied.",
+  "@commonEmailCopied": {
+    "description": "Confirmation snackbar after copying email address"
+  },
+  "commonNotSelected": "Not selected",
+  "@commonNotSelected": {
+    "description": "Accessibility label for blank picker item"
+  },
+  "commonDeletedFoodName": "Deleted Food",
+  "@commonDeletedFoodName": {
+    "description": "Placeholder name when a food record was deleted"
+  },
+  "commonFoodUnavailable": "Food unavailable",
+  "@commonFoodUnavailable": {
+    "description": "Fallback when food list failed to load"
+  },
+  "navActiveTrial": "Active Trial",
+  "@navActiveTrial": {
+    "description": "Bottom nav label for home/active trial tab"
+  },
+  "navFoodVault": "Food Vault",
+  "@navFoodVault": {
+    "description": "Bottom nav label for food vault tab"
+  },
+  "navStatistics": "Statistics",
+  "@navStatistics": {
+    "description": "Bottom nav label for statistics tab"
+  },
+  "navSettings": "Settings",
+  "@navSettings": {
+    "description": "Bottom nav label for settings tab"
+  },
+  "statusSuccessful": "Successful",
+  "@statusSuccessful": {
+    "description": "Food status label for a successfully completed trial"
+  },
+  "statusNeedsReview": "Needs Review",
+  "@statusNeedsReview": {
+    "description": "Food status label for a trial that needs review"
+  },
+  "statusUntested": "Untested",
+  "@statusUntested": {
+    "description": "Food status label for a food not yet tested"
+  },
+  "statusSemantics": "Status: {label}",
+  "@statusSemantics": {
+    "description": "Accessibility label for status pill",
+    "placeholders": {
+      "label": {
+        "type": "String",
+        "example": "Successful"
+      }
+    }
+  },
+  "stagePromptHalfTeaspoon": "Try ½ teaspoon",
+  "@stagePromptHalfTeaspoon": {
+    "description": "Instruction prompt for stage 1"
+  },
+  "stagePromptOneTeaspoon": "Try 1 teaspoon",
+  "@stagePromptOneTeaspoon": {
+    "description": "Instruction prompt for stage 2"
+  },
+  "stagePromptOneAndHalfTeaspoon": "Try 1½ teaspoons",
+  "@stagePromptOneAndHalfTeaspoon": {
+    "description": "Instruction prompt for stage 3"
+  },
+  "stagePromptFiveDayObservation": "Try a normal serving",
+  "@stagePromptFiveDayObservation": {
+    "description": "Instruction prompt for stage 4"
+  },
+  "stagePromptComplete": "Food Trial Complete",
+  "@stagePromptComplete": {
+    "description": "Prompt when all stages are complete"
+  },
+  "stageShortHalfTeaspoon": "½ Teaspoon",
+  "@stageShortHalfTeaspoon": {
+    "description": "Compact label for stage 1"
+  },
+  "stageShortOneTeaspoon": "1 Teaspoon",
+  "@stageShortOneTeaspoon": {
+    "description": "Compact label for stage 2"
+  },
+  "stageShortOneAndHalfTeaspoon": "1½ Teaspoons",
+  "@stageShortOneAndHalfTeaspoon": {
+    "description": "Compact label for stage 3"
+  },
+  "stageShortFiveDayObservation": "Normal Serving",
+  "@stageShortFiveDayObservation": {
+    "description": "Compact label for stage 4"
+  },
+  "stageShortComplete": "Trial Complete",
+  "@stageShortComplete": {
+    "description": "Compact label for complete stage"
+  },
+  "stageButtonStart15Min": "Start 15 Minute Timer",
+  "@stageButtonStart15Min": {
+    "description": "Button label to start a 15-minute observation timer"
+  },
+  "stageButtonStart2Hour": "Start 2 Hour Timer",
+  "@stageButtonStart2Hour": {
+    "description": "Button label to start a 2-hour observation timer"
+  },
+  "stageButtonStart5Day": "Start 5 Day Timer",
+  "@stageButtonStart5Day": {
+    "description": "Button label to start a 5-day observation timer"
+  },
+  "stageGroupHeader": "Stage {stageNumber}: {stageLabel}",
+  "@stageGroupHeader": {
+    "description": "Grouped check-in header for a trial stage",
+    "placeholders": {
+      "stageNumber": {
+        "type": "int",
+        "example": "1"
+      },
+      "stageLabel": {
+        "type": "String",
+        "example": "½ Teaspoon"
+      }
+    }
+  },
+  "stageOtherCheckIns": "Other Check-Ins",
+  "@stageOtherCheckIns": {
+    "description": "Group header for check-ins without a recognized stage"
+  },
+  "moodFeltGood": "Felt Good",
+  "@moodFeltGood": {
+    "description": "Check-in mood label for positive experience"
+  },
+  "moodNotSure": "Not Sure",
+  "@moodNotSure": {
+    "description": "Check-in mood label for uncertain experience"
+  },
+  "moodFeltBad": "Felt Bad",
+  "@moodFeltBad": {
+    "description": "Check-in mood label for uncomfortable experience"
+  },
+  "moodEndTrial": "End Trial",
+  "@moodEndTrial": {
+    "description": "Label shown on a check-in that ended the food trial"
+  },
+  "timeAfterUnder30Min": "< 30 min",
+  "@timeAfterUnder30Min": {
+    "description": "Chip label for timing under 30 minutes after eating"
+  },
+  "timeAfter30To60Min": "30–60 min",
+  "@timeAfter30To60Min": {
+    "description": "Chip label for timing 30 to 60 minutes after eating"
+  },
+  "timeAfter1To2Hrs": "1–2 hrs",
+  "@timeAfter1To2Hrs": {
+    "description": "Chip label for timing 1 to 2 hours after eating"
+  },
+  "timeAfter2To4Hrs": "2–4 hrs",
+  "@timeAfter2To4Hrs": {
+    "description": "Chip label for timing 2 to 4 hours after eating"
+  },
+  "timeAfter4To8Hrs": "4–8 hrs",
+  "@timeAfter4To8Hrs": {
+    "description": "Chip label for timing 4 to 8 hours after eating"
+  },
+  "timeAfterOver8Hrs": "8+ hrs",
+  "@timeAfterOver8Hrs": {
+    "description": "Chip label for timing over 8 hours after eating"
+  },
+  "timeAfterEatingDisplay": "{duration} after eating",
+  "@timeAfterEatingDisplay": {
+    "description": "Display phrase for timing after eating",
+    "placeholders": {
+      "duration": {
+        "type": "String",
+        "example": "30–60 min"
+      }
+    }
+  },
+  "intensityLevel1": "Mild",
+  "@intensityLevel1": {
+    "description": "Intensity rating level 1"
+  },
+  "intensityLevel2": "Slight",
+  "@intensityLevel2": {
+    "description": "Intensity rating level 2"
+  },
+  "intensityLevel3": "Moderate",
+  "@intensityLevel3": {
+    "description": "Intensity rating level 3"
+  },
+  "intensityLevel4": "Strong",
+  "@intensityLevel4": {
+    "description": "Intensity rating level 4"
+  },
+  "intensityLevel5": "Intense",
+  "@intensityLevel5": {
+    "description": "Intensity rating level 5"
+  },
+  "obsTagLowEnergy": "Low Energy",
+  "@obsTagLowEnergy": {
+    "description": "Observation tag for low energy"
+  },
+  "obsTagBrainFog": "Brain Fog",
+  "@obsTagBrainFog": {
+    "description": "Observation tag for brain fog"
+  },
+  "obsTagDigestiveDiscomfort": "Digestive Discomfort",
+  "@obsTagDigestiveDiscomfort": {
+    "description": "Observation tag for digestive discomfort"
+  },
+  "obsTagJointDiscomfort": "Joint Discomfort",
+  "@obsTagJointDiscomfort": {
+    "description": "Observation tag for joint discomfort"
+  },
+  "obsTagSkinReaction": "Skin Reaction",
+  "@obsTagSkinReaction": {
+    "description": "Observation tag for skin reaction"
+  },
+  "obsTagSleepDisruption": "Sleep Disruption",
+  "@obsTagSleepDisruption": {
+    "description": "Observation tag for sleep disruption"
+  },
+  "obsTagMoodChange": "Mood Change",
+  "@obsTagMoodChange": {
+    "description": "Observation tag for mood change"
+  },
+  "obsTagHeadache": "Headache",
+  "@obsTagHeadache": {
+    "description": "Observation tag for headache"
+  },
+  "themeModeSystem": "System",
+  "@themeModeSystem": {
+    "description": "Theme mode option following OS setting"
+  },
+  "themeModeLight": "Light",
+  "@themeModeLight": {
+    "description": "Light theme mode option"
+  },
+  "themeModeDark": "Dark",
+  "@themeModeDark": {
+    "description": "Dark theme mode option"
+  },
+  "dateRangeLast30Days": "Last 30 Days",
+  "@dateRangeLast30Days": {
+    "description": "Statistics date range filter for last 30 days"
+  },
+  "dateRange6Months": "6 Months",
+  "@dateRange6Months": {
+    "description": "Statistics date range filter for last 6 months"
+  },
+  "dateRangeAllTime": "All Time",
+  "@dateRangeAllTime": {
+    "description": "Statistics date range filter for all time"
+  },
+  "countdownDaysHours": "{days}d {hours}h",
+  "@countdownDaysHours": {
+    "description": "Compact countdown format with days and hours",
+    "placeholders": {
+      "days": {
+        "type": "int",
+        "example": "4"
+      },
+      "hours": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
+  "countdownHoursMinutes": "{hours}h {minutes}m",
+  "@countdownHoursMinutes": {
+    "description": "Compact countdown format with hours and minutes",
+    "placeholders": {
+      "hours": {
+        "type": "int",
+        "example": "1"
+      },
+      "minutes": {
+        "type": "int",
+        "example": "45"
+      }
+    }
+  },
+  "settingsTitle": "Settings",
+  "@settingsTitle": {
+    "description": "Settings screen title"
+  },
+  "settingsAppearanceSection": "Appearance",
+  "@settingsAppearanceSection": {
+    "description": "Settings section heading for appearance"
+  },
+  "settingsThemeSemantics": "Theme",
+  "@settingsThemeSemantics": {
+    "description": "Accessibility label for theme selector"
+  },
+  "settingsLanguageTitle": "Language",
+  "@settingsLanguageTitle": {
+    "description": "Title of the inline language accordion picker"
+  },
+  "languageSystemDefault": "System default",
+  "@languageSystemDefault": {
+    "description": "Option to follow device OS language"
+  },
+  "languageSystemDefaultSubtitle": "Using {resolvedLanguage}",
+  "@languageSystemDefaultSubtitle": {
+    "description": "Subtitle under System default showing the active OS language endonym",
+    "placeholders": {
+      "resolvedLanguage": {
+        "type": "String",
+        "example": "English"
+      }
+    }
+  },
+  "languageAccordionSemantics": "Language, currently {language}",
+  "@languageAccordionSemantics": {
+    "description": "Accessibility label for collapsed/expanded language picker header",
+    "placeholders": {
+      "language": {
+        "type": "String",
+        "example": "English"
+      }
+    }
+  },
+  "languageChangedAnnouncement": "Language changed to {language}",
+  "@languageChangedAnnouncement": {
+    "description": "Screen reader announcement when user changes app language",
+    "placeholders": {
+      "language": {
+        "type": "String",
+        "example": "Bahasa Melayu"
+      }
+    }
+  },
+  "settingsAccessibilitySection": "Accessibility",
+  "@settingsAccessibilitySection": {
+    "description": "Settings section heading for accessibility toggles"
+  },
+  "settingsReduceMotion": "Reduce Motion",
+  "@settingsReduceMotion": {
+    "description": "Toggle label to reduce animations"
+  },
+  "settingsLargeText": "Large Text",
+  "@settingsLargeText": {
+    "description": "Toggle label to boost text size"
+  },
+  "settingsIncreaseContrast": "Increase Contrast",
+  "@settingsIncreaseContrast": {
+    "description": "Toggle label to increase visual contrast"
+  },
+  "settingsDataBackupSection": "Data & Backup",
+  "@settingsDataBackupSection": {
+    "description": "Settings section heading for data and backup"
+  },
+  "settingsBackUpAllData": "Back Up All Data",
+  "@settingsBackUpAllData": {
+    "description": "Action row to export JSON backup"
+  },
+  "settingsExportCsv": "Export as Spreadsheet",
+  "@settingsExportCsv": {
+    "description": "Action row to export CSV spreadsheet"
+  },
+  "settingsImportData": "Import Data",
+  "@settingsImportData": {
+    "description": "Action row to import JSON backup"
+  },
+  "settingsDeleteAllData": "Delete All Data",
+  "@settingsDeleteAllData": {
+    "description": "Action row to erase all local data"
+  },
+  "settingsExporting": "Exporting…",
+  "@settingsExporting": {
+    "description": "Loading label during export"
+  },
+  "settingsImporting": "Importing…",
+  "@settingsImporting": {
+    "description": "Loading label during import"
+  },
+  "settingsDeleting": "Deleting…",
+  "@settingsDeleting": {
+    "description": "Loading label during deletion"
+  },
+  "settingsNotificationsSection": "Notifications",
+  "@settingsNotificationsSection": {
+    "description": "Settings section heading for notifications"
+  },
+  "settingsNotificationsError": "Couldn't read notification settings.",
+  "@settingsNotificationsError": {
+    "description": "Error text when notification permission check fails"
+  },
+  "settingsAlertsTitle": "Stage & Check-In Alerts",
+  "@settingsAlertsTitle": {
+    "description": "Row title for notification permission status"
+  },
+  "settingsAlertsTurnOnInOs": "Turn on in system settings",
+  "@settingsAlertsTurnOnInOs": {
+    "description": "Subtitle when notification permission was already requested"
+  },
+  "settingsAlertsSubtitle": "Allow reminders for stage timers and daily check-ins",
+  "@settingsAlertsSubtitle": {
+    "description": "Subtitle prompting user to enable notifications"
+  },
+  "settingsEnable": "Enable",
+  "@settingsEnable": {
+    "description": "Button label to enable notifications"
+  },
+  "settingsAllowedBadge": "Allowed",
+  "@settingsAllowedBadge": {
+    "description": "Badge showing notifications are enabled"
+  },
+  "settingsAboutSection": "About",
+  "@settingsAboutSection": {
+    "description": "Settings section heading for about links"
+  },
+  "settingsAboutTheApp": "About the App",
+  "@settingsAboutTheApp": {
+    "description": "Navigation row title for About screen"
+  },
+  "settingsReplayIntro": "Replay Intro",
+  "@settingsReplayIntro": {
+    "description": "Navigation row title to replay intro tour"
+  },
+  "settingsVersionLabel": "VERSION {version}",
+  "@settingsVersionLabel": {
+    "description": "Uppercase version label at bottom of Settings",
+    "placeholders": {
+      "version": {
+        "type": "String",
+        "example": "1.0.0+1"
+      }
+    }
+  },
+  "settingsSaveError": "Couldn't save that setting. Please try again.",
+  "@settingsSaveError": {
+    "description": "Error snackbar when saving a setting fails"
+  },
+  "settingsNotificationUpdateError": "Couldn't update notification settings. Please try again.",
+  "@settingsNotificationUpdateError": {
+    "description": "Error snackbar when updating notification settings fails"
+  },
+  "settingsExportDialogTitle": "Export",
+  "@settingsExportDialogTitle": {
+    "description": "Title of export destination dialog"
+  },
+  "settingsExportSaveToDevice": "Save to device",
+  "@settingsExportSaveToDevice": {
+    "description": "Export option to save file locally"
+  },
+  "settingsExportShare": "Share",
+  "@settingsExportShare": {
+    "description": "Export option to share file"
+  },
+  "settingsSaved": "Saved.",
+  "@settingsSaved": {
+    "description": "Success snackbar when export file is saved"
+  },
+  "settingsExportFailed": "Export failed. Please try again.",
+  "@settingsExportFailed": {
+    "description": "Error snackbar when export fails"
+  },
+  "settingsImportConfirmTitle": "Import data?",
+  "@settingsImportConfirmTitle": {
+    "description": "Confirmation title before importing backup"
+  },
+  "settingsImportConfirmMessage": "Foods, categories, and trial history from the backup are added to this device. Matching entries are overwritten.",
+  "@settingsImportConfirmMessage": {
+    "description": "Confirmation message before importing backup"
+  },
+  "settingsImportChooseFile": "Choose File",
+  "@settingsImportChooseFile": {
+    "description": "Confirm button label to open file picker"
+  },
+  "settingsImportSuccess": "Imported {foods, plural, =1{1 food} other{{foods} foods}}, {categories, plural, =1{1 category} other{{categories} categories}}, and {trials, plural, =1{1 trial history entry} other{{trials} trial history entries}}.",
+  "@settingsImportSuccess": {
+    "description": "Summary snackbar after importing backup",
+    "placeholders": {
+      "foods": {
+        "type": "int",
+        "example": "5"
+      },
+      "categories": {
+        "type": "int",
+        "example": "2"
+      },
+      "trials": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "settingsImportFailed": "Import failed. Please try again.",
+  "@settingsImportFailed": {
+    "description": "Error snackbar when import fails"
+  },
+  "settingsDeleteAllTitle": "Delete all data?",
+  "@settingsDeleteAllTitle": {
+    "description": "Confirmation title before erasing all data"
+  },
+  "settingsDeleteAllMessage": "Permanently erases your journal and settings from this app. This can't be undone. Backup files you exported or shared are kept wherever you saved or sent them and are not deleted.",
+  "@settingsDeleteAllMessage": {
+    "description": "Confirmation warning before erasing all data"
+  },
+  "settingsDeleteAllConfirm": "Delete Everything",
+  "@settingsDeleteAllConfirm": {
+    "description": "Confirm button for deleting all data"
+  },
+  "settingsDeleteAllFailed": "Failed to delete data. Please try again.",
+  "@settingsDeleteAllFailed": {
+    "description": "Error snackbar when deleting all data fails"
+  },
+  "startupErrorTitle": "Reintro Log couldn't start",
+  "@startupErrorTitle": {
+    "description": "Title of startup error screen"
+  },
+  "startupErrorBody": "Your saved data hasn't been changed. Please try again. If it keeps happening, restart your phone. Please don’t uninstall the app, as that would delete your saved data.",
+  "@startupErrorBody": {
+    "description": "Body of startup error screen"
+  },
+  "startupErrorTryAgain": "Try again",
+  "@startupErrorTryAgain": {
+    "description": "Retry button on startup error screen"
+  },
+  "startupErrorCopyDetails": "Copy details",
+  "@startupErrorCopyDetails": {
+    "description": "Button to copy startup error details"
+  },
+  "startupErrorDetailsCopied": "Details copied",
+  "@startupErrorDetailsCopied": {
+    "description": "Confirmation when startup error details are copied"
+  },
+  "homeTitle": "Active Trial",
+  "@homeTitle": {
+    "description": "AppBar title for Home/Active Trial screen"
+  },
+  "homeTrialOptionsTooltip": "Trial options",
+  "@homeTrialOptionsTooltip": {
+    "description": "Tooltip for overflow menu on active trial"
+  },
+  "homeDiscardTrialCta": "Discard Trial",
+  "@homeDiscardTrialCta": {
+    "description": "Menu item and confirm button to discard active trial"
+  },
+  "homeNoActiveTrialTitle": "No Active Food Trial",
+  "@homeNoActiveTrialTitle": {
+    "description": "Empty state title when no trial is active"
+  },
+  "homeNoActiveTrialBody": "Pick a food from your Food Vault to begin.",
+  "@homeNoActiveTrialBody": {
+    "description": "Empty state body when no trial is active"
+  },
+  "homeStartTrialCta": "Start a Food Trial",
+  "@homeStartTrialCta": {
+    "description": "Primary CTA to start a new food trial"
+  },
+  "homeStartTimerError": "Couldn't start the timer. Please try again.",
+  "@homeStartTimerError": {
+    "description": "Error snackbar when starting timer fails"
+  },
+  "homeAdvanceStageError": "Couldn't move to the next stage. Please try again.",
+  "@homeAdvanceStageError": {
+    "description": "Error snackbar when advancing stage fails"
+  },
+  "homeDiscardTrialTitle": "Discard this food trial?",
+  "@homeDiscardTrialTitle": {
+    "description": "Confirm dialog title for discarding active trial"
+  },
+  "homeDiscardTrialMessage": "Discards all progress without saving it to history. The food's status stays unchanged.",
+  "@homeDiscardTrialMessage": {
+    "description": "Confirm dialog message for discarding active trial"
+  },
+  "homeKeepGoing": "Keep Going",
+  "@homeKeepGoing": {
+    "description": "Cancel button label when discarding active trial"
+  },
+  "homeDiscardTrialError": "Couldn't discard this trial. Please try again.",
+  "@homeDiscardTrialError": {
+    "description": "Error snackbar when discarding active trial fails"
+  },
+  "homeMarkSuccessful": "Mark Successful",
+  "@homeMarkSuccessful": {
+    "description": "Button label to finish trial as successful"
+  },
+  "homeEndTrialConfirmTitle": "{label}?",
+  "@homeEndTrialConfirmTitle": {
+    "description": "Confirmation dialog title when ending a trial",
+    "placeholders": {
+      "label": {
+        "type": "String",
+        "example": "Mark Successful"
+      }
+    }
+  },
+  "homeEndTrialSuccessfulMessage": "This closes the trial and marks this food as successful in your Food Vault.",
+  "@homeEndTrialSuccessfulMessage": {
+    "description": "Confirmation message when marking trial successful"
+  },
+  "homeEndTrialNeedsReviewMessage": "This closes the trial and marks this food as needing review in your Food Vault.",
+  "@homeEndTrialNeedsReviewMessage": {
+    "description": "Confirmation message when marking trial needs review"
+  },
+  "homeUpdateTrialError": "Couldn't update this trial. Please try again.",
+  "@homeUpdateTrialError": {
+    "description": "Error snackbar when updating trial outcome fails"
+  },
+  "homeStageCheckInsTitle": "Stage check-ins",
+  "@homeStageCheckInsTitle": {
+    "description": "Card heading for current stage check-ins on dashboard"
+  },
+  "homeLoggedCount": "{count, plural, =0{0 logged} other{{count} logged}}",
+  "@homeLoggedCount": {
+    "description": "Count of logged check-ins for current stage",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "homeNoStageCheckInsYet": "No check-ins for this stage yet.",
+  "@homeNoStageCheckInsYet": {
+    "description": "Empty copy inside stage check-ins card"
+  },
+  "homeCurrentFoodTrialLabel": "Current food trial",
+  "@homeCurrentFoodTrialLabel": {
+    "description": "Header eyebrow label for active trial card"
+  },
+  "homeCompleteBadge": "Complete",
+  "@homeCompleteBadge": {
+    "description": "Badge text when trial stages are all complete"
+  },
+  "homeStageProgressBadge": "Stage {current} of {total}",
+  "@homeStageProgressBadge": {
+    "description": "Badge showing current stage progress",
+    "placeholders": {
+      "current": {
+        "type": "int",
+        "example": "1"
+      },
+      "total": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "homeAllStagesCompleteSemantics": "All {total} stages complete",
+  "@homeAllStagesCompleteSemantics": {
+    "description": "Semantics label when all stages are complete",
+    "placeholders": {
+      "total": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "homeStageProgressSemantics": "Stage {current} of {total}: {stageLabel}",
+  "@homeStageProgressSemantics": {
+    "description": "Semantics label for stage stepper",
+    "placeholders": {
+      "current": {
+        "type": "int",
+        "example": "1"
+      },
+      "total": {
+        "type": "int",
+        "example": "4"
+      },
+      "stageLabel": {
+        "type": "String",
+        "example": "½ Teaspoon"
+      }
+    }
+  },
+  "homeStageTimerHeader": "Stage observation timer",
+  "@homeStageTimerHeader": {
+    "description": "Heading above countdown ring"
+  },
+  "homeTimerRemaining": "Remaining",
+  "@homeTimerRemaining": {
+    "description": "Label below countdown value inside ring"
+  },
+  "homeTimeRemainingSemantics": "Time remaining {duration}",
+  "@homeTimeRemainingSemantics": {
+    "description": "Accessibility label for countdown ring",
+    "placeholders": {
+      "duration": {
+        "type": "String",
+        "example": "14:55"
+      }
+    }
+  },
+  "homeTimerInProgress": "In progress…",
+  "@homeTimerInProgress": {
+    "description": "Indicator text while stage timer is counting down"
+  },
+  "homeProceedToNextStage": "Continue to Next Stage",
+  "@homeProceedToNextStage": {
+    "description": "Button to move to the next stage"
+  },
+  "homeFinishTrial": "Finish Food Trial",
+  "@homeFinishTrial": {
+    "description": "Button to finish the final trial stage"
+  },
+  "homeProceedWithCaution": "Continue with Caution",
+  "@homeProceedWithCaution": {
+    "description": "Button when moving forward after Felt Bad or Not Sure"
+  },
+  "homeFeltBadCautionWarning": "You logged \"Felt Bad\" during this stage. Take a look at your notes before moving on.",
+  "@homeFeltBadCautionWarning": {
+    "description": "Warning banner when user logged Felt Bad in current stage"
+  },
+  "homeLogCheckInCta": "Log Check-In",
+  "@homeLogCheckInCta": {
+    "description": "Secondary button to open check-in sheet"
+  },
+  "homeTrialCompleteTitle": "Food Trial Complete",
+  "@homeTrialCompleteTitle": {
+    "description": "Title of trial completion card"
+  },
+  "homeTrialCompleteQuestion": "How did this food go overall?",
+  "@homeTrialCompleteQuestion": {
+    "description": "Subtitle question on trial completion card"
+  },
+  "homeSavingOutcomeSemantics": "Saving trial outcome",
+  "@homeSavingOutcomeSemantics": {
+    "description": "Spinner semantics while saving final trial outcome"
+  },
+  "dayProgressCompleteTitle": "5-Day Observation Complete",
+  "@dayProgressCompleteTitle": {
+    "description": "Title when 5-day observation window ends"
+  },
+  "dayProgressTitle": "Day {current} of {total}",
+  "@dayProgressTitle": {
+    "description": "Day counter label inside 5-day observation timeline",
+    "placeholders": {
+      "current": {
+        "type": "int",
+        "example": "2"
+      },
+      "total": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
+  "dayProgressAllObserved": "All 5 days observed",
+  "@dayProgressAllObserved": {
+    "description": "Right-side label when 5-day observation finishes"
+  },
+  "dayProgressRemaining": "{count, plural, =1{1 day left} other{{count} days left}}",
+  "@dayProgressRemaining": {
+    "description": "Remaining days in the 5-day observation window",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "dayProgressCompleteSemantics": "All 5 observation days complete",
+  "@dayProgressCompleteSemantics": {
+    "description": "Accessibility label when all 5 observation days finish"
+  },
+  "dayProgressSemantics": "Day {current} of {total} in the observation window",
+  "@dayProgressSemantics": {
+    "description": "Accessibility label for day progress dots",
+    "placeholders": {
+      "current": {
+        "type": "int",
+        "example": "2"
+      },
+      "total": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
+  "foodVaultTitle": "Food Vault",
+  "@foodVaultTitle": {
+    "description": "AppBar title for Food Vault screen"
+  },
+  "foodVaultFilterAll": "All Foods",
+  "@foodVaultFilterAll": {
+    "description": "Filter chip showing all foods"
+  },
+  "foodVaultManageCategoriesTooltip": "Manage Categories",
+  "@foodVaultManageCategoriesTooltip": {
+    "description": "Tooltip for Manage Categories button"
+  },
+  "foodVaultSearchHint": "Search foods or categories",
+  "@foodVaultSearchHint": {
+    "description": "Search input label in Food Vault and Start Trial"
+  },
+  "foodVaultAddFoodTooltip": "Add Food",
+  "@foodVaultAddFoodTooltip": {
+    "description": "FAB tooltip to add a food"
+  },
+  "foodVaultNoSearchTitle": "No foods found",
+  "@foodVaultNoSearchTitle": {
+    "description": "Empty state title when search returns no foods"
+  },
+  "foodVaultNoSearchAllBody": "Nothing in your Food Vault matches \"{query}\" by name or category.",
+  "@foodVaultNoSearchAllBody": {
+    "description": "Empty state body when search in All Foods finds nothing",
+    "placeholders": {
+      "query": {
+        "type": "String",
+        "example": "apple"
+      }
+    }
+  },
+  "foodVaultNoSearchFilterBody": "Nothing in \"{filter}\" matches \"{query}\" by name or category.",
+  "@foodVaultNoSearchFilterBody": {
+    "description": "Empty state body when search in filtered list finds nothing",
+    "placeholders": {
+      "filter": {
+        "type": "String",
+        "example": "Successful"
+      },
+      "query": {
+        "type": "String",
+        "example": "apple"
+      }
+    }
+  },
+  "foodVaultEmptyAllTitle": "No foods yet",
+  "@foodVaultEmptyAllTitle": {
+    "description": "Empty state title for empty vault"
+  },
+  "foodVaultEmptyAllBody": "Add a food to get started tracking reintroductions.",
+  "@foodVaultEmptyAllBody": {
+    "description": "Empty state body for empty vault"
+  },
+  "foodVaultEmptyUntestedTitle": "No untested foods yet",
+  "@foodVaultEmptyUntestedTitle": {
+    "description": "Empty state title for untested filter"
+  },
+  "foodVaultEmptyUntestedBody": "Foods you add will start out here, untested.",
+  "@foodVaultEmptyUntestedBody": {
+    "description": "Empty state body for untested filter"
+  },
+  "foodVaultEmptySuccessfulTitle": "No successful foods yet",
+  "@foodVaultEmptySuccessfulTitle": {
+    "description": "Empty state title for successful filter"
+  },
+  "foodVaultEmptySuccessfulBody": "Foods that complete a full trial will land here.",
+  "@foodVaultEmptySuccessfulBody": {
+    "description": "Empty state body for successful filter"
+  },
+  "foodVaultEmptyReviewTitle": "Nothing needs review",
+  "@foodVaultEmptyReviewTitle": {
+    "description": "Empty state title for needs review filter"
+  },
+  "foodVaultEmptyReviewBody": "Foods from an ended trial will show up here.",
+  "@foodVaultEmptyReviewBody": {
+    "description": "Empty state body for needs review filter"
+  },
+  "foodDeleteActiveTrialBlocked": "This food has an active trial running — end or discard that trial first.",
+  "@foodDeleteActiveTrialBlocked": {
+    "description": "Notice when trying to delete a food with an active trial"
+  },
+  "foodDeleteError": "Couldn't delete \"{name}\". Please try again.",
+  "@foodDeleteError": {
+    "description": "Error snackbar when deleting a food fails",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Milk"
+      }
+    }
+  },
+  "foodDeleteConfirmTitle": "Delete \"{name}\"?",
+  "@foodDeleteConfirmTitle": {
+    "description": "Confirm dialog title for deleting a single food",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Milk"
+      }
+    }
+  },
+  "foodDeleteConfirmMessage": "Removes it from your Food Vault. Trial history is kept.",
+  "@foodDeleteConfirmMessage": {
+    "description": "Confirm dialog message for deleting a single food"
+  },
+  "foodBulkDeleteConfirmTitle": "{count, plural, =1{Delete 1 food?} other{Delete {count} foods?}}",
+  "@foodBulkDeleteConfirmTitle": {
+    "description": "Confirm dialog title for bulk deleting foods",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "foodBulkDeleteConfirmMessage": "{count, plural, =1{Removes the selected food from your Food Vault. Trial history is kept.} other{Removes the selected foods from your Food Vault. Trial history is kept.}}",
+  "@foodBulkDeleteConfirmMessage": {
+    "description": "Confirm dialog message for bulk deleting foods",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "foodBulkDeleteSkipped": "{count, plural, =1{1 food has an active trial running — end or discard that trial first.} other{{count} foods have an active trial running — end or discard that trial first.}}",
+  "@foodBulkDeleteSkipped": {
+    "description": "Snackbar when bulk delete skips foods with active trials",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "1"
+      }
+    }
+  },
+  "foodBulkDeleteError": "Couldn't delete the selected foods. Please try again.",
+  "@foodBulkDeleteError": {
+    "description": "Error snackbar when bulk deleting foods fails"
+  },
+  "foodMoreOptionsTooltip": "More options for {name}",
+  "@foodMoreOptionsTooltip": {
+    "description": "Tooltip for food tile overflow menu",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Almonds"
+      }
+    }
+  },
+  "foodDetailTitle": "Food Details",
+  "@foodDetailTitle": {
+    "description": "AppBar title for food detail screen"
+  },
+  "foodDetailEditTooltip": "Edit Food",
+  "@foodDetailEditTooltip": {
+    "description": "Tooltip to edit food from detail screen"
+  },
+  "foodDetailDeleteTooltip": "Delete Food",
+  "@foodDetailDeleteTooltip": {
+    "description": "Tooltip to delete food from detail screen"
+  },
+  "foodDetailDeleteBlockedTooltip": "End or discard the active trial first",
+  "@foodDetailDeleteBlockedTooltip": {
+    "description": "Tooltip when delete button is disabled during active trial"
+  },
+  "foodDetailMissing": "This food no longer exists.",
+  "@foodDetailMissing": {
+    "description": "Shown if food record is not found"
+  },
+  "foodDetailDeleteError": "Couldn't delete this food. Please try again.",
+  "@foodDetailDeleteError": {
+    "description": "Error snackbar when deleting food from detail screen fails"
+  },
+  "foodDetailStartingTrialSemantics": "Starting trial",
+  "@foodDetailStartingTrialSemantics": {
+    "description": "Semantics label for spinner when starting a trial"
+  },
+  "foodDetailTrialOngoing": "Trial Ongoing…",
+  "@foodDetailTrialOngoing": {
+    "description": "Disabled button label when this food already has an active trial"
+  },
+  "foodDetailFinishCurrentFirst": "Finish your current trial first",
+  "@foodDetailFinishCurrentFirst": {
+    "description": "Disabled button label when another food has an active trial"
+  },
+  "foodDetailHistoryTitle": "Trial History",
+  "@foodDetailHistoryTitle": {
+    "description": "Section heading for trial history"
+  },
+  "foodDetailViewFullHistory": "View Full History",
+  "@foodDetailViewFullHistory": {
+    "description": "Button to open full check-in timeline sheet"
+  },
+  "foodDetailLoadingHistorySemantics": "Loading trial history",
+  "@foodDetailLoadingHistorySemantics": {
+    "description": "Semantics label while loading food history"
+  },
+  "foodDetailHistoryLoadError": "Trial history couldn't be loaded.",
+  "@foodDetailHistoryLoadError": {
+    "description": "Inline error when food history fails to load"
+  },
+  "foodDetailNoPastTrialsTitle": "No past trials yet",
+  "@foodDetailNoPastTrialsTitle": {
+    "description": "Empty state title for food with no history"
+  },
+  "foodDetailNoPastTrialsBody": "Once you run a trial for this food, it'll show up here.",
+  "@foodDetailNoPastTrialsBody": {
+    "description": "Empty state body for food with no history"
+  },
+  "foodDetailDeleteTrialAction": "Delete trial",
+  "@foodDetailDeleteTrialAction": {
+    "description": "Custom semantics action to delete a trial"
+  },
+  "categoriesTitle": "Manage Categories",
+  "@categoriesTitle": {
+    "description": "AppBar title for manage categories screen"
+  },
+  "categoriesNewCta": "New Category",
+  "@categoriesNewCta": {
+    "description": "Button and dialog title for creating a category"
+  },
+  "categoriesEmptyTitle": "No categories yet",
+  "@categoriesEmptyTitle": {
+    "description": "Empty state title for categories"
+  },
+  "categoriesEmptyBody": "Your categories appear here.",
+  "@categoriesEmptyBody": {
+    "description": "Empty state body for categories"
+  },
+  "categoriesSearchHint": "Search categories",
+  "@categoriesSearchHint": {
+    "description": "Search label for categories screen"
+  },
+  "categoriesNoSearchTitle": "No categories found",
+  "@categoriesNoSearchTitle": {
+    "description": "Empty state title when category search returns nothing"
+  },
+  "categoriesNoSearchBody": "Nothing matches \"{query}\".",
+  "@categoriesNoSearchBody": {
+    "description": "Empty state body when category search returns nothing",
+    "placeholders": {
+      "query": {
+        "type": "String",
+        "example": "Dairy"
+      }
+    }
+  },
+  "categoryDeleteConfirmTitle": "Delete \"{name}\"?",
+  "@categoryDeleteConfirmTitle": {
+    "description": "Confirm dialog title for deleting category",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Dairy"
+      }
+    }
+  },
+  "categoryDeleteConfirmMessage": "This cannot be undone.",
+  "@categoryDeleteConfirmMessage": {
+    "description": "Confirm dialog message for deleting category"
+  },
+  "categoryDeleteInUse": "This category still has foods in it — move or delete those first.",
+  "@categoryDeleteInUse": {
+    "description": "Snackbar when trying to delete a non-empty category"
+  },
+  "categoryDeleteError": "Couldn't delete \"{name}\". Please try again.",
+  "@categoryDeleteError": {
+    "description": "Error snackbar when deleting a category fails",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Dairy"
+      }
+    }
+  },
+  "categoryBulkDeleteConfirmTitle": "{count, plural, =1{Delete 1 category?} other{Delete {count} categories?}}",
+  "@categoryBulkDeleteConfirmTitle": {
+    "description": "Confirm title for bulk deleting categories",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "categoryBulkDeleteSkipped": "{count, plural, =1{1 category still has foods in it — move or delete those first.} other{{count} categories still have foods in them — move or delete those first.}}",
+  "@categoryBulkDeleteSkipped": {
+    "description": "Snackbar when bulk category delete skips non-empty categories",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "categoryBulkDeleteError": "Couldn't delete the selected categories. Please try again.",
+  "@categoryBulkDeleteError": {
+    "description": "Error snackbar when bulk category delete fails"
+  },
+  "addCategoryRenameTitle": "Rename Category",
+  "@addCategoryRenameTitle": {
+    "description": "Dialog title when renaming a category"
+  },
+  "addCategoryDiscardHint": "Tap Cancel to discard this category.",
+  "@addCategoryDiscardHint": {
+    "description": "Discard guard hint for add/rename category dialog"
+  },
+  "addCategoryNameLabel": "Category name",
+  "@addCategoryNameLabel": {
+    "description": "Text field label for category name"
+  },
+  "addCategoryNameHint": "e.g. Nightshades",
+  "@addCategoryNameHint": {
+    "description": "Text field hint for category name"
+  },
+  "addCategoryValidationEmpty": "Enter a category name.",
+  "@addCategoryValidationEmpty": {
+    "description": "Validation error for empty category name"
+  },
+  "addCategoryValidationDuplicate": "A category named \"{name}\" already exists.",
+  "@addCategoryValidationDuplicate": {
+    "description": "Validation error for duplicate category name",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Dairy"
+      }
+    }
+  },
+  "addCategorySaveError": "Couldn't save \"{name}\". Please try again.",
+  "@addCategorySaveError": {
+    "description": "Error saving category",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Dairy"
+      }
+    }
+  },
+  "addFoodTitle": "Add Food",
+  "@addFoodTitle": {
+    "description": "Dialog title when adding a food"
+  },
+  "addFoodEditTitle": "Edit Food",
+  "@addFoodEditTitle": {
+    "description": "Dialog title when editing a food"
+  },
+  "addFoodDiscardHint": "Tap Cancel to discard this food.",
+  "@addFoodDiscardHint": {
+    "description": "Discard guard hint for add/edit food dialog"
+  },
+  "addFoodNameLabel": "Food name",
+  "@addFoodNameLabel": {
+    "description": "Text field label for food name"
+  },
+  "addFoodNameHint": "e.g. White Rice",
+  "@addFoodNameHint": {
+    "description": "Text field hint for food name"
+  },
+  "addFoodCategoryLabel": "Category",
+  "@addFoodCategoryLabel": {
+    "description": "Section label for food category picker"
+  },
+  "addFoodCategoriesLoadError": "Categories couldn't be loaded.",
+  "@addFoodCategoriesLoadError": {
+    "description": "Inline error when categories fail to load in add food dialog"
+  },
+  "addFoodCategoryRequired": "Choose a category, or tap \"New Category\" to add one.",
+  "@addFoodCategoryRequired": {
+    "description": "Validation error when no category is selected"
+  },
+  "addFoodValidationEmpty": "Enter a food name.",
+  "@addFoodValidationEmpty": {
+    "description": "Validation error for empty food name"
+  },
+  "addFoodValidationDuplicate": "A food named \"{name}\" already exists.",
+  "@addFoodValidationDuplicate": {
+    "description": "Validation error for duplicate food name",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Oats"
+      }
+    }
+  },
+  "addFoodSaveError": "Couldn't save \"{name}\". Please try again.",
+  "@addFoodSaveError": {
+    "description": "Error saving food",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Oats"
+      }
+    }
+  },
+  "addFoodSearchCategoriesCount": "Search {count} categories",
+  "@addFoodSearchCategoriesCount": {
+    "description": "Search label showing total category count",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "10"
+      }
+    }
+  },
+  "addFoodNoCategoriesMatch": "No categories match \"{query}\".",
+  "@addFoodNoCategoriesMatch": {
+    "description": "Empty filter message in category picker",
+    "placeholders": {
+      "query": {
+        "type": "String",
+        "example": "grains"
+      }
+    }
+  },
+  "startTrialEmptyVaultBody": "Add a food to your Food Vault before starting a trial.",
+  "@startTrialEmptyVaultBody": {
+    "description": "Empty state body on Start Trial screen"
+  },
+  "startTrialGoToVault": "Go to Food Vault",
+  "@startTrialGoToVault": {
+    "description": "CTA to navigate to Food Vault from Start Trial screen"
+  },
+  "startTrialNoMatchCategory": "Nothing matches \"{query}\" in the selected category.",
+  "@startTrialNoMatchCategory": {
+    "description": "Empty search message with category filter active",
+    "placeholders": {
+      "query": {
+        "type": "String",
+        "example": "milk"
+      }
+    }
+  },
+  "startTrialNoFoodsInCategory": "No foods in the selected category.",
+  "@startTrialNoFoodsInCategory": {
+    "description": "Empty message when selected category has no foods"
+  },
+  "couldntStartTrial": "Couldn't start this trial. Please try again.",
+  "@couldntStartTrial": {
+    "description": "Error snackbar when starting a trial fails"
+  },
+  "pastTrialDialogTitle": "Past Trial on This Food",
+  "@pastTrialDialogTitle": {
+    "description": "Title of dialog summarizing most recent past trial"
+  },
+  "pastTrialStartNew": "Start New Trial",
+  "@pastTrialStartNew": {
+    "description": "Confirm button to start a new trial anyway"
+  },
+  "pastTrialSummarySuccessful": "You previously completed a trial on {foodName} with no concerns noted.",
+  "@pastTrialSummarySuccessful": {
+    "description": "Summary when previous trial succeeded",
+    "placeholders": {
+      "foodName": {
+        "type": "String",
+        "example": "Milk"
+      }
+    }
+  },
+  "pastTrialSummaryWithTag": "You previously ended a trial on {foodName}. Your most common observation was \"{tag}\".",
+  "@pastTrialSummaryWithTag": {
+    "description": "Summary when previous trial had a most common observation tag",
+    "placeholders": {
+      "foodName": {
+        "type": "String",
+        "example": "Milk"
+      },
+      "tag": {
+        "type": "String",
+        "example": "Digestive Discomfort"
+      }
+    }
+  },
+  "pastTrialSummaryNeedsLook": "You previously ended a trial on {foodName} that needed a closer look.",
+  "@pastTrialSummaryNeedsLook": {
+    "description": "Summary when previous trial ended without tags",
+    "placeholders": {
+      "foodName": {
+        "type": "String",
+        "example": "Milk"
+      }
+    }
+  },
+  "checkInTitle": "Wellness Check-In",
+  "@checkInTitle": {
+    "description": "AppBar title for check-in sheet"
+  },
+  "checkInStagePrompt": "Log your current experience during Stage {stageNumber}: {stageLabel}.",
+  "@checkInStagePrompt": {
+    "description": "Intro text showing current trial stage on check-in sheet",
+    "placeholders": {
+      "stageNumber": {
+        "type": "int",
+        "example": "1"
+      },
+      "stageLabel": {
+        "type": "String",
+        "example": "½ Teaspoon"
+      }
+    }
+  },
+  "checkInHowFeeling": "How are you feeling?",
+  "@checkInHowFeeling": {
+    "description": "Section header for mood options"
+  },
+  "checkInObservationsHeader": "Personal observations (optional)",
+  "@checkInObservationsHeader": {
+    "description": "Section header for observation tags"
+  },
+  "checkInIntensityHeader": "Intensity (optional)",
+  "@checkInIntensityHeader": {
+    "description": "Section header for intensity rating"
+  },
+  "checkInTimeHeader": "Time after eating (optional)",
+  "@checkInTimeHeader": {
+    "description": "Section header for time after eating"
+  },
+  "checkInNotesHeader": "Personal notes",
+  "@checkInNotesHeader": {
+    "description": "Section header for personal notes"
+  },
+  "checkInNotesLabel": "Personal Notes (optional)",
+  "@checkInNotesLabel": {
+    "description": "Label on personal notes input field"
+  },
+  "checkInNotesHint": "Note any specific details or context...",
+  "@checkInNotesHint": {
+    "description": "Hint inside personal notes input field"
+  },
+  "checkInMoreTags": "{count} more",
+  "@checkInMoreTags": {
+    "description": "Action pill to expand remaining observation tags",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "checkInShowLess": "Show less",
+  "@checkInShowLess": {
+    "description": "Action pill to collapse extra observation tags"
+  },
+  "checkInSaveCta": "Save Check-In",
+  "@checkInSaveCta": {
+    "description": "Primary save button for check-in form"
+  },
+  "checkInEndTrialSwitch": "End this trial and mark Needs Review",
+  "@checkInEndTrialSwitch": {
+    "description": "Switch label when logging Felt Bad"
+  },
+  "checkInDiscardTitle": "Discard check-in?",
+  "@checkInDiscardTitle": {
+    "description": "Confirm dialog title when discarding check-in draft"
+  },
+  "checkInDiscardMessage": "Your notes and observations won't be saved.",
+  "@checkInDiscardMessage": {
+    "description": "Confirm dialog message when discarding check-in draft"
+  },
+  "checkInDiscardConfirm": "Discard",
+  "@checkInDiscardConfirm": {
+    "description": "Confirm button to discard check-in draft"
+  },
+  "checkInKeepEditing": "Keep Editing",
+  "@checkInKeepEditing": {
+    "description": "Cancel button to stay in check-in editor"
+  },
+  "checkInSaveError": "Couldn't save check-in. Please try again.",
+  "@checkInSaveError": {
+    "description": "Error snackbar when saving check-in fails"
+  },
+  "checkInEndTrialError": "Couldn't end trial. Please try again.",
+  "@checkInEndTrialError": {
+    "description": "Error snackbar when ending trial from check-in fails"
+  },
+  "intensitySemanticsUnset": "Intensity, optional",
+  "@intensitySemanticsUnset": {
+    "description": "Container semantics when no intensity is selected"
+  },
+  "intensitySemanticsSet": "Intensity, optional, currently {label}",
+  "@intensitySemanticsSet": {
+    "description": "Container semantics when an intensity is selected",
+    "placeholders": {
+      "label": {
+        "type": "String",
+        "example": "Moderate"
+      }
+    }
+  },
+  "intensityPillSemantics": "{label}, intensity {level} of 5",
+  "@intensityPillSemantics": {
+    "description": "Accessibility label for an intensity pill",
+    "placeholders": {
+      "label": {
+        "type": "String",
+        "example": "Moderate"
+      },
+      "level": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "timeAfterSemanticsUnset": "Time after eating, optional",
+  "@timeAfterSemanticsUnset": {
+    "description": "Container semantics when no timing is selected"
+  },
+  "timeAfterSemanticsSet": "Time after eating, optional, currently {label}",
+  "@timeAfterSemanticsSet": {
+    "description": "Container semantics when a timing bucket is selected",
+    "placeholders": {
+      "label": {
+        "type": "String",
+        "example": "1–2 hrs"
+      }
+    }
+  },
+  "checkInIntensityBadge": "Intensity {level}/5",
+  "@checkInIntensityBadge": {
+    "description": "Badge showing logged intensity rating out of 5",
+    "placeholders": {
+      "level": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "currentStageCheckInsTitle": "Check-Ins for This Stage",
+  "@currentStageCheckInsTitle": {
+    "description": "Sheet title for current stage check-ins"
+  },
+  "currentStageCheckInsEmptyTitle": "No check-ins for this stage",
+  "@currentStageCheckInsEmptyTitle": {
+    "description": "Empty state title inside current stage check-ins sheet"
+  },
+  "currentStageCheckInsEmptyBody": "Check-ins for this stage appear here.",
+  "@currentStageCheckInsEmptyBody": {
+    "description": "Empty state body inside current stage check-ins sheet"
+  },
+  "timelineSheetTitle": "{foodName} — Check-In History",
+  "@timelineSheetTitle": {
+    "description": "Title of check-in timeline sheet",
+    "placeholders": {
+      "foodName": {
+        "type": "String",
+        "example": "Milk"
+      }
+    }
+  },
+  "timelineLoadError": "Check-in history couldn't be loaded.",
+  "@timelineLoadError": {
+    "description": "Error when check-in history fails to load"
+  },
+  "timelineEmptyTitle": "No check-ins logged yet",
+  "@timelineEmptyTitle": {
+    "description": "Empty title in check-in timeline sheet"
+  },
+  "timelineEmptyBody": "Check-ins for this food appear here.",
+  "@timelineEmptyBody": {
+    "description": "Empty body in check-in timeline sheet"
+  },
+  "timelineCurrentTrialTitle": "Current Trial (Began {date})",
+  "@timelineCurrentTrialTitle": {
+    "description": "Section title for active trial in timeline",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "Jun 15, 2026"
+      }
+    }
+  },
+  "timelineCurrentTrialEmpty": "No check-ins logged for this trial yet.",
+  "@timelineCurrentTrialEmpty": {
+    "description": "Empty note for active trial in timeline"
+  },
+  "timelinePreviousTrialTitle": "Previous Trial ({startDate} – {endDate})",
+  "@timelinePreviousTrialTitle": {
+    "description": "Accordion title for a past trial in timeline",
+    "placeholders": {
+      "startDate": {
+        "type": "String",
+        "example": "Jun 1, 2026"
+      },
+      "endDate": {
+        "type": "String",
+        "example": "Jun 6, 2026"
+      }
+    }
+  },
+  "timelinePreviousTrialEmpty": "No check-ins were logged during this trial.",
+  "@timelinePreviousTrialEmpty": {
+    "description": "Empty note for past trial in timeline"
+  },
+  "checkInEditAction": "Edit check-in",
+  "@checkInEditAction": {
+    "description": "Custom semantics action to edit check-in"
+  },
+  "checkInDeleteAction": "Delete check-in",
+  "@checkInDeleteAction": {
+    "description": "Custom semantics action to delete check-in"
+  },
+  "checkInDeleteConfirmTitle": "Delete this check-in?",
+  "@checkInDeleteConfirmTitle": {
+    "description": "Confirm dialog title for deleting a check-in"
+  },
+  "checkInDeleteError": "Couldn't delete this check-in. Please try again.",
+  "@checkInDeleteError": {
+    "description": "Error message when deleting a check-in fails"
+  },
+  "editCheckInTitle": "Edit Check-In",
+  "@editCheckInTitle": {
+    "description": "Dialog title for editing a check-in"
+  },
+  "editCheckInDiscardHint": "Tap Cancel to discard these changes.",
+  "@editCheckInDiscardHint": {
+    "description": "Discard guard hint for edit check-in dialog"
+  },
+  "editCheckInObservationsLabel": "Observations",
+  "@editCheckInObservationsLabel": {
+    "description": "Section heading for observations inside edit dialog"
+  },
+  "editCheckInIntensityLabel": "Intensity",
+  "@editCheckInIntensityLabel": {
+    "description": "Section heading for intensity inside edit dialog"
+  },
+  "editCheckInTimeLabel": "Time After Eating",
+  "@editCheckInTimeLabel": {
+    "description": "Section heading for time after eating inside edit dialog"
+  },
+  "editCheckInSaveError": "Couldn't save this check-in. Please try again.",
+  "@editCheckInSaveError": {
+    "description": "Error message when saving edited check-in fails"
+  },
+  "trialHistoryDetailDeletedFood": "Removed from Food Vault — history preserved",
+  "@trialHistoryDetailDeletedFood": {
+    "description": "Subtitle when food was deleted but trial history remains"
+  },
+  "trialHistoryDetailLoadError": "This trial's history couldn't be loaded.",
+  "@trialHistoryDetailLoadError": {
+    "description": "Error when trial history detail fails to load"
+  },
+  "trialHistoryDetailUnavailable": "This trial is no longer available.",
+  "@trialHistoryDetailUnavailable": {
+    "description": "Message when requested trial entry no longer exists"
+  },
+  "trialHistoryDetailEmpty": "No check-ins logged",
+  "@trialHistoryDetailEmpty": {
+    "description": "Empty state title inside trial history detail sheet"
+  },
+  "historyEmptyTitle": "No Completed Trials Yet",
+  "@historyEmptyTitle": {
+    "description": "Empty state title for trial history screen"
+  },
+  "historyEmptyBody": "Finished trials appear here with their outcome.",
+  "@historyEmptyBody": {
+    "description": "Empty state body for trial history screen"
+  },
+  "historyFoodDeletedKept": "Food deleted — history kept",
+  "@historyFoodDeletedKept": {
+    "description": "Subtitle on history row when food was deleted"
+  },
+  "historyDeleteTrialConfirmTitle": "Delete this trial?",
+  "@historyDeleteTrialConfirmTitle": {
+    "description": "Confirm dialog title for deleting a single trial"
+  },
+  "historyDeleteTrialConfirmMessage": "Removes this {foodName} trial and its check-ins. This can't be undone.",
+  "@historyDeleteTrialConfirmMessage": {
+    "description": "Confirm dialog message for deleting a single trial",
+    "placeholders": {
+      "foodName": {
+        "type": "String",
+        "example": "Milk"
+      }
+    }
+  },
+  "historyDeleteTrialError": "Couldn't delete this trial. Please try again.",
+  "@historyDeleteTrialError": {
+    "description": "Error snackbar when deleting a trial fails"
+  },
+  "historyBulkDeleteConfirmTitle": "{count, plural, =1{Delete 1 trial?} other{Delete {count} trials?}}",
+  "@historyBulkDeleteConfirmTitle": {
+    "description": "Confirm dialog title for bulk deleting trials",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "historyBulkDeleteConfirmMessage": "{count, plural, =1{Removes the selected trial and check-ins. This can't be undone.} other{Removes the selected trials and check-ins. This can't be undone.}}",
+  "@historyBulkDeleteConfirmMessage": {
+    "description": "Confirm dialog message for bulk deleting trials",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "historyBulkDeleteError": "Couldn't delete the selected trials. Please try again.",
+  "@historyBulkDeleteError": {
+    "description": "Error snackbar when bulk deleting trials fails"
+  },
+  "historyTodayAt": "Today at {time}",
+  "@historyTodayAt": {
+    "description": "Relative completion time for today",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "3:45 PM"
+      }
+    }
+  },
+  "historyYesterdayAt": "Yesterday at {time}",
+  "@historyYesterdayAt": {
+    "description": "Relative completion time for yesterday",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "3:45 PM"
+      }
+    }
+  },
+  "historyDaysAgo": "{days, plural, =1{1 day ago} other{{days} days ago}}",
+  "@historyDaysAgo": {
+    "description": "Relative completion date in days ago",
+    "placeholders": {
+      "days": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "historyCheckInCountTooltip": "{count, plural, =0{0 check-ins} =1{1 check-in} other{{count} check-ins}}",
+  "@historyCheckInCountTooltip": {
+    "description": "Tooltip for check-in count badge in history row",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "statisticsTitle": "Statistics",
+  "@statisticsTitle": {
+    "description": "AppBar title for Statistics screen"
+  },
+  "statisticsEmptyTitle": "No Statistics Yet",
+  "@statisticsEmptyTitle": {
+    "description": "Empty state title when no trials have been completed"
+  },
+  "statisticsEmptyBody": "Complete a trial to see your results here.",
+  "@statisticsEmptyBody": {
+    "description": "Empty state body when no trials have been completed"
+  },
+  "statisticsTimeRangeSemantics": "Time range filter",
+  "@statisticsTimeRangeSemantics": {
+    "description": "Accessibility label for date range chip bar"
+  },
+  "statisticsNoTrialsInRangeTitle": "No trials in this period",
+  "@statisticsNoTrialsInRangeTitle": {
+    "description": "Title when selected range contains no completed trials"
+  },
+  "statisticsNoTrialsInRangeBody": "Nothing finished in the selected range. Try a longer one.",
+  "@statisticsNoTrialsInRangeBody": {
+    "description": "Body when selected range contains no completed trials"
+  },
+  "statisticsShowAllTime": "Show All Time",
+  "@statisticsShowAllTime": {
+    "description": "Button to reset date range filter to all time"
+  },
+  "statisticsShowingAllTime": "Showing all time",
+  "@statisticsShowingAllTime": {
+    "description": "Announcement after switching filter to all time"
+  },
+  "statisticsKpiTotalTrials": "Total Trials",
+  "@statisticsKpiTotalTrials": {
+    "description": "KPI label for total trials"
+  },
+  "statisticsKpiSuccessRate": "Success Rate",
+  "@statisticsKpiSuccessRate": {
+    "description": "KPI label for success rate"
+  },
+  "statisticsKpiCheckInsLogged": "Check-ins Logged",
+  "@statisticsKpiCheckInsLogged": {
+    "description": "KPI label for total check-ins logged"
+  },
+  "statisticsKpiAvgCheckIns": "Avg Check-ins / Trial",
+  "@statisticsKpiAvgCheckIns": {
+    "description": "KPI label for average check-ins per trial"
+  },
+  "statisticsOutcomeDistributionTitle": "Outcome Distribution",
+  "@statisticsOutcomeDistributionTitle": {
+    "description": "Chart card title for outcome distribution"
+  },
+  "statisticsOutcomeDistributionSemantics": "Outcome distribution across {total, plural, =1{1 trial} other{{total} trials}}. {summary}.",
+  "@statisticsOutcomeDistributionSemantics": {
+    "description": "Semantics summary for outcome pie chart",
+    "placeholders": {
+      "total": {
+        "type": "int",
+        "example": "5"
+      },
+      "summary": {
+        "type": "String",
+        "example": "Successful: 3, Needs Review: 2"
+      }
+    }
+  },
+  "statisticsIntensityTitle": "Intensity by Outcome",
+  "@statisticsIntensityTitle": {
+    "description": "Chart card title for intensity by outcome"
+  },
+  "statisticsIntensitySubtitle": "Average of 1–5 ratings",
+  "@statisticsIntensitySubtitle": {
+    "description": "Subtitle for intensity by outcome chart"
+  },
+  "statisticsRatedCheckInsCount": "{count, plural, =1{1 rated check-in} other{{count} rated check-ins}}",
+  "@statisticsRatedCheckInsCount": {
+    "description": "Sample size note for intensity chart",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "statisticsNoRatingsLogged": "No ratings logged yet",
+  "@statisticsNoRatingsLogged": {
+    "description": "Note when an outcome has no rated check-ins"
+  },
+  "statisticsIntensityRowSemantics": "{label}, average intensity {average} of 5, from {sampleNote}",
+  "@statisticsIntensityRowSemantics": {
+    "description": "Semantics label for intensity bar row with data",
+    "placeholders": {
+      "label": {
+        "type": "String",
+        "example": "Needs Review"
+      },
+      "average": {
+        "type": "String",
+        "example": "3.4"
+      },
+      "sampleNote": {
+        "type": "String",
+        "example": "4 rated check-ins"
+      }
+    }
+  },
+  "statisticsTopObservationsTitle": "Top Reported Observations",
+  "@statisticsTopObservationsTitle": {
+    "description": "Chart card title for top observations"
+  },
+  "statisticsTopObservationsSubtitle": "From Needs Review trials",
+  "@statisticsTopObservationsSubtitle": {
+    "description": "Subtitle for top observations chart"
+  },
+  "statisticsTopObservationsEmpty": "Observations from Needs Review trials appear here.",
+  "@statisticsTopObservationsEmpty": {
+    "description": "Empty note for top observations chart"
+  },
+  "statisticsObservationLoggedSemantics": "{tag}, logged {count, plural, =1{1 time} other{{count} times}}",
+  "@statisticsObservationLoggedSemantics": {
+    "description": "Semantics label for observation frequency row",
+    "placeholders": {
+      "tag": {
+        "type": "String",
+        "example": "Headache"
+      },
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "statisticsReactionTimingTitle": "Reaction Timing",
+  "@statisticsReactionTimingTitle": {
+    "description": "Chart card title for reaction timing"
+  },
+  "statisticsReactionTimingSubtitle": "Time after eating, Needs Review trials",
+  "@statisticsReactionTimingSubtitle": {
+    "description": "Subtitle for reaction timing chart"
+  },
+  "statisticsReactionTimingEmpty": "Log when a reaction showed up after eating to see timing.",
+  "@statisticsReactionTimingEmpty": {
+    "description": "Empty note for reaction timing chart"
+  },
+  "statisticsReactionTimingSemantics": "Reaction timing across rated reactions. {summary}.",
+  "@statisticsReactionTimingSemantics": {
+    "description": "Semantics summary for reaction timing donut",
+    "placeholders": {
+      "summary": {
+        "type": "String",
+        "example": "1–2 hrs: 50 percent"
+      }
+    }
+  },
+  "statisticsReactionTimingEntrySemantics": "{label}: {percent} percent",
+  "@statisticsReactionTimingEntrySemantics": {
+    "description": "Single bucket entry inside reaction timing semantics",
+    "placeholders": {
+      "label": {
+        "type": "String",
+        "example": "1–2 hrs"
+      },
+      "percent": {
+        "type": "int",
+        "example": "50"
+      }
+    }
+  },
+  "statisticsCategoryPerfTitle": "Category Performance",
+  "@statisticsCategoryPerfTitle": {
+    "description": "Chart card title for category performance"
+  },
+  "statisticsCategoryPerfEmpty": "Complete trials in a few categories to compare them.",
+  "@statisticsCategoryPerfEmpty": {
+    "description": "Empty note for category performance chart"
+  },
+  "statisticsCategoryPerfSemantics": "{categoryName}, {percent} percent success rate, {successful} of {total} trials successful",
+  "@statisticsCategoryPerfSemantics": {
+    "description": "Semantics label for category performance row",
+    "placeholders": {
+      "categoryName": {
+        "type": "String",
+        "example": "Dairy"
+      },
+      "percent": {
+        "type": "int",
+        "example": "75"
+      },
+      "successful": {
+        "type": "int",
+        "example": "3"
+      },
+      "total": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "onboardingTagline": "Reintroduce foods with confidence, one stage at a time.",
+  "@onboardingTagline": {
+    "description": "Main welcome headline on onboarding screen"
+  },
+  "onboardingReconsentTitle": "We've Updated Our Terms",
+  "@onboardingReconsentTitle": {
+    "description": "Headline when returning users must re-accept updated terms"
+  },
+  "onboardingReconsentTagline": "Please review and re-confirm the Terms of Service and Privacy Policy to continue.",
+  "@onboardingReconsentTagline": {
+    "description": "Subtitle when returning users must re-accept updated terms"
+  },
+  "onboardingTrustPrivate": "Private by Default",
+  "@onboardingTrustPrivate": {
+    "description": "Trust badge label on onboarding"
+  },
+  "onboardingTrustNotMedical": "Not Medical Advice",
+  "@onboardingTrustNotMedical": {
+    "description": "Trust badge label clarifying non-medical nature"
+  },
+  "onboardingAgreementHint": "Agree to the terms to continue.",
+  "@onboardingAgreementHint": {
+    "description": "Hint text below consent checkbox"
+  },
+  "onboardingAgeGateLabel": "Birth month & year",
+  "@onboardingAgeGateLabel": {
+    "description": "Label for age gate row and sheet"
+  },
+  "onboardingAgeGateValue": "{label}: {month} {year}",
+  "@onboardingAgeGateValue": {
+    "description": "Selected birth month and year text",
+    "placeholders": {
+      "label": {
+        "type": "String",
+        "example": "Birth month & year"
+      },
+      "month": {
+        "type": "String",
+        "example": "January"
+      },
+      "year": {
+        "type": "int",
+        "example": "1995"
+      }
+    }
+  },
+  "onboardingAgeGateHint": "Not saved — only used for the age check.",
+  "@onboardingAgeGateHint": {
+    "description": "Privacy note under age gate"
+  },
+  "onboardingAgeGateUnderageBody": "Reintro Log is intended for people 16 and older. Please check back once you meet the minimum age.",
+  "@onboardingAgeGateUnderageBody": {
+    "description": "Shown if age check evaluates under 16"
+  },
+  "onboardingBirthMonthSemantics": "Birth month",
+  "@onboardingBirthMonthSemantics": {
+    "description": "Semantics label for birth month picker wheel"
+  },
+  "onboardingBirthYearSemantics": "Birth year",
+  "@onboardingBirthYearSemantics": {
+    "description": "Semantics label for birth year picker wheel"
+  },
+  "onboardingAgreeCheckboxSemantics": "Agree to Terms of Service and Privacy Policy",
+  "@onboardingAgreeCheckboxSemantics": {
+    "description": "Semantics label for consent checkbox"
+  },
+  "onboardingGetStartedCta": "Get Started",
+  "@onboardingGetStartedCta": {
+    "description": "Primary CTA button on onboarding and tour screens"
+  },
+  "onboardingGettingStartedSemantics": "Getting started",
+  "@onboardingGettingStartedSemantics": {
+    "description": "Spinner semantics while saving consent"
+  },
+  "onboardingConsentSaveError": "Couldn't save your consent. Please try again.",
+  "@onboardingConsentSaveError": {
+    "description": "Error snackbar when saving consent fails"
+  },
+  "consentAgreementTemplate": "I have read and agree to the {terms} and {privacy}.",
+  "@consentAgreementTemplate": {
+    "description": "Rich text consent sentence containing link placeholders for Terms and Privacy",
+    "placeholders": {
+      "terms": {
+        "type": "String",
+        "example": "Terms of Service"
+      },
+      "privacy": {
+        "type": "String",
+        "example": "Privacy Policy"
+      }
+    }
+  },
+  "tourTitle": "How Reintro Log works",
+  "@tourTitle": {
+    "description": "Headline on onboarding tour screen"
+  },
+  "tourSampleBadge": "SAMPLE",
+  "@tourSampleBadge": {
+    "description": "Badge overlaid on sample preview widget"
+  },
+  "tourSampleFoodName": "Oats",
+  "@tourSampleFoodName": {
+    "description": "Sample food name used in onboarding preview card"
+  },
+  "tourNextCheckInIn": "Next check-in in",
+  "@tourNextCheckInIn": {
+    "description": "Sample timer caption in onboarding preview"
+  },
+  "tourPreviewSemantics": "Sample of a trial in progress: the food, its stage out of four, and a countdown to the next check-in",
+  "@tourPreviewSemantics": {
+    "description": "Accessibility label for onboarding preview graphic"
+  },
+  "tourFeatureGuidedTrialsTitle": "Guided Trials",
+  "@tourFeatureGuidedTrialsTitle": {
+    "description": "Tour feature 1 title"
+  },
+  "tourFeatureGuidedTrialsBody": "Reintroduce one food at a time in staged portions, with timers that prompt your next check-in.",
+  "@tourFeatureGuidedTrialsBody": {
+    "description": "Tour feature 1 description"
+  },
+  "tourFeatureCheckInsTitle": "Wellness Check-Ins",
+  "@tourFeatureCheckInsTitle": {
+    "description": "Tour feature 2 title"
+  },
+  "tourFeatureCheckInsBody": "Log how you feel in seconds: mood, observations, intensity and timing, all optional.",
+  "@tourFeatureCheckInsBody": {
+    "description": "Tour feature 2 description"
+  },
+  "tourFeaturePatternsTitle": "Discover Patterns",
+  "@tourFeaturePatternsTitle": {
+    "description": "Tour feature 3 title"
+  },
+  "tourFeaturePatternsBody": "Statistics turn completed trials into outcomes and average intensity.",
+  "@tourFeaturePatternsBody": {
+    "description": "Tour feature 3 description"
+  },
+  "tourReplayConsentNote": "You agreed to the Terms of Service and Privacy Policy.",
+  "@tourReplayConsentNote": {
+    "description": "Consent note on replay intro when date is unavailable"
+  },
+  "tourReplayConsentNoteDated": "You agreed to the Terms of Service and Privacy Policy on {date}.",
+  "@tourReplayConsentNoteDated": {
+    "description": "Consent note on replay intro showing accepted date",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "Nov 15, 2026"
+      }
+    }
+  },
+  "starterKitTitle": "Start your Food Vault",
+  "@starterKitTitle": {
+    "description": "Title on starter kit onboarding screen"
+  },
+  "starterKitBody": "Tap a few foods to add them to your Food Vault. You can change them later.",
+  "@starterKitBody": {
+    "description": "Body on starter kit onboarding screen"
+  },
+  "starterKitSectionLabel": "Popular first foods",
+  "@starterKitSectionLabel": {
+    "description": "Section title for starter food suggestions"
+  },
+  "starterKitSectionHint": "Tap to add",
+  "@starterKitSectionHint": {
+    "description": "Hint text for starter food chips"
+  },
+  "starterKitAddOwnCta": "Add Your Own",
+  "@starterKitAddOwnCta": {
+    "description": "Button to add a custom food during starter kit"
+  },
+  "starterKitContinueCta": "{count, plural, =0{Continue} other{Continue with {count} added}}",
+  "@starterKitContinueCta": {
+    "description": "Continue button showing how many foods were added",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "starterKitCountLabel": "{count, plural, =1{1 food added to your Food Vault} other{{count} foods added to your Food Vault}}",
+  "@starterKitCountLabel": {
+    "description": "Summary count of foods added in starter kit",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "starterKitProgressLabel": "{added} of {total} added",
+  "@starterKitProgressLabel": {
+    "description": "Progress text showing suggested foods added out of total",
+    "placeholders": {
+      "added": {
+        "type": "int",
+        "example": "2"
+      },
+      "total": {
+        "type": "int",
+        "example": "9"
+      }
+    }
+  },
+  "starterKitAddedSnack": "Added {foodName} to your Food Vault.",
+  "@starterKitAddedSnack": {
+    "description": "Snackbar when starter food is added",
+    "placeholders": {
+      "foodName": {
+        "type": "String",
+        "example": "Milk"
+      }
+    }
+  },
+  "starterKitUndo": "Undo",
+  "@starterKitUndo": {
+    "description": "Undo action for starter food addition"
+  },
+  "starterKitUndoError": "Couldn't undo adding \"{foodName}\".",
+  "@starterKitUndoError": {
+    "description": "Error when undoing starter food addition fails",
+    "placeholders": {
+      "foodName": {
+        "type": "String",
+        "example": "Milk"
+      }
+    }
+  },
+  "starterKitAddError": "Couldn't add \"{foodName}\". Please try again.",
+  "@starterKitAddError": {
+    "description": "Error when adding a starter food fails",
+    "placeholders": {
+      "foodName": {
+        "type": "String",
+        "example": "Milk"
+      }
+    }
+  },
+  "starterKitFinishError": "Couldn't finish setup. Please try again.",
+  "@starterKitFinishError": {
+    "description": "Error when completing onboarding fails"
+  },
+  "starterKitFinishingSemantics": "Finishing setup",
+  "@starterKitFinishingSemantics": {
+    "description": "Spinner semantics while finishing onboarding"
+  },
+  "starterCatDairy": "Dairy",
+  "@starterCatDairy": {
+    "description": "Starter kit category name for Dairy"
+  },
+  "starterCatGluten": "Gluten",
+  "@starterCatGluten": {
+    "description": "Starter kit category name for Gluten"
+  },
+  "starterCatEggs": "Eggs",
+  "@starterCatEggs": {
+    "description": "Starter kit category name for Eggs"
+  },
+  "starterCatNuts": "Nuts",
+  "@starterCatNuts": {
+    "description": "Starter kit category name for Nuts"
+  },
+  "starterCatSoy": "Soy",
+  "@starterCatSoy": {
+    "description": "Starter kit category name for Soy"
+  },
+  "starterCatNightshades": "Nightshades",
+  "@starterCatNightshades": {
+    "description": "Starter kit category name for Nightshades"
+  },
+  "starterCatLegumes": "Legumes",
+  "@starterCatLegumes": {
+    "description": "Starter kit category name for Legumes"
+  },
+  "starterFoodMilk": "Milk",
+  "@starterFoodMilk": {
+    "description": "Starter kit food name for Milk"
+  },
+  "starterFoodCheese": "Cheese",
+  "@starterFoodCheese": {
+    "description": "Starter kit food name for Cheese"
+  },
+  "starterFoodPasta": "Pasta",
+  "@starterFoodPasta": {
+    "description": "Starter kit food name for Pasta"
+  },
+  "starterFoodEggs": "Eggs",
+  "@starterFoodEggs": {
+    "description": "Starter kit food name for Eggs"
+  },
+  "starterFoodPeanuts": "Peanuts",
+  "@starterFoodPeanuts": {
+    "description": "Starter kit food name for Peanuts"
+  },
+  "starterFoodAlmonds": "Almonds",
+  "@starterFoodAlmonds": {
+    "description": "Starter kit food name for Almonds"
+  },
+  "starterFoodTofu": "Tofu",
+  "@starterFoodTofu": {
+    "description": "Starter kit food name for Tofu"
+  },
+  "starterFoodTomatoes": "Tomatoes",
+  "@starterFoodTomatoes": {
+    "description": "Starter kit food name for Tomatoes"
+  },
+  "starterFoodChickpeas": "Chickpeas",
+  "@starterFoodChickpeas": {
+    "description": "Starter kit food name for Chickpeas"
+  },
+  "firstTrialTitle": "Start your first trial",
+  "@firstTrialTitle": {
+    "description": "Title on first trial onboarding screen"
+  },
+  "firstTrialBody": "Pick a food below to begin your first guided reintroduction.",
+  "@firstTrialBody": {
+    "description": "Body on first trial onboarding screen"
+  },
+  "firstTrialSkipCta": "I'll start one later",
+  "@firstTrialSkipCta": {
+    "description": "Skip button on first trial onboarding screen"
+  },
+  "firstTrialEmptyFallback": "No foods to pick from yet — you can start a trial anytime from the Home screen.",
+  "@firstTrialEmptyFallback": {
+    "description": "Fallback when food list is unexpectedly empty on first trial screen"
+  },
+  "aboutVersionUnavailable": "Version unavailable",
+  "@aboutVersionUnavailable": {
+    "description": "Shown when package version fails to load"
+  },
+  "aboutVersionLabel": "Version {version}",
+  "@aboutVersionLabel": {
+    "description": "Version text on About screen",
+    "placeholders": {
+      "version": {
+        "type": "String",
+        "example": "1.0.0+1"
+      }
+    }
+  },
+  "aboutWhatItDoesTitle": "What it does",
+  "@aboutWhatItDoesTitle": {
+    "description": "Section title on About screen"
+  },
+  "aboutWhatItDoesBody": "Reintro Log helps you reintroduce foods after an elimination diet: step through staged portions, log check-ins, and see what works for you.",
+  "@aboutWhatItDoesBody": {
+    "description": "Description of what the app does"
+  },
+  "aboutMissionTitle": "Our Mission",
+  "@aboutMissionTitle": {
+    "description": "Mission section title on About screen"
+  },
+  "aboutMissionBody": "Reintro Log makes food reintroduction tracking simple and stress-free. It stays straightforward and private, keeping your history and check-ins on your device.",
+  "@aboutMissionBody": {
+    "description": "Mission description on About screen"
+  },
+  "aboutNotCertifiedTitle": "Not a certified medical device",
+  "@aboutNotCertifiedTitle": {
+    "description": "Regulatory disclaimer heading on About screen"
+  },
+  "aboutUncertifiedNotice": "This app is not certified, cleared, or approved by the FDA, any Ministry of Health, or other regulatory body. It is a personal journaling tool. Please see the Terms of Service for full details.",
+  "@aboutUncertifiedNotice": {
+    "description": "Regulatory disclaimer text on About screen"
+  },
+  "aboutWellnessDisclaimer": "Reintro Log is a personal food journal designed to help you organize and track your eating experiences. It is not an assessment tool and does not provide professional guidance. Always consult a qualified professional before making major dietary or lifestyle changes.",
+  "@aboutWellnessDisclaimer": {
+    "description": "Personal journal disclaimer on About screen"
+  },
+  "aboutLegalSectionLabel": "Legal Information",
+  "@aboutLegalSectionLabel": {
+    "description": "Section label for legal links"
+  },
+  "aboutTermsNavTitle": "Terms of Service",
+  "@aboutTermsNavTitle": {
+    "description": "Link and screen title for Terms of Service"
+  },
+  "aboutPrivacyNavTitle": "Privacy Policy",
+  "@aboutPrivacyNavTitle": {
+    "description": "Link and screen title for Privacy Policy"
+  },
+  "aboutSendFeedback": "Send Feedback",
+  "@aboutSendFeedback": {
+    "description": "Button to email feedback"
+  },
+  "aboutFeedbackFallbackBody": "Reach out any time at:",
+  "@aboutFeedbackFallbackBody": {
+    "description": "Text in fallback sheet when no mail app is installed"
+  },
+  "aboutCopyEmailTooltip": "Copy Email",
+  "@aboutCopyEmailTooltip": {
+    "description": "Tooltip to copy feedback email"
+  },
+  "aboutEmailCopiedTooltip": "Email copied",
+  "@aboutEmailCopiedTooltip": {
+    "description": "Tooltip after feedback email is copied"
+  },
+  "devModeWarningTitle": "Enable Developer Mode?",
+  "@devModeWarningTitle": {
+    "description": "Warning dialog title before enabling developer mode"
+  },
+  "devModeWarningBody": "Developer Mode shortens stage timers to a few seconds, removing the waiting period a reaction needs to show up. Use it only for testing, never during a real reintroduction.",
+  "@devModeWarningBody": {
+    "description": "Warning dialog body before enabling developer mode"
+  },
+  "devModeWarningConfirm": "Enable Anyway",
+  "@devModeWarningConfirm": {
+    "description": "Confirm button for enabling developer mode"
+  },
+  "devModeEnabled": "Developer Mode enabled.",
+  "@devModeEnabled": {
+    "description": "Snackbar when developer mode is enabled"
+  },
+  "devModeDisabled": "Developer Mode disabled.",
+  "@devModeDisabled": {
+    "description": "Snackbar when developer mode is disabled"
+  },
+  "devModeUpdateError": "Couldn't update Developer Mode. Please try again.",
+  "@devModeUpdateError": {
+    "description": "Error snackbar when updating developer mode fails"
+  },
+  "devModeTapHint": "{remaining, plural, =1{One more tap to toggle Developer Mode.} other{{remaining} more taps to toggle Developer Mode.}}",
+  "@devModeTapHint": {
+    "description": "Countdown snackbar for hidden developer mode gesture",
+    "placeholders": {
+      "remaining": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "legalLastUpdated": "Last updated: {date}",
+  "@legalLastUpdated": {
+    "description": "Last updated line on legal document screen",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "December 8, 2026"
+      }
+    }
+  },
+  "legalCopyTextTooltip": "Copy text",
+  "@legalCopyTextTooltip": {
+    "description": "Tooltip to copy full legal document"
+  },
+  "legalEmailSupportTooltip": "Email support",
+  "@legalEmailSupportTooltip": {
+    "description": "Tooltip to email support from legal screen"
+  },
+  "notifPrimerTitle": "Get a nudge when a stage ends",
+  "@notifPrimerTitle": {
+    "description": "Title of notification primer bottom sheet"
+  },
+  "notifPrimerBody": "Get stage updates and daily check-in reminders. You can change this anytime in Settings.",
+  "@notifPrimerBody": {
+    "description": "Body of notification primer bottom sheet"
+  },
+  "notifPrimerEnableCta": "Enable Notifications",
+  "@notifPrimerEnableCta": {
+    "description": "Primary CTA in notification primer sheet"
+  },
+  "notifPrimerNotNowCta": "Not Now",
+  "@notifPrimerNotNowCta": {
+    "description": "Secondary CTA in notification primer sheet"
+  },
+  "notifPrimerDiscardHint": "Tap Enable or Not Now to continue.",
+  "@notifPrimerDiscardHint": {
+    "description": "Discard guard hint inside notification primer sheet"
+  },
+  "notifChannelStageName": "Stage Timer Complete",
+  "@notifChannelStageName": {
+    "description": "Android notification channel name for stage timers"
+  },
+  "notifChannelStageDesc": "Notifies when a food trial stage timer finishes",
+  "@notifChannelStageDesc": {
+    "description": "Android notification channel description for stage timers"
+  },
+  "notifChannelDailyName": "Daily Check-In Reminder",
+  "@notifChannelDailyName": {
+    "description": "Android notification channel name for daily check-in reminders"
+  },
+  "notifChannelDailyDesc": "A friendly daily nudge to log how you're feeling during your 5-day observation window",
+  "@notifChannelDailyDesc": {
+    "description": "Android notification channel description for daily check-in reminders"
+  },
+  "notifStageCompleteTitle": "Stage complete",
+  "@notifStageCompleteTitle": {
+    "description": "Notification title when a stage timer ends"
+  },
+  "notifStageCompleteBodyFallback": "Your stage timer finished—time for a quick check-in!",
+  "@notifStageCompleteBodyFallback": {
+    "description": "Notification body when stage prompt is empty"
+  },
+  "notifStageCompleteBody": "{stagePrompt} is done—time for a quick check-in!",
+  "@notifStageCompleteBody": {
+    "description": "Notification body when a named stage timer finishes",
+    "placeholders": {
+      "stagePrompt": {
+        "type": "String",
+        "example": "Try ½ teaspoon"
+      }
+    }
+  },
+  "notifDailyReminderTitle": "Time for your check-in",
+  "@notifDailyReminderTitle": {
+    "description": "Notification title for daily check-in reminder"
+  },
+  "notifDailyReminderBody": "Take a moment to log how you feel today.",
+  "@notifDailyReminderBody": {
+    "description": "Notification body for daily check-in reminder"
+  },
+  "exportShareSubject": "Reintro Log Export",
+  "@exportShareSubject": {
+    "description": "Subject passed to OS share sheet when exporting"
+  },
+  "csvColFood": "Food",
+  "@csvColFood": {
+    "description": "CSV column header for food name"
+  },
+  "csvColCategory": "Category",
+  "@csvColCategory": {
+    "description": "CSV column header for category name"
+  },
+  "csvColTrialOutcome": "Trial Outcome",
+  "@csvColTrialOutcome": {
+    "description": "CSV column header for trial outcome"
+  },
+  "csvColTrialStarted": "Trial Started",
+  "@csvColTrialStarted": {
+    "description": "CSV column header for trial start timestamp"
+  },
+  "csvColTrialEnded": "Trial Ended",
+  "@csvColTrialEnded": {
+    "description": "CSV column header for trial end timestamp"
+  },
+  "csvColCheckInDate": "Check-In Date",
+  "@csvColCheckInDate": {
+    "description": "CSV column header for check-in timestamp"
+  },
+  "csvColStage": "Stage",
+  "@csvColStage": {
+    "description": "CSV column header for trial stage"
+  },
+  "csvColMood": "Mood",
+  "@csvColMood": {
+    "description": "CSV column header for mood"
+  },
+  "csvColObservationTags": "Observation Tags",
+  "@csvColObservationTags": {
+    "description": "CSV column header for observation tags"
+  },
+  "csvColNotes": "Notes",
+  "@csvColNotes": {
+    "description": "CSV column header for notes"
+  },
+  "csvColIntensity": "Intensity (1-5)",
+  "@csvColIntensity": {
+    "description": "CSV column header for intensity 1-5"
+  },
+  "csvColTimeAfterEating": "Time After Eating",
+  "@csvColTimeAfterEating": {
+    "description": "CSV column header for time after eating"
+  },
+  "importErrTooLarge": "This file is too large to be a Reintro Log backup.",
+  "@importErrTooLarge": {
+    "description": "Import error when backup file exceeds max size"
+  },
+  "importErrUnreadable": "This file could not be read as a Reintro Log backup.",
+  "@importErrUnreadable": {
+    "description": "Import error when backup file is invalid UTF-8 or JSON"
+  },
+  "importErrReadFile": "Could not read the selected file.",
+  "@importErrReadFile": {
+    "description": "Import error when file read fails"
+  },
+  "importErrNotExport": "This file is not a Reintro Log export.",
+  "@importErrNotExport": {
+    "description": "Import error when JSON lacks required backup keys"
+  },
+  "importErrNewerVersion": "This backup was made by a newer version of the app. Please update the app and try again.",
+  "@importErrNewerVersion": {
+    "description": "Import error when backup schemaVersion is newer"
+  },
+  "importErrBadData": "This backup contains data the app could not understand.",
+  "@importErrBadData": {
+    "description": "Import error when backup fields cannot be decoded"
+  },
+  "importErrMissingCategory": "The food \"{detail}\" in this backup refers to a category that is missing from the file.",
+  "@importErrMissingCategory": {
+    "description": "Import error when a food references a missing category",
+    "placeholders": {
+      "detail": {
+        "type": "String",
+        "example": "Cheese"
+      }
+    }
+  },
+  "importErrInvalidFormat": "This backup file has an invalid format: {detail}.",
+  "@importErrInvalidFormat": {
+    "description": "Generic import validation error with technical detail",
+    "placeholders": {
+      "detail": {
+        "type": "String",
+        "example": "outcome"
+      }
+    }
+  }
+}

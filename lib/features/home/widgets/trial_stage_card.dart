@@ -1,13 +1,12 @@
 import 'package:material_ui/material_ui.dart';
-
 import 'package:reintro_log/app/theme/app_theme.dart';
 import 'package:reintro_log/core/animation/motion.dart';
-import 'package:reintro_log/core/constants/ui_copy.dart';
+import 'package:reintro_log/core/l10n/domain_l10n.dart';
+import 'package:reintro_log/core/widgets/glass_card.dart';
+import 'package:reintro_log/core/widgets/semantic_heading.dart';
 import 'package:reintro_log/domain/entities/trial_stage.dart';
 import 'package:reintro_log/domain/entities/wellness_checkin.dart';
 import 'package:reintro_log/features/home/widgets/countdown_ring.dart';
-import 'package:reintro_log/core/widgets/glass_card.dart';
-import 'package:reintro_log/core/widgets/semantic_heading.dart';
 
 class TrialStageCard extends StatelessWidget {
   final TrialStage stage;
@@ -38,6 +37,7 @@ class TrialStageCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
+    final l10n = context.l10n;
 
     final hasTimer = total > Duration.zero;
     final inProgress = hasTimer && timerStarted && !stageComplete;
@@ -67,33 +67,31 @@ class TrialStageCard extends StatelessWidget {
     final VoidCallback? onPressed;
     final isFinalStage = stage.next == TrialStage.complete;
     if (!hasTimer) {
-      buttonLabel = stage.buttonLabel;
+      buttonLabel = localizedStageButtonLabel(stage, l10n);
       onPressed = onAdvance;
     } else if (!timerStarted) {
-      buttonLabel = stage.buttonLabel;
+      buttonLabel = localizedStageButtonLabel(stage, l10n);
       onPressed = onStartTimer;
     } else if (!stageComplete) {
       buttonLabel = '';
       onPressed = null;
     } else {
       buttonLabel = needsCaution
-          ? UiCopy.proceedWithCautionCta
-          : (isFinalStage
-                ? UiCopy.finishTrialCta
-                : UiCopy.proceedToNextStageCta);
+          ? l10n.homeProceedWithCaution
+          : (isFinalStage ? l10n.homeFinishTrial : l10n.homeProceedToNextStage);
       onPressed = onAdvance;
     }
 
     return GlassCard(
-      margin: const EdgeInsets.all(16),
+      margin: const EdgeInsetsDirectional.all(16),
       borderRadius: BorderRadius.circular(AppTheme.radiusHero),
       child: Padding(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsetsDirectional.all(24),
         child: Column(
           children: [
             SemanticHeading(
               child: Text(
-                'Stage observation timer',
+                l10n.homeStageTimerHeader,
                 style: textTheme.labelLarge?.copyWith(
                   color: colorScheme.onSurfaceVariant,
                 ),
@@ -154,7 +152,10 @@ class TrialStageCard extends StatelessWidget {
                 child: OutlinedButton.icon(
                   onPressed: onLogCheckIn,
                   icon: const Icon(Icons.add, size: 18),
-                  label: const Text('Log Check-In'),
+                  label: Text(
+                    l10n.homeLogCheckInCta,
+                    textAlign: TextAlign.center,
+                  ),
                   style: OutlinedButton.styleFrom(
                     minimumSize: const Size.fromHeight(48),
                     textStyle: const TextStyle(fontWeight: FontWeight.w600),
@@ -188,7 +189,10 @@ class _CautionWarning extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      padding: const EdgeInsetsDirectional.symmetric(
+        horizontal: 16,
+        vertical: 12,
+      ),
       decoration: BoxDecoration(
         color: backgroundColor,
         borderRadius: BorderRadius.circular(AppTheme.radiusControl),
@@ -201,7 +205,7 @@ class _CautionWarning extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              UiCopy.feltBadCautionWarning,
+              context.l10n.homeFeltBadCautionWarning,
               style: Theme.of(context).textTheme.bodyMedium
                   ?.copyWith(color: textColor),
             ),
@@ -275,9 +279,11 @@ class _InProgressIndicatorState extends State<_InProgressIndicator>
                 ),
               ),
         const SizedBox(width: 8),
-        Text(
-          'In progress…',
-          style: textTheme.bodyMedium?.copyWith(color: onSurfaceVariant),
+        Flexible(
+          child: Text(
+            context.l10n.homeTimerInProgress,
+            style: textTheme.bodyMedium?.copyWith(color: onSurfaceVariant),
+          ),
         ),
       ],
     );

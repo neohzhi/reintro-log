@@ -1,12 +1,11 @@
 import 'dart:async';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
+import 'package:material_ui/material_ui.dart';
 import 'package:reintro_log/app/theme/app_theme.dart';
 import 'package:reintro_log/core/animation/motion.dart';
-import 'package:reintro_log/core/constants/ui_copy.dart';
+import 'package:reintro_log/core/l10n/domain_l10n.dart';
 import 'package:reintro_log/core/utils/a11y_announce.dart';
 import 'package:reintro_log/core/widgets/button_spinner.dart';
 import 'package:reintro_log/core/widgets/dialog_action_button_style.dart';
@@ -25,9 +24,6 @@ import 'package:reintro_log/features/food_vault/widgets/add_category_dialog.dart
 /// vertical scrollables fight over drags, and the outer view never gets control
 /// back once the inner one hits its limit.
 const _searchThreshold = 8;
-
-const _categoryErrorMessage =
-    'Choose a category, or tap "New Category" to add one.';
 
 /// Add or edit: pass [existing] to change a food's name/category in place.
 /// Status is untouched here; only [TrialWorkflowNotifier] changes it when a
@@ -74,7 +70,7 @@ class _AddFoodDialogState extends ConsumerState<AddFoodDialog>
   }
 
   @override
-  String get discardHintMessage => 'Tap Cancel to discard this food.';
+  String get discardHintMessage => context.l10n.addFoodDiscardHint;
 
   @override
   void initState() {
@@ -103,13 +99,14 @@ class _AddFoodDialogState extends ConsumerState<AddFoodDialog>
     // loads or changes.
     ref.watch(allFoodsProvider);
 
+    final l10n = context.l10n;
     return buildDiscardGuard(
       dialog: AlertDialog(
         title: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(_isEditing ? 'Edit Food' : 'Add Food'),
+            Text(_isEditing ? l10n.addFoodEditTitle : l10n.addFoodTitle),
             discardHintBanner,
           ],
         ),
@@ -120,7 +117,7 @@ class _AddFoodDialogState extends ConsumerState<AddFoodDialog>
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             // Headroom above the autofocused first field so scroll-into-view
             // doesn't clip its floating label.
-            padding: const EdgeInsets.only(top: 16),
+            padding: const EdgeInsetsDirectional.only(top: 16),
             child: Form(
               key: _formKey,
               child: Column(
@@ -132,9 +129,9 @@ class _AddFoodDialogState extends ConsumerState<AddFoodDialog>
                     focusNode: _nameFocusNode,
                     enabled: !_saving,
                     autofocus: true,
-                    decoration: const InputDecoration(
-                      labelText: 'Food name',
-                      hintText: 'e.g. White Rice',
+                    decoration: InputDecoration(
+                      labelText: l10n.addFoodNameLabel,
+                      hintText: l10n.addFoodNameHint,
                     ),
                     textCapitalization: TextCapitalization.words,
                     textInputAction: TextInputAction.done,
@@ -150,7 +147,7 @@ class _AddFoodDialogState extends ConsumerState<AddFoodDialog>
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    'Category',
+                    l10n.addFoodCategoryLabel,
                     style: Theme.of(context).textTheme.labelLarge?.copyWith(
                       color: _showCategoryError
                           ? Theme.of(context).colorScheme.error
@@ -161,7 +158,7 @@ class _AddFoodDialogState extends ConsumerState<AddFoodDialog>
                   AnimatedContainer(
                     duration: AppMotion.resolve(context, AppMotion.fast),
                     width: double.infinity,
-                    padding: const EdgeInsets.all(10),
+                    padding: const EdgeInsetsDirectional.all(10),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(
                         AppTheme.radiusControl,
@@ -175,7 +172,7 @@ class _AddFoodDialogState extends ConsumerState<AddFoodDialog>
                     ),
                     child: categoriesAsync.when(
                       loading: () => const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 4),
+                        padding: EdgeInsetsDirectional.symmetric(vertical: 4),
                         child: SizedBox(
                           height: 20,
                           width: 20,
@@ -184,7 +181,7 @@ class _AddFoodDialogState extends ConsumerState<AddFoodDialog>
                       ),
                       error: (e, st) => InlineErrorRow(
                         error: e,
-                        message: 'Categories couldn\'t be loaded.',
+                        message: l10n.addFoodCategoriesLoadError,
                         onRetry: () =>
                             ref.invalidate(allFoodCategoriesProvider),
                       ),
@@ -217,7 +214,7 @@ class _AddFoodDialogState extends ConsumerState<AddFoodDialog>
                         const SizedBox(width: 6),
                         Expanded(
                           child: Text(
-                            _categoryErrorMessage,
+                            l10n.addFoodCategoryRequired,
                             style: Theme.of(context).textTheme.bodySmall
                                 ?.copyWith(
                                   color: AppTheme.destructiveText(
@@ -275,14 +272,18 @@ class _AddFoodDialogState extends ConsumerState<AddFoodDialog>
         actions: [
           TextButton(
             onPressed: _saving ? null : () => Navigator.of(context).pop(),
-            child: const Text('Cancel'),
+            child: Text(l10n.commonCancel),
           ),
           FilledButton(
             style: compactDialogFilledButtonStyle(context),
             onPressed: _saving ? null : _save,
             child: _saving
-                ? ButtonSpinner(semanticLabel: _isEditing ? 'Saving' : 'Adding')
-                : Text(_isEditing ? 'Save' : 'Add'),
+                ? ButtonSpinner(
+                    semanticLabel: _isEditing
+                        ? l10n.commonSaving
+                        : l10n.commonAdding,
+                  )
+                : Text(_isEditing ? l10n.commonSave : l10n.commonAdd),
           ),
         ],
       ),
@@ -306,8 +307,9 @@ class _AddFoodDialogState extends ConsumerState<AddFoodDialog>
   }
 
   String? _validateName(String? value) {
+    final l10n = context.l10n;
     final trimmed = (value ?? '').trim();
-    if (trimmed.isEmpty) return 'Enter a food name.';
+    if (trimmed.isEmpty) return l10n.addFoodValidationEmpty;
 
     final existingFoods = ref.read(allFoodsProvider).value;
     if (existingFoods != null) {
@@ -318,7 +320,7 @@ class _AddFoodDialogState extends ConsumerState<AddFoodDialog>
             f.name.trim().toLowerCase() == normalized,
       );
       if (isDuplicate) {
-        return 'A food named "$trimmed" already exists.';
+        return l10n.addFoodValidationDuplicate(trimmed);
       }
     }
     return null;
@@ -339,15 +341,12 @@ class _AddFoodDialogState extends ConsumerState<AddFoodDialog>
       if (!isNameValid) {
         _nameFocusNode.requestFocus();
       }
-      // Input focus doesn't move a screen reader's focus off the Add/Save
-      // button, and the category error has no focusable control at all, so
-      // speak every current error in one announcement, in visual order.
       final nameError = isNameValid
           ? null
           : _validateName(_nameController.text);
       announceValidationErrors(context, [
         ?nameError,
-        if (!isCategoryValid) _categoryErrorMessage,
+        if (!isCategoryValid) context.l10n.addFoodCategoryRequired,
       ]);
       return;
     }
@@ -370,8 +369,8 @@ class _AddFoodDialogState extends ConsumerState<AddFoodDialog>
             f.name.trim().toLowerCase() == normalized,
       );
       if (isDuplicate) {
-        final msg = 'A food named "$name" already exists.';
         if (mounted) {
+          final msg = context.l10n.addFoodValidationDuplicate(name);
           setState(() {
             _saving = false;
             _saveError = msg;
@@ -390,8 +389,8 @@ class _AddFoodDialogState extends ConsumerState<AddFoodDialog>
       }
       if (mounted) Navigator.of(context).pop();
     } catch (_) {
-      final msg = 'Couldn\'t save "$name". Please try again.';
       if (mounted) {
+        final msg = context.l10n.addFoodSaveError(name);
         setState(() {
           _saving = false;
           _saveError = msg;
@@ -426,15 +425,16 @@ class _CategoryPicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     if (categories.isEmpty) {
       return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
+        padding: const EdgeInsetsDirectional.symmetric(vertical: 4),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              'No categories yet.',
+              l10n.categoriesEmptyTitle,
               style: Theme.of(context).textTheme.bodyMedium,
             ),
             const SizedBox(height: 8),
@@ -443,7 +443,7 @@ class _CategoryPicker extends StatelessWidget {
               child: OutlinedButton.icon(
                 onPressed: enabled ? onAddCategory : null,
                 icon: const Icon(Icons.add, size: 18),
-                label: const Text(UiCopy.newCategoryCta),
+                label: Text(l10n.categoriesNewCta),
               ),
             ),
           ],
@@ -453,7 +453,7 @@ class _CategoryPicker extends StatelessWidget {
 
     final addChip = ActionChip(
       avatar: const Icon(Icons.add, size: 18),
-      label: const Text(UiCopy.newCategoryCta),
+      label: Text(l10n.categoriesNewCta),
       onPressed: enabled ? onAddCategory : null,
     );
 
@@ -482,7 +482,7 @@ class _CategoryPicker extends StatelessWidget {
           decoration: InputDecoration(
             isDense: true,
             prefixIcon: const Icon(Icons.search, size: 18),
-            labelText: 'Search ${categories.length} categories',
+            labelText: l10n.addFoodSearchCategoriesCount(categories.length),
             floatingLabelBehavior: FloatingLabelBehavior.never,
             labelStyle: Theme.of(context).inputDecorationTheme.hintStyle,
             border: const OutlineInputBorder(),
@@ -490,7 +490,7 @@ class _CategoryPicker extends StatelessWidget {
                 ? null
                 : IconButton(
                     icon: const Icon(Icons.clear, size: 18),
-                    tooltip: UiCopy.clearSearchTooltip,
+                    tooltip: l10n.commonClearSearchTooltip,
                     onPressed: searchController.clear,
                   ),
           ),
@@ -498,9 +498,9 @@ class _CategoryPicker extends StatelessWidget {
         const SizedBox(height: 8),
         if (filtered.isEmpty)
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 4),
+            padding: const EdgeInsetsDirectional.symmetric(vertical: 4),
             child: Text(
-              'No categories match "$query".',
+              l10n.addFoodNoCategoriesMatch(query),
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),

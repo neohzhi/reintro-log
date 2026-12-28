@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
-
+import 'package:reintro_log/core/l10n/domain_l10n.dart';
 import 'package:reintro_log/core/utils/time_utils.dart';
 
 class CountdownRing extends StatelessWidget {
@@ -41,13 +41,16 @@ class CountdownRing extends StatelessWidget {
     final reducedMotion = MediaQuery.disableAnimationsOf(context);
     final textScale = MediaQuery.textScalerOf(context).scale(1.0);
 
+    final l10n = context.l10n;
+    final formatted = TimeUtils.formatLocalizedCountdown(remaining, l10n);
+
     // Not a liveRegion: it ticks every second and would be re-announced
     // constantly; the label still updates for on-demand reading.
     //
     // The visual below is excluded so the Text and the indicator's own "NN%"
     // don't add overlapping announcements.
     return Semantics(
-      label: 'Time remaining ${TimeUtils.formatCountdown(remaining)}',
+      label: l10n.homeTimeRemainingSemantics(formatted),
       child: ExcludeSemantics(
         child: LayoutBuilder(
           builder: (context, constraints) {
@@ -101,13 +104,13 @@ class CountdownRing extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
-                            TimeUtils.formatCountdown(remaining),
+                            formatted,
                             style: Theme.of(context).textTheme.headlineMedium
                                 ?.copyWith(fontWeight: FontWeight.bold),
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            'Remaining',
+                            l10n.homeTimerRemaining,
                             style: Theme.of(context).textTheme.bodyMedium
                                 ?.copyWith(
                                   color: Theme.of(context)

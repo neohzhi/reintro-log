@@ -1,20 +1,8 @@
 import 'package:material_ui/material_ui.dart';
-
-/// Non-clinical 1–5 labels (see ui_copy.dart's forbidden words): how strongly
-/// something was felt, not a pain scale.
-const List<String> _intensityLabels = [
-  'Mild',
-  'Slight',
-  'Moderate',
-  'Strong',
-  'Intense',
-];
+import 'package:reintro_log/core/l10n/domain_l10n.dart';
 
 /// Five selectable levels for rating how intense a check-in's observations
 /// were. Optional: tapping the selected level clears it.
-///
-/// A [Wrap] rather than a fixed [Row] so it reflows at large text sizes, where
-/// five labeled pills don't fit one line.
 class IntensitySelector extends StatelessWidget {
   final int? value;
   final ValueChanged<int?> onChanged;
@@ -27,11 +15,14 @@ class IntensitySelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final containerLabel = value == null
+        ? l10n.intensitySemanticsUnset
+        : l10n.intensitySemanticsSet(localizedIntensityLabel(value!, l10n));
+
     return Semantics(
       container: true,
-      label:
-          'Intensity, optional'
-          '${value == null ? '' : ', currently ${_intensityLabels[value! - 1]}'}',
+      label: containerLabel,
       child: Wrap(
         spacing: 8,
         runSpacing: 8,
@@ -39,7 +30,7 @@ class IntensitySelector extends StatelessWidget {
           for (var level = 1; level <= 5; level++)
             _IntensityPill(
               level: level,
-              label: _intensityLabels[level - 1],
+              label: localizedIntensityLabel(level, l10n),
               selected: value == level,
               onTap: () => onChanged(value == level ? null : level),
             ),
@@ -74,7 +65,7 @@ class _IntensityPill extends StatelessWidget {
       button: true,
       inMutuallyExclusiveGroup: true,
       selected: selected,
-      label: '$label, intensity $level of 5',
+      label: context.l10n.intensityPillSemantics(label, level),
       onTap: onTap,
       child: ExcludeSemantics(
         child: Material(
@@ -93,7 +84,7 @@ class _IntensityPill extends StatelessWidget {
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 48),
               child: Padding(
-                padding: const EdgeInsets.symmetric(
+                padding: const EdgeInsetsDirectional.symmetric(
                   horizontal: 12,
                   vertical: 8,
                 ),
@@ -101,8 +92,6 @@ class _IntensityPill extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Container(
-                      // 20dp at 1x; scales with text so the digit stays inside
-                      // its circle.
                       width: MediaQuery.textScalerOf(context).scale(20),
                       height: MediaQuery.textScalerOf(context).scale(20),
                       alignment: Alignment.center,
@@ -125,15 +114,19 @@ class _IntensityPill extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 6),
-                    Text(
-                      label,
-                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                        color: selected
-                            ? colorScheme.onPrimaryContainer
-                            : colorScheme.onSurface,
-                        fontWeight: selected
-                            ? FontWeight.w700
-                            : FontWeight.w600,
+                    Flexible(
+                      child: Text(
+                        label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                          color: selected
+                              ? colorScheme.onPrimaryContainer
+                              : colorScheme.onSurface,
+                          fontWeight: selected
+                              ? FontWeight.w700
+                              : FontWeight.w600,
+                        ),
                       ),
                     ),
                   ],

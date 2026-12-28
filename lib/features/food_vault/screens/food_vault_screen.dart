@@ -1,14 +1,15 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-
+import 'package:material_ui/material_ui.dart';
 import 'package:reintro_log/app/theme/app_theme.dart';
 import 'package:reintro_log/core/animation/motion.dart';
-import 'package:reintro_log/core/constants/ui_copy.dart';
+import 'package:reintro_log/core/l10n/domain_l10n.dart';
 import 'package:reintro_log/core/utils/clears_selection_on_tab_change.dart';
 import 'package:reintro_log/core/utils/debounced_search.dart';
+import 'package:reintro_log/core/widgets/app_snack_bar.dart';
+import 'package:reintro_log/core/widgets/chip_row.dart';
 import 'package:reintro_log/core/widgets/confirm_delete_food.dart';
 import 'package:reintro_log/core/widgets/confirm_dialog.dart';
 import 'package:reintro_log/core/widgets/dismiss_keyboard_on_tap.dart';
@@ -23,17 +24,16 @@ import 'package:reintro_log/features/food_vault/application/food_search.dart';
 import 'package:reintro_log/features/food_vault/application/food_vault_provider.dart';
 import 'package:reintro_log/features/food_vault/widgets/add_food_dialog.dart';
 import 'package:reintro_log/features/food_vault/widgets/food_list_tile.dart';
-import 'package:reintro_log/core/widgets/app_snack_bar.dart';
-import 'package:reintro_log/core/widgets/chip_row.dart';
+import 'package:reintro_log/l10n/app_localizations.dart';
 
 enum _FoodFilter { all, untested, successful, needsReview }
 
 extension on _FoodFilter {
-  String get label => switch (this) {
-    _FoodFilter.all => 'All Foods',
-    _FoodFilter.untested => 'Untested',
-    _FoodFilter.successful => 'Successful',
-    _FoodFilter.needsReview => 'Needs Review',
+  String label(AppLocalizations l10n) => switch (this) {
+    _FoodFilter.all => l10n.foodVaultFilterAll,
+    _FoodFilter.untested => l10n.statusUntested,
+    _FoodFilter.successful => l10n.statusSuccessful,
+    _FoodFilter.needsReview => l10n.statusNeedsReview,
   };
 
   bool matches(FoodStatus status) => switch (this) {
@@ -143,6 +143,7 @@ class _FoodVaultScreenState extends ConsumerState<FoodVaultScreen>
     );
     final isSelecting = validSelectedIds.isNotEmpty;
 
+    final l10n = context.l10n;
     return PopScope(
       canPop: !isSelecting,
       onPopInvokedWithResult: (didPop, result) {
@@ -152,11 +153,11 @@ class _FoodVaultScreenState extends ConsumerState<FoodVaultScreen>
         appBar: isSelecting
             ? _buildSelectionAppBar(context, filtered, validSelectedIds)
             : AppBar(
-                title: const Text(UiCopy.foodVaultTitle),
+                title: Text(l10n.foodVaultTitle),
                 actions: [
                   IconButton(
                     icon: const Icon(Icons.category_outlined),
-                    tooltip: 'Manage Categories',
+                    tooltip: l10n.foodVaultManageCategoriesTooltip,
                     onPressed: () {
                       unfocusSearch();
                       context.push('/food-vault/manage-categories');
@@ -183,13 +184,18 @@ class _FoodVaultScreenState extends ConsumerState<FoodVaultScreen>
                 child: Column(
                   children: [
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                      padding: const EdgeInsetsDirectional.fromSTEB(
+                        16,
+                        12,
+                        16,
+                        4,
+                      ),
                       child: TextField(
                         controller: searchController,
                         focusNode: searchFocusNode,
                         textInputAction: TextInputAction.search,
                         decoration: InputDecoration(
-                          labelText: 'Search foods or categories',
+                          labelText: l10n.foodVaultSearchHint,
                           floatingLabelBehavior: FloatingLabelBehavior.never,
                           labelStyle: Theme.of(context)
                               .inputDecorationTheme
@@ -199,7 +205,7 @@ class _FoodVaultScreenState extends ConsumerState<FoodVaultScreen>
                               ? null
                               : IconButton(
                                   icon: const Icon(Icons.clear),
-                                  tooltip: UiCopy.clearSearchTooltip,
+                                  tooltip: l10n.commonClearSearchTooltip,
                                   onPressed: clearSearch,
                                 ),
                           border: OutlineInputBorder(
@@ -214,12 +220,17 @@ class _FoodVaultScreenState extends ConsumerState<FoodVaultScreen>
                       ),
                     ),
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+                      padding: const EdgeInsetsDirectional.fromSTEB(
+                        16,
+                        8,
+                        16,
+                        4,
+                      ),
                       child: ChipRow(
                         children: [
                           for (final filter in _FoodFilter.values)
                             SelectablePill(
-                              label: filter.label,
+                              label: filter.label(l10n),
                               selected: filter == _filter,
                               exclusive: true,
                               onSelected: (_) => setState(() {
@@ -318,12 +329,12 @@ class _FoodVaultScreenState extends ConsumerState<FoodVaultScreen>
                                       customSemanticsActions: isSelecting
                                           ? null
                                           : {
-                                              const CustomSemanticsAction(
-                                                label: 'Select',
+                                              CustomSemanticsAction(
+                                                label: l10n.commonSelect,
                                               ): () =>
                                                   _toggleSelected(food.id),
-                                              const CustomSemanticsAction(
-                                                label: 'Edit',
+                                              CustomSemanticsAction(
+                                                label: l10n.commonEdit,
                                               ): () {
                                                 unfocusSearch();
                                                 showDialog<void>(
@@ -334,8 +345,8 @@ class _FoodVaultScreenState extends ConsumerState<FoodVaultScreen>
                                                       ),
                                                 );
                                               },
-                                              const CustomSemanticsAction(
-                                                label: 'Delete',
+                                              CustomSemanticsAction(
+                                                label: l10n.commonDelete,
                                               ): () =>
                                                   _confirmDelete(food),
                                             },
@@ -367,7 +378,7 @@ class _FoodVaultScreenState extends ConsumerState<FoodVaultScreen>
             ? null
             : PressableScale(
                 child: FloatingActionButton(
-                  tooltip: 'Add Food',
+                  tooltip: l10n.foodVaultAddFoodTooltip,
                   onPressed: () {
                     unfocusSearch();
                     showDialog<void>(
@@ -387,21 +398,22 @@ class _FoodVaultScreenState extends ConsumerState<FoodVaultScreen>
     List<Food> foods,
     Set<String> validSelectedIds,
   ) {
+    final l10n = context.l10n;
     final allSelected =
         foods.isNotEmpty && validSelectedIds.length == foods.length;
     return AppBar(
       leading: IconButton(
         icon: const Icon(Icons.close),
-        tooltip: UiCopy.cancelSelectionTooltip,
+        tooltip: l10n.commonCancelSelectionTooltip,
         onPressed: _clearSelection,
       ),
-      title: Text('${validSelectedIds.length} selected'),
+      title: Text(l10n.commonSelectedCountTitle(validSelectedIds.length)),
       actions: [
         IconButton(
           icon: Icon(allSelected ? Icons.deselect : Icons.select_all),
           tooltip: allSelected
-              ? UiCopy.deselectAllTooltip
-              : UiCopy.selectAllTooltip,
+              ? l10n.commonDeselectAllTooltip
+              : l10n.commonSelectAllTooltip,
           onPressed: () {
             HapticFeedback.lightImpact();
             setState(() {
@@ -423,7 +435,7 @@ class _FoodVaultScreenState extends ConsumerState<FoodVaultScreen>
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
               : const Icon(Icons.delete_outline),
-          tooltip: UiCopy.deleteSelectedTooltip,
+          tooltip: l10n.commonDeleteSelectedTooltip,
           onPressed: validSelectedIds.isEmpty || _isBulkDeleting
               ? null
               : () => _confirmBulkDelete(
@@ -448,10 +460,7 @@ class _FoodVaultScreenState extends ConsumerState<FoodVaultScreen>
           .deleteFood(food.id);
       if (!deleted) {
         if (mounted) {
-          AppSnackBar.show(
-            context,
-            'This food has an active trial running — end or discard that trial first.',
-          );
+          AppSnackBar.show(context, context.l10n.foodDeleteActiveTrialBlocked);
         }
         return false;
       }
@@ -465,7 +474,7 @@ class _FoodVaultScreenState extends ConsumerState<FoodVaultScreen>
       if (mounted) {
         AppSnackBar.error(
           context,
-          'Couldn\'t delete "${food.name}". Please try again.',
+          context.l10n.foodDeleteError(food.name),
           error: e,
         );
       }
@@ -477,13 +486,12 @@ class _FoodVaultScreenState extends ConsumerState<FoodVaultScreen>
 
   Future<void> _confirmBulkDelete(List<Food> foods) async {
     final count = foods.length;
+    final l10n = context.l10n;
     unfocusSearch();
     final confirmed = await confirmDestructiveAction(
       context,
-      title: 'Delete $count food${count == 1 ? '' : 's'}?',
-      message:
-          'Removes the selected food${count == 1 ? '' : 's'} from your '
-          'Food Vault. Trial history is kept.',
+      title: l10n.foodBulkDeleteConfirmTitle(count),
+      message: l10n.foodBulkDeleteConfirmMessage(count),
     );
     if (confirmed != true) return;
     if (!mounted) return;
@@ -496,18 +504,12 @@ class _FoodVaultScreenState extends ConsumerState<FoodVaultScreen>
       if (skipped.isNotEmpty && mounted) {
         AppSnackBar.show(
           context,
-          skipped.length == 1
-              ? '1 food has an active trial running — end or discard that trial first.'
-              : '${skipped.length} foods have an active trial running — end or discard that trial first.',
+          context.l10n.foodBulkDeleteSkipped(skipped.length),
         );
       }
     } catch (e) {
       if (mounted) {
-        AppSnackBar.error(
-          context,
-          'Couldn\'t delete the selected foods. Please try again.',
-          error: e,
-        );
+        AppSnackBar.error(context, context.l10n.foodBulkDeleteError, error: e);
       }
     } finally {
       if (mounted) {
@@ -528,13 +530,14 @@ class _NoSearchResultsView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final body = filter == _FoodFilter.all
-        ? 'Nothing in your Food Vault matches "$query" by name or category.'
-        : 'Nothing in "${filter.label}" matches "$query" by name or category.';
+        ? l10n.foodVaultNoSearchAllBody(query)
+        : l10n.foodVaultNoSearchFilterBody(filter.label(l10n), query);
     return EmptyStateView(
       icon: Icons.search_off,
       illustrationAsset: 'empty_search',
-      title: 'No foods found',
+      title: l10n.foodVaultNoSearchTitle,
       body: body,
     );
   }
@@ -547,26 +550,27 @@ class _EmptyForFilter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final (icon, title, body) = switch (filter) {
       _FoodFilter.all => (
         Icons.inventory_2_outlined,
-        'No foods yet',
-        'Add a food to get started tracking reintroductions.',
+        l10n.foodVaultEmptyAllTitle,
+        l10n.foodVaultEmptyAllBody,
       ),
       _FoodFilter.untested => (
         Icons.inventory_2_outlined,
-        'No untested foods yet',
-        'Foods you add will start out here, untested.',
+        l10n.foodVaultEmptyUntestedTitle,
+        l10n.foodVaultEmptyUntestedBody,
       ),
       _FoodFilter.successful => (
         Icons.check_circle_outline,
-        'No successful foods yet',
-        'Foods that complete a full trial will land here.',
+        l10n.foodVaultEmptySuccessfulTitle,
+        l10n.foodVaultEmptySuccessfulBody,
       ),
       _FoodFilter.needsReview => (
         Icons.visibility_outlined,
-        'Nothing needs review',
-        'Foods from an ended trial will show up here.',
+        l10n.foodVaultEmptyReviewTitle,
+        l10n.foodVaultEmptyReviewBody,
       ),
     };
     final illustrationAsset = switch (filter) {

@@ -1,11 +1,10 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
+import 'package:material_ui/material_ui.dart';
 import 'package:reintro_log/app/theme/app_theme.dart';
 import 'package:reintro_log/core/animation/motion.dart';
-import 'package:reintro_log/core/constants/ui_copy.dart';
+import 'package:reintro_log/core/l10n/domain_l10n.dart';
 import 'package:reintro_log/core/utils/clears_selection_on_tab_change.dart';
 import 'package:reintro_log/core/utils/display_format_utils.dart';
 import 'package:reintro_log/core/widgets/app_snack_bar.dart';
@@ -18,9 +17,10 @@ import 'package:reintro_log/core/widgets/status_pill.dart';
 import 'package:reintro_log/core/widgets/swipe_to_delete_background.dart';
 import 'package:reintro_log/domain/entities/trial_history.dart';
 import 'package:reintro_log/features/food_vault/application/food_vault_provider.dart';
+import 'package:reintro_log/features/history/application/history_provider.dart';
 import 'package:reintro_log/features/trial_workflow/application/trial_workflow_provider.dart';
 import 'package:reintro_log/features/wellness_checkin/widgets/trial_history_detail_sheet.dart';
-import 'package:reintro_log/features/history/application/history_provider.dart';
+import 'package:reintro_log/l10n/app_localizations.dart';
 
 class HistoryScreen extends ConsumerStatefulWidget {
   const HistoryScreen({super.key});
@@ -65,7 +65,9 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen>
     final isSelecting = validSelectedIds.isNotEmpty;
     final allSelected =
         items.isNotEmpty && validSelectedIds.length == items.length;
-    final largeScale = MediaQuery.textScalerOf(context).scale(1.0) >= 1.6;
+    final l10n = context.l10n;
+    final locale = Localizations.localeOf(context);
+    final largeScale = MediaQuery.textScalerOf(context).scale(1.0) >= 1.4;
     final brightness = Theme.of(context).brightness;
     final highContrast = MediaQuery.highContrastOf(context);
 
@@ -81,16 +83,18 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen>
             ? AppBar(
                 leading: IconButton(
                   icon: const Icon(Icons.close),
-                  tooltip: UiCopy.cancelSelectionTooltip,
+                  tooltip: l10n.commonCancelSelectionTooltip,
                   onPressed: _clearSelection,
                 ),
-                title: Text('${validSelectedIds.length} selected'),
+                title: Text(
+                  l10n.commonSelectedCountTitle(validSelectedIds.length),
+                ),
                 actions: [
                   IconButton(
                     icon: Icon(allSelected ? Icons.deselect : Icons.select_all),
                     tooltip: allSelected
-                        ? UiCopy.deselectAllTooltip
-                        : UiCopy.selectAllTooltip,
+                        ? l10n.commonDeselectAllTooltip
+                        : l10n.commonSelectAllTooltip,
                     onPressed: () {
                       HapticFeedback.lightImpact();
                       setState(() {
@@ -112,7 +116,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen>
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
                         : const Icon(Icons.delete_outline),
-                    tooltip: UiCopy.deleteSelectedTooltip,
+                    tooltip: l10n.commonDeleteSelectedTooltip,
                     onPressed: validSelectedIds.isEmpty || _isBulkDeleting
                         ? null
                         : () => _confirmBulkDelete(
@@ -128,7 +132,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen>
                   ),
                 ],
               )
-            : AppBar(title: const Text(UiCopy.trialHistoryTitle)),
+            : AppBar(title: Text(l10n.foodDetailHistoryTitle)),
         body: StateFade(
           stateKey: historyAsync.when(
             loading: () => 'loading',
@@ -147,15 +151,15 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen>
             ),
             data: (_) {
               if (items.isEmpty) {
-                return const EmptyStateView(
+                return EmptyStateView(
                   icon: Icons.history,
                   illustrationAsset: 'empty_history',
-                  title: 'No Completed Trials Yet',
-                  body: 'Finished trials appear here with their outcome.',
+                  title: l10n.historyEmptyTitle,
+                  body: l10n.historyEmptyBody,
                 );
               }
               return ListView.builder(
-                padding: EdgeInsets.fromLTRB(
+                padding: EdgeInsetsDirectional.fromSTEB(
                   0,
                   8,
                   0,
@@ -165,7 +169,8 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen>
                 itemBuilder: (context, index) {
                   final item = items[index];
                   final id = item.entry.id;
-                  final foodName = item.food?.name ?? UiCopy.deletedFoodName;
+                  final foodName =
+                      item.food?.name ?? l10n.commonDeletedFoodName;
                   final selected = validSelectedIds.contains(id);
 
                   final row = GlassCard(
@@ -204,7 +209,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen>
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
-                            _formatCompleted(item.entry.endedAt),
+                            _formatCompleted(item.entry.endedAt, l10n, locale),
                             style: Theme.of(context).textTheme.bodyMedium
                                 ?.copyWith(
                                   color: Theme.of(context)
@@ -215,7 +220,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen>
                           if (item.food == null) ...[
                             const SizedBox(height: 2),
                             Text(
-                              'Food deleted — history kept',
+                              l10n.historyFoodDeletedKept,
                               style: Theme.of(context).textTheme.bodySmall
                                   ?.copyWith(
                                     color: AppTheme.destructiveText(
@@ -296,7 +301,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen>
                       if (mounted && context.mounted) {
                         AppSnackBar.error(
                           context,
-                          'Couldn\'t delete this trial. Please try again.',
+                          context.l10n.historyDeleteTrialError,
                           error: e,
                         );
                       }
@@ -328,12 +333,12 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen>
                         customSemanticsActions: isSelecting
                             ? null
                             : {
-                                const CustomSemanticsAction(
-                                  label: 'Select',
+                                CustomSemanticsAction(
+                                  label: l10n.commonSelect,
                                 ): () =>
                                     _toggleSelected(id),
-                                const CustomSemanticsAction(
-                                  label: 'Delete trial',
+                                CustomSemanticsAction(
+                                  label: l10n.foodDetailDeleteTrialAction,
                                 ): () =>
                                     confirmAndDelete(),
                               },
@@ -366,12 +371,11 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen>
     List<TrialHistoryEntry> entries,
   ) async {
     final count = entries.length;
+    final l10n = context.l10n;
     final confirmed = await confirmDestructiveAction(
       context,
-      title: 'Delete $count trial${count == 1 ? '' : 's'}?',
-      message:
-          'Removes the selected trial${count == 1 ? '' : 's'} and '
-          'check-ins. This can\'t be undone.',
+      title: l10n.historyBulkDeleteConfirmTitle(count),
+      message: l10n.historyBulkDeleteConfirmMessage(count),
     );
 
     if (confirmed != true) return;
@@ -387,7 +391,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen>
       if (mounted && context.mounted) {
         AppSnackBar.error(
           context,
-          'Couldn\'t delete the selected trials. Please try again.',
+          context.l10n.historyBulkDeleteError,
           error: e,
         );
       }
@@ -401,7 +405,11 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen>
     }
   }
 
-  String _formatCompleted(DateTime endedAt) {
+  String _formatCompleted(
+    DateTime endedAt,
+    AppLocalizations l10n,
+    Locale locale,
+  ) {
     final now = DateTime.now();
     final local = endedAt.toLocal();
     // UTC midnight deltas avoid 23h/25h DST truncation errors.
@@ -409,17 +417,14 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen>
     final today = DateTime.utc(now.year, now.month, now.day);
     final dayDiff = today.difference(endedDay).inDays;
 
-    if (dayDiff == 0) return 'Today at ${_formatTime(local)}';
-    if (dayDiff == 1) return 'Yesterday at ${_formatTime(local)}';
-    if (dayDiff > 1 && dayDiff < 7) return '$dayDiff days ago';
-    return DisplayFormat.date(local);
-  }
-
-  String _formatTime(DateTime d) {
-    final hour12 = d.hour % 12 == 0 ? 12 : d.hour % 12;
-    final minute = d.minute.toString().padLeft(2, '0');
-    final period = d.hour >= 12 ? 'PM' : 'AM';
-    return '$hour12:$minute $period';
+    if (dayDiff == 0) {
+      return l10n.historyTodayAt(DisplayFormat.time(local, locale));
+    }
+    if (dayDiff == 1) {
+      return l10n.historyYesterdayAt(DisplayFormat.time(local, locale));
+    }
+    if (dayDiff > 1 && dayDiff < 7) return l10n.historyDaysAgo(dayDiff);
+    return DisplayFormat.date(local, locale);
   }
 }
 
@@ -432,7 +437,7 @@ class _CheckInCountBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     return Tooltip(
-      message: '$count check-in${count == 1 ? '' : 's'}',
+      message: context.l10n.historyCheckInCountTooltip(count),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
         decoration: BoxDecoration(

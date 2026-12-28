@@ -2,10 +2,10 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:material_ui/material_ui.dart';
-
 import 'package:reintro_log/app/theme/app_theme.dart';
 import 'package:reintro_log/core/animation/motion.dart';
-import 'package:reintro_log/domain/entities/wellness_checkin.dart';
+import 'package:reintro_log/core/l10n/domain_l10n.dart';
+import 'package:reintro_log/core/utils/display_format_utils.dart';
 import 'package:reintro_log/features/statistics/application/statistics_provider.dart';
 
 /// Donut showing when after eating "Needs Review" reactions were logged.
@@ -20,9 +20,11 @@ class ReactionTimingDonutChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final locale = Localizations.localeOf(context);
     if (data.isEmpty) {
       return Text(
-        'Log when a reaction showed up after eating to see timing.',
+        l10n.statisticsReactionTimingEmpty,
         style: Theme.of(context).textTheme.bodySmall
             ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
       );
@@ -31,15 +33,16 @@ class ReactionTimingDonutChart extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final shades = _chronologicalShades(data.length);
 
-    // Screen readers hear the timeline in chronological order, as the legend
-    // reads, not in size order.
     final semanticSummary = [
       for (var i = 0; i < data.length; i++)
-        '${data[i].bucket.chipLabel}: ${(data[i].fraction * 100).round()} percent',
+        l10n.statisticsReactionTimingEntrySemantics(
+          localizedTimeAfterEatingChip(data[i].bucket, l10n),
+          (data[i].fraction * 100).round(),
+        ),
     ].join(', ');
 
     return Semantics(
-      label: 'Reaction timing across rated reactions. $semanticSummary.',
+      label: l10n.statisticsReactionTimingSemantics(semanticSummary),
       child: ExcludeSemantics(
         child: SizedBox(
           width: double.infinity,
@@ -70,9 +73,12 @@ class ReactionTimingDonutChart extends StatelessWidget {
                 children: [
                   for (var i = 0; i < data.length; i++)
                     _LegendEntry(
-                      label: data[i].bucket.chipLabel,
+                      label: localizedTimeAfterEatingChip(data[i].bucket, l10n),
                       color: shades[i],
-                      percent: (data[i].fraction * 100).round(),
+                      percentText: DisplayFormat.percent(
+                        (data[i].fraction * 100).round(),
+                        locale,
+                      ),
                     ),
                 ],
               ),
@@ -107,12 +113,12 @@ class ReactionTimingDonutChart extends StatelessWidget {
 class _LegendEntry extends StatelessWidget {
   final String label;
   final Color color;
-  final int percent;
+  final String percentText;
 
   const _LegendEntry({
     required this.label,
     required this.color,
-    required this.percent,
+    required this.percentText,
   });
 
   @override
@@ -128,7 +134,7 @@ class _LegendEntry extends StatelessWidget {
         const SizedBox(width: 6),
         Flexible(
           child: Text(
-            '$label ($percent%)',
+            '$label ($percentText)',
             style: Theme.of(context).textTheme.bodySmall
                 ?.copyWith(fontWeight: FontWeight.w600),
           ),

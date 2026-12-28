@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-
+import 'package:reintro_log/core/l10n/domain_l10n.dart';
+import 'package:reintro_log/core/utils/display_format_utils.dart';
 import 'package:reintro_log/core/widgets/animated_stat_bar.dart';
 import 'package:reintro_log/features/statistics/application/statistics_provider.dart';
 
@@ -12,7 +13,7 @@ class CategoryPerformanceChart extends StatelessWidget {
   Widget build(BuildContext context) {
     if (data.isEmpty) {
       return Text(
-        'Complete trials in a few categories to compare them.',
+        context.l10n.statisticsCategoryPerfEmpty,
         style: Theme.of(context).textTheme.bodySmall
             ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
       );
@@ -39,11 +40,16 @@ class _CategoryBarRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final locale = Localizations.localeOf(context);
     final percent = (entry.successRate * 100).round();
 
     return Semantics(
-      label:
-          '${entry.categoryName}, $percent percent success rate, ${entry.successfulCount} of ${entry.total} trials successful',
+      label: context.l10n.statisticsCategoryPerfSemantics(
+        entry.categoryName,
+        percent,
+        entry.successfulCount,
+        entry.total,
+      ),
       child: ExcludeSemantics(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -60,8 +66,9 @@ class _CategoryBarRow extends StatelessWidget {
                     ),
                   ),
                 ),
+                const SizedBox(width: 8),
                 Text(
-                  '$percent%',
+                  DisplayFormat.percent(percent, locale),
                   style: textTheme.bodyMedium?.copyWith(
                     fontWeight: FontWeight.w800,
                     color: colorScheme.primary,

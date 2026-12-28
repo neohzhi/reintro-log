@@ -12,12 +12,6 @@ import 'package:reintro_log/features/history/application/history_provider.dart';
 enum StatisticsDateRange { last30Days, last6Months, allTime }
 
 extension StatisticsDateRangeCopy on StatisticsDateRange {
-  String get label => switch (this) {
-    StatisticsDateRange.last30Days => 'Last 30 Days',
-    StatisticsDateRange.last6Months => '6 Months',
-    StatisticsDateRange.allTime => 'All Time',
-  };
-
   /// Earliest `endedAt` that still counts, or null for no bound. End date is
   /// used because it reflects recent progress, not when a long-finished trial
   /// started.

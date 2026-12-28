@@ -1,6 +1,9 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:reintro_log/core/l10n/locale_engine.dart';
 import 'package:reintro_log/features/wellness_checkin/widgets/checkin_action_bar.dart';
+
+import 'l10n/test_l10n_app.dart';
 
 /// `flutter_test` draws every glyph with the Ahem font, which is 1em wide:
 /// roughly 1.8x wider than Roboto. CheckInActionBar measures its labels with
@@ -11,6 +14,8 @@ import 'package:reintro_log/features/wellness_checkin/widgets/checkin_action_bar
 const _robotoLike = 0.56;
 
 Widget _host({required double width, double textScale = 1.0}) => MaterialApp(
+  localizationsDelegates: kTestLocalizationsDelegates,
+  supportedLocales: kSupportedLocales,
   home: MediaQuery(
     data: MediaQueryData(textScaler: TextScaler.linear(textScale)),
     child: Scaffold(

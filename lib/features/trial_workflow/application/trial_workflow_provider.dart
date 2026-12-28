@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
+import 'package:reintro_log/core/l10n/domain_l10n.dart';
+import 'package:reintro_log/core/l10n/locale_controller.dart';
+import 'package:reintro_log/core/l10n/locale_engine.dart';
 import 'package:reintro_log/core/providers/repository_providers.dart';
 import 'package:reintro_log/core/providers/service_providers.dart';
 import 'package:reintro_log/core/utils/id_generator.dart';
@@ -107,9 +109,12 @@ class TrialWorkflowNotifier extends Notifier<AsyncValue<void>> {
         );
 
     final notificationService = ref.read(notificationServiceProvider);
+    final l10n = lookupSafeAppLocalizations(
+      ref.read(localeControllerProvider).resolvedLocale,
+    );
     await notificationService.scheduleStageComplete(
       completesAt: startedAt.add(duration),
-      stagePrompt: trial.stage.prompt,
+      stagePrompt: localizedStagePrompt(trial.stage, l10n),
     );
 
     if (enteringFiveDayWindow) {
@@ -213,9 +218,12 @@ class TrialWorkflowNotifier extends Notifier<AsyncValue<void>> {
     if (trial.timerStarted && !trial.stageComplete) {
       final completesAt = trial.stageStartedAt.add(trial.stageDuration);
       if (completesAt.isAfter(DateTime.now())) {
+        final l10n = lookupSafeAppLocalizations(
+          ref.read(localeControllerProvider).resolvedLocale,
+        );
         await notificationService.scheduleStageComplete(
           completesAt: completesAt,
-          stagePrompt: trial.stage.prompt,
+          stagePrompt: localizedStagePrompt(trial.stage, l10n),
         );
       }
     }

@@ -1,14 +1,13 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-
+import 'package:material_ui/material_ui.dart';
 import 'package:reintro_log/core/animation/motion.dart';
-import 'package:reintro_log/core/constants/ui_copy.dart';
+import 'package:reintro_log/core/l10n/domain_l10n.dart';
 import 'package:reintro_log/core/utils/display_format_utils.dart';
 import 'package:reintro_log/core/widgets/glass_card.dart';
 import 'package:reintro_log/core/widgets/semantic_heading.dart';
-import 'package:reintro_log/features/settings/application/settings_provider.dart';
 import 'package:reintro_log/features/onboarding/widgets/onboarding_previews.dart';
+import 'package:reintro_log/features/settings/application/settings_provider.dart';
 
 class _TourFeature {
   final IconData icon;
@@ -22,36 +21,7 @@ class _TourFeature {
   });
 }
 
-const _features = [
-  _TourFeature(
-    icon: Icons.timer_outlined,
-    title: 'Guided Trials',
-    body:
-        'Reintroduce one food at a time in staged portions, with timers '
-        'that prompt your next check-in.',
-  ),
-  _TourFeature(
-    icon: Icons.edit_note_outlined,
-    title: 'Wellness Check-Ins',
-    body:
-        'Log how you feel in seconds: mood, observations, intensity and '
-        'timing, all optional.',
-  ),
-  _TourFeature(
-    icon: Icons.insights_outlined,
-    title: 'Discover Patterns',
-    body:
-        'Statistics turn completed trials into outcomes and average '
-        'intensity.',
-  ),
-];
-
-/// Single-screen overview between the consent gate and the starter-kit step,
-/// giving the whole picture (trials, check-ins, statistics) before asking the
-/// person to add a food.
-///
-/// [replay] is used from Settings > Replay Intro: consent is not asked again,
-/// the agreed state is shown, and Done / Skip / Back simply return to Settings.
+/// Single-screen overview between the consent gate and the starter-kit step.
 class OnboardingTourScreen extends StatelessWidget {
   const OnboardingTourScreen({super.key, this.replay = false});
 
@@ -69,8 +39,26 @@ class OnboardingTourScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final features = [
+      _TourFeature(
+        icon: Icons.timer_outlined,
+        title: l10n.tourFeatureGuidedTrialsTitle,
+        body: l10n.tourFeatureGuidedTrialsBody,
+      ),
+      _TourFeature(
+        icon: Icons.edit_note_outlined,
+        title: l10n.tourFeatureCheckInsTitle,
+        body: l10n.tourFeatureCheckInsBody,
+      ),
+      _TourFeature(
+        icon: Icons.insights_outlined,
+        title: l10n.tourFeaturePatternsTitle,
+        body: l10n.tourFeaturePatternsBody,
+      ),
+    ];
 
     return PopScope(
       canPop: replay,
@@ -79,28 +67,28 @@ class OnboardingTourScreen extends StatelessWidget {
           child: Column(
             children: [
               Align(
-                alignment: Alignment.topRight,
+                alignment: AlignmentDirectional.topEnd,
                 child: Padding(
-                  padding: const EdgeInsets.only(right: 8, top: 4),
+                  padding: const EdgeInsetsDirectional.only(end: 8, top: 4),
                   child: TextButton(
                     onPressed: () => _finish(context),
                     style: TextButton.styleFrom(
                       foregroundColor: colorScheme.onSurfaceVariant,
                     ),
-                    child: const Text(UiCopy.tourSkipCta),
+                    child: Text(l10n.commonSkip),
                   ),
                 ),
               ),
               Expanded(
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
+                  padding: const EdgeInsetsDirectional.fromSTEB(20, 4, 20, 16),
                   child: EntranceFade(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         SemanticHeading(
                           child: Text(
-                            'How Reintro Log works',
+                            l10n.tourTitle,
                             style: textTheme.headlineMedium?.copyWith(
                               fontWeight: FontWeight.w700,
                             ),
@@ -108,24 +96,21 @@ class OnboardingTourScreen extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 16),
-                        const Center(
+                        Center(
                           child: OnboardingPreview(
-                            label:
-                                'Sample of a trial in progress: the food, its '
-                                'stage out of four, and a countdown to the '
-                                'next check-in',
-                            child: GuidedTrialsPreview(),
+                            label: l10n.tourPreviewSemantics,
+                            child: const GuidedTrialsPreview(),
                           ),
                         ),
                         const SizedBox(height: 20),
                         GlassCard(
                           margin: EdgeInsets.zero,
                           child: Padding(
-                            padding: const EdgeInsets.all(16),
+                            padding: const EdgeInsetsDirectional.all(16),
                             child: Column(
                               children: [
                                 for (final (i, feature)
-                                    in _features.indexed) ...[
+                                    in features.indexed) ...[
                                   if (i > 0) const SizedBox(height: 14),
                                   _FeatureRow(feature: feature),
                                 ],
@@ -140,13 +125,13 @@ class OnboardingTourScreen extends StatelessWidget {
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+                padding: const EdgeInsetsDirectional.fromSTEB(24, 8, 24, 24),
                 child: SizedBox(
                   width: double.infinity,
                   child: FilledButton(
                     onPressed: () => _finish(context),
                     child: Text(
-                      replay ? UiCopy.tourDoneCta : UiCopy.tourGetStartedCta,
+                      replay ? l10n.commonDone : l10n.onboardingGetStartedCta,
                       textAlign: TextAlign.center,
                     ),
                   ),
@@ -174,7 +159,7 @@ class _FeatureRow extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.only(top: 2),
+          padding: const EdgeInsetsDirectional.only(top: 2),
           child: Icon(feature.icon, size: 22, color: colorScheme.primary),
         ),
         const SizedBox(width: 12),
@@ -209,25 +194,35 @@ class _ReplayConsentNote extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final locale = Localizations.localeOf(context);
     final settings = ref.watch(settingsProvider).value;
     final millis = settings?.legalTermsAcceptedAtMillis;
     if (settings == null || !settings.hasAcceptedLegalTerms) {
       return const SizedBox.shrink();
     }
-    final when = millis == null
-        ? ''
-        : ' on ${DisplayFormat.date(DateTime.fromMillisecondsSinceEpoch(millis, isUtc: true).toLocal())}';
+    final text = millis == null
+        ? l10n.tourReplayConsentNote
+        : l10n.tourReplayConsentNoteDated(
+            DisplayFormat.date(
+              DateTime.fromMillisecondsSinceEpoch(
+                millis,
+                isUtc: true,
+              ).toLocal(),
+              locale,
+            ),
+          );
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
 
     return Padding(
-      padding: const EdgeInsets.only(top: 20),
+      padding: const EdgeInsetsDirectional.only(top: 20),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.only(top: 2),
+            padding: const EdgeInsetsDirectional.only(top: 2),
             child: Icon(
               Icons.verified_outlined,
               size: 20,
@@ -237,7 +232,7 @@ class _ReplayConsentNote extends ConsumerWidget {
           const SizedBox(width: 8),
           Flexible(
             child: Text(
-              'You agreed to the Terms of Service and Privacy Policy$when.',
+              text,
               textAlign: TextAlign.center,
               style: textTheme.bodyMedium?.copyWith(
                 color: colorScheme.onSurfaceVariant,

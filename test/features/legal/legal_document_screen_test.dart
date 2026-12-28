@@ -1,9 +1,12 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:reintro_log/app/theme/app_theme.dart';
 import 'package:reintro_log/core/constants/legal_copy.dart';
+import 'package:reintro_log/core/l10n/locale_engine.dart';
 import 'package:reintro_log/features/legal/screens/legal_document_screen.dart';
+
+import '../../l10n/test_l10n_app.dart';
 
 Future<void> _pump(
   WidgetTester tester,
@@ -18,6 +21,8 @@ Future<void> _pump(
   await tester.pumpWidget(
     MaterialApp(
       theme: theme ?? AppTheme.light(),
+      localizationsDelegates: kTestLocalizationsDelegates,
+      supportedLocales: kSupportedLocales,
       builder: (context, child) => MediaQuery(
         data: MediaQuery.of(context)
             .copyWith(textScaler: TextScaler.linear(textScale)),

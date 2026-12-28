@@ -32,8 +32,8 @@ class SwipeToDeleteBackground extends StatelessWidget {
         color: colorScheme.errorContainer,
         borderRadius: resolvedRadius,
       ),
-      alignment: Alignment.centerRight,
-      padding: const EdgeInsets.symmetric(horizontal: 24),
+      alignment: AlignmentDirectional.centerEnd,
+      padding: const EdgeInsetsDirectional.symmetric(horizontal: 24),
       child: Icon(Icons.delete_outline, color: colorScheme.onErrorContainer),
     );
   }

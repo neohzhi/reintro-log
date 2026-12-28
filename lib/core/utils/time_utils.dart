@@ -1,3 +1,5 @@
+import 'package:reintro_log/l10n/app_localizations.dart';
+
 /// Never trust a stored countdown: recompute from the persisted start timestamp
 /// and duration so results stay correct after backgrounding, kill or restart.
 class TimeUtils {
@@ -27,6 +29,19 @@ class TimeUtils {
     if (d.inHours >= 1) {
       final m = d.inMinutes % 60;
       return '${d.inHours}h ${m}m';
+    }
+    final minutes = d.inMinutes.remainder(60).toString().padLeft(2, '0');
+    final seconds = d.inSeconds.remainder(60).toString().padLeft(2, '0');
+    return '$minutes:$seconds';
+  }
+
+  /// Localized compact countdown formatter using ARB unit templates.
+  static String formatLocalizedCountdown(Duration d, AppLocalizations l10n) {
+    if (d.inDays >= 1) {
+      return l10n.countdownDaysHours(d.inDays, d.inHours % 24);
+    }
+    if (d.inHours >= 1) {
+      return l10n.countdownHoursMinutes(d.inHours, d.inMinutes % 60);
     }
     final minutes = d.inMinutes.remainder(60).toString().padLeft(2, '0');
     final seconds = d.inSeconds.remainder(60).toString().padLeft(2, '0');

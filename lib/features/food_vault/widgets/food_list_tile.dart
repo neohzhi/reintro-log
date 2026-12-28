@@ -1,11 +1,11 @@
 import 'package:material_ui/material_ui.dart';
-
 import 'package:reintro_log/app/theme/app_theme.dart';
-import 'package:reintro_log/domain/entities/food.dart';
+import 'package:reintro_log/core/l10n/domain_l10n.dart';
 import 'package:reintro_log/core/widgets/app_popup_menu.dart';
 import 'package:reintro_log/core/widgets/glass_card.dart';
 import 'package:reintro_log/core/widgets/highlighted_text.dart';
 import 'package:reintro_log/core/widgets/status_pill.dart';
+import 'package:reintro_log/domain/entities/food.dart';
 
 class FoodListTile extends StatelessWidget {
   final Food food;
@@ -26,7 +26,7 @@ class FoodListTile extends StatelessWidget {
   /// Tighter than the GlassCard default (16h/8v) so more rows fit. Callers
   /// inside a Dismissible zero it and apply the inset as outer Padding, so it
   /// doesn't slide with the swipe and expose the scaffold behind.
-  static const defaultMargin = EdgeInsets.symmetric(
+  static const defaultMargin = EdgeInsetsDirectional.symmetric(
     horizontal: 16,
     vertical: 5,
   );
@@ -49,12 +49,15 @@ class FoodListTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final largeScale = MediaQuery.textScalerOf(context).scale(1.0) >= 1.6;
+    final l10n = context.l10n;
+    // Drop StatusPill below the subtitle at >= 1.4x so expanded Malay/Tamil
+    // status labels never overflow the row trailing slot at 1.5x.
+    final largeScale = MediaQuery.textScalerOf(context).scale(1.0) >= 1.4;
     final actionTrailing = isSelecting
         ? const SizedBox.shrink()
         : isDeleting
         ? const Padding(
-            padding: EdgeInsets.only(left: 12, right: 8),
+            padding: EdgeInsetsDirectional.only(start: 12, end: 8),
             child: SizedBox(
               height: 16,
               width: 16,
@@ -63,7 +66,7 @@ class FoodListTile extends StatelessWidget {
           )
         : (onEdit != null || onDelete != null)
         ? AppPopupMenuButton<_FoodAction>(
-            tooltip: 'More options for ${food.name}',
+            tooltip: l10n.foodMoreOptionsTooltip(food.name),
             onSelected: (action) {
               switch (action) {
                 case _FoodAction.edit:
@@ -76,21 +79,21 @@ class FoodListTile extends StatelessWidget {
               if (onEdit != null)
                 appMenuItem(
                   value: _FoodAction.edit,
-                  label: 'Edit',
+                  label: context.l10n.commonEdit,
                   icon: Icons.edit_outlined,
                 ),
               if (onEdit != null && onDelete != null) appMenuDivider,
               if (onDelete != null)
                 appMenuItem(
                   value: _FoodAction.delete,
-                  label: 'Delete',
+                  label: context.l10n.commonDelete,
                   icon: Icons.delete_outline,
                   destructive: true,
                 ),
             ],
           )
         : const Padding(
-            padding: EdgeInsets.only(left: 4),
+            padding: EdgeInsetsDirectional.only(start: 4),
             child: Icon(Icons.chevron_right),
           );
 

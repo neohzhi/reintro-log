@@ -1,29 +1,30 @@
 import 'dart:math' as math;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-
+import 'package:material_ui/material_ui.dart';
 import 'package:reintro_log/app/router.dart';
-import 'package:reintro_log/core/constants/ui_copy.dart';
+import 'package:reintro_log/app/theme/app_theme.dart';
+import 'package:reintro_log/core/l10n/domain_l10n.dart';
+import 'package:reintro_log/core/l10n/locale_controller.dart';
 import 'package:reintro_log/core/providers/notification_permission_provider.dart';
 import 'package:reintro_log/core/providers/package_info_provider.dart';
 import 'package:reintro_log/core/providers/repository_providers.dart';
 import 'package:reintro_log/core/providers/service_providers.dart';
 import 'package:reintro_log/core/services/export_service.dart';
+import 'package:reintro_log/core/widgets/app_snack_bar.dart';
 import 'package:reintro_log/core/widgets/confirm_dialog.dart';
 import 'package:reintro_log/core/widgets/glass_card.dart';
+import 'package:reintro_log/core/widgets/semantic_heading.dart';
 import 'package:reintro_log/core/widgets/state_views.dart';
+import 'package:reintro_log/domain/entities/app_settings.dart';
 import 'package:reintro_log/features/food_vault/application/food_vault_provider.dart';
 import 'package:reintro_log/features/history/application/history_provider.dart';
 import 'package:reintro_log/features/home/application/active_trial_provider.dart';
-import 'package:reintro_log/features/trial_workflow/application/trial_workflow_provider.dart';
 import 'package:reintro_log/features/settings/application/settings_provider.dart';
-import 'package:reintro_log/app/theme/app_theme.dart';
-import 'package:reintro_log/domain/entities/app_settings.dart';
-import 'package:reintro_log/core/widgets/app_snack_bar.dart';
-import 'package:reintro_log/core/widgets/semantic_heading.dart';
+import 'package:reintro_log/features/settings/widgets/language_accordion_card.dart';
+import 'package:reintro_log/features/trial_workflow/application/trial_workflow_provider.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -42,11 +43,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       await action();
     } catch (e) {
       if (mounted) {
-        AppSnackBar.error(
-          context,
-          'Couldn\'t save that setting. Please try again.',
-          error: e,
-        );
+        AppSnackBar.error(context, context.l10n.settingsSaveError, error: e);
       }
     }
   }
@@ -55,12 +52,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   Widget build(BuildContext context) {
     ref.watch(notificationPermissionRefresherProvider);
 
+    final l10n = context.l10n;
     final settingsAsync = ref.watch(settingsProvider);
     final notifier = ref.read(settingsProvider.notifier);
     final dataBusy = _activeDataOp != null;
 
     return Scaffold(
-      appBar: AppBar(title: const Text(UiCopy.settingsTitle)),
+      appBar: AppBar(title: Text(l10n.settingsTitle)),
       body: settingsAsync.when(
         loading: () => const LoadingStateView(),
         error: (e, st) => ErrorStateView(
@@ -68,7 +66,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           onRetry: () => ref.invalidate(settingsProvider),
         ),
         data: (settings) => ListView(
-          padding: EdgeInsets.fromLTRB(
+          padding: EdgeInsetsDirectional.fromSTEB(
             0,
             0,
             0,
@@ -76,14 +74,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ),
           children: [
             _SettingsSection(
-              label: 'Appearance',
+              label: l10n.settingsAppearanceSection,
               child: Padding(
-                padding: const EdgeInsets.all(6),
-                // Groups the segmented control under an accessible "Theme" name
-                // for screen reader users.
+                padding: const EdgeInsetsDirectional.all(6),
                 child: Semantics(
                   container: true,
-                  label: 'Theme',
+                  label: l10n.settingsThemeSemantics,
                   child: _ThemeModeSelector(
                     value: settings.themeMode,
                     onChanged: (mode) =>
@@ -92,26 +88,28 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 ),
               ),
             ),
+            const SizedBox(height: 12),
+            const LanguageAccordionCard(),
             _SettingsSection(
-              label: 'Accessibility',
+              label: l10n.settingsAccessibilitySection,
               child: Column(
                 children: [
                   _ToggleRow(
-                    title: 'Reduce Motion',
+                    title: l10n.settingsReduceMotion,
                     value: settings.reducedMotion,
                     onChanged: (v) =>
                         _applySetting(() => notifier.setReducedMotion(v)),
                   ),
                   const _RowDivider(),
                   _ToggleRow(
-                    title: 'Large Text',
+                    title: l10n.settingsLargeText,
                     value: settings.largeText,
                     onChanged: (v) =>
                         _applySetting(() => notifier.setLargeText(v)),
                   ),
                   const _RowDivider(),
                   _ToggleRow(
-                    title: 'Increase Contrast',
+                    title: l10n.settingsIncreaseContrast,
                     value: settings.highContrast,
                     onChanged: (v) =>
                         _applySetting(() => notifier.setHighContrast(v)),
@@ -120,14 +118,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ),
             ),
             _SettingsSection(
-              label: 'Data & Backup',
+              label: l10n.settingsDataBackupSection,
               child: Column(
                 children: [
                   _ActionRow(
                     icon: Icons.save_alt_outlined,
-                    title: 'Back Up All Data',
+                    title: l10n.settingsBackUpAllData,
                     isLoading: _activeDataOp == _DataOp.exportJson,
-                    loadingLabel: 'Exporting…',
+                    loadingLabel: l10n.settingsExporting,
                     onTap: dataBusy
                         ? null
                         : () => _export(context, ref, asJson: true),
@@ -135,9 +133,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   const _RowDivider(),
                   _ActionRow(
                     icon: Icons.table_chart_outlined,
-                    title: 'Export as Spreadsheet',
+                    title: l10n.settingsExportCsv,
                     isLoading: _activeDataOp == _DataOp.exportCsv,
-                    loadingLabel: 'Exporting…',
+                    loadingLabel: l10n.settingsExporting,
                     onTap: dataBusy
                         ? null
                         : () => _export(context, ref, asJson: false),
@@ -145,21 +143,21 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   const _RowDivider(),
                   _ActionRow(
                     icon: Icons.file_upload_outlined,
-                    title: 'Import Data',
+                    title: l10n.settingsImportData,
                     isLoading: _activeDataOp == _DataOp.importData,
-                    loadingLabel: 'Importing…',
+                    loadingLabel: l10n.settingsImporting,
                     onTap: dataBusy ? null : () => _import(context, ref),
                   ),
                   const _RowDivider(),
                   _ActionRow(
                     icon: Icons.delete_forever_outlined,
-                    title: 'Delete All Data',
+                    title: l10n.settingsDeleteAllData,
                     color: AppTheme.destructiveText(
                       Theme.of(context).brightness,
                       highContrast: MediaQuery.highContrastOf(context),
                     ),
                     isLoading: _activeDataOp == _DataOp.deleteAll,
-                    loadingLabel: 'Deleting…',
+                    loadingLabel: l10n.settingsDeleting,
                     onTap: dataBusy
                         ? null
                         : () => _confirmDeleteAllData(context, ref),
@@ -167,24 +165,24 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 ],
               ),
             ),
-            const _SettingsSection(
-              label: 'Notifications',
-              child: _NotificationsSectionBody(),
+            _SettingsSection(
+              label: l10n.settingsNotificationsSection,
+              child: const _NotificationsSectionBody(),
             ),
             _SettingsSection(
-              label: UiCopy.aboutSectionLabel,
+              label: l10n.settingsAboutSection,
               child: Column(
                 children: [
                   _ActionRow(
                     icon: Icons.info_outline,
-                    title: UiCopy.aboutTheAppTitle,
+                    title: l10n.settingsAboutTheApp,
                     navigatesToScreen: true,
                     onTap: () => context.push('/settings/about'),
                   ),
                   const _RowDivider(),
                   _ActionRow(
                     icon: Icons.slideshow_outlined,
-                    title: UiCopy.replayIntroTitle,
+                    title: l10n.settingsReplayIntro,
                     navigatesToScreen: true,
                     onTap: () => context.push(replayIntroPath),
                   ),
@@ -197,7 +195,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 builder: (context, ref, _) {
                   final packageInfoAsync = ref.watch(packageInfoProvider);
                   final label = packageInfoAsync.maybeWhen(
-                    data: (info) => 'VERSION ${info.displayBuildNumber}',
+                    data: (info) => context.l10n.settingsVersionLabel(
+                      info.displayBuildNumber,
+                    ),
                     orElse: () => '',
                   );
                   return Text(
@@ -221,23 +221,24 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     required bool asJson,
   }) async {
     if (_activeDataOp != null) return;
+    final l10n = context.l10n;
     final saveToDevice = await showDialog<bool>(
       context: context,
       builder: (context) => SimpleDialog(
-        title: const Text('Export'),
+        title: Text(context.l10n.settingsExportDialogTitle),
         children: [
           SimpleDialogOption(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const ListTile(
-              leading: Icon(Icons.save_alt_outlined),
-              title: Text('Save to device'),
+            child: ListTile(
+              leading: const Icon(Icons.save_alt_outlined),
+              title: Text(context.l10n.settingsExportSaveToDevice),
             ),
           ),
           SimpleDialogOption(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const ListTile(
-              leading: Icon(Icons.ios_share_outlined),
-              title: Text('Share'),
+            child: ListTile(
+              leading: const Icon(Icons.ios_share_outlined),
+              title: Text(context.l10n.settingsExportShare),
             ),
           ),
         ],
@@ -257,15 +258,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         saved = await exportService.exportAsCsv(saveToDevice: saveToDevice);
       }
       if (saveToDevice && saved && mounted && context.mounted) {
-        AppSnackBar.success(context, 'Saved.');
+        AppSnackBar.success(context, l10n.settingsSaved);
       }
     } catch (e) {
       if (mounted && context.mounted) {
-        AppSnackBar.error(
-          context,
-          'Export failed. Please try again.',
-          error: e,
-        );
+        AppSnackBar.error(context, l10n.settingsExportFailed, error: e);
       }
     } finally {
       if (mounted) setState(() => _activeDataOp = null);
@@ -274,13 +271,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
   Future<void> _import(BuildContext context, WidgetRef ref) async {
     if (_activeDataOp != null) return;
+    final l10n = context.l10n;
     final confirmed = await confirmAction(
       context,
-      title: 'Import data?',
-      message:
-          'Foods, categories, and trial history from the backup are '
-          'added to this device. Matching entries are overwritten.',
-      confirmLabel: 'Choose File',
+      title: l10n.settingsImportConfirmTitle,
+      message: l10n.settingsImportConfirmMessage,
+      confirmLabel: l10n.settingsImportChooseFile,
     );
     if (confirmed != true || !mounted) return;
 
@@ -302,22 +298,24 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       if (context.mounted) {
         AppSnackBar.success(
           context,
-          'Imported ${summary.foodsImported} foods, '
-          '${summary.categoriesImported} categories, and '
-          '${summary.trialHistoryEntriesImported} trial history entries.',
+          context.l10n.settingsImportSuccess(
+            summary.foodsImported,
+            summary.categoriesImported,
+            summary.trialHistoryEntriesImported,
+          ),
         );
       }
     } on ImportFormatException catch (e) {
       if (mounted && context.mounted) {
-        AppSnackBar.show(context, e.message, kind: AppSnackBarKind.error);
+        AppSnackBar.show(
+          context,
+          localizedImportError(e.code, context.l10n, detail: e.detail),
+          kind: AppSnackBarKind.error,
+        );
       }
     } catch (e) {
       if (mounted && context.mounted) {
-        AppSnackBar.error(
-          context,
-          'Import failed. Please try again.',
-          error: e,
-        );
+        AppSnackBar.error(context, context.l10n.settingsImportFailed, error: e);
       }
     } finally {
       if (mounted) setState(() => _activeDataOp = null);
@@ -329,14 +327,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     WidgetRef ref,
   ) async {
     if (_activeDataOp != null) return;
+    final l10n = context.l10n;
     final confirmed = await confirmDestructiveAction(
       context,
-      title: 'Delete all data?',
-      message:
-          'Permanently erases your journal and settings from this app. '
-          'This can\'t be undone. Backup files you exported or shared are '
-          'kept wherever you saved or sent them and are not deleted.',
-      confirmLabel: 'Delete Everything',
+      title: l10n.settingsDeleteAllTitle,
+      message: l10n.settingsDeleteAllMessage,
+      confirmLabel: l10n.settingsDeleteAllConfirm,
     );
     if (confirmed != true || !mounted) return;
 
@@ -344,6 +340,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     var succeeded = false;
     try {
       await ref.read(storageServiceProvider).clearAll();
+      await ref.read(localeControllerProvider).reset();
       await ExportService.deleteTempExports();
       // Without this, a pending stage alarm and the repeating daily reminder
       // would keep firing for data that no longer exists.
@@ -355,7 +352,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       if (mounted && context.mounted) {
         AppSnackBar.error(
           context,
-          'Failed to delete data. Please try again.',
+          context.l10n.settingsDeleteAllFailed,
           error: e,
         );
       }
@@ -393,7 +390,7 @@ class _SettingsSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+          padding: const EdgeInsetsDirectional.fromSTEB(20, 16, 20, 8),
           child: SemanticHeading(
             child: Text(
               label,
@@ -404,7 +401,7 @@ class _SettingsSection extends StatelessWidget {
           ),
         ),
         GlassCard(
-          margin: const EdgeInsets.symmetric(horizontal: 16),
+          margin: const EdgeInsetsDirectional.symmetric(horizontal: 16),
           child: child,
         ),
       ],
@@ -459,23 +456,26 @@ class _NotificationsSectionBodyState
         ),
       ),
       error: (e, st) => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+        padding: const EdgeInsetsDirectional.symmetric(
+          horizontal: 20,
+          vertical: 14,
+        ),
         child: Text(
-          "Couldn't read notification settings.",
+          context.l10n.settingsNotificationsError,
           style: Theme.of(context).textTheme.bodyMedium,
         ),
       ),
       data: (status) => Column(
         children: [
           _PermissionStatusRow(
-            title: 'Stage & Check-In Alerts',
+            title: context.l10n.settingsAlertsTitle,
             subtitle: status.notificationsEnabled
                 ? null
                 : (hasRequestedOsPermission
-                      ? 'Turn on in system settings'
-                      : 'Allow reminders for stage timers and daily check-ins'),
+                      ? context.l10n.settingsAlertsTurnOnInOs
+                      : context.l10n.settingsAlertsSubtitle),
             granted: status.notificationsEnabled,
-            actionLabel: 'Enable',
+            actionLabel: context.l10n.settingsEnable,
             onTap: () => _handleNotificationsTap(hasRequestedOsPermission),
           ),
         ],
@@ -516,7 +516,7 @@ class _NotificationsSectionBodyState
       if (mounted) {
         AppSnackBar.error(
           context,
-          'Couldn\'t update notification settings. Please try again.',
+          context.l10n.settingsNotificationUpdateError,
           error: e,
         );
       }
@@ -579,7 +579,7 @@ class _PermissionStatusRow extends StatelessWidget {
             ),
             const SizedBox(width: 12),
             if (granted)
-              const _PermissionStatusBadge(label: 'Allowed')
+              _PermissionStatusBadge(label: context.l10n.settingsAllowedBadge)
             else
               TextButton(onPressed: onTap, child: Text(actionLabel)),
           ],
@@ -750,11 +750,6 @@ class _ThemeModeSelector extends StatelessWidget {
 
   const _ThemeModeSelector({required this.value, required this.onChanged});
 
-  static const _labels = {
-    AppThemeMode.system: 'System',
-    AppThemeMode.light: 'Light',
-    AppThemeMode.dark: 'Dark',
-  };
   static const _icons = {
     AppThemeMode.system: Icons.brightness_auto_outlined,
     AppThemeMode.light: Icons.light_mode_outlined,
@@ -762,25 +757,19 @@ class _ThemeModeSelector extends StatelessWidget {
   };
 
   static const _iconSize = 18.0;
-  // Icon-to-label gap and the segment's horizontal padding, plus a little
-  // slack so the check errs toward dropping icons rather than clipping text.
   static const _iconGap = 8.0;
   static const _segmentPadding = 24.0;
   static const _slack = 8.0;
 
-  /// Whether every segment can show its icon and label without clipping.
-  /// Measures the widest label at the user's current text scale, so icons drop
-  /// out only when a large text setting leaves too little room. Labels always
-  /// stay, and the icons are decorative, so nothing is lost for screen
-  /// readers.
   bool _iconsFit(BuildContext context, double maxWidth) {
+    final l10n = context.l10n;
     final style = Theme.of(context).textTheme.labelLarge;
     final textScaler = MediaQuery.textScalerOf(context);
 
     var widestLabel = 0.0;
-    for (final label in _labels.values) {
+    for (final mode in AppThemeMode.values) {
       final painter = TextPainter(
-        text: TextSpan(text: label, style: style),
+        text: TextSpan(text: localizedThemeMode(mode, l10n), style: style),
         textDirection: Directionality.of(context),
         textScaler: textScaler,
         maxLines: 1,
@@ -791,12 +780,13 @@ class _ThemeModeSelector extends StatelessWidget {
 
     final needed =
         widestLabel + _iconSize + _iconGap + _segmentPadding + _slack;
-    return needed <= maxWidth / _labels.length;
+    return needed <= maxWidth / AppThemeMode.values.length;
   }
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+    final l10n = context.l10n;
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -809,7 +799,11 @@ class _ThemeModeSelector extends StatelessWidget {
             for (final mode in AppThemeMode.values)
               ButtonSegment(
                 value: mode,
-                label: Text(_labels[mode]!),
+                label: Text(
+                  localizedThemeMode(mode, l10n),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
                 icon: showIcons ? Icon(_icons[mode], size: _iconSize) : null,
               ),
           ],

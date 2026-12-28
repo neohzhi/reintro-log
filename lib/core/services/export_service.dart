@@ -2,12 +2,17 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
 import 'dart:typed_data';
+import 'dart:ui' show Locale;
 
 import 'package:csv/csv.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
-
+import 'package:reintro_log/core/l10n/domain_l10n.dart';
+import 'package:reintro_log/core/l10n/locale_engine.dart';
+import 'package:reintro_log/core/utils/default_share_origin.dart';
+import 'package:reintro_log/core/utils/display_format_utils.dart';
+import 'package:reintro_log/core/utils/id_generator.dart';
 import 'package:reintro_log/domain/entities/food.dart';
 import 'package:reintro_log/domain/entities/food_category.dart';
 import 'package:reintro_log/domain/entities/trial_history.dart';
@@ -15,16 +20,33 @@ import 'package:reintro_log/domain/entities/trial_stage.dart';
 import 'package:reintro_log/domain/entities/wellness_checkin.dart';
 import 'package:reintro_log/domain/repositories/food_repository.dart';
 import 'package:reintro_log/domain/repositories/trial_repository.dart';
-import 'package:reintro_log/core/utils/default_share_origin.dart';
-import 'package:reintro_log/core/utils/display_format_utils.dart';
-import 'package:reintro_log/core/utils/id_generator.dart';
+
+/// Machine-readable import failure codes so UI callers can render localized
+/// messages while keeping [ImportFormatException.message] readable.
+enum ImportErrorCode {
+  tooLarge,
+  unreadable,
+  readFile,
+  notExport,
+  newerVersion,
+  badData,
+  missingCategory,
+  invalidFormat,
+}
 
 /// Thrown when a file passed to [ExportService.importFromJsonString] isn't a
 /// valid Reintro Log export. Distinct from FormatException so callers can show
 /// a friendly message.
 class ImportFormatException implements Exception {
   final String message;
-  const ImportFormatException(this.message);
+  final ImportErrorCode code;
+  final String? detail;
+
+  const ImportFormatException(
+    this.message, {
+    this.code = ImportErrorCode.invalidFormat,
+    this.detail,
+  });
 
   @override
   String toString() => message;
@@ -87,12 +109,16 @@ class ExportService {
   final FoodRepository _foodRepository;
   final TrialRepository _trialRepository;
   final TransactionRunner _runInTransaction;
+  final Locale Function() _resolveLocale;
+
+  static Locale _defaultLocale() => const Locale('en');
 
   ExportService(
     this._foodRepository,
     this._trialRepository, {
     this._runInTransaction = _noTransaction,
-  });
+    Locale Function()? resolveLocale,
+  }) : _resolveLocale = resolveLocale ?? _defaultLocale;
 
   Future<bool> exportAsJson({bool saveToDevice = false}) async {
     final foods = await _foodRepository.getAllFoods();
@@ -129,6 +155,7 @@ class ExportService {
       foods: foods,
       categories: categories,
       history: history,
+      localeTag: _resolveLocale().toLanguageTag(),
     );
 
     final filename = '$exportFilePrefix${_timestamp()}.csv';
@@ -153,6 +180,7 @@ class ExportService {
       if (await file.length() > maxImportBytes) {
         throw const ImportFormatException(
           'This file is too large to be a Reintro Log backup.',
+          code: ImportErrorCode.tooLarge,
         );
       }
       final Uint8List bytes = await file.readAsBytes();
@@ -163,9 +191,13 @@ class ExportService {
       // Not valid UTF-8, e.g. a binary file with a .json name.
       throw const ImportFormatException(
         'This file could not be read as a Reintro Log backup.',
+        code: ImportErrorCode.unreadable,
       );
     } catch (_) {
-      throw const ImportFormatException('Could not read the selected file.');
+      throw const ImportFormatException(
+        'Could not read the selected file.',
+        code: ImportErrorCode.readFile,
+      );
     }
 
     return importFromJsonString(contents);
@@ -201,9 +233,14 @@ class ExportService {
     required List<Food> foods,
     required List<FoodCategory> categories,
     required List<TrialHistoryEntry> history,
+    required String localeTag,
   }) => Isolate.run(
-    () =>
-        buildCsvExport(foods: foods, categories: categories, history: history),
+    () => buildCsvExport(
+      foods: foods,
+      categories: categories,
+      history: history,
+      locale: tryParseStoredLocale(localeTag),
+    ),
   );
 
   Future<ImportSummary> _apply(_ParsedBackup backup) async {
@@ -272,6 +309,8 @@ class ExportService {
         throw ImportFormatException(
           'The food "${food.name}" in this backup refers to a category that '
           'is missing from the file.',
+          code: ImportErrorCode.missingCategory,
+          detail: food.name,
         );
       }
       final key = _foodKey(localCategoryId, food.name);
@@ -370,6 +409,7 @@ class ExportService {
     } on FormatException {
       throw const ImportFormatException(
         'This file could not be read as a Reintro Log backup.',
+        code: ImportErrorCode.unreadable,
       );
     }
     if (decoded is! Map<String, dynamic> ||
@@ -378,6 +418,7 @@ class ExportService {
         decoded['trialHistory'] is! List) {
       throw const ImportFormatException(
         'This file is not a Reintro Log export.',
+        code: ImportErrorCode.notExport,
       );
     }
 
@@ -387,6 +428,7 @@ class ExportService {
       throw const ImportFormatException(
         'This backup was made by a newer version of the app. '
         'Please update the app and try again.',
+        code: ImportErrorCode.newerVersion,
       );
     }
 
@@ -421,27 +463,37 @@ class ExportService {
       // valid backup", never a raw TypeError.
       throw const ImportFormatException(
         'This backup contains data the app could not understand.',
+        code: ImportErrorCode.badData,
       );
     }
   }
 
   static List<Map<String, dynamic>> _objects(Object? raw, String what) {
     if (raw is! List) {
-      throw ImportFormatException('Invalid $what list in this backup.');
+      throw ImportFormatException(
+        'Invalid $what list in this backup.',
+        detail: what,
+      );
     }
     return [
       for (final item in raw)
         if (item is Map<String, dynamic>)
           item
         else
-          throw ImportFormatException('Invalid $what entry in this backup.'),
+          throw ImportFormatException(
+            'Invalid $what entry in this backup.',
+            detail: what,
+          ),
     ];
   }
 
   static T _required<T>(Map<String, dynamic> map, String key, String what) {
     final value = map[key];
     if (value is T) return value;
-    throw ImportFormatException('A $what in this backup is missing "$key".');
+    throw ImportFormatException(
+      'A $what in this backup is missing "$key".',
+      detail: '$what.$key',
+    );
   }
 
   static String _nonBlankString(
@@ -453,6 +505,7 @@ class ExportService {
     if (value.trim().isEmpty) {
       throw ImportFormatException(
         'A $what in this backup has an empty "$key".',
+        detail: '$what.$key',
       );
     }
     return value;
@@ -464,6 +517,7 @@ class ExportService {
     if (value is T) return value;
     throw ImportFormatException(
       'A $what in this backup has an invalid "$key".',
+      detail: '$what.$key',
     );
   }
 
@@ -472,6 +526,7 @@ class ExportService {
     if (parsed == null) {
       throw ImportFormatException(
         'A $what in this backup has an invalid "$key".',
+        detail: '$what.$key',
       );
     }
     return parsed;
@@ -505,31 +560,33 @@ class ExportService {
   }
 
   /// Builds the CSV export payload from loaded data; pure, so it's directly
-  /// testable.
+  /// testable. Defaults to English when [locale] is omitted.
   static String buildCsvExport({
     required List<Food> foods,
     required List<FoodCategory> categories,
     required List<TrialHistoryEntry> history,
+    Locale? locale,
   }) {
+    final l10n = lookupSafeAppLocalizations(locale);
     final foodsById = {for (final f in foods) f.id: f};
     final categoriesById = {for (final c in categories) c.id: c.name};
 
     final rows = <List<dynamic>>[
       [
-        'Food',
-        'Category',
-        'Trial Outcome',
-        'Trial Started',
-        'Trial Ended',
-        'Check-In Date',
-        'Stage',
-        'Mood',
-        'Observation Tags',
-        'Notes',
+        l10n.csvColFood,
+        l10n.csvColCategory,
+        l10n.csvColTrialOutcome,
+        l10n.csvColTrialStarted,
+        l10n.csvColTrialEnded,
+        l10n.csvColCheckInDate,
+        l10n.csvColStage,
+        l10n.csvColMood,
+        l10n.csvColObservationTags,
+        l10n.csvColNotes,
         // Appended after Notes so existing spreadsheet formulas keyed to column
         // position keep working.
-        'Intensity (1-5)',
-        'Time After Eating',
+        l10n.csvColIntensity,
+        l10n.csvColTimeAfterEating,
       ],
     ];
 
@@ -539,7 +596,7 @@ class ExportService {
       final categoryName = _csvSafe(
         food == null ? '' : (categoriesById[food.categoryId] ?? ''),
       );
-      final outcomeLabel = DisplayFormat.outcomeLabel(entry.outcome);
+      final outcomeLabel = DisplayFormat.outcomeLabel(entry.outcome, l10n);
 
       if (entry.checkIns.isEmpty) {
         rows.add([
@@ -560,6 +617,9 @@ class ExportService {
       }
 
       for (final checkIn in entry.checkIns) {
+        final localizedTags = checkIn.observationTags
+            .map((t) => localizedObservationTag(t, l10n))
+            .join('; ');
         rows.add([
           foodName,
           categoryName,
@@ -567,13 +627,21 @@ class ExportService {
           entry.startedAt.toIso8601String(),
           entry.endedAt.toIso8601String(),
           checkIn.timestamp.toIso8601String(),
-          checkIn.stage?.shortLabel ?? '',
-          DisplayFormat.moodLabel(checkIn.mood, endedTrial: checkIn.endedTrial),
-          _csvSafe(checkIn.observationTags.join('; ')),
+          checkIn.stage == null
+              ? ''
+              : localizedStageShortLabel(checkIn.stage!, l10n),
+          DisplayFormat.moodLabel(
+            checkIn.mood,
+            l10n,
+            endedTrial: checkIn.endedTrial,
+          ),
+          _csvSafe(localizedTags),
           _csvSafe(checkIn.note ?? ''),
           // Numeric so it can be sorted, averaged and charted.
           checkIn.intensity ?? '',
-          checkIn.timeAfterEating?.chipLabel ?? '',
+          checkIn.timeAfterEating == null
+              ? ''
+              : localizedTimeAfterEatingChip(checkIn.timeAfterEating!, l10n),
         ]);
       }
     }
@@ -629,6 +697,7 @@ class ExportService {
     if (outcome == FoodStatus.untested) {
       throw const ImportFormatException(
         'A trial in this backup has an invalid "outcome".',
+        detail: 'outcome',
       );
     }
     return TrialHistoryEntry(
@@ -650,6 +719,7 @@ class ExportService {
     if (intensity != null && (intensity < 1 || intensity > 5)) {
       throw const ImportFormatException(
         'A check-in in this backup has an invalid "intensity".',
+        detail: 'intensity',
       );
     }
     final timeName = _optional<String>(map, 'timeAfterEating', 'check-in');
@@ -661,6 +731,7 @@ class ExportService {
         else
           throw const ImportFormatException(
             'A check-in in this backup has an invalid "observationTags".',
+            detail: 'observationTags',
           ),
     }.toList();
     return WellnessCheckIn(
@@ -703,7 +774,10 @@ class ExportService {
     for (final status in FoodStatus.values) {
       if (status.name == name) return status;
     }
-    throw ImportFormatException('Unrecognized food status "$name".');
+    throw ImportFormatException(
+      'Unrecognized food status "$name".',
+      detail: 'status',
+    );
   }
 
   /// Unlike mood/status, an unrecognized bucket (e.g. from a newer version)
@@ -720,7 +794,10 @@ class ExportService {
     for (final mood in CheckInMood.values) {
       if (mood.name == name) return mood;
     }
-    throw ImportFormatException('Unrecognized check-in mood "$name".');
+    throw ImportFormatException(
+      'Unrecognized check-in mood "$name".',
+      detail: 'mood',
+    );
   }
 
   String _timestamp() {
@@ -738,10 +815,11 @@ class ExportService {
     final file = File('${dir.path}/$filename');
     await file.writeAsString(contents);
 
+    final l10n = lookupSafeAppLocalizations(_resolveLocale());
     await SharePlus.instance.share(
       ShareParams(
         files: [XFile(file.path)],
-        subject: 'Reintro Log Export',
+        subject: l10n.exportShareSubject,
         sharePositionOrigin: defaultShareOrigin(),
       ),
     );
