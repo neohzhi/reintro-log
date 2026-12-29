@@ -8,10 +8,9 @@ class LegalSection {
 }
 
 class LegalCopy {
-  static const lastUpdated = 'December 8, 2026';
   static final lastUpdatedDate = DateTime(2026, 12, 8);
 
-  /// Bump with [lastUpdated] when the legal text changes materially. Compared
+  /// Bump with [lastUpdatedDate] when the legal text changes materially. Compared
   /// with `AppSettings.legalTermsAcceptedVersion` to decide whether consent
   /// must be given again.
   static const legalVersion = 1;
@@ -20,8 +19,6 @@ class LegalCopy {
   static const contactEmail = UiCopy.feedbackEmail;
 
   static const publisher = 'Neoh Kai Zhi';
-
-  static const termsOfServiceTitle = 'Terms of Service';
 
   static const termsOfService = <LegalSection>[
     LegalSection(
@@ -128,8 +125,6 @@ class LegalCopy {
       'If you have questions about these Terms, reach out at $contactEmail.',
     ),
   ];
-
-  static const privacyPolicyTitle = 'Privacy Policy';
 
   static const privacyPolicy = <LegalSection>[
     LegalSection(

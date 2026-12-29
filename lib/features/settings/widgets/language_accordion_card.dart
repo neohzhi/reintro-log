@@ -9,7 +9,6 @@ import 'package:reintro_log/core/l10n/locale_controller.dart';
 import 'package:reintro_log/core/l10n/locale_engine.dart';
 import 'package:reintro_log/core/utils/a11y_announce.dart';
 import 'package:reintro_log/core/widgets/glass_card.dart';
-import 'package:reintro_log/features/trial_workflow/application/trial_workflow_provider.dart';
 
 /// Calm inline expandable accordion card for selecting the app language.
 ///
@@ -39,7 +38,6 @@ class _LanguageAccordionCardState extends ConsumerState<LanguageAccordionCard> {
 
   Future<void> _select(Locale? locale) async {
     final controller = ref.read(localeControllerProvider);
-    final previousResolved = controller.resolvedLocale;
     unawaited(HapticFeedback.selectionClick());
     setState(() => _expanded = false);
 
@@ -52,16 +50,6 @@ class _LanguageAccordionCardState extends ConsumerState<LanguageAccordionCard> {
         ? newL10n.languageSystemDefault
         : localeEndonym(newResolved);
     announce(context, newL10n.languageChangedAnnouncement(newLabel));
-
-    if (previousResolved != newResolved) {
-      try {
-        await ref
-            .read(trialWorkflowProvider.notifier)
-            .rescheduleActiveTrialNotifications();
-      } catch (_) {
-        // Notification refresh is best-effort and must never fail selection.
-      }
-    }
   }
 
   @override

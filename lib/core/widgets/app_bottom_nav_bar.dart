@@ -157,7 +157,9 @@ class _NavBarDestinationTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final states = isSelected ? const {WidgetState.selected} : const <WidgetState>{};
+    final states = isSelected
+        ? const {WidgetState.selected}
+        : const <WidgetState>{};
 
     final resolvedIconTheme = navTheme.iconTheme?.resolve(states);
     final iconColor =
@@ -181,10 +183,8 @@ class _NavBarDestinationTile extends StatelessWidget {
     final tooltipMessage = destination.tooltip ?? destination.label;
     final tabPositionLabel = kIsWeb
         ? null
-        : MaterialLocalizations.of(context).tabLabel(
-            tabIndex: index + 1,
-            tabCount: totalCount,
-          );
+        : MaterialLocalizations.of(context)
+              .tabLabel(tabIndex: index + 1, tabCount: totalCount);
 
     return MergeSemantics(
       child: Semantics(

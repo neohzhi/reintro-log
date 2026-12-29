@@ -486,7 +486,7 @@
   "importErrNewerVersion": "இந்தக் காப்புப்பிரதி செயலியின் புதிய பதிப்பில் உருவாக்கப்பட்டது. செயலியைப் புதுப்பித்து மீண்டும் முயற்சிக்கவும்.",
   "importErrBadData": "இந்தக் காப்புப்பிரதியில் செயலியால் புரிந்துகொள்ள முடியாத தரவு உள்ளது.",
   "importErrMissingCategory": "இந்தக் காப்புப்பிரதியில் உள்ள \"{detail}\" உணவு கோப்பில் இல்லாத ஒரு வகையைக் குறிப்பிடுகிறது.",
-  "importErrInvalidFormat": "இந்தக் காப்புக் கோப்பில் தவறான வடிவம் உள்ளது: {detail}.",
+  "importErrInvalidFormat": "இந்தக் காப்புக் கோப்பின் வடிவம் செல்லுபடியாகாதது.",
   "commonDateRange": "{startDate} – {endDate}",
   "languageOptionWithSubtitleSemantics": "{title}, {subtitle}",
   "homeStageCheckInSummary": "{mood} — {when}",
@@ -498,5 +498,9 @@
   "statisticsIntensityEmptyRowSemantics": "{label}, {note}",
   "aboutFeedbackEmailSubject": "Reintro Log - கருத்து / சிக்கல் அறிக்கை",
   "aboutFeedbackVersionUnknown": "தெரியவில்லை",
-  "aboutFeedbackEmailBody": "செயலி பதிப்பு: {version}\nசாதன OS: {os}\n\nஉங்கள் சிக்கலை இங்கே விவரிக்கவும் (தனிப்பட்டதாக வைத்திருக்க விரும்பும் உடல்நல விவரங்களைத் தவிர்க்கவும்):\n"
+  "aboutFeedbackEmailBody": "செயலி பதிப்பு: {version}\nசாதன OS: {os}\n\nஉங்கள் சிக்கலை இங்கே விவரிக்கவும் (தனிப்பட்டதாக வைத்திருக்க விரும்பும் உடல்நல விவரங்களைத் தவிர்க்கவும்):\n",
+  "legalEnglishOnlyNotice": "இந்த சட்ட ஆவணம் தற்போது ஆங்கிலத்தில் மட்டுமே வழங்கப்படுகிறது.",
+  "commonListSeparator": ", ",
+  "statisticsCategoryPerfRatio": "({successful}/{total})",
+  "notesCharacterCounterSemantics": "{max} எழுத்துகளில் {current}"
 }

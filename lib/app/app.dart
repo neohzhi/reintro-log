@@ -10,6 +10,7 @@ import 'package:reintro_log/app/theme/app_theme.dart';
 import 'package:reintro_log/core/l10n/domain_l10n.dart';
 import 'package:reintro_log/core/l10n/locale_controller.dart';
 import 'package:reintro_log/core/l10n/locale_engine.dart';
+import 'package:reintro_log/core/providers/notification_locale_sync_provider.dart';
 import 'package:reintro_log/core/providers/repository_providers.dart';
 import 'package:reintro_log/core/providers/service_providers.dart';
 import 'package:reintro_log/core/services/export_service.dart';
@@ -92,6 +93,7 @@ class ReintroLogApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final localeController = ref.watch(localeControllerProvider);
+    ref.watch(notificationLocaleSyncProvider);
     final (largeText, appThemeMode, settingsHighContrast, reducedMotion) = ref
         .watch(
           settingsProvider.select((asyncSettings) {

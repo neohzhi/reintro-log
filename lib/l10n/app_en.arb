@@ -2532,15 +2532,9 @@
       }
     }
   },
-  "importErrInvalidFormat": "This backup file has an invalid format: {detail}.",
+  "importErrInvalidFormat": "This backup file has an invalid format.",
   "@importErrInvalidFormat": {
-    "description": "Generic import validation error with technical detail",
-    "placeholders": {
-      "detail": {
-        "type": "String",
-        "example": "outcome"
-      }
-    }
+    "description": "Generic import validation error when a backup file has an invalid structure or field"
   },
   "commonDateRange": "{startDate} – {endDate}",
   "@commonDateRange": {
@@ -2691,6 +2685,42 @@
       "os": {
         "type": "String",
         "example": "android"
+      }
+    }
+  },
+  "legalEnglishOnlyNotice": "This legal document is currently provided in English only.",
+  "@legalEnglishOnlyNotice": {
+    "description": "Notice banner shown on non-English locales explaining that the legal document text is currently provided in English only"
+  },
+  "commonListSeparator": ", ",
+  "@commonListSeparator": {
+    "description": "Separator used to join localized items in screen-reader summary lists"
+  },
+  "statisticsCategoryPerfRatio": "({successful}/{total})",
+  "@statisticsCategoryPerfRatio": {
+    "description": "Parenthesized successful-to-total trial ratio shown beside a category success percentage",
+    "placeholders": {
+      "successful": {
+        "type": "String",
+        "example": "3"
+      },
+      "total": {
+        "type": "String",
+        "example": "4"
+      }
+    }
+  },
+  "notesCharacterCounterSemantics": "{current} of {max} characters",
+  "@notesCharacterCounterSemantics": {
+    "description": "Accessibility label announcing character count and limit for the personal notes field",
+    "placeholders": {
+      "current": {
+        "type": "String",
+        "example": "400"
+      },
+      "max": {
+        "type": "String",
+        "example": "500"
       }
     }
   }

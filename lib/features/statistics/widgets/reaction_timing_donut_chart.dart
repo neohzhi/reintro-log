@@ -39,7 +39,7 @@ class ReactionTimingDonutChart extends StatelessWidget {
           localizedTimeAfterEatingChip(data[i].bucket, l10n),
           (data[i].fraction * 100).round(),
         ),
-    ].join(', ');
+    ].join(l10n.commonListSeparator);
 
     return Semantics(
       label: l10n.statisticsReactionTimingSemantics(semanticSummary),

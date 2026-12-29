@@ -338,7 +338,10 @@ void main() {
         // Bar background extends to bottom edge of screen; interactive tile
         // stays clear of the 34dp gesture bar inset.
         expect(barRect.bottom, 780.0);
-        expect(barRect.bottom - firstTileRect.bottom, greaterThanOrEqualTo(bottomInset));
+        expect(
+          barRect.bottom - firstTileRect.bottom,
+          greaterThanOrEqualTo(bottomInset),
+        );
         // Top status-bar padding must not be injected inside the bottom bar.
         expect(firstTileRect.top - barRect.top, lessThan(8.0));
         expect(firstTileRect.height, greaterThanOrEqualTo(48.0));

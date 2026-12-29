@@ -3029,11 +3029,11 @@ abstract class AppLocalizations {
   /// **'The food \"{detail}\" in this backup refers to a category that is missing from the file.'**
   String importErrMissingCategory(String detail);
 
-  /// Generic import validation error with technical detail
+  /// Generic import validation error when a backup file has an invalid structure or field
   ///
   /// In en, this message translates to:
-  /// **'This backup file has an invalid format: {detail}.'**
-  String importErrInvalidFormat(String detail);
+  /// **'This backup file has an invalid format.'**
+  String get importErrInvalidFormat;
 
   /// Formatted inclusive date range with en-dash separator
   ///
@@ -3110,6 +3110,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'App Version: {version}\nDevice OS: {os}\n\nDescribe your issue here (please don\'t include health details you\'d rather keep private):\n'**
   String aboutFeedbackEmailBody(String version, String os);
+
+  /// Notice banner shown on non-English locales explaining that the legal document text is currently provided in English only
+  ///
+  /// In en, this message translates to:
+  /// **'This legal document is currently provided in English only.'**
+  String get legalEnglishOnlyNotice;
+
+  /// Separator used to join localized items in screen-reader summary lists
+  ///
+  /// In en, this message translates to:
+  /// **', '**
+  String get commonListSeparator;
+
+  /// Parenthesized successful-to-total trial ratio shown beside a category success percentage
+  ///
+  /// In en, this message translates to:
+  /// **'({successful}/{total})'**
+  String statisticsCategoryPerfRatio(String successful, String total);
+
+  /// Accessibility label announcing character count and limit for the personal notes field
+  ///
+  /// In en, this message translates to:
+  /// **'{current} of {max} characters'**
+  String notesCharacterCounterSemantics(String current, String max);
 }
 
 class _AppLocalizationsDelegate

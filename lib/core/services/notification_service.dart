@@ -1,5 +1,6 @@
 import 'dart:ui' show Locale;
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:reintro_log/core/l10n/locale_engine.dart';
 import 'package:reintro_log/core/utils/error_reporting.dart';
@@ -188,15 +189,44 @@ class NotificationService {
     }
   }
 
-  /// Starts the daily check-in nudge: first tomorrow, at this time of day, then
-  /// at the same clock time every day.
-  Future<void> startDailyReminder() async {
+  /// Computes the next future UTC fire time for the daily reminder while
+  /// preserving [anchorTime]'s UTC clock time (hour, minute, second).
+  @visibleForTesting
+  static tz.TZDateTime computeDailyReminderDate({
+    DateTime? anchorTime,
+    DateTime? now,
+  }) {
+    final nowUtc = now == null
+        ? tz.TZDateTime.now(tz.UTC)
+        : tz.TZDateTime.from(now.toUtc(), tz.UTC);
+    if (anchorTime == null) {
+      return nowUtc.add(const Duration(days: 1));
+    }
+    final anchorUtc = anchorTime.toUtc();
+    final floor = nowUtc.isAfter(anchorUtc) ? nowUtc : anchorUtc;
+    var candidate = tz.TZDateTime.utc(
+      floor.year,
+      floor.month,
+      floor.day,
+      anchorUtc.hour,
+      anchorUtc.minute,
+      anchorUtc.second,
+    );
+    if (!candidate.isAfter(floor)) {
+      candidate = candidate.add(const Duration(days: 1));
+    }
+    return candidate;
+  }
+
+  /// Starts the daily check-in nudge at the next future occurrence matching
+  /// [anchorTime]'s clock time (or 24 hours from now when omitted), then
+  /// repeats at the same clock time every day.
+  Future<void> startDailyReminder({DateTime? anchorTime}) async {
     try {
       await _plugin.cancel(id: _dailyReminderId);
 
       final l10n = lookupSafeAppLocalizations(_resolveLocale());
-      final scheduledDate = tz.TZDateTime.now(tz.UTC)
-          .add(const Duration(days: 1));
+      final scheduledDate = computeDailyReminderDate(anchorTime: anchorTime);
 
       await _plugin.zonedSchedule(
         id: _dailyReminderId,

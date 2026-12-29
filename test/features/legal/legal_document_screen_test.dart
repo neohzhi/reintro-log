@@ -11,6 +11,7 @@ import '../../l10n/test_l10n_app.dart';
 Future<void> _pump(
   WidgetTester tester,
   LegalDocumentType type, {
+  Locale locale = const Locale('en'),
   double textScale = 1,
   ThemeData? theme,
 }) async {
@@ -21,8 +22,10 @@ Future<void> _pump(
   await tester.pumpWidget(
     MaterialApp(
       theme: theme ?? AppTheme.light(),
+      locale: locale,
       localizationsDelegates: kTestLocalizationsDelegates,
       supportedLocales: kSupportedLocales,
+      localeListResolutionCallback: resolveAppLocaleList,
       builder: (context, child) => MediaQuery(
         data: MediaQuery.of(context)
             .copyWith(textScaler: TextScaler.linear(textScale)),
@@ -99,8 +102,38 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
 
     expect(copied, isNotNull, reason: 'Clipboard.setData was never called');
-    expect(copied, contains(LegalCopy.privacyPolicyTitle));
+    expect(copied, contains(enL10n.aboutPrivacyNavTitle));
     expect(copied, contains(LegalCopy.privacyPolicy.first.heading));
     expect(find.text('Copied to clipboard.'), findsOneWidget);
   });
+
+  testWidgets('English-only notice banner is hidden in en', (tester) async {
+    await _pump(
+      tester,
+      LegalDocumentType.termsOfService,
+      locale: const Locale('en'),
+    );
+    expect(find.text(enL10n.legalEnglishOnlyNotice), findsNothing);
+  });
+
+  for (final locale in kSupportedLocales.where((l) => l.languageCode != 'en')) {
+    for (final dark in [false, true]) {
+      testWidgets(
+        'English-only notice banner renders in ${locale.toLanguageTag()} '
+        '(${dark ? 'dark' : 'light'}) at 2.0x text without overflow',
+        (tester) async {
+          await _pump(
+            tester,
+            LegalDocumentType.termsOfService,
+            locale: locale,
+            textScale: 2.0,
+            theme: dark ? AppTheme.dark() : AppTheme.light(),
+          );
+          final l10n = lookupSafeAppLocalizations(locale);
+          expect(tester.takeException(), isNull);
+          expect(find.text(l10n.legalEnglishOnlyNotice), findsOneWidget);
+        },
+      );
+    }
+  }
 }

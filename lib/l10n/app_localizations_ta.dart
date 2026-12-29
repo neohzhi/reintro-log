@@ -1839,9 +1839,8 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String importErrInvalidFormat(String detail) {
-    return 'இந்தக் காப்புக் கோப்பில் தவறான வடிவம் உள்ளது: $detail.';
-  }
+  String get importErrInvalidFormat =>
+      'இந்தக் காப்புக் கோப்பின் வடிவம் செல்லுபடியாகாதது.';
 
   @override
   String commonDateRange(String startDate, String endDate) {
@@ -1902,5 +1901,22 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String aboutFeedbackEmailBody(String version, String os) {
     return 'செயலி பதிப்பு: $version\nசாதன OS: $os\n\nஉங்கள் சிக்கலை இங்கே விவரிக்கவும் (தனிப்பட்டதாக வைத்திருக்க விரும்பும் உடல்நல விவரங்களைத் தவிர்க்கவும்):\n';
+  }
+
+  @override
+  String get legalEnglishOnlyNotice =>
+      'இந்த சட்ட ஆவணம் தற்போது ஆங்கிலத்தில் மட்டுமே வழங்கப்படுகிறது.';
+
+  @override
+  String get commonListSeparator => ', ';
+
+  @override
+  String statisticsCategoryPerfRatio(String successful, String total) {
+    return '($successful/$total)';
+  }
+
+  @override
+  String notesCharacterCounterSemantics(String current, String max) {
+    return '$max எழுத்துகளில் $current';
   }
 }

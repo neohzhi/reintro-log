@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reintro_log/app/bootstrap.dart';
 import 'package:reintro_log/app/startup_error_app.dart';
+import 'package:reintro_log/core/l10n/locale_engine.dart';
 import 'package:reintro_log/core/utils/error_reporting.dart';
 
 void main() {
@@ -146,6 +147,35 @@ void main() {
       expect(copied, contains('boom'));
       expect(find.text('Details copied'), findsOneWidget);
     });
+
+    testWidgets(
+      'resolves OS locale when locale is null and updates on live OS locale change',
+      (tester) async {
+        tester.binding.platformDispatcher.localesTestValue = const [
+          Locale('ms', 'MY'),
+        ];
+        addTearDown(tester.binding.platformDispatcher.clearLocalesTestValue);
+
+        final msL10n = lookupSafeAppLocalizations(const Locale('ms'));
+        final hansL10n = lookupSafeAppLocalizations(
+          const Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hans'),
+        );
+
+        await tester.pumpWidget(
+          StartupErrorApp(error: StateError('db fail'), onRetry: () async {}),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text(msL10n.startupErrorTitle), findsOneWidget);
+        expect(find.text(msL10n.startupErrorTryAgain), findsOneWidget);
+
+        await tester.binding.setLocales(const [Locale('zh', 'CN')]);
+        await tester.pumpAndSettle();
+
+        expect(find.text(hansL10n.startupErrorTitle), findsOneWidget);
+        expect(find.text(hansL10n.startupErrorTryAgain), findsOneWidget);
+      },
+    );
   });
 
   group('reportError', () {

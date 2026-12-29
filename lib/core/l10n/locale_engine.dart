@@ -10,6 +10,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// Removed when System Default (`null`) is selected.
 const String kAppLocalePrefsKey = 'app_locale';
 
+/// SharedPreferences key storing the resolved locale tag last used when
+/// scheduling active-trial notifications.
+const String kNotifLocalePrefsKey = 'last_notification_locale';
+
 /// Canonical supported locales with explicit Chinese script subtags.
 const List<Locale> kSupportedLocales = <Locale>[
   Locale('en'),

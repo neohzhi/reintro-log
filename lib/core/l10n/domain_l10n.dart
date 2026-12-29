@@ -128,5 +128,5 @@ String localizedImportError(
   ImportErrorCode.missingCategory => l10n.importErrMissingCategory(
     detail ?? '',
   ),
-  ImportErrorCode.invalidFormat => l10n.importErrInvalidFormat(detail ?? ''),
+  ImportErrorCode.invalidFormat => l10n.importErrInvalidFormat,
 };

@@ -592,7 +592,7 @@ class ExportService {
 
     for (final entry in history) {
       final food = foodsById[entry.foodId];
-      final foodName = _csvSafe(food?.name ?? entry.foodId);
+      final foodName = _csvSafe(food?.name ?? l10n.commonDeletedFoodName);
       final categoryName = _csvSafe(
         food == null ? '' : (categoriesById[food.categoryId] ?? ''),
       );

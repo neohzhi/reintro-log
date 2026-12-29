@@ -76,7 +76,10 @@ class _CategoryBarRow extends StatelessWidget {
                 ),
                 const SizedBox(width: 6),
                 Text(
-                  '(${DisplayFormat.integer(entry.successfulCount, locale)}/${DisplayFormat.integer(entry.total, locale)})',
+                  context.l10n.statisticsCategoryPerfRatio(
+                    DisplayFormat.integer(entry.successfulCount, locale),
+                    DisplayFormat.integer(entry.total, locale),
+                  ),
                   style: textTheme.bodySmall?.copyWith(
                     color: colorScheme.onSurfaceVariant,
                   ),

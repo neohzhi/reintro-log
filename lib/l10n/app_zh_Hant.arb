@@ -486,7 +486,7 @@
   "importErrNewerVersion": "此備份由更新版本的應用程式建立，請更新應用程式後重試。",
   "importErrBadData": "此備份包含應用程式無法識別的資料。",
   "importErrMissingCategory": "此備份中的食物「{detail}」參照了檔案中不存在的分類。",
-  "importErrInvalidFormat": "此備份檔案格式無效：{detail}。",
+  "importErrInvalidFormat": "此備份檔案格式無效。",
   "commonDateRange": "{startDate} – {endDate}",
   "languageOptionWithSubtitleSemantics": "{title}，{subtitle}",
   "homeStageCheckInSummary": "{mood} — {when}",
@@ -498,5 +498,9 @@
   "statisticsIntensityEmptyRowSemantics": "{label}，{note}",
   "aboutFeedbackEmailSubject": "Reintro Log - 意見回饋 / 問題回報",
   "aboutFeedbackVersionUnknown": "未知",
-  "aboutFeedbackEmailBody": "應用程式版本：{version}\n裝置系統：{os}\n\n請在此描述您遇到的問題（請勿包含您希望保密的個人健康資訊）：\n"
+  "aboutFeedbackEmailBody": "應用程式版本：{version}\n裝置系統：{os}\n\n請在此描述您遇到的問題（請勿包含您希望保密的個人健康資訊）：\n",
+  "legalEnglishOnlyNotice": "本法律文件目前僅提供英文版本。",
+  "commonListSeparator": "、",
+  "statisticsCategoryPerfRatio": "（{successful}/{total}）",
+  "notesCharacterCounterSemantics": "已輸入 {current}/{max} 個字元"
 }
