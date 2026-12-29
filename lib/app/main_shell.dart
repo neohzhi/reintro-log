@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:reintro_log/app/navigation_shell_provider.dart';
 import 'package:reintro_log/core/l10n/domain_l10n.dart';
+import 'package:reintro_log/core/widgets/app_bottom_nav_bar.dart';
 
 class MainShell extends ConsumerStatefulWidget {
   final StatefulNavigationShell navigationShell;
@@ -61,10 +62,7 @@ class _MainShellState extends ConsumerState<MainShell> {
   @override
   Widget build(BuildContext context) {
     final navigationShell = widget.navigationShell;
-    final colorScheme = Theme.of(context).colorScheme;
-    final indicatorColor = colorScheme.primaryContainer;
     final isHomeTab = navigationShell.currentIndex == 0;
-    final expandNavBar = MediaQuery.textScalerOf(context).scale(1.0) > 1.3;
 
     return PopScope(
       // Allow native Android 14+ predictive back animation on the Home tab.
@@ -72,81 +70,34 @@ class _MainShellState extends ConsumerState<MainShell> {
       onPopInvokedWithResult: _handleRootBack,
       child: Scaffold(
         body: navigationShell,
-        bottomNavigationBar: DecoratedBox(
-          decoration: BoxDecoration(
-            color: colorScheme.surface,
-            border: Border(
-              top: BorderSide(
-                color: colorScheme.outlineVariant.withValues(alpha: 0.4),
-              ),
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(
-                  alpha: Theme.of(context).brightness == Brightness.dark
-                      ? 0.16
-                      : 0.04,
-                ),
-                blurRadius: 16,
-                offset: const Offset(0, -3),
-              ),
-            ],
+        bottomNavigationBar: AppBottomNavBar(
+          selectedIndex: navigationShell.currentIndex,
+          onDestinationSelected: (index) => navigationShell.goBranch(
+            index,
+            initialLocation: index == navigationShell.currentIndex,
           ),
-          child: SafeArea(
-            child: NavigationBarTheme(
-              data: NavigationBarThemeData(
-                iconTheme: WidgetStateProperty.resolveWith(
-                  (states) => IconThemeData(
-                    color: states.contains(WidgetState.selected)
-                        ? colorScheme.onPrimaryContainer
-                        : colorScheme.onSurfaceVariant,
-                  ),
-                ),
-                labelTextStyle: WidgetStateProperty.resolveWith(
-                  (states) => TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    color: states.contains(WidgetState.selected)
-                        ? colorScheme.primary
-                        : colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ),
-              child: NavigationBar(
-                height: expandNavBar ? null : 64,
-                backgroundColor: Colors.transparent,
-                surfaceTintColor: Colors.transparent,
-                indicatorColor: indicatorColor,
-                selectedIndex: navigationShell.currentIndex,
-                onDestinationSelected: (index) => navigationShell.goBranch(
-                  index,
-                  initialLocation: index == navigationShell.currentIndex,
-                ),
-                destinations: [
-                  NavigationDestination(
-                    icon: const Icon(Icons.home_outlined),
-                    selectedIcon: const Icon(Icons.home),
-                    label: context.l10n.navActiveTrial,
-                  ),
-                  NavigationDestination(
-                    icon: const Icon(Icons.inventory_2_outlined),
-                    selectedIcon: const Icon(Icons.inventory_2),
-                    label: context.l10n.navFoodVault,
-                  ),
-                  NavigationDestination(
-                    icon: const Icon(Icons.bar_chart_outlined),
-                    selectedIcon: const Icon(Icons.bar_chart),
-                    label: context.l10n.navStatistics,
-                  ),
-                  NavigationDestination(
-                    icon: const Icon(Icons.settings_outlined),
-                    selectedIcon: const Icon(Icons.settings),
-                    label: context.l10n.navSettings,
-                  ),
-                ],
-              ),
+          destinations: [
+            AppBottomNavDestination(
+              icon: Icons.home_outlined,
+              selectedIcon: Icons.home,
+              label: context.l10n.navActiveTrial,
             ),
-          ),
+            AppBottomNavDestination(
+              icon: Icons.inventory_2_outlined,
+              selectedIcon: Icons.inventory_2,
+              label: context.l10n.navFoodVault,
+            ),
+            AppBottomNavDestination(
+              icon: Icons.bar_chart_outlined,
+              selectedIcon: Icons.bar_chart,
+              label: context.l10n.navStatistics,
+            ),
+            AppBottomNavDestination(
+              icon: Icons.settings_outlined,
+              selectedIcon: Icons.settings,
+              label: context.l10n.navSettings,
+            ),
+          ],
         ),
       ),
     );
