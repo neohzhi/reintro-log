@@ -2,7 +2,7 @@
 """Regenerates docs/legal/*.md and *.html from lib/core/constants/legal_copy.dart so the
 public (hosted) policy always matches the in-app text. Run from the project
 root:  python3 tool/generate_legal_docs.py  (add --check to verify only)"""
-import html, re, pathlib
+import datetime, html, re, pathlib
 import sys
 
 root = pathlib.Path(__file__).resolve().parent.parent
@@ -11,9 +11,37 @@ ui = (root / 'lib/core/constants/ui_copy.dart').read_text(encoding='utf-8')
 
 lit = r"'((?:[^'\\]|\\.)*)'"
 
+MONTHS = (
+    '',
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December',
+)
+
 def const(name, text):
     m = re.search(r'static const ' + name + r"\s*=\s*((?:'(?:[^'\\]|\\.)*'\s*)+);", text, re.S)
+    if m is None:
+        raise ValueError(f'Missing static const {name}')
     return unescape(''.join(re.findall(lit, m.group(1), re.S)))
+
+def date_const(name, text):
+    m = re.search(
+        r'static (?:final|const) ' + name + r'\s*=\s*DateTime\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\);',
+        text,
+    )
+    if m is None:
+        raise ValueError(f'Missing static final/const {name} = DateTime(YYYY, M, D)')
+    d = datetime.date(int(m.group(1)), int(m.group(2)), int(m.group(3)))
+    return f'{MONTHS[d.month]} {d.day}, {d.year}'
 
 def unescape(s):
     return (s.replace('\\n', '\n').replace("\\'", "'").replace('\\$', '$')
@@ -21,7 +49,7 @@ def unescape(s):
 
 vars_ = {'appName': const('homeTitle', ui), 'contactEmail': const('feedbackEmail', ui)}
 vars_['publisher'] = const('publisher', src).replace('$appName', vars_['appName'])
-last_updated = const('lastUpdated', src)
+last_updated = date_const('lastUpdatedDate', src)
 
 def sub(t):
     for k, v in vars_.items():
