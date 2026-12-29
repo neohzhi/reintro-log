@@ -22,19 +22,6 @@ class TimeUtils {
       remaining(startedAt: startedAt, duration: duration, now: now) ==
       Duration.zero;
 
-  static String formatCountdown(Duration d) {
-    if (d.inDays >= 1) {
-      return '${d.inDays}d ${d.inHours % 24}h';
-    }
-    if (d.inHours >= 1) {
-      final m = d.inMinutes % 60;
-      return '${d.inHours}h ${m}m';
-    }
-    final minutes = d.inMinutes.remainder(60).toString().padLeft(2, '0');
-    final seconds = d.inSeconds.remainder(60).toString().padLeft(2, '0');
-    return '$minutes:$seconds';
-  }
-
   /// Localized compact countdown formatter using ARB unit templates.
   static String formatLocalizedCountdown(Duration d, AppLocalizations l10n) {
     if (d.inDays >= 1) {

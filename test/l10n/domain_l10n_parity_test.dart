@@ -103,6 +103,15 @@ void main() {
           reason: '$tag ImportErrorCode.$code',
         );
       }
+      expect(
+        localizedImportError(
+          ImportErrorCode.invalidFormat,
+          l10n,
+          detail: 'check-in.mood',
+        ),
+        isNot(contains('check-in.mood')),
+        reason: '$tag ImportErrorCode.invalidFormat must omit raw detail',
+      );
       // Custom unknown observation tags must pass through untouched.
       expect(
         localizedObservationTag('Custom User Tag', l10n),

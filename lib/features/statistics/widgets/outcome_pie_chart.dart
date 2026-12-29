@@ -48,7 +48,7 @@ class OutcomePieChart extends StatelessWidget {
             DisplayFormat.integer(s.count, locale),
           ),
         )
-        .join(', ');
+        .join(l10n.commonListSeparator);
 
     return Semantics(
       label: l10n.statisticsOutcomeDistributionSemantics(

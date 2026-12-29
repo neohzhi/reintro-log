@@ -486,7 +486,7 @@
   "importErrNewerVersion": "此备份由更新版本的应用创建，请更新应用后重试。",
   "importErrBadData": "此备份包含应用无法识别的数据。",
   "importErrMissingCategory": "此备份中的食物“{detail}”引用了文件中不存在的分类。",
-  "importErrInvalidFormat": "此备份文件格式无效：{detail}。",
+  "importErrInvalidFormat": "此备份文件格式无效。",
   "commonDateRange": "{startDate} – {endDate}",
   "languageOptionWithSubtitleSemantics": "{title}，{subtitle}",
   "homeStageCheckInSummary": "{mood} — {when}",
@@ -498,5 +498,9 @@
   "statisticsIntensityEmptyRowSemantics": "{label}，{note}",
   "aboutFeedbackEmailSubject": "Reintro Log - 意见反馈 / 问题报告",
   "aboutFeedbackVersionUnknown": "未知",
-  "aboutFeedbackEmailBody": "应用版本：{version}\n设备系统：{os}\n\n请在此描述您遇到的问题（请勿包含您希望保密的个人健康信息）：\n"
+  "aboutFeedbackEmailBody": "应用版本：{version}\n设备系统：{os}\n\n请在此描述您遇到的问题（请勿包含您希望保密的个人健康信息）：\n",
+  "legalEnglishOnlyNotice": "本法律文件目前仅提供英文版本。",
+  "commonListSeparator": "、",
+  "statisticsCategoryPerfRatio": "（{successful}/{total}）",
+  "notesCharacterCounterSemantics": "已输入 {current}/{max} 个字符"
 }

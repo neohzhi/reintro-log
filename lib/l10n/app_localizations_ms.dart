@@ -1756,9 +1756,8 @@ class AppLocalizationsMs extends AppLocalizations {
   }
 
   @override
-  String importErrInvalidFormat(String detail) {
-    return 'Fail sandaran ini mempunyai format yang tidak sah: $detail.';
-  }
+  String get importErrInvalidFormat =>
+      'Fail sandaran ini mempunyai format yang tidak sah.';
 
   @override
   String commonDateRange(String startDate, String endDate) {
@@ -1819,5 +1818,22 @@ class AppLocalizationsMs extends AppLocalizations {
   @override
   String aboutFeedbackEmailBody(String version, String os) {
     return 'Versi Aplikasi: $version\nOS Peranti: $os\n\nTerangkan isu anda di sini (sila elakkan daripada menyertakan maklumat kesihatan yang ingin dirahsiakan):\n';
+  }
+
+  @override
+  String get legalEnglishOnlyNotice =>
+      'Dokumen undang-undang ini kini disediakan dalam bahasa Inggeris sahaja.';
+
+  @override
+  String get commonListSeparator => ', ';
+
+  @override
+  String statisticsCategoryPerfRatio(String successful, String total) {
+    return '($successful/$total)';
+  }
+
+  @override
+  String notesCharacterCounterSemantics(String current, String max) {
+    return '$current daripada $max aksara';
   }
 }

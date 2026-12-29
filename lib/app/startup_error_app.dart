@@ -1,3 +1,5 @@
+import 'dart:ui' show PlatformDispatcher;
+
 import 'package:cupertino_ui/cupertino_ui.dart'
     show GlobalCupertinoLocalizations;
 import 'package:flutter/services.dart';
@@ -39,7 +41,13 @@ class StartupErrorApp extends StatelessWidget {
 
   AppLocalizations? _tryLookup() {
     try {
-      return lookupSafeAppLocalizations(locale);
+      final effectiveLocale =
+          locale ??
+          resolveAppLocaleList(
+            PlatformDispatcher.instance.locales,
+            kSupportedLocales,
+          );
+      return lookupSafeAppLocalizations(effectiveLocale);
     } catch (_) {
       return null;
     }
@@ -49,7 +57,13 @@ class StartupErrorApp extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = _tryLookup();
     return MaterialApp(
-      title: l10n?.appTitle ?? UiCopy.homeTitle,
+      onGenerateTitle: (context) =>
+          Localizations.of<AppLocalizations>(
+            context,
+            AppLocalizations,
+          )?.appTitle ??
+          l10n?.appTitle ??
+          UiCopy.homeTitle,
       debugShowCheckedModeBanner: false,
       locale: locale,
       supportedLocales: kSupportedLocales,
@@ -98,9 +112,12 @@ class _StartupErrorScreenState extends State<_StartupErrorScreen> {
   Future<void> _copyDetails() async {
     await Clipboard.setData(ClipboardData(text: widget.error.toString()));
     if (!mounted) return;
+    final l10n =
+        Localizations.of<AppLocalizations>(context, AppLocalizations) ??
+        widget.l10n;
     AppSnackBar.success(
       context,
-      widget.l10n?.startupErrorDetailsCopied ?? 'Details copied',
+      l10n?.startupErrorDetailsCopied ?? 'Details copied',
     );
   }
 
@@ -108,7 +125,9 @@ class _StartupErrorScreenState extends State<_StartupErrorScreen> {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
-    final l10n = widget.l10n;
+    final l10n =
+        Localizations.of<AppLocalizations>(context, AppLocalizations) ??
+        widget.l10n;
 
     return Scaffold(
       body: SafeArea(

@@ -486,7 +486,7 @@
   "importErrNewerVersion": "Sandaran ini dibuat oleh versi aplikasi yang lebih baharu. Sila kemas kini aplikasi dan cuba lagi.",
   "importErrBadData": "Sandaran ini mengandungi data yang tidak dapat difahami oleh aplikasi.",
   "importErrMissingCategory": "Makanan \"{detail}\" dalam sandaran ini merujuk kepada kategori yang tiada dalam fail.",
-  "importErrInvalidFormat": "Fail sandaran ini mempunyai format yang tidak sah: {detail}.",
+  "importErrInvalidFormat": "Fail sandaran ini mempunyai format yang tidak sah.",
   "commonDateRange": "{startDate} – {endDate}",
   "languageOptionWithSubtitleSemantics": "{title}, {subtitle}",
   "homeStageCheckInSummary": "{mood} — {when}",
@@ -498,5 +498,9 @@
   "statisticsIntensityEmptyRowSemantics": "{label}, {note}",
   "aboutFeedbackEmailSubject": "Reintro Log - Maklum Balas / Laporan Isu",
   "aboutFeedbackVersionUnknown": "tidak diketahui",
-  "aboutFeedbackEmailBody": "Versi Aplikasi: {version}\nOS Peranti: {os}\n\nTerangkan isu anda di sini (sila elakkan daripada menyertakan maklumat kesihatan yang ingin dirahsiakan):\n"
+  "aboutFeedbackEmailBody": "Versi Aplikasi: {version}\nOS Peranti: {os}\n\nTerangkan isu anda di sini (sila elakkan daripada menyertakan maklumat kesihatan yang ingin dirahsiakan):\n",
+  "legalEnglishOnlyNotice": "Dokumen undang-undang ini kini disediakan dalam bahasa Inggeris sahaja.",
+  "commonListSeparator": ", ",
+  "statisticsCategoryPerfRatio": "({successful}/{total})",
+  "notesCharacterCounterSemantics": "{current} daripada {max} aksara"
 }

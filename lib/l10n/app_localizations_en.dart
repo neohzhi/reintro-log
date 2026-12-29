@@ -1845,9 +1845,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String importErrInvalidFormat(String detail) {
-    return 'This backup file has an invalid format: $detail.';
-  }
+  String get importErrInvalidFormat =>
+      'This backup file has an invalid format.';
 
   @override
   String commonDateRange(String startDate, String endDate) {
@@ -1908,5 +1907,22 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String aboutFeedbackEmailBody(String version, String os) {
     return 'App Version: $version\nDevice OS: $os\n\nDescribe your issue here (please don\'t include health details you\'d rather keep private):\n';
+  }
+
+  @override
+  String get legalEnglishOnlyNotice =>
+      'This legal document is currently provided in English only.';
+
+  @override
+  String get commonListSeparator => ', ';
+
+  @override
+  String statisticsCategoryPerfRatio(String successful, String total) {
+    return '($successful/$total)';
+  }
+
+  @override
+  String notesCharacterCounterSemantics(String current, String max) {
+    return '$current of $max characters';
   }
 }

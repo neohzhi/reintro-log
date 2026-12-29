@@ -52,14 +52,19 @@ class PersonalNotesField extends StatelessWidget {
     final theme = Theme.of(context);
     final locale = Localizations.localeOf(context);
     final atLimit = currentLength >= maxLength;
+    final currentText = DisplayFormat.integer(currentLength, locale);
+    final maxText = DisplayFormat.integer(maxLength, locale);
     return Semantics(
       liveRegion: true,
-      child: Text(
-        '${DisplayFormat.integer(currentLength, locale)}/${DisplayFormat.integer(maxLength, locale)}',
-        style: theme.textTheme.bodySmall?.copyWith(
-          color: atLimit
-              ? theme.colorScheme.error
-              : theme.colorScheme.onSurfaceVariant,
+      label: context.l10n.notesCharacterCounterSemantics(currentText, maxText),
+      child: ExcludeSemantics(
+        child: Text(
+          '$currentText/$maxText',
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: atLimit
+                ? theme.colorScheme.error
+                : theme.colorScheme.onSurfaceVariant,
+          ),
         ),
       ),
     );

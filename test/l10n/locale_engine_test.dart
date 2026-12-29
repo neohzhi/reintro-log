@@ -256,6 +256,31 @@ void main() {
       expect(json, contains('"stage": "halfTeaspoon"'));
       expect(json, contains('"Digestive Discomfort"'));
     });
+
+    test(
+      'buildCsvExport uses localized deleted-food label instead of foodId',
+      () {
+        final orphanEntry = TrialHistoryEntry(
+          id: 'h-orphan',
+          foodId: 'deleted-internal-id-123',
+          startedAt: DateTime.utc(2026, 2, 1),
+          endedAt: DateTime.utc(2026, 2, 6),
+          outcome: FoodStatus.needsReview,
+          checkIns: const [],
+        );
+        for (final locale in kSupportedLocales) {
+          final l10n = lookupSafeAppLocalizations(locale);
+          final csv = ExportService.buildCsvExport(
+            foods: const [],
+            categories: const [],
+            history: [orphanEntry],
+            locale: locale,
+          );
+          expect(csv, contains(l10n.commonDeletedFoodName));
+          expect(csv, isNot(contains('deleted-internal-id-123')));
+        }
+      },
+    );
   });
 
   group('native platform parity', () {

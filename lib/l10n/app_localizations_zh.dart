@@ -1653,9 +1653,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String importErrInvalidFormat(String detail) {
-    return '此备份文件格式无效：$detail。';
-  }
+  String get importErrInvalidFormat => '此备份文件格式无效。';
 
   @override
   String commonDateRange(String startDate, String endDate) {
@@ -1715,6 +1713,22 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String aboutFeedbackEmailBody(String version, String os) {
     return '应用版本：$version\n设备系统：$os\n\n请在此描述您遇到的问题（请勿包含您希望保密的个人健康信息）：\n';
+  }
+
+  @override
+  String get legalEnglishOnlyNotice => '本法律文件目前仅提供英文版本。';
+
+  @override
+  String get commonListSeparator => '、';
+
+  @override
+  String statisticsCategoryPerfRatio(String successful, String total) {
+    return '（$successful/$total）';
+  }
+
+  @override
+  String notesCharacterCounterSemantics(String current, String max) {
+    return '已输入 $current/$max 个字符';
   }
 }
 
@@ -3364,9 +3378,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String importErrInvalidFormat(String detail) {
-    return '此備份檔案格式無效：$detail。';
-  }
+  String get importErrInvalidFormat => '此備份檔案格式無效。';
 
   @override
   String commonDateRange(String startDate, String endDate) {
@@ -3426,5 +3438,21 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   @override
   String aboutFeedbackEmailBody(String version, String os) {
     return '應用程式版本：$version\n裝置系統：$os\n\n請在此描述您遇到的問題（請勿包含您希望保密的個人健康資訊）：\n';
+  }
+
+  @override
+  String get legalEnglishOnlyNotice => '本法律文件目前僅提供英文版本。';
+
+  @override
+  String get commonListSeparator => '、';
+
+  @override
+  String statisticsCategoryPerfRatio(String successful, String total) {
+    return '（$successful/$total）';
+  }
+
+  @override
+  String notesCharacterCounterSemantics(String current, String max) {
+    return '已輸入 $current/$max 個字元';
   }
 }

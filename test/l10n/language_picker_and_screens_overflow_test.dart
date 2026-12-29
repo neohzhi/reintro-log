@@ -134,6 +134,8 @@ void main() {
     required LocaleController controller,
     required Widget home,
     ActiveTrial? activeTrial,
+    ThemeData? theme,
+    double textScale = 1.5,
   }) {
     return ProviderScope(
       overrides: [
@@ -162,14 +164,14 @@ void main() {
       child: ListenableBuilder(
         listenable: controller,
         builder: (context, _) => MaterialApp(
-          theme: AppTheme.light(),
+          theme: theme ?? AppTheme.light(),
           locale: controller.overrideLocale ?? locale,
           localizationsDelegates: kTestLocalizationsDelegates,
           supportedLocales: kSupportedLocales,
           localeListResolutionCallback: resolveAppLocaleList,
           builder: (context, child) => MediaQuery(
             data: MediaQuery.of(context)
-                .copyWith(textScaler: const TextScaler.linear(1.5)),
+                .copyWith(textScaler: TextScaler.linear(textScale)),
             child: child!,
           ),
           home: home,
@@ -233,14 +235,16 @@ void main() {
       },
     );
 
-    testWidgets(
-      'Primary screens render zero RenderFlex overflows in $tag at 1.5x',
-      (tester) async {
+    for (final dark in [false, true]) {
+      testWidgets('Primary screens render zero RenderFlex overflows in $tag '
+          '(${dark ? 'dark' : 'light'}) at 1.5x', (tester) async {
         SharedPreferences.setMockInitialValues({});
         tester.view.physicalSize = const Size(360, 640);
         tester.view.devicePixelRatio = 1.0;
         addTearDown(tester.view.reset);
 
+        final theme = dark ? AppTheme.dark() : AppTheme.light();
+        final mode = dark ? 'dark' : 'light';
         final controller = LocaleController(
           initialOverride: locale,
           initialSystemLocales: [locale],
@@ -251,6 +255,7 @@ void main() {
           buildHost(
             locale: locale,
             controller: controller,
+            theme: theme,
             home: const SettingsScreen(),
           ),
         );
@@ -258,7 +263,7 @@ void main() {
         expect(
           tester.takeException(),
           isNull,
-          reason: '$tag Settings collapsed',
+          reason: '$tag $mode Settings collapsed',
         );
 
         await tester.ensureVisible(find.byType(LanguageAccordionCard));
@@ -274,7 +279,7 @@ void main() {
         expect(
           tester.takeException(),
           isNull,
-          reason: '$tag Settings expanded',
+          reason: '$tag $mode Settings expanded',
         );
 
         // HomeScreen (empty).
@@ -282,12 +287,13 @@ void main() {
           buildHost(
             locale: locale,
             controller: controller,
+            theme: theme,
             home: const HomeScreen(),
             activeTrial: null,
           ),
         );
         await tester.pumpAndSettle();
-        expect(tester.takeException(), isNull, reason: '$tag Home empty');
+        expect(tester.takeException(), isNull, reason: '$tag $mode Home empty');
 
         // HomeScreen (active 5-day observation dashboard).
         // Use bounded pumps because `_InProgressIndicator` repeats indefinitely.
@@ -295,30 +301,37 @@ void main() {
           buildHost(
             locale: locale,
             controller: controller,
+            theme: theme,
             home: const HomeScreen(),
             activeTrial: sampleActiveTrial,
           ),
         );
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 600));
-        expect(tester.takeException(), isNull, reason: '$tag Home active');
+        expect(
+          tester.takeException(),
+          isNull,
+          reason: '$tag $mode Home active',
+        );
 
         // FoodVaultScreen.
         await tester.pumpWidget(
           buildHost(
             locale: locale,
             controller: controller,
+            theme: theme,
             home: const FoodVaultScreen(),
           ),
         );
         await tester.pumpAndSettle();
-        expect(tester.takeException(), isNull, reason: '$tag FoodVault');
+        expect(tester.takeException(), isNull, reason: '$tag $mode FoodVault');
 
         // CheckInSheet (with Felt Bad expanded).
         await tester.pumpWidget(
           buildHost(
             locale: locale,
             controller: controller,
+            theme: theme,
             home: const CheckInSheet(),
             activeTrial: sampleActiveTrial,
           ),
@@ -328,30 +341,36 @@ void main() {
         await tester.ensureVisible(find.text(badLabel));
         await tester.tap(find.text(badLabel));
         await tester.pumpAndSettle();
-        expect(tester.takeException(), isNull, reason: '$tag CheckInSheet');
+        expect(
+          tester.takeException(),
+          isNull,
+          reason: '$tag $mode CheckInSheet',
+        );
 
         // StatisticsScreen.
         await tester.pumpWidget(
           buildHost(
             locale: locale,
             controller: controller,
+            theme: theme,
             home: const StatisticsScreen(),
           ),
         );
         await tester.pumpAndSettle();
-        expect(tester.takeException(), isNull, reason: '$tag Statistics');
+        expect(tester.takeException(), isNull, reason: '$tag $mode Statistics');
 
         // HistoryScreen.
         await tester.pumpWidget(
           buildHost(
             locale: locale,
             controller: controller,
+            theme: theme,
             home: const HistoryScreen(),
           ),
         );
         await tester.pumpAndSettle();
-        expect(tester.takeException(), isNull, reason: '$tag History');
-      },
-    );
+        expect(tester.takeException(), isNull, reason: '$tag $mode History');
+      });
+    }
   }
 }

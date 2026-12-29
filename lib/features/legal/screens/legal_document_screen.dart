@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:reintro_log/app/theme/app_theme.dart';
 import 'package:reintro_log/core/constants/legal_copy.dart';
 import 'package:reintro_log/core/l10n/domain_l10n.dart';
 import 'package:reintro_log/core/utils/display_format_utils.dart';
@@ -110,6 +111,41 @@ class LegalDocumentScreen extends StatelessWidget {
                 ),
               ),
             ),
+            if (locale.languageCode != 'en')
+              Container(
+                margin: const EdgeInsetsDirectional.only(top: 4, bottom: 12),
+                padding: const EdgeInsetsDirectional.symmetric(
+                  horizontal: 14,
+                  vertical: 12,
+                ),
+                decoration: BoxDecoration(
+                  color: colorScheme.primary.withValues(alpha: 0.08),
+                  borderRadius: BorderRadius.circular(AppTheme.radiusControl),
+                  border: Border.all(
+                    color: colorScheme.primary.withValues(alpha: 0.25),
+                  ),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(
+                      Icons.info_outline,
+                      size: 18,
+                      color: colorScheme.primary,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        l10n.legalEnglishOnlyNotice,
+                        style: textTheme.bodySmall?.copyWith(
+                          color: colorScheme.onSurface,
+                          height: 1.4,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             GlassCard(
               margin: const EdgeInsetsDirectional.only(top: 4),
               child: Padding(
