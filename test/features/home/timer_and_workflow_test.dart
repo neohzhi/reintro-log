@@ -23,6 +23,9 @@ import 'package:reintro_log/features/wellness_checkin/application/checkin_provid
 class _NoopNotifications extends NotificationService {
   int scheduleStageCompleteCalls = 0;
   int startDailyReminderCalls = 0;
+  DateTime? lastStageCompleteAt;
+  String? lastStagePrompt;
+  DateTime? lastDailyReminderAnchor;
 
   @override
   Future<void> init() async {}
@@ -32,13 +35,16 @@ class _NoopNotifications extends NotificationService {
     required String stagePrompt,
   }) async {
     scheduleStageCompleteCalls++;
+    lastStageCompleteAt = completesAt;
+    lastStagePrompt = stagePrompt;
   }
 
   @override
   Future<void> cancelStageComplete() async {}
   @override
-  Future<void> startDailyReminder() async {
+  Future<void> startDailyReminder({DateTime? anchorTime}) async {
     startDailyReminderCalls++;
+    lastDailyReminderAnchor = anchorTime;
   }
 
   @override
@@ -209,12 +215,23 @@ void main() {
     expect(notifications.scheduleStageCompleteCalls, 0);
     expect(notifications.startDailyReminderCalls, 0);
 
+    final rawAnchor = DateTime.now().subtract(const Duration(hours: 2));
+    // Drift stores DateTime columns at whole-second precision.
+    final anchor = DateTime(
+      rawAnchor.year,
+      rawAnchor.month,
+      rawAnchor.day,
+      rawAnchor.hour,
+      rawAnchor.minute,
+      rawAnchor.second,
+    );
     final fiveDayTrial = ActiveTrial(
       foodId: 'f1',
       trialStartedAt: DateTime.now().subtract(const Duration(days: 1)),
       stage: TrialStage.fiveDayObservation,
-      stageStartedAt: DateTime.now().subtract(const Duration(hours: 2)),
+      stageStartedAt: anchor,
       stageDuration: const Duration(days: 5),
+      fiveDayWindowStartedAt: anchor,
       timerStarted: true,
       stageComplete: false,
     );
@@ -227,5 +244,46 @@ void main() {
         .rescheduleActiveTrialNotifications();
     expect(notifications.scheduleStageCompleteCalls, 1);
     expect(notifications.startDailyReminderCalls, 1);
+    expect(
+      notifications.lastStageCompleteAt,
+      anchor.add(const Duration(days: 5)),
+    );
+    expect(notifications.lastDailyReminderAnchor, anchor);
+  });
+
+  test('rescheduleActiveTrialNotifications skips unstarted or completed five-day observation', () async {
+    final unstarted = ActiveTrial(
+      foodId: 'f1',
+      trialStartedAt: DateTime.now().subtract(const Duration(hours: 3)),
+      stage: TrialStage.fiveDayObservation,
+      stageStartedAt: DateTime.now(),
+      stageDuration: const Duration(days: 5),
+      timerStarted: false,
+      stageComplete: false,
+    );
+    await storage.activeTrialDao.saveActiveTrial(unstarted);
+    container.invalidate(activeTrialProvider);
+    await container.read(activeTrialProvider.future);
+
+    await container
+        .read(trialWorkflowProvider.notifier)
+        .rescheduleActiveTrialNotifications();
+    expect(notifications.scheduleStageCompleteCalls, 0);
+    expect(notifications.startDailyReminderCalls, 0);
+
+    final completed = unstarted.copyWith(
+      timerStarted: true,
+      stageComplete: true,
+      fiveDayWindowStartedAt: DateTime.now().subtract(const Duration(days: 5)),
+    );
+    await storage.activeTrialDao.saveActiveTrial(completed);
+    container.invalidate(activeTrialProvider);
+    await container.read(activeTrialProvider.future);
+
+    await container
+        .read(trialWorkflowProvider.notifier)
+        .rescheduleActiveTrialNotifications();
+    expect(notifications.scheduleStageCompleteCalls, 0);
+    expect(notifications.startDailyReminderCalls, 0);
   });
 }

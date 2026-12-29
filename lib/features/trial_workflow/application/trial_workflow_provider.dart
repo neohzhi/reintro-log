@@ -118,7 +118,7 @@ class TrialWorkflowNotifier extends Notifier<AsyncValue<void>> {
     );
 
     if (enteringFiveDayWindow) {
-      await notificationService.startDailyReminder();
+      await notificationService.startDailyReminder(anchorTime: startedAt);
     }
   });
 
@@ -209,26 +209,29 @@ class TrialWorkflowNotifier extends Notifier<AsyncValue<void>> {
       });
 
   /// Re-schedules local notifications for the currently active trial after OS
-  /// notification permission is newly granted mid-trial.
+  /// notification permission is newly granted or the resolved app locale
+  /// changes, preserving scheduled times.
   Future<void> rescheduleActiveTrialNotifications() async {
     final trial = await ref.read(activeTrialProvider.future);
     if (trial == null || trial.stage == TrialStage.complete) return;
 
     final notificationService = ref.read(notificationServiceProvider);
-    if (trial.timerStarted && !trial.stageComplete) {
-      final completesAt = trial.stageStartedAt.add(trial.stageDuration);
-      if (completesAt.isAfter(DateTime.now())) {
-        final l10n = lookupSafeAppLocalizations(
-          ref.read(localeControllerProvider).resolvedLocale,
-        );
-        await notificationService.scheduleStageComplete(
-          completesAt: completesAt,
-          stagePrompt: localizedStagePrompt(trial.stage, l10n),
-        );
-      }
-    }
+    if (!trial.timerStarted || trial.stageComplete) return;
+
+    final completesAt = trial.stageStartedAt.add(trial.stageDuration);
+    if (!completesAt.isAfter(DateTime.now())) return;
+
+    final l10n = lookupSafeAppLocalizations(
+      ref.read(localeControllerProvider).resolvedLocale,
+    );
+    await notificationService.scheduleStageComplete(
+      completesAt: completesAt,
+      stagePrompt: localizedStagePrompt(trial.stage, l10n),
+    );
     if (trial.stage == TrialStage.fiveDayObservation) {
-      await notificationService.startDailyReminder();
+      await notificationService.startDailyReminder(
+        anchorTime: trial.fiveDayWindowStartedAt ?? trial.stageStartedAt,
+      );
     }
   }
 
