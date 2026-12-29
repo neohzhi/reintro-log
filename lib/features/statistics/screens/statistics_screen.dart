@@ -202,7 +202,7 @@ class _KpiCard extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
 
     return Semantics(
-      label: '$label: $value',
+      label: context.l10n.statisticsKpiSemantics(label, value),
       child: ExcludeSemantics(
         child: GlassCard(
           margin: EdgeInsets.zero,

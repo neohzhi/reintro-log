@@ -219,7 +219,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String timeAfterEatingDisplay(String duration) {
-    return 'சாப்பிட்ட $duration பிறகு';
+    return 'சாப்பிட்டு $duration கழித்து';
   }
 
   @override
@@ -691,12 +691,12 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String foodDeleteError(String name) {
-    return '\"$name\" ஐ நீக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.';
+    return '\"$name\"-ஐ நீக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.';
   }
 
   @override
   String foodDeleteConfirmTitle(String name) {
-    return '\"$name\" ஐ நீக்கவா?';
+    return '\"$name\"-ஐ நீக்கவா?';
   }
 
   @override
@@ -743,7 +743,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String foodMoreOptionsTooltip(String name) {
-    return '$name க்கான கூடுதல் விருப்பங்கள்';
+    return '$name-க்கான கூடுதல் விருப்பங்கள்';
   }
 
   @override
@@ -824,7 +824,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String categoryDeleteConfirmTitle(String name) {
-    return '\"$name\" ஐ நீக்கவா?';
+    return '\"$name\"-ஐ நீக்கவா?';
   }
 
   @override
@@ -836,7 +836,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String categoryDeleteError(String name) {
-    return '\"$name\" ஐ நீக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.';
+    return '\"$name\"-ஐ நீக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.';
   }
 
   @override
@@ -889,7 +889,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String addCategorySaveError(String name) {
-    return '\"$name\" ஐ சேமிக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.';
+    return '\"$name\"-ஐச் சேமிக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.';
   }
 
   @override
@@ -928,7 +928,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String addFoodSaveError(String name) {
-    return '\"$name\" ஐ சேமிக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.';
+    return '\"$name\"-ஐச் சேமிக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.';
   }
 
   @override
@@ -1224,7 +1224,13 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String historyDaysAgo(int days) {
-    return '$days நாட்களுக்கு முன்';
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days நாட்களுக்கு முன்',
+      one: '1 நாளுக்கு முன்',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1283,7 +1289,13 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String statisticsOutcomeDistributionSemantics(int total, String summary) {
-    return '$total முயற்சிகளின் முடிவுப் பகிர்வு. $summary.';
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total முயற்சிகளின் முடிவுப் பகிர்வு. $summary.',
+      one: '1 முயற்சியின் முடிவுப் பகிர்வு. $summary.',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1328,7 +1340,13 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String statisticsObservationLoggedSemantics(String tag, int count) {
-    return '$tag, $count முறை பதிவு செய்யப்பட்டது';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count முறை',
+      one: '1 முறை',
+    );
+    return '$tag, $_temp0 பதிவு செய்யப்பட்டது';
   }
 
   @override
@@ -1441,7 +1459,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get tourSampleFoodName => 'ஓட்ஸ்';
 
   @override
-  String get tourNextCheckInIn => 'அடுத்த பதிவு';
+  String get tourNextCheckInIn => 'அடுத்த பதிவு இன்னும்';
 
   @override
   String get tourPreviewSemantics =>
@@ -1498,8 +1516,8 @@ class AppLocalizationsTa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count சேர்க்கப்பட்டுத் தொடர்',
-      zero: 'தொடர்',
+      other: '$count சேர்த்துத் தொடரவும்',
+      zero: 'தொடரவும்',
     );
     return '$_temp0';
   }
@@ -1535,7 +1553,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String starterKitAddError(String foodName) {
-    return '\"$foodName\" ஐ சேர்க்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.';
+    return '\"$foodName\"-ஐச் சேர்க்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.';
   }
 
   @override
@@ -1823,5 +1841,66 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String importErrInvalidFormat(String detail) {
     return 'இந்தக் காப்புக் கோப்பில் தவறான வடிவம் உள்ளது: $detail.';
+  }
+
+  @override
+  String commonDateRange(String startDate, String endDate) {
+    return '$startDate – $endDate';
+  }
+
+  @override
+  String languageOptionWithSubtitleSemantics(String title, String subtitle) {
+    return '$title, $subtitle';
+  }
+
+  @override
+  String homeStageCheckInSummary(String mood, String when) {
+    return '$mood — $when';
+  }
+
+  @override
+  String editCheckInMetaSummary(String mood, String dateTime) {
+    return '$mood · $dateTime';
+  }
+
+  @override
+  String trialHistoryOutcomeDateSummary(
+    String outcome,
+    String startDate,
+    String endDate,
+  ) {
+    return '$outcome · $startDate – $endDate';
+  }
+
+  @override
+  String statisticsKpiSemantics(String label, String value) {
+    return '$label: $value';
+  }
+
+  @override
+  String statisticsOutcomeSliceSemantics(String label, String count) {
+    return '$label: $count';
+  }
+
+  @override
+  String statisticsLegendEntry(String label, String value) {
+    return '$label ($value)';
+  }
+
+  @override
+  String statisticsIntensityEmptyRowSemantics(String label, String note) {
+    return '$label, $note';
+  }
+
+  @override
+  String get aboutFeedbackEmailSubject =>
+      'Reintro Log - கருத்து / சிக்கல் அறிக்கை';
+
+  @override
+  String get aboutFeedbackVersionUnknown => 'தெரியவில்லை';
+
+  @override
+  String aboutFeedbackEmailBody(String version, String os) {
+    return 'செயலி பதிப்பு: $version\nசாதன OS: $os\n\nஉங்கள் சிக்கலை இங்கே விவரிக்கவும் (தனிப்பட்டதாக வைத்திருக்க விரும்பும் உடல்நல விவரங்களைத் தவிர்க்கவும்):\n';
   }
 }

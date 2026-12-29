@@ -76,7 +76,7 @@ class _IntensityBarRow extends StatelessWidget {
               formattedAvg,
               sampleNote,
             )
-          : '$label, $sampleNote',
+          : l10n.statisticsIntensityEmptyRowSemantics(label, sampleNote),
       child: ExcludeSemantics(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

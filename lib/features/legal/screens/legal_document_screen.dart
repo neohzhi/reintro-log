@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:reintro_log/core/constants/legal_copy.dart';
 import 'package:reintro_log/core/l10n/domain_l10n.dart';
+import 'package:reintro_log/core/utils/display_format_utils.dart';
 import 'package:reintro_log/core/widgets/app_snack_bar.dart';
 import 'package:reintro_log/core/widgets/glass_card.dart';
 import 'package:reintro_log/core/widgets/semantic_heading.dart';
@@ -25,15 +26,18 @@ class LegalDocumentScreen extends StatelessWidget {
     LegalDocumentType.privacyPolicy => LegalCopy.privacyPolicy,
   };
 
-  String _plainText(AppLocalizations l10n) => [
+  String _plainText(AppLocalizations l10n, Locale locale) => [
     _title(l10n),
-    l10n.legalLastUpdated(LegalCopy.lastUpdated),
+    l10n.legalLastUpdated(
+      DisplayFormat.longDate(LegalCopy.lastUpdatedDate, locale),
+    ),
     for (final section in _sections) '${section.heading}\n${section.body}',
   ].join('\n\n');
 
   Future<void> _copy(BuildContext context) async {
     final l10n = context.l10n;
-    await Clipboard.setData(ClipboardData(text: _plainText(l10n)));
+    final locale = Localizations.localeOf(context);
+    await Clipboard.setData(ClipboardData(text: _plainText(l10n, locale)));
     if (!context.mounted) return;
     AppSnackBar.success(context, l10n.commonCopiedToClipboard);
   }
@@ -63,6 +67,7 @@ class LegalDocumentScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final locale = Localizations.localeOf(context);
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
 
@@ -97,7 +102,9 @@ class LegalDocumentScreen extends StatelessWidget {
                 vertical: 8,
               ),
               child: Text(
-                l10n.legalLastUpdated(LegalCopy.lastUpdated),
+                l10n.legalLastUpdated(
+                  DisplayFormat.longDate(LegalCopy.lastUpdatedDate, locale),
+                ),
                 style: textTheme.labelMedium?.copyWith(
                   color: colorScheme.onSurfaceVariant,
                 ),

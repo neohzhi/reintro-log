@@ -134,7 +134,7 @@ class _LegendEntry extends StatelessWidget {
         const SizedBox(width: 6),
         Flexible(
           child: Text(
-            '$label ($percentText)',
+            context.l10n.statisticsLegendEntry(label, percentText),
             style: Theme.of(context).textTheme.bodySmall
                 ?.copyWith(fontWeight: FontWeight.w600),
           ),

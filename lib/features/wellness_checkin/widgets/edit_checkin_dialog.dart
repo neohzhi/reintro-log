@@ -121,7 +121,10 @@ class _EditCheckInDialogState extends ConsumerState<EditCheckInDialog>
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '$moodLabel · ${DisplayFormat.dateTime(widget.checkIn.timestamp, locale)}',
+                    l10n.editCheckInMetaSummary(
+                      moodLabel,
+                      DisplayFormat.dateTime(widget.checkIn.timestamp, locale),
+                    ),
                     style: textTheme.bodySmall,
                   ),
                   if (showReactionDetails) ...[

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:reintro_log/app/theme/app_theme.dart';
 import 'package:reintro_log/core/l10n/domain_l10n.dart';
+import 'package:reintro_log/core/utils/display_format_utils.dart';
 import 'package:reintro_log/core/widgets/labeled_stat_bar_row.dart';
 import 'package:reintro_log/features/statistics/application/statistics_provider.dart';
 
@@ -39,6 +40,7 @@ class _SymptomBarRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final locale = Localizations.localeOf(context);
     final localizedTag = localizedObservationTag(entry.tag, l10n);
     final fraction = maxCount == 0 ? 0.0 : entry.count / maxCount;
 
@@ -47,7 +49,7 @@ class _SymptomBarRow extends StatelessWidget {
       labelWidth: 132,
       fraction: fraction,
       barColor: AppTheme.warning,
-      trailing: '${entry.count}',
+      trailing: DisplayFormat.integer(entry.count, locale),
       trailingWidth: 20,
       semanticsLabel: l10n.statisticsObservationLoggedSemantics(
         localizedTag,

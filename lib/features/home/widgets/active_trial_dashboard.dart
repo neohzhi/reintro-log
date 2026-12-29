@@ -235,9 +235,10 @@ class _StageCheckInsSection extends StatelessWidget {
     WellnessCheckIn checkIn,
     Locale locale,
   ) {
+    final l10n = context.l10n;
     final moodLabel = DisplayFormat.moodLabel(
       checkIn.mood,
-      context.l10n,
+      l10n,
       endedTrial: checkIn.endedTrial,
     );
     final ts = checkIn.timestamp.toLocal();
@@ -246,7 +247,7 @@ class _StageCheckInsSection extends StatelessWidget {
         ts.year == now.year && ts.month == now.month && ts.day == now.day;
     final when = isToday
         ? DisplayFormat.time(ts, locale)
-        : '${DisplayFormat.date(ts, locale)}, ${DisplayFormat.time(ts, locale)}';
-    return '$moodLabel — $when';
+        : DisplayFormat.dateTime(ts, locale);
+    return l10n.homeStageCheckInSummary(moodLabel, when);
   }
 }

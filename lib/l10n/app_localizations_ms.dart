@@ -73,7 +73,7 @@ class AppLocalizationsMs extends AppLocalizations {
       'Kandungan ini tidak dapat dimuatkan. Sila cuba lagi.';
 
   @override
-  String get commonInlineLoadError => 'Ini tidak dapat dimuatkan.';
+  String get commonInlineLoadError => 'Kandungan ini tidak dapat dimuatkan.';
 
   @override
   String get commonClearSearchTooltip => 'Kosongkan carian';
@@ -394,7 +394,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get settingsSaveError =>
-      'Tidak dapat menyimpan tetapan itu. Sila cuba lagi.';
+      'Tidak dapat menyimpan tetapan ini. Sila cuba lagi.';
 
   @override
   String get settingsNotificationUpdateError =>
@@ -674,14 +674,14 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get foodVaultEmptySuccessfulBody =>
-      'Makanan yang menamatkan percubaan penuh akan dipaparkan di sini.';
+      'Makanan yang melengkapkan percubaan penuh akan dipaparkan di sini.';
 
   @override
   String get foodVaultEmptyReviewTitle => 'Tiada yang perlu semakan';
 
   @override
   String get foodVaultEmptyReviewBody =>
-      'Makanan daripada percubaan yang ditamatkan akan dipaparkan di sini.';
+      'Makanan daripada percubaan yang ditamatkan awal akan dipaparkan di sini.';
 
   @override
   String get foodDeleteActiveTrialBlocked =>
@@ -708,7 +708,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String foodBulkDeleteConfirmMessage(int count) {
-    return 'Mengalih keluar makanan yang dipilih daripada Peti Makanan anda. Sejarah percubaan tetap disimpan.';
+    return 'Mengalih keluar $count makanan yang dipilih daripada Peti Makanan anda. Sejarah percubaan tetap disimpan.';
   }
 
   @override
@@ -844,7 +844,7 @@ class AppLocalizationsMs extends AppLocalizations {
   String get addCategoryNameLabel => 'Nama kategori';
 
   @override
-  String get addCategoryNameHint => 'cth. Solanaceae';
+  String get addCategoryNameHint => 'cth. Sayuran Nightshade';
 
   @override
   String get addCategoryValidationEmpty => 'Masukkan nama kategori.';
@@ -935,7 +935,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String pastTrialSummarySuccessful(String foodName) {
-    return 'Anda sebelum ini menamatkan percubaan untuk $foodName tanpa sebarang catatan kebimbangan.';
+    return 'Anda sebelum ini melengkapkan percubaan untuk $foodName tanpa sebarang kebimbangan.';
   }
 
   @override
@@ -1161,7 +1161,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String historyBulkDeleteConfirmMessage(int count) {
-    return 'Memadam percubaan dan semakan yang dipilih. Tindakan ini tidak boleh dibuat asal.';
+    return 'Memadam $count percubaan yang dipilih berserta semakannya. Tindakan ini tidak boleh dibuat asal.';
   }
 
   @override
@@ -1324,7 +1324,7 @@ class AppLocalizationsMs extends AppLocalizations {
       'Sila semak dan sahkan semula Terma Perkhidmatan dan Dasar Privasi untuk meneruskan.';
 
   @override
-  String get onboardingTrustPrivate => 'Peribadi secara Lalai';
+  String get onboardingTrustPrivate => 'Privasi secara Lalai';
 
   @override
   String get onboardingTrustNotMedical => 'Bukan Nasihat Perubatan';
@@ -1401,7 +1401,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get tourFeatureCheckInsBody =>
-      'Rekod perasaan anda dalam beberapa saat: suasana hati, pemerhatian, keamatan dan masa — semuanya pilihan.';
+      'Rekod keadaan anda dalam beberapa saat: perasaan, pemerhatian, keamatan dan masa — semuanya pilihan.';
 
   @override
   String get tourFeaturePatternsTitle => 'Kenal Pasti Corak';
@@ -1497,7 +1497,7 @@ class AppLocalizationsMs extends AppLocalizations {
   String get starterCatSoy => 'Soya';
 
   @override
-  String get starterCatNightshades => 'Solanaceae';
+  String get starterCatNightshades => 'Sayuran Nightshade';
 
   @override
   String get starterCatLegumes => 'Legum';
@@ -1758,5 +1758,66 @@ class AppLocalizationsMs extends AppLocalizations {
   @override
   String importErrInvalidFormat(String detail) {
     return 'Fail sandaran ini mempunyai format yang tidak sah: $detail.';
+  }
+
+  @override
+  String commonDateRange(String startDate, String endDate) {
+    return '$startDate – $endDate';
+  }
+
+  @override
+  String languageOptionWithSubtitleSemantics(String title, String subtitle) {
+    return '$title, $subtitle';
+  }
+
+  @override
+  String homeStageCheckInSummary(String mood, String when) {
+    return '$mood — $when';
+  }
+
+  @override
+  String editCheckInMetaSummary(String mood, String dateTime) {
+    return '$mood · $dateTime';
+  }
+
+  @override
+  String trialHistoryOutcomeDateSummary(
+    String outcome,
+    String startDate,
+    String endDate,
+  ) {
+    return '$outcome · $startDate – $endDate';
+  }
+
+  @override
+  String statisticsKpiSemantics(String label, String value) {
+    return '$label: $value';
+  }
+
+  @override
+  String statisticsOutcomeSliceSemantics(String label, String count) {
+    return '$label: $count';
+  }
+
+  @override
+  String statisticsLegendEntry(String label, String value) {
+    return '$label ($value)';
+  }
+
+  @override
+  String statisticsIntensityEmptyRowSemantics(String label, String note) {
+    return '$label, $note';
+  }
+
+  @override
+  String get aboutFeedbackEmailSubject =>
+      'Reintro Log - Maklum Balas / Laporan Isu';
+
+  @override
+  String get aboutFeedbackVersionUnknown => 'tidak diketahui';
+
+  @override
+  String aboutFeedbackEmailBody(String version, String os) {
+    return 'Versi Aplikasi: $version\nOS Peranti: $os\n\nTerangkan isu anda di sini (sila elakkan daripada menyertakan maklumat kesihatan yang ingin dirahsiakan):\n';
   }
 }

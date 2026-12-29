@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:reintro_log/core/l10n/domain_l10n.dart';
+import 'package:reintro_log/core/utils/display_format_utils.dart';
 import 'package:reintro_log/domain/entities/wellness_checkin.dart';
 
 /// Optional personal notes box shared by the check-in sheet and edit dialog.
@@ -49,11 +50,12 @@ class PersonalNotesField extends StatelessWidget {
       return null;
     }
     final theme = Theme.of(context);
+    final locale = Localizations.localeOf(context);
     final atLimit = currentLength >= maxLength;
     return Semantics(
       liveRegion: true,
       child: Text(
-        '$currentLength/$maxLength',
+        '${DisplayFormat.integer(currentLength, locale)}/${DisplayFormat.integer(maxLength, locale)}',
         style: theme.textTheme.bodySmall?.copyWith(
           color: atLimit
               ? theme.colorScheme.error

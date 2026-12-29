@@ -9,6 +9,7 @@ class LegalSection {
 
 class LegalCopy {
   static const lastUpdated = 'December 8, 2026';
+  static final lastUpdatedDate = DateTime(2026, 12, 8);
 
   /// Bump with [lastUpdated] when the legal text changes materially. Compared
   /// with `AppSettings.legalTermsAcceptedVersion` to decide whether consent

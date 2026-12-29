@@ -1848,4 +1848,65 @@ class AppLocalizationsEn extends AppLocalizations {
   String importErrInvalidFormat(String detail) {
     return 'This backup file has an invalid format: $detail.';
   }
+
+  @override
+  String commonDateRange(String startDate, String endDate) {
+    return '$startDate – $endDate';
+  }
+
+  @override
+  String languageOptionWithSubtitleSemantics(String title, String subtitle) {
+    return '$title, $subtitle';
+  }
+
+  @override
+  String homeStageCheckInSummary(String mood, String when) {
+    return '$mood — $when';
+  }
+
+  @override
+  String editCheckInMetaSummary(String mood, String dateTime) {
+    return '$mood · $dateTime';
+  }
+
+  @override
+  String trialHistoryOutcomeDateSummary(
+    String outcome,
+    String startDate,
+    String endDate,
+  ) {
+    return '$outcome · $startDate – $endDate';
+  }
+
+  @override
+  String statisticsKpiSemantics(String label, String value) {
+    return '$label: $value';
+  }
+
+  @override
+  String statisticsOutcomeSliceSemantics(String label, String count) {
+    return '$label: $count';
+  }
+
+  @override
+  String statisticsLegendEntry(String label, String value) {
+    return '$label ($value)';
+  }
+
+  @override
+  String statisticsIntensityEmptyRowSemantics(String label, String note) {
+    return '$label, $note';
+  }
+
+  @override
+  String get aboutFeedbackEmailSubject =>
+      'Reintro Log - Feedback / Issue Report';
+
+  @override
+  String get aboutFeedbackVersionUnknown => 'unknown';
+
+  @override
+  String aboutFeedbackEmailBody(String version, String os) {
+    return 'App Version: $version\nDevice OS: $os\n\nDescribe your issue here (please don\'t include health details you\'d rather keep private):\n';
+  }
 }

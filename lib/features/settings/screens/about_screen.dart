@@ -257,17 +257,17 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
   /// Opens the mail app with a drafted feedback email, pre-filled with the app
   /// version and device OS.
   Future<void> _sendFeedback(BuildContext context, String? appVersion) async {
+    final l10n = context.l10n;
     final platformName = kIsWeb ? 'Web' : Platform.operatingSystem;
     final emailLaunchUri = Uri(
       scheme: 'mailto',
       path: UiCopy.feedbackEmail,
       query: _encodeQueryParameters({
-        'subject': 'Reintro Log - Feedback / Issue Report',
-        'body':
-            'App Version: ${appVersion ?? 'unknown'}\n'
-            'Device OS: $platformName\n\n'
-            'Describe your issue here (please don\'t include health details '
-            'you\'d rather keep private):\n',
+        'subject': l10n.aboutFeedbackEmailSubject,
+        'body': l10n.aboutFeedbackEmailBody(
+          appVersion ?? l10n.aboutFeedbackVersionUnknown,
+          platformName,
+        ),
       }),
     );
 

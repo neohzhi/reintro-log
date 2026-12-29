@@ -677,7 +677,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String foodBulkDeleteConfirmMessage(int count) {
-    return '将所选食物从食物库中移除，历史试吃记录仍会保留。';
+    return '将所选 $count 种食物从食物库中移除，历史试吃记录仍会保留。';
   }
 
   @override
@@ -1023,7 +1023,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String timelinePreviousTrialTitle(String startDate, String endDate) {
-    return '既往试吃（$startDate – $endDate）';
+    return '过往试吃（$startDate – $endDate）';
   }
 
   @override
@@ -1098,7 +1098,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String historyBulkDeleteConfirmMessage(int count) {
-    return '将删除所选试吃及其健康记录，此操作无法撤销。';
+    return '将删除所选 $count 条试吃及其健康记录，此操作无法撤销。';
   }
 
   @override
@@ -1581,7 +1581,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String notifStageCompleteBody(String stagePrompt) {
-    return '$stagePrompt已完成，来快速记录一下感受吧！';
+    return '“$stagePrompt”已完成，来快速记录一下感受吧！';
   }
 
   @override
@@ -1655,6 +1655,66 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String importErrInvalidFormat(String detail) {
     return '此备份文件格式无效：$detail。';
+  }
+
+  @override
+  String commonDateRange(String startDate, String endDate) {
+    return '$startDate – $endDate';
+  }
+
+  @override
+  String languageOptionWithSubtitleSemantics(String title, String subtitle) {
+    return '$title，$subtitle';
+  }
+
+  @override
+  String homeStageCheckInSummary(String mood, String when) {
+    return '$mood — $when';
+  }
+
+  @override
+  String editCheckInMetaSummary(String mood, String dateTime) {
+    return '$mood · $dateTime';
+  }
+
+  @override
+  String trialHistoryOutcomeDateSummary(
+    String outcome,
+    String startDate,
+    String endDate,
+  ) {
+    return '$outcome · $startDate – $endDate';
+  }
+
+  @override
+  String statisticsKpiSemantics(String label, String value) {
+    return '$label：$value';
+  }
+
+  @override
+  String statisticsOutcomeSliceSemantics(String label, String count) {
+    return '$label：$count';
+  }
+
+  @override
+  String statisticsLegendEntry(String label, String value) {
+    return '$label（$value）';
+  }
+
+  @override
+  String statisticsIntensityEmptyRowSemantics(String label, String note) {
+    return '$label，$note';
+  }
+
+  @override
+  String get aboutFeedbackEmailSubject => 'Reintro Log - 意见反馈 / 问题报告';
+
+  @override
+  String get aboutFeedbackVersionUnknown => '未知';
+
+  @override
+  String aboutFeedbackEmailBody(String version, String os) {
+    return '应用版本：$version\n设备系统：$os\n\n请在此描述您遇到的问题（请勿包含您希望保密的个人健康信息）：\n';
   }
 }
 
@@ -2134,7 +2194,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get homeDiscardTrialTitle => '放棄本次食物試吃？';
 
   @override
-  String get homeDiscardTrialMessage => '所有進度將被丟棄且不會寫入歷史記錄，食物狀態保持不變。';
+  String get homeDiscardTrialMessage => '所有進度將被捨棄且不會寫入歷史記錄，食物狀態保持不變。';
 
   @override
   String get homeKeepGoing => '繼續試吃';
@@ -2291,7 +2351,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get foodVaultEmptyUntestedTitle => '暫無未測試的食物';
 
   @override
-  String get foodVaultEmptyUntestedBody => '新新增的食物會預設放在這裡等待測試。';
+  String get foodVaultEmptyUntestedBody => '新加入的食物會預設放在這裡等待測試。';
 
   @override
   String get foodVaultEmptySuccessfulTitle => '暫無順利通過的食物';
@@ -2328,7 +2388,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String foodBulkDeleteConfirmMessage(int count) {
-    return '將所選食物從食物庫中移除，歷史試吃記錄仍會保留。';
+    return '將所選 $count 種食物從食物庫中移除，歷史試吃記錄仍會保留。';
   }
 
   @override
@@ -2674,7 +2734,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String timelinePreviousTrialTitle(String startDate, String endDate) {
-    return '既往試吃（$startDate – $endDate）';
+    return '過往試吃（$startDate – $endDate）';
   }
 
   @override
@@ -2749,7 +2809,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String historyBulkDeleteConfirmMessage(int count) {
-    return '將刪除所選試吃及其健康記錄，此操作無法復原。';
+    return '將刪除所選 $count 筆試吃及其健康記錄，此操作無法復原。';
   }
 
   @override
@@ -2922,7 +2982,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get onboardingAgeGateUnderageBody =>
-      'Reintro Log 面向 16 歲及以上使用者，請在滿足年齡要求後再使用。';
+      'Reintro Log 適用於 16 歲以上的使用者，請在符合年齡限制後再使用。';
 
   @override
   String get onboardingBirthMonthSemantics => '出生月份';
@@ -3232,7 +3292,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String notifStageCompleteBody(String stagePrompt) {
-    return '$stagePrompt已完成，來快速記錄一下感受吧！';
+    return '「$stagePrompt」已完成，來快速記錄一下感受吧！';
   }
 
   @override
@@ -3306,5 +3366,65 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   @override
   String importErrInvalidFormat(String detail) {
     return '此備份檔案格式無效：$detail。';
+  }
+
+  @override
+  String commonDateRange(String startDate, String endDate) {
+    return '$startDate – $endDate';
+  }
+
+  @override
+  String languageOptionWithSubtitleSemantics(String title, String subtitle) {
+    return '$title，$subtitle';
+  }
+
+  @override
+  String homeStageCheckInSummary(String mood, String when) {
+    return '$mood — $when';
+  }
+
+  @override
+  String editCheckInMetaSummary(String mood, String dateTime) {
+    return '$mood · $dateTime';
+  }
+
+  @override
+  String trialHistoryOutcomeDateSummary(
+    String outcome,
+    String startDate,
+    String endDate,
+  ) {
+    return '$outcome · $startDate – $endDate';
+  }
+
+  @override
+  String statisticsKpiSemantics(String label, String value) {
+    return '$label：$value';
+  }
+
+  @override
+  String statisticsOutcomeSliceSemantics(String label, String count) {
+    return '$label：$count';
+  }
+
+  @override
+  String statisticsLegendEntry(String label, String value) {
+    return '$label（$value）';
+  }
+
+  @override
+  String statisticsIntensityEmptyRowSemantics(String label, String note) {
+    return '$label，$note';
+  }
+
+  @override
+  String get aboutFeedbackEmailSubject => 'Reintro Log - 意見回饋 / 問題回報';
+
+  @override
+  String get aboutFeedbackVersionUnknown => '未知';
+
+  @override
+  String aboutFeedbackEmailBody(String version, String os) {
+    return '應用程式版本：$version\n裝置系統：$os\n\n請在此描述您遇到的問題（請勿包含您希望保密的個人健康資訊）：\n';
   }
 }

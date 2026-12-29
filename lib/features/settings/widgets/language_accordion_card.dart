@@ -245,13 +245,16 @@ class _LanguageOptionRow extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final textTheme = theme.textTheme;
+    final l10n = context.l10n;
 
     return Semantics(
       inMutuallyExclusiveGroup: true,
       selected: selected,
       button: true,
       onTap: onTap,
-      label: subtitle == null ? title : '$title, $subtitle',
+      label: subtitle == null
+          ? title
+          : l10n.languageOptionWithSubtitleSemantics(title, subtitle!),
       child: ExcludeSemantics(
         child: Material(
           color: selected

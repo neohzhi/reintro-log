@@ -17,6 +17,10 @@ class DisplayFormat {
   static String date(DateTime d, Locale locale) =>
       DateFormat.yMMMd(_tag(locale)).format(d);
 
+  /// Localized long date including full month name and year (e.g. "December 8, 2026").
+  static String longDate(DateTime d, Locale locale) =>
+      DateFormat.yMMMMd(_tag(locale)).format(d);
+
   /// Localized clock time (e.g. "3:45 PM").
   static String time(DateTime d, Locale locale) =>
       DateFormat.jm(_tag(locale)).format(d);

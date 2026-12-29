@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:reintro_log/app/theme/app_theme.dart';
 import 'package:reintro_log/core/animation/motion.dart';
 import 'package:reintro_log/core/l10n/domain_l10n.dart';
+import 'package:reintro_log/core/utils/display_format_utils.dart';
 import 'package:reintro_log/domain/entities/food.dart';
 import 'package:reintro_log/features/statistics/application/statistics_provider.dart';
 
@@ -31,6 +32,8 @@ class OutcomePieChart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+    final l10n = context.l10n;
+    final locale = Localizations.localeOf(context);
     final sliceColors = [
       for (final slice in slices)
         _statusLabelAndColor(context, slice.status).$2,
@@ -39,11 +42,16 @@ class OutcomePieChart extends StatelessWidget {
     // Screen readers get the legend's numbers as one sentence instead of
     // painted geometry.
     final semanticSummary = slices
-        .map((s) => '${_statusLabelAndColor(context, s.status).$1}: ${s.count}')
+        .map(
+          (s) => l10n.statisticsOutcomeSliceSemantics(
+            _statusLabelAndColor(context, s.status).$1,
+            DisplayFormat.integer(s.count, locale),
+          ),
+        )
         .join(', ');
 
     return Semantics(
-      label: context.l10n.statisticsOutcomeDistributionSemantics(
+      label: l10n.statisticsOutcomeDistributionSemantics(
         total,
         semanticSummary,
       ),
@@ -118,7 +126,10 @@ class _LegendEntry extends StatelessWidget {
         const SizedBox(width: 6),
         Flexible(
           child: Text(
-            '$label ($count)',
+            context.l10n.statisticsLegendEntry(
+              label,
+              DisplayFormat.integer(count, Localizations.localeOf(context)),
+            ),
             style: Theme.of(context).textTheme.bodySmall
                 ?.copyWith(fontWeight: FontWeight.w600),
           ),

@@ -76,7 +76,7 @@ class _CategoryBarRow extends StatelessWidget {
                 ),
                 const SizedBox(width: 6),
                 Text(
-                  '(${entry.successfulCount}/${entry.total})',
+                  '(${DisplayFormat.integer(entry.successfulCount, locale)}/${DisplayFormat.integer(entry.total, locale)})',
                   style: textTheme.bodySmall?.copyWith(
                     color: colorScheme.onSurfaceVariant,
                   ),

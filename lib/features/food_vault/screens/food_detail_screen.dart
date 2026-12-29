@@ -314,7 +314,10 @@ class _FoodDetailBodyState extends ConsumerState<_FoodDetailBody> {
                             DisplayFormat.outcomeLabel(entry.outcome, l10n),
                           ),
                           subtitle: Text(
-                            '${DisplayFormat.date(entry.startedAt, locale)} – ${DisplayFormat.date(entry.endedAt, locale)}',
+                            l10n.commonDateRange(
+                              DisplayFormat.date(entry.startedAt, locale),
+                              DisplayFormat.date(entry.endedAt, locale),
+                            ),
                           ),
                           trailing: const Icon(Icons.chevron_right),
                           onTap: () => TrialHistoryDetailSheet.show(

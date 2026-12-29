@@ -436,6 +436,7 @@ class _CheckInCountBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+    final locale = Localizations.localeOf(context);
     return Tooltip(
       message: context.l10n.historyCheckInCountTooltip(count),
       child: Container(
@@ -454,7 +455,7 @@ class _CheckInCountBadge extends StatelessWidget {
             ),
             const SizedBox(width: 4),
             Text(
-              '$count',
+              DisplayFormat.integer(count, locale),
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
                 fontWeight: FontWeight.w700,
                 color: colorScheme.primary,

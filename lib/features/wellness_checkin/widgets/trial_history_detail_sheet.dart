@@ -108,9 +108,11 @@ class TrialHistoryDetailSheet extends ConsumerWidget {
                           ),
                         if (entry != null)
                           Text(
-                            '${DisplayFormat.outcomeLabel(entry.outcome, l10n)} · '
-                            '${DisplayFormat.date(entry.startedAt, locale)} – '
-                            '${DisplayFormat.date(entry.endedAt, locale)}',
+                            l10n.trialHistoryOutcomeDateSummary(
+                              DisplayFormat.outcomeLabel(entry.outcome, l10n),
+                              DisplayFormat.date(entry.startedAt, locale),
+                              DisplayFormat.date(entry.endedAt, locale),
+                            ),
                             style: Theme.of(context).textTheme.bodyMedium
                                 ?.copyWith(
                                   color: Theme.of(context)

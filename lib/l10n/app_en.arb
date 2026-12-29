@@ -2541,5 +2541,157 @@
         "example": "outcome"
       }
     }
+  },
+  "commonDateRange": "{startDate} – {endDate}",
+  "@commonDateRange": {
+    "description": "Formatted inclusive date range with en-dash separator",
+    "placeholders": {
+      "startDate": {
+        "type": "String",
+        "example": "Jun 1, 2026"
+      },
+      "endDate": {
+        "type": "String",
+        "example": "Jun 6, 2026"
+      }
+    }
+  },
+  "languageOptionWithSubtitleSemantics": "{title}, {subtitle}",
+  "@languageOptionWithSubtitleSemantics": {
+    "description": "Accessibility label combining a language option title and its subtitle",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "System default"
+      },
+      "subtitle": {
+        "type": "String",
+        "example": "Using English"
+      }
+    }
+  },
+  "homeStageCheckInSummary": "{mood} — {when}",
+  "@homeStageCheckInSummary": {
+    "description": "Latest stage check-in summary combining mood label and formatted timestamp",
+    "placeholders": {
+      "mood": {
+        "type": "String",
+        "example": "Felt Good"
+      },
+      "when": {
+        "type": "String",
+        "example": "3:45 PM"
+      }
+    }
+  },
+  "editCheckInMetaSummary": "{mood} · {dateTime}",
+  "@editCheckInMetaSummary": {
+    "description": "Subtitle inside edit check-in dialog combining mood and timestamp",
+    "placeholders": {
+      "mood": {
+        "type": "String",
+        "example": "Felt Bad"
+      },
+      "dateTime": {
+        "type": "String",
+        "example": "Jun 15, 2026 · 3:45 PM"
+      }
+    }
+  },
+  "trialHistoryOutcomeDateSummary": "{outcome} · {startDate} – {endDate}",
+  "@trialHistoryOutcomeDateSummary": {
+    "description": "Subtitle combining trial outcome and start/end dates",
+    "placeholders": {
+      "outcome": {
+        "type": "String",
+        "example": "Successful"
+      },
+      "startDate": {
+        "type": "String",
+        "example": "Jun 1, 2026"
+      },
+      "endDate": {
+        "type": "String",
+        "example": "Jun 6, 2026"
+      }
+    }
+  },
+  "statisticsKpiSemantics": "{label}: {value}",
+  "@statisticsKpiSemantics": {
+    "description": "Accessibility label combining a statistics KPI title and formatted value",
+    "placeholders": {
+      "label": {
+        "type": "String",
+        "example": "Total Trials"
+      },
+      "value": {
+        "type": "String",
+        "example": "12"
+      }
+    }
+  },
+  "statisticsOutcomeSliceSemantics": "{label}: {count}",
+  "@statisticsOutcomeSliceSemantics": {
+    "description": "Single outcome count entry inside outcome pie chart semantics summary",
+    "placeholders": {
+      "label": {
+        "type": "String",
+        "example": "Successful"
+      },
+      "count": {
+        "type": "String",
+        "example": "3"
+      }
+    }
+  },
+  "statisticsLegendEntry": "{label} ({value})",
+  "@statisticsLegendEntry": {
+    "description": "Chart legend entry combining label and parenthesized count or percentage",
+    "placeholders": {
+      "label": {
+        "type": "String",
+        "example": "Successful"
+      },
+      "value": {
+        "type": "String",
+        "example": "75%"
+      }
+    }
+  },
+  "statisticsIntensityEmptyRowSemantics": "{label}, {note}",
+  "@statisticsIntensityEmptyRowSemantics": {
+    "description": "Accessibility label for an outcome intensity row with zero rated check-ins",
+    "placeholders": {
+      "label": {
+        "type": "String",
+        "example": "Needs Review"
+      },
+      "note": {
+        "type": "String",
+        "example": "No ratings logged yet"
+      }
+    }
+  },
+  "aboutFeedbackEmailSubject": "Reintro Log - Feedback / Issue Report",
+  "@aboutFeedbackEmailSubject": {
+    "description": "Pre-filled email subject line when sending feedback"
+  },
+  "aboutFeedbackVersionUnknown": "unknown",
+  "@aboutFeedbackVersionUnknown": {
+    "description": "Fallback version label in feedback email draft when package info is unavailable"
+  },
+  "aboutFeedbackEmailBody": "App Version: {version}\nDevice OS: {os}\n\nDescribe your issue here (please don't include health details you'd rather keep private):\n",
+  "@aboutFeedbackEmailBody": {
+    "description": "Pre-filled email body template when sending feedback",
+    "placeholders": {
+      "version": {
+        "type": "String",
+        "example": "1.0.0"
+      },
+      "os": {
+        "type": "String",
+        "example": "android"
+      }
+    }
   }
 }

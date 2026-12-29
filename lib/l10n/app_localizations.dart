@@ -3034,6 +3034,82 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This backup file has an invalid format: {detail}.'**
   String importErrInvalidFormat(String detail);
+
+  /// Formatted inclusive date range with en-dash separator
+  ///
+  /// In en, this message translates to:
+  /// **'{startDate} – {endDate}'**
+  String commonDateRange(String startDate, String endDate);
+
+  /// Accessibility label combining a language option title and its subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'{title}, {subtitle}'**
+  String languageOptionWithSubtitleSemantics(String title, String subtitle);
+
+  /// Latest stage check-in summary combining mood label and formatted timestamp
+  ///
+  /// In en, this message translates to:
+  /// **'{mood} — {when}'**
+  String homeStageCheckInSummary(String mood, String when);
+
+  /// Subtitle inside edit check-in dialog combining mood and timestamp
+  ///
+  /// In en, this message translates to:
+  /// **'{mood} · {dateTime}'**
+  String editCheckInMetaSummary(String mood, String dateTime);
+
+  /// Subtitle combining trial outcome and start/end dates
+  ///
+  /// In en, this message translates to:
+  /// **'{outcome} · {startDate} – {endDate}'**
+  String trialHistoryOutcomeDateSummary(
+    String outcome,
+    String startDate,
+    String endDate,
+  );
+
+  /// Accessibility label combining a statistics KPI title and formatted value
+  ///
+  /// In en, this message translates to:
+  /// **'{label}: {value}'**
+  String statisticsKpiSemantics(String label, String value);
+
+  /// Single outcome count entry inside outcome pie chart semantics summary
+  ///
+  /// In en, this message translates to:
+  /// **'{label}: {count}'**
+  String statisticsOutcomeSliceSemantics(String label, String count);
+
+  /// Chart legend entry combining label and parenthesized count or percentage
+  ///
+  /// In en, this message translates to:
+  /// **'{label} ({value})'**
+  String statisticsLegendEntry(String label, String value);
+
+  /// Accessibility label for an outcome intensity row with zero rated check-ins
+  ///
+  /// In en, this message translates to:
+  /// **'{label}, {note}'**
+  String statisticsIntensityEmptyRowSemantics(String label, String note);
+
+  /// Pre-filled email subject line when sending feedback
+  ///
+  /// In en, this message translates to:
+  /// **'Reintro Log - Feedback / Issue Report'**
+  String get aboutFeedbackEmailSubject;
+
+  /// Fallback version label in feedback email draft when package info is unavailable
+  ///
+  /// In en, this message translates to:
+  /// **'unknown'**
+  String get aboutFeedbackVersionUnknown;
+
+  /// Pre-filled email body template when sending feedback
+  ///
+  /// In en, this message translates to:
+  /// **'App Version: {version}\nDevice OS: {os}\n\nDescribe your issue here (please don\'t include health details you\'d rather keep private):\n'**
+  String aboutFeedbackEmailBody(String version, String os);
 }
 
 class _AppLocalizationsDelegate
