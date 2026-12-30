@@ -1925,4 +1925,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String notesCharacterCounterSemantics(String current, String max) {
     return '$current of $max characters';
   }
+
+  @override
+  String get aboutLicensesNavTitle => 'Open-Source Licenses';
+
+  @override
+  String get licensesLoadError => 'Could not load open-source licenses.';
+
+  @override
+  String get licensesOtherGroup => 'Other';
 }

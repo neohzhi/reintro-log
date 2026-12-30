@@ -1836,4 +1836,13 @@ class AppLocalizationsMs extends AppLocalizations {
   String notesCharacterCounterSemantics(String current, String max) {
     return '$current daripada $max aksara';
   }
+
+  @override
+  String get aboutLicensesNavTitle => 'Lesen Sumber Terbuka';
+
+  @override
+  String get licensesLoadError => 'Tidak dapat memuatkan lesen sumber terbuka.';
+
+  @override
+  String get licensesOtherGroup => 'Lain-lain';
 }

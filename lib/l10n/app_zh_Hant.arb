@@ -502,5 +502,8 @@
   "legalEnglishOnlyNotice": "本法律文件目前僅提供英文版本。",
   "commonListSeparator": "、",
   "statisticsCategoryPerfRatio": "（{successful}/{total}）",
-  "notesCharacterCounterSemantics": "已輸入 {current}/{max} 個字元"
+  "notesCharacterCounterSemantics": "已輸入 {current}/{max} 個字元",
+  "aboutLicensesNavTitle": "開源授權",
+  "licensesLoadError": "無法載入開源授權。",
+  "licensesOtherGroup": "其他"
 }

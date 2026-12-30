@@ -2723,5 +2723,17 @@
         "example": "500"
       }
     }
+  },
+  "aboutLicensesNavTitle": "Open-Source Licenses",
+  "@aboutLicensesNavTitle": {
+    "description": "About row and screen title for open-source licenses"
+  },
+  "licensesLoadError": "Could not load open-source licenses.",
+  "@licensesLoadError": {
+    "description": "Error message when open-source licenses fail to load"
+  },
+  "licensesOtherGroup": "Other",
+  "@licensesOtherGroup": {
+    "description": "Group heading for license entries without a valid package name"
   }
 }

@@ -3134,6 +3134,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{current} of {max} characters'**
   String notesCharacterCounterSemantics(String current, String max);
+
+  /// About row and screen title for open-source licenses
+  ///
+  /// In en, this message translates to:
+  /// **'Open-Source Licenses'**
+  String get aboutLicensesNavTitle;
+
+  /// Error message when open-source licenses fail to load
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load open-source licenses.'**
+  String get licensesLoadError;
+
+  /// Group heading for license entries without a valid package name
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get licensesOtherGroup;
 }
 
 class _AppLocalizationsDelegate

@@ -10,6 +10,7 @@ import 'package:reintro_log/features/food_vault/screens/food_vault_screen.dart';
 import 'package:reintro_log/features/food_vault/screens/manage_categories_screen.dart';
 import 'package:reintro_log/features/history/screens/history_screen.dart';
 import 'package:reintro_log/features/home/screens/home_screen.dart';
+import 'package:reintro_log/features/legal/licenses_screen.dart';
 import 'package:reintro_log/features/legal/screens/legal_document_screen.dart';
 import 'package:reintro_log/features/onboarding/screens/onboarding_first_trial_screen.dart';
 import 'package:reintro_log/features/onboarding/screens/onboarding_screen.dart';
@@ -24,6 +25,7 @@ import 'package:reintro_log/app/main_shell.dart';
 
 const legalTermsRouteName = 'legal-terms';
 const legalPrivacyRouteName = 'legal-privacy';
+const legalLicensesRouteName = 'legal-licenses';
 
 /// Intro replay from Settings. Deliberately outside `/onboarding`, which the
 /// redirect closes once onboarding is done.
@@ -240,6 +242,15 @@ GoRouter buildRouter(StorageService storageService) {
           child: const AppBackground(
             child: LegalDocumentScreen(type: LegalDocumentType.privacyPolicy),
           ),
+        ),
+      ),
+      GoRoute(
+        path: '/legal/licenses',
+        name: legalLicensesRouteName,
+        pageBuilder: (context, state) => _fadeThroughPage(
+          context: context,
+          state: state,
+          child: const AppBackground(child: LicensesScreen()),
         ),
       ),
       StatefulShellRoute.indexedStack(

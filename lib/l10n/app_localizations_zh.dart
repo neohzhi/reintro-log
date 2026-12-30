@@ -1730,6 +1730,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String notesCharacterCounterSemantics(String current, String max) {
     return '已输入 $current/$max 个字符';
   }
+
+  @override
+  String get aboutLicensesNavTitle => '开源许可';
+
+  @override
+  String get licensesLoadError => '无法加载开源许可。';
+
+  @override
+  String get licensesOtherGroup => '其他';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3455,4 +3464,13 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String notesCharacterCounterSemantics(String current, String max) {
     return '已輸入 $current/$max 個字元';
   }
+
+  @override
+  String get aboutLicensesNavTitle => '開源授權';
+
+  @override
+  String get licensesLoadError => '無法載入開源授權。';
+
+  @override
+  String get licensesOtherGroup => '其他';
 }

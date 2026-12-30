@@ -502,5 +502,8 @@
   "legalEnglishOnlyNotice": "Dokumen undang-undang ini kini disediakan dalam bahasa Inggeris sahaja.",
   "commonListSeparator": ", ",
   "statisticsCategoryPerfRatio": "({successful}/{total})",
-  "notesCharacterCounterSemantics": "{current} daripada {max} aksara"
+  "notesCharacterCounterSemantics": "{current} daripada {max} aksara",
+  "aboutLicensesNavTitle": "Lesen Sumber Terbuka",
+  "licensesLoadError": "Tidak dapat memuatkan lesen sumber terbuka.",
+  "licensesOtherGroup": "Lain-lain"
 }

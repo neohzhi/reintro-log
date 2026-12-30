@@ -1919,4 +1919,13 @@ class AppLocalizationsTa extends AppLocalizations {
   String notesCharacterCounterSemantics(String current, String max) {
     return '$max எழுத்துகளில் $current';
   }
+
+  @override
+  String get aboutLicensesNavTitle => 'திறந்த மூல உரிமங்கள்';
+
+  @override
+  String get licensesLoadError => 'திறந்த மூல உரிமங்களை ஏற்ற முடியவில்லை.';
+
+  @override
+  String get licensesOtherGroup => 'மற்றவை';
 }

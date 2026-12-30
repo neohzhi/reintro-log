@@ -234,6 +234,18 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
                   title: l10n.aboutPrivacyNavTitle,
                   onTap: () => context.pushNamed(legalPrivacyRouteName),
                 ),
+                Divider(
+                  height: 1,
+                  thickness: 1,
+                  indent: 20,
+                  endIndent: 20,
+                  color: colorScheme.outlineVariant.withValues(alpha: 0.4),
+                ),
+                _LegalNavRow(
+                  icon: Icons.code_rounded,
+                  title: l10n.aboutLicensesNavTitle,
+                  onTap: () => context.pushNamed(legalLicensesRouteName),
+                ),
               ],
             ),
           ),

@@ -502,5 +502,8 @@
   "legalEnglishOnlyNotice": "இந்த சட்ட ஆவணம் தற்போது ஆங்கிலத்தில் மட்டுமே வழங்கப்படுகிறது.",
   "commonListSeparator": ", ",
   "statisticsCategoryPerfRatio": "({successful}/{total})",
-  "notesCharacterCounterSemantics": "{max} எழுத்துகளில் {current}"
+  "notesCharacterCounterSemantics": "{max} எழுத்துகளில் {current}",
+  "aboutLicensesNavTitle": "திறந்த மூல உரிமங்கள்",
+  "licensesLoadError": "திறந்த மூல உரிமங்களை ஏற்ற முடியவில்லை.",
+  "licensesOtherGroup": "மற்றவை"
 }
