@@ -1,10 +1,10 @@
 # Reintro Log — Terms of Service
 
-_Last updated: December 8, 2026_
+_Last updated: December 30, 2026_
 
 ## 1. Agreeing to the Terms
 
-By downloading or using Reintro Log (the "App", "we", "us", or "our"), you agree to these Terms of Service. If you don't agree, please don't use the App. The App is published by Neoh Kai Zhi.
+By downloading or using Reintro Log (the "App"), you agree to these Terms of Service. If you don't agree, please don't use the App. The App is published by Neoh Kai Zhi ("we", "us", or "our").
 
 You must be at least 16 years old to use the App. At setup the App asks for your birth month and year and will not let you continue if they show you are under 16. Because the App never asks for your day of birth, the check is cautious: you pass once your 16th birthday month has fully ended. The check is self-declared, and by continuing you confirm that you are at least 16. The App does not save what you enter, only that the check was passed.
 

@@ -1,10 +1,10 @@
 # Reintro Log — Privacy Policy
 
-_Last updated: December 8, 2026_
+_Last updated: December 30, 2026_
 
 ## 1. The Short Version
 
-Reintro Log is published by Neoh Kai Zhi ("we"); you can reach us at neohkaizhi.dev@gmail.com.
+Reintro Log is published by Neoh Kai Zhi ("we", "us", or "our"); you can reach us at neohkaizhi.dev@gmail.com.
 
 As of this version, Reintro Log does not use a backend server or require an account, and the App itself does not use the internet. Everything you enter is stored locally on your device. This policy explains where your data lives today and how you control it. If a future version changes this (for example, by adding an online feature), we'll update this policy first and ask you to review it before you continue.
 

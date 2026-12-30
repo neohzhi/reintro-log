@@ -8,7 +8,7 @@ class LegalSection {
 }
 
 class LegalCopy {
-  static final lastUpdatedDate = DateTime(2026, 12, 8);
+  static final lastUpdatedDate = DateTime(2026, 12, 30);
 
   /// Bump with [lastUpdatedDate] when the legal text changes materially. Compared
   /// with `AppSettings.legalTermsAcceptedVersion` to decide whether consent
@@ -23,9 +23,10 @@ class LegalCopy {
   static const termsOfService = <LegalSection>[
     LegalSection(
       '1. Agreeing to the Terms',
-      'By downloading or using $appName (the "App", "we", "us", or "our"), '
+      'By downloading or using $appName (the "App"), '
           'you agree to these Terms of Service. If you don\'t agree, please '
-          'don\'t use the App. The App is published by $publisher.\n\n'
+          'don\'t use the App. The App is published by $publisher '
+          '("we", "us", or "our").\n\n'
           'You must be at least 16 years old to use the App. At setup the App '
           'asks for your birth month and year and will not let you continue if '
           'they show you are under 16. Because the App never asks for your '
@@ -129,7 +130,7 @@ class LegalCopy {
   static const privacyPolicy = <LegalSection>[
     LegalSection(
       '1. The Short Version',
-      '$appName is published by $publisher ("we"); you can reach us at '
+      '$appName is published by $publisher ("we", "us", or "our"); you can reach us at '
           '$contactEmail.\n\n'
           'As of this version, $appName does not use a backend server or '
           'require an account, and the App itself does not use the internet. '
