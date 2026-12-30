@@ -397,8 +397,10 @@ class AppTheme {
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: colorScheme.surface,
         surfaceTintColor: Colors.transparent,
+        elevation: 0,
         indicatorColor: colorScheme.primaryContainer,
         indicatorShape: const StadiumBorder(),
+        labelPadding: const EdgeInsets.fromLTRB(3, 4, 3, 0),
         iconTheme: WidgetStateProperty.resolveWith(
           (states) => IconThemeData(
             size: 24,
@@ -416,6 +418,16 @@ class AppTheme {
                 : colorScheme.onSurfaceVariant,
           ),
         ),
+        overlayColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.pressed)) {
+            return colorScheme.primary.withValues(alpha: 0.12);
+          }
+          if (states.contains(WidgetState.hovered) ||
+              states.contains(WidgetState.focused)) {
+            return colorScheme.primary.withValues(alpha: 0.08);
+          }
+          return null;
+        }),
       ),
     );
   }

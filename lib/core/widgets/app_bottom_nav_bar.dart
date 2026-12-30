@@ -1,6 +1,6 @@
-import 'dart:ui' show SemanticsRole;
+import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:material_ui/material_ui.dart';
 
 /// Destination descriptor for [AppBottomNavBar].
@@ -18,17 +18,18 @@ class AppBottomNavDestination {
   });
 }
 
-/// Theme-native Material 3 bottom navigation bar designed to stay legible and
-/// overflow-free across narrow viewports, long localized labels, RTL layouts,
-/// bold text, system gesture-bar insets, and large text scales.
+/// Theme-native Material 3 [NavigationBar] guarded against overflow, wrapping,
+/// vertical clipping, and broken touch targets under narrow widths, large
+/// system text scaling, bold text, long localized labels, RTL, high contrast,
+/// reduced motion, and system gesture-bar insets.
 ///
-/// Labels honor the user's [TextScaler] locally up to [maxLabelScale], stay on
-/// a single ellipsized line with horizontal breathing room, and let the bar
-/// grow vertically to match the rendered line box instead of clipping. Long
-/// pressing any destination shows a full-label [Tooltip] at the user's ambient
-/// text scale, and screen readers always receive the full untruncated label
-/// plus tab position without duplication.
-class AppBottomNavBar extends StatelessWidget {
+/// Rather than disabling text scaling app-wide, label scaling is locally
+/// bounded between [minLabelScale] and [maxLabelScale] using real text
+/// measurement so labels honor the user's text scale as far as the tab width
+/// allows. Any label that still exceeds its tab width at [minLabelScale] stays
+/// visible on a single ellipsized line while keeping its full accessible name
+/// and long-press tooltip.
+class AppBottomNavBar extends StatefulWidget {
   final List<AppBottomNavDestination> destinations;
   final int selectedIndex;
   final ValueChanged<int> onDestinationSelected;
@@ -41,21 +42,253 @@ class AppBottomNavBar extends StatelessWidget {
   }) : assert(destinations.length >= 2),
        assert(0 <= selectedIndex && selectedIndex < destinations.length);
 
-  /// Minimum height of the interactive navigation row above bottom safe-area
-  /// insets. Always exceeds the 48dp minimum touch target height.
-  static const double minBarHeight = 64;
+  /// Floor for adaptive label scale stepping so labels never shrink below
+  /// normal readable size (unless the user's own system scale is below 1.0x).
+  static const double minLabelScale = 1.0;
 
-  /// Upper bound for local label scaling inside the bar so labels remain
-  /// legible and responsive to accessibility settings without breaking chrome.
+  /// Ceiling for nav-bar label scaling, matching Material 3's NavigationBar
+  /// hierarchy cap.
   static const double maxLabelScale = 1.3;
 
-  /// Lower bound for local label scaling so labels never shrink unreadably.
-  static const double minLabelScale = 0.85;
+  /// Base content height above bottom safe-area insets (well above 48dp).
+  static const double baseHeight = 64.0;
 
-  static const double _indicatorMaxWidth = 64;
-  static const double _indicatorHeight = 32;
-  static const double _defaultIconSize = 24;
-  static const double _defaultLabelFontSize = 12;
+  /// Default padding applied around each destination label so adjacent labels
+  /// keep a horizontal gutter even on narrow 320dp screens.
+  static const EdgeInsets defaultLabelPadding = EdgeInsets.fromLTRB(3, 4, 3, 0);
+
+  static const double _labelFontSize = 12.0;
+  static const double _indicatorHeight = 32.0;
+  static const double _verticalClearance = 12.0;
+  static const int _fitSearchSteps = 6;
+
+  /// Computes the largest label scale cap in `[minLabelScale, maxLabelScale]`
+  /// at which every string in [labels] fits on one line within [maxLabelWidth].
+  ///
+  /// Returns [minLabelScale] when even normal size overflows [maxLabelWidth] so
+  /// labels stay visible and ellipsize cleanly on one line rather than hiding.
+  static double computeLabelScaleCap({
+    required BuildContext context,
+    required List<String> labels,
+    required double maxLabelWidth,
+    required TextStyle style,
+  }) {
+    if (labels.isEmpty || !maxLabelWidth.isFinite) return maxLabelScale;
+    if (maxLabelWidth <= 0) return minLabelScale;
+
+    final userScaler = MediaQuery.textScalerOf(context);
+    final direction = Directionality.of(context);
+    final locale = Localizations.maybeLocaleOf(context);
+
+    bool fitsAt(double cap) {
+      final scaler = userScaler.clamp(maxScaleFactor: cap);
+      for (final label in labels) {
+        final painter = TextPainter(
+          text: TextSpan(text: label, style: style),
+          maxLines: 1,
+          textDirection: direction,
+          textScaler: scaler,
+          locale: locale,
+        )..layout(maxWidth: double.infinity);
+        final width = painter.width.ceilToDouble();
+        painter.dispose();
+        if (width > maxLabelWidth) return false;
+      }
+      return true;
+    }
+
+    if (fitsAt(maxLabelScale)) return maxLabelScale;
+    if (!fitsAt(minLabelScale)) return minLabelScale;
+
+    // Text width grows monotonically with scale, so binary search is safe
+    // (and also correct for Android 14+ non-linear font scaling).
+    var low = minLabelScale;
+    var high = maxLabelScale;
+    for (var i = 0; i < _fitSearchSteps; i++) {
+      final mid = (low + high) / 2;
+      if (fitsAt(mid)) {
+        low = mid;
+      } else {
+        high = mid;
+      }
+    }
+    return low;
+  }
+
+  @override
+  State<AppBottomNavBar> createState() => _AppBottomNavBarState();
+}
+
+class _AppBottomNavBarState extends State<AppBottomNavBar> {
+  double? _cachedMaxLabelWidth;
+  List<String>? _cachedLabels;
+  TextScaler? _cachedScaler;
+  bool? _cachedBoldText;
+  TextDirection? _cachedDirection;
+  Locale? _cachedLocale;
+  TextStyle? _cachedStyle;
+  EdgeInsets? _cachedLabelPadding;
+  double? _cachedBaseHeight;
+
+  double _cachedCap = AppBottomNavBar.maxLabelScale;
+  double _cachedHeight = AppBottomNavBar.baseHeight;
+
+  TextStyle _resolveFitStyle(BuildContext context) {
+    final theme = Theme.of(context);
+    final navTheme = NavigationBarTheme.of(context);
+    final selectedStyle =
+        navTheme.labelTextStyle?.resolve(const {WidgetState.selected}) ??
+        const TextStyle(
+          fontSize: AppBottomNavBar._labelFontSize,
+          fontWeight: FontWeight.w700,
+        );
+    final baseStyle =
+        theme.textTheme.bodyMedium ?? DefaultTextStyle.of(context).style;
+    var resolved = baseStyle.merge(selectedStyle);
+    if (MediaQuery.boldTextOf(context)) {
+      resolved = resolved.merge(const TextStyle(fontWeight: FontWeight.bold));
+    }
+    return resolved;
+  }
+
+  double _measureMaxLineHeight({
+    required List<String> labels,
+    required TextStyle style,
+    required TextScaler scaler,
+    required TextDirection direction,
+    required Locale? locale,
+  }) {
+    var maxHeight = 0.0;
+    for (final sample in <String>[...labels, 'Ag\u6C49']) {
+      final painter = TextPainter(
+        text: TextSpan(text: sample, style: style),
+        maxLines: 1,
+        textDirection: direction,
+        textScaler: scaler,
+        locale: locale,
+      )..layout(maxWidth: double.infinity);
+      if (painter.height > maxHeight) {
+        maxHeight = painter.height;
+      }
+      painter.dispose();
+    }
+    return maxHeight;
+  }
+
+  (double cap, double height, EdgeInsets labelPadding) _measureLayout(
+    BuildContext context,
+    double tabWidth,
+  ) {
+    final navTheme = NavigationBarTheme.of(context);
+    final direction = Directionality.of(context);
+    final labelPadding =
+        (navTheme.labelPadding ?? AppBottomNavBar.defaultLabelPadding).resolve(
+          direction,
+        );
+    final maxLabelWidth = math.max(0.0, tabWidth - labelPadding.horizontal);
+    final labels = <String>[for (final d in widget.destinations) d.label];
+    final scaler = MediaQuery.textScalerOf(context);
+    final boldText = MediaQuery.boldTextOf(context);
+    final locale = Localizations.maybeLocaleOf(context);
+    final fitStyle = _resolveFitStyle(context);
+    final baseHeight = math.max(
+      kMinInteractiveDimension,
+      navTheme.height ?? AppBottomNavBar.baseHeight,
+    );
+
+    if (_cachedMaxLabelWidth == maxLabelWidth &&
+        listEquals(_cachedLabels, labels) &&
+        _cachedScaler == scaler &&
+        _cachedBoldText == boldText &&
+        _cachedDirection == direction &&
+        _cachedLocale == locale &&
+        _cachedStyle == fitStyle &&
+        _cachedLabelPadding == labelPadding &&
+        _cachedBaseHeight == baseHeight) {
+      return (_cachedCap, _cachedHeight, labelPadding);
+    }
+
+    final cap = AppBottomNavBar.computeLabelScaleCap(
+      context: context,
+      labels: labels,
+      maxLabelWidth: maxLabelWidth,
+      style: fitStyle,
+    );
+    final effectiveScaler = scaler.clamp(maxScaleFactor: cap);
+    final lineHeight = _measureMaxLineHeight(
+      labels: labels,
+      style: fitStyle,
+      scaler: effectiveScaler,
+      direction: direction,
+      locale: locale,
+    );
+    final requiredHeight =
+        AppBottomNavBar._indicatorHeight +
+        labelPadding.vertical +
+        lineHeight +
+        AppBottomNavBar._verticalClearance;
+    final height = math.max(baseHeight, requiredHeight.ceilToDouble());
+
+    _cachedMaxLabelWidth = maxLabelWidth;
+    _cachedLabels = labels;
+    _cachedScaler = scaler;
+    _cachedBoldText = boldText;
+    _cachedDirection = direction;
+    _cachedLocale = locale;
+    _cachedStyle = fitStyle;
+    _cachedLabelPadding = labelPadding;
+    _cachedBaseHeight = baseHeight;
+    _cachedCap = cap;
+    _cachedHeight = height;
+
+    return (cap, height, labelPadding);
+  }
+
+  NavigationBarThemeData _effectiveNavBarTheme(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final navTheme = NavigationBarTheme.of(context);
+
+    return navTheme.copyWith(
+      backgroundColor: Colors.transparent,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      indicatorColor: navTheme.indicatorColor ?? colorScheme.primaryContainer,
+      indicatorShape: navTheme.indicatorShape ?? const StadiumBorder(),
+      iconTheme:
+          navTheme.iconTheme ??
+          WidgetStateProperty.resolveWith(
+            (states) => IconThemeData(
+              size: 24,
+              color: states.contains(WidgetState.selected)
+                  ? colorScheme.onPrimaryContainer
+                  : colorScheme.onSurfaceVariant,
+            ),
+          ),
+      labelTextStyle:
+          navTheme.labelTextStyle ??
+          WidgetStateProperty.resolveWith(
+            (states) => TextStyle(
+              fontSize: AppBottomNavBar._labelFontSize,
+              fontWeight: FontWeight.w700,
+              color: states.contains(WidgetState.selected)
+                  ? colorScheme.primary
+                  : colorScheme.onSurfaceVariant,
+            ),
+          ),
+      overlayColor:
+          navTheme.overlayColor ??
+          WidgetStateProperty.resolveWith((states) {
+            if (states.contains(WidgetState.pressed)) {
+              return colorScheme.primary.withValues(alpha: 0.12);
+            }
+            if (states.contains(WidgetState.hovered) ||
+                states.contains(WidgetState.focused)) {
+              return colorScheme.primary.withValues(alpha: 0.08);
+            }
+            return null;
+          }),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -63,17 +296,19 @@ class AppBottomNavBar extends StatelessWidget {
     final colorScheme = theme.colorScheme;
     final navTheme = NavigationBarTheme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final media = MediaQuery.of(context);
     final highContrast = MediaQuery.highContrastOf(context);
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
 
-    final backgroundColor = navTheme.backgroundColor ?? colorScheme.surface;
-    final indicatorColor =
-        navTheme.indicatorColor ?? colorScheme.primaryContainer;
-    final indicatorShape = navTheme.indicatorShape ?? const StadiumBorder();
+    // Preserve bottom gesture-bar clearance while a soft keyboard consumes
+    // MediaQuery.padding.bottom, without ignoring explicit padding-only setups.
+    final maintainBottomViewPadding =
+        media.viewInsets.bottom > 0 &&
+        media.viewPadding.bottom > media.padding.bottom;
 
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: backgroundColor,
+        color: navTheme.backgroundColor ?? colorScheme.surface,
         border: Border(
           top: BorderSide(
             color: highContrast
@@ -90,179 +325,59 @@ class AppBottomNavBar extends StatelessWidget {
           ),
         ],
       ),
-      child: Material(
-        type: MaterialType.transparency,
-        child: SafeArea(
-          top: false,
-          child: Semantics(
-            role: SemanticsRole.tabBar,
-            explicitChildNodes: true,
-            container: true,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: minBarHeight),
-              child: IntrinsicHeight(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    for (var i = 0; i < destinations.length; i++)
-                      Expanded(
-                        child: _NavBarDestinationTile(
-                          destination: destinations[i],
-                          index: i,
-                          totalCount: destinations.length,
-                          isSelected: i == selectedIndex,
-                          indicatorColor: indicatorColor,
-                          indicatorShape: indicatorShape,
-                          navTheme: navTheme,
-                          colorScheme: colorScheme,
-                          disableAnimations: disableAnimations,
-                          onTap: () => onDestinationSelected(i),
+      child: MediaQuery.removePadding(
+        context: context,
+        removeTop: true,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final availableWidth = math.max(
+              0.0,
+              constraints.maxWidth - media.padding.horizontal,
+            );
+            final tabWidth = availableWidth / widget.destinations.length;
+            final (cap, height, labelPadding) = _measureLayout(
+              context,
+              tabWidth,
+            );
+            final effectiveTheme = _effectiveNavBarTheme(context);
+
+            return MediaQuery.withClampedTextScaling(
+              maxScaleFactor: cap,
+              child: NavigationBarTheme(
+                data: effectiveTheme,
+                child: NavigationBar(
+                  height: height,
+                  labelPadding: labelPadding,
+                  selectedIndex: widget.selectedIndex,
+                  onDestinationSelected: widget.onDestinationSelected,
+                  labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+                  backgroundColor: Colors.transparent,
+                  surfaceTintColor: Colors.transparent,
+                  elevation: 0,
+                  indicatorColor: effectiveTheme.indicatorColor,
+                  indicatorShape: effectiveTheme.indicatorShape,
+                  overlayColor: effectiveTheme.overlayColor,
+                  maintainBottomViewPadding: maintainBottomViewPadding,
+                  animationDuration: disableAnimations ? Duration.zero : null,
+                  destinations: [
+                    for (final d in widget.destinations)
+                      DefaultTextStyle.merge(
+                        maxLines: 1,
+                        softWrap: false,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.center,
+                        child: NavigationDestination(
+                          icon: Icon(d.icon),
+                          selectedIcon: Icon(d.selectedIcon),
+                          label: d.label,
+                          tooltip: d.tooltip ?? d.label,
                         ),
                       ),
                   ],
                 ),
               ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _NavBarDestinationTile extends StatelessWidget {
-  final AppBottomNavDestination destination;
-  final int index;
-  final int totalCount;
-  final bool isSelected;
-  final Color indicatorColor;
-  final ShapeBorder indicatorShape;
-  final NavigationBarThemeData navTheme;
-  final ColorScheme colorScheme;
-  final bool disableAnimations;
-  final VoidCallback onTap;
-
-  const _NavBarDestinationTile({
-    required this.destination,
-    required this.index,
-    required this.totalCount,
-    required this.isSelected,
-    required this.indicatorColor,
-    required this.indicatorShape,
-    required this.navTheme,
-    required this.colorScheme,
-    required this.disableAnimations,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final states = isSelected
-        ? const {WidgetState.selected}
-        : const <WidgetState>{};
-
-    final resolvedIconTheme = navTheme.iconTheme?.resolve(states);
-    final iconColor =
-        resolvedIconTheme?.color ??
-        (isSelected
-            ? colorScheme.onPrimaryContainer
-            : colorScheme.onSurfaceVariant);
-    final iconSize =
-        resolvedIconTheme?.size ?? AppBottomNavBar._defaultIconSize;
-
-    final resolvedLabelStyle =
-        navTheme.labelTextStyle?.resolve(states) ??
-        TextStyle(
-          fontSize: AppBottomNavBar._defaultLabelFontSize,
-          fontWeight: FontWeight.w700,
-          color: isSelected
-              ? colorScheme.primary
-              : colorScheme.onSurfaceVariant,
-        );
-
-    final tooltipMessage = destination.tooltip ?? destination.label;
-    final tabPositionLabel = kIsWeb
-        ? null
-        : MaterialLocalizations.of(context)
-              .tabLabel(tabIndex: index + 1, tabCount: totalCount);
-
-    return MergeSemantics(
-      child: Semantics(
-        role: SemanticsRole.tab,
-        selected: isSelected,
-        button: true,
-        enabled: true,
-        label: destination.label,
-        child: Semantics(
-          label: tabPositionLabel,
-          child: Tooltip(
-            message: tooltipMessage,
-            verticalOffset: 42,
-            excludeFromSemantics: true,
-            preferBelow: false,
-            child: InkWell(
-              onTap: onTap,
-              splashColor: colorScheme.primary.withValues(alpha: 0.12),
-              highlightColor: colorScheme.primary.withValues(alpha: 0.06),
-              hoverColor: colorScheme.primary.withValues(alpha: 0.06),
-              focusColor: colorScheme.primary.withValues(alpha: 0.12),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    ExcludeSemantics(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(
-                          maxWidth: AppBottomNavBar._indicatorMaxWidth,
-                          minHeight: AppBottomNavBar._indicatorHeight,
-                          maxHeight: AppBottomNavBar._indicatorHeight,
-                        ),
-                        child: AnimatedContainer(
-                          duration: disableAnimations
-                              ? Duration.zero
-                              : const Duration(milliseconds: 200),
-                          curve: Curves.easeOutCubic,
-                          width: double.infinity,
-                          height: AppBottomNavBar._indicatorHeight,
-                          decoration: ShapeDecoration(
-                            shape: indicatorShape,
-                            color: isSelected
-                                ? indicatorColor
-                                : Colors.transparent,
-                          ),
-                          alignment: Alignment.center,
-                          child: Icon(
-                            isSelected
-                                ? destination.selectedIcon
-                                : destination.icon,
-                            size: iconSize,
-                            color: iconColor,
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    ExcludeSemantics(
-                      child: MediaQuery.withClampedTextScaling(
-                        minScaleFactor: AppBottomNavBar.minLabelScale,
-                        maxScaleFactor: AppBottomNavBar.maxLabelScale,
-                        child: Text(
-                          destination.label,
-                          style: resolvedLabelStyle,
-                          maxLines: 1,
-                          softWrap: false,
-                          overflow: TextOverflow.ellipsis,
-                          textAlign: TextAlign.center,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
+            );
+          },
         ),
       ),
     );
