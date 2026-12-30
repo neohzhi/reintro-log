@@ -1,12 +1,12 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:reintro_log/app/theme/app_theme.dart';
 import 'package:reintro_log/core/constants/legal_copy.dart';
 import 'package:reintro_log/core/l10n/domain_l10n.dart';
 import 'package:reintro_log/core/utils/display_format_utils.dart';
 import 'package:reintro_log/core/widgets/app_snack_bar.dart';
 import 'package:reintro_log/core/widgets/glass_card.dart';
 import 'package:reintro_log/core/widgets/semantic_heading.dart';
+import 'package:reintro_log/features/legal/localized_legal_content.dart';
 import 'package:reintro_log/l10n/app_localizations.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -22,9 +22,9 @@ class LegalDocumentScreen extends StatelessWidget {
     LegalDocumentType.privacyPolicy => l10n.aboutPrivacyNavTitle,
   };
 
-  List<LegalSection> get _sections => switch (type) {
-    LegalDocumentType.termsOfService => LegalCopy.termsOfService,
-    LegalDocumentType.privacyPolicy => LegalCopy.privacyPolicy,
+  List<LegalSection> _sections(AppLocalizations l10n) => switch (type) {
+    LegalDocumentType.termsOfService => localizedTermsOfService(l10n),
+    LegalDocumentType.privacyPolicy => localizedPrivacyPolicy(l10n),
   };
 
   String _plainText(AppLocalizations l10n, Locale locale) => [
@@ -32,7 +32,8 @@ class LegalDocumentScreen extends StatelessWidget {
     l10n.legalLastUpdated(
       DisplayFormat.longDate(LegalCopy.lastUpdatedDate, locale),
     ),
-    for (final section in _sections) '${section.heading}\n${section.body}',
+    for (final section in _sections(l10n))
+      '${section.heading}\n${section.body}',
   ].join('\n\n');
 
   Future<void> _copy(BuildContext context) async {
@@ -69,6 +70,7 @@ class LegalDocumentScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final locale = Localizations.localeOf(context);
+    final sections = _sections(l10n);
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
 
@@ -111,41 +113,6 @@ class LegalDocumentScreen extends StatelessWidget {
                 ),
               ),
             ),
-            if (locale.languageCode != 'en')
-              Container(
-                margin: const EdgeInsetsDirectional.only(top: 4, bottom: 12),
-                padding: const EdgeInsetsDirectional.symmetric(
-                  horizontal: 14,
-                  vertical: 12,
-                ),
-                decoration: BoxDecoration(
-                  color: colorScheme.primary.withValues(alpha: 0.08),
-                  borderRadius: BorderRadius.circular(AppTheme.radiusControl),
-                  border: Border.all(
-                    color: colorScheme.primary.withValues(alpha: 0.25),
-                  ),
-                ),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Icon(
-                      Icons.info_outline,
-                      size: 18,
-                      color: colorScheme.primary,
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        l10n.legalEnglishOnlyNotice,
-                        style: textTheme.bodySmall?.copyWith(
-                          color: colorScheme.onSurface,
-                          height: 1.4,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
             GlassCard(
               margin: const EdgeInsetsDirectional.only(top: 4),
               child: Padding(
@@ -153,11 +120,11 @@ class LegalDocumentScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    for (var i = 0; i < _sections.length; i++) ...[
+                    for (var i = 0; i < sections.length; i++) ...[
                       if (i > 0) const SizedBox(height: 20),
                       SemanticHeading(
                         child: Text(
-                          _sections[i].heading,
+                          sections[i].heading,
                           style: textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.w700,
                           ),
@@ -165,7 +132,7 @@ class LegalDocumentScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        _sections[i].body,
+                        sections[i].body,
                         style: textTheme.bodyMedium?.copyWith(
                           color: colorScheme.onSurfaceVariant,
                           height: 1.5,
