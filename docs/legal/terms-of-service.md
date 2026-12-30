@@ -50,6 +50,8 @@ You can stop using the App at any time. Deleting the App removes the data it sto
 
 These Terms are governed by the laws of Malaysia, except where the mandatory consumer protection laws of your own country override this and give you additional rights.
 
+Translations of these Terms and of the Privacy Policy are provided for convenience. If a translation differs from the English version, the English version applies, unless the law where you live says otherwise.
+
 ## 11. Contact
 
 If you have questions about these Terms, reach out at neohkaizhi.dev@gmail.com.

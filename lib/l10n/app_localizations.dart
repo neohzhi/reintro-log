@@ -3264,7 +3264,7 @@ abstract class AppLocalizations {
   /// Localized legal copy for termsS10Body
   ///
   /// In en, this message translates to:
-  /// **'These Terms are governed by the laws of Malaysia, except where the mandatory consumer protection laws of your own country override this and give you additional rights.'**
+  /// **'These Terms are governed by the laws of Malaysia, except where the mandatory consumer protection laws of your own country override this and give you additional rights.\n\nTranslations of these Terms and of the Privacy Policy are provided for convenience. If a translation differs from the English version, the English version applies, unless the law where you live says otherwise.'**
   String get termsS10Body;
 
   /// Localized legal copy for termsS11Heading

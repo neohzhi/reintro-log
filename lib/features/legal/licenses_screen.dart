@@ -77,6 +77,27 @@ class _LicensesScreenState extends State<LicensesScreen> {
     return groupLicenses(entries);
   }
 
+  /// Reduced Motion (the in-app setting or the system one) opens the page
+  /// instantly, matching the app router.
+  void _openDetail(
+    BuildContext context,
+    String title,
+    List<LicenseEntry> entries,
+  ) {
+    Widget page(BuildContext _) => AppBackground(
+      child: _LicenseDetailScreen(package: title, entries: entries),
+    );
+    Navigator.of(context).push(
+      MediaQuery.disableAnimationsOf(context)
+          ? PageRouteBuilder<void>(
+              transitionDuration: Duration.zero,
+              reverseTransitionDuration: Duration.zero,
+              pageBuilder: (context, _, _) => page(context),
+            )
+          : MaterialPageRoute<void>(builder: page),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -88,9 +109,24 @@ class _LicensesScreenState extends State<LicensesScreen> {
       body: FutureBuilder<GroupedLicenses>(
         future: _future,
         builder: (context, snapshot) {
-          if (snapshot.hasError) {
+          // A retry keeps the previous error until the new load ends, so
+          // the connection state is checked first.
+          if (snapshot.connectionState != ConnectionState.done) {
             return Center(
-              child: Padding(
+              child: Semantics(
+                liveRegion: true,
+                child: CircularProgressIndicator(
+                  semanticsLabel: l10n.commonLoading,
+                ),
+              ),
+            );
+          }
+          final data = snapshot.data;
+          if (snapshot.hasError ||
+              data == null ||
+              (data.byPackage.isEmpty && data.other.isEmpty)) {
+            return Center(
+              child: SingleChildScrollView(
                 padding: const EdgeInsets.all(24),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -101,10 +137,18 @@ class _LicensesScreenState extends State<LicensesScreen> {
                       color: scheme.error,
                     ),
                     const SizedBox(height: 12),
-                    Text(l10n.licensesLoadError, textAlign: TextAlign.center),
+                    Semantics(
+                      liveRegion: true,
+                      child: Text(
+                        l10n.licensesLoadError,
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
                     const SizedBox(height: 12),
                     FilledButton.icon(
-                      onPressed: () => setState(() => _future = _load()),
+                      onPressed: () => setState(() {
+                        _future = _load();
+                      }),
                       icon: const Icon(Icons.refresh_rounded),
                       label: Text(l10n.commonTryAgain),
                     ),
@@ -112,10 +156,6 @@ class _LicensesScreenState extends State<LicensesScreen> {
                 ),
               ),
             );
-          }
-          final data = snapshot.data;
-          if (data == null) {
-            return const Center(child: CircularProgressIndicator());
           }
           final rows = <(String, List<LicenseEntry>)>[
             for (final e in data.byPackage.entries) (e.key, e.value),
@@ -148,16 +188,7 @@ class _LicensesScreenState extends State<LicensesScreen> {
                   Icons.chevron_right,
                   color: scheme.onSurfaceVariant.withValues(alpha: 0.6),
                 ),
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => AppBackground(
-                      child: _LicenseDetailScreen(
-                        package: title,
-                        entries: entries,
-                      ),
-                    ),
-                  ),
-                ),
+                onTap: () => _openDetail(context, title, entries),
               );
             },
           );
