@@ -1716,9 +1716,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get legalEnglishOnlyNotice => '本法律文件目前仅提供英文版本。';
-
-  @override
   String get commonListSeparator => '、';
 
   @override
@@ -1739,6 +1736,168 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get licensesOtherGroup => '其他';
+
+  @override
+  String get termsS1Heading => '1. 同意条款';
+
+  @override
+  String termsS1Body(String appName, String publisher) {
+    return '下载或使用 $appName（以下简称“本应用”），即表示您同意本服务条款。如您不同意，请勿使用本应用。本应用由 $publisher（“我们”）发布。\n\n您必须年满 16 周岁方可使用本应用。在初始设置时，本应用会询问您的出生年份和月份；若显示您未满 16 周岁，将无法继续。由于本应用从不询问您的具体出生日期，此项检查采取保守方式：仅在您年满 16 周岁的生日月份完全结束后方可通过。该检查属用户自行声明，继续使用即表示您确认自己已年满 16 周岁。本应用不会保存您输入的内容，仅记录是否已通过检查。';
+  }
+
+  @override
+  String get termsS2Heading => '2. 非医疗器械（仅供参考）';
+
+  @override
+  String termsS2Body(String appName) {
+    return '$appName 仅用于个人记录保存，帮助您在食物重新引入阶段追踪食物并记录自身感受。\n\n本应用不提供医疗建议、诊断或治疗，也不会治疗、治愈或监测任何健康状况。$appName 未经 FDA、任何卫生部或其他监管机构审查或批准，亦非医疗器械。\n\n在改变饮食之前（尤其是如果您有已知的过敏或不耐受情况），请务必咨询合资格的医疗保健专业人员。如果发生医疗紧急情况或过敏反应，请立即停止使用本应用并寻求医疗救助。请勿在紧急健康情况下依赖本应用。';
+  }
+
+  @override
+  String get termsS3Heading => '3. 不保证准确性';
+
+  @override
+  String get termsS3Body =>
+      '本应用未经过任何临床或饮食委员会的评估。我们不保证本应用或其教育内容完全准确、完整或适合您的具体情况。请结合您自身的判断及医疗保健专业人员的建议。';
+
+  @override
+  String get termsS4Heading => '4. 您的责任';
+
+  @override
+  String get termsS4Body =>
+      '您须对以下事项负责：(a) 您在应用内输入信息的准确性；(b) 您自身的饮食及生活方式决定；以及 (c) 妥善保护您的手机以及任何导出或分享的文件，因为您的数据存储在设备本地。您也同意不向他人将本应用虚假表述为经过认证的医疗工具。';
+
+  @override
+  String get termsS5Heading => '5. 免责声明';
+
+  @override
+  String get termsS5Body =>
+      '在法律允许的范围内，本应用按“现状”和“可用”基础提供，不附带任何明示或暗示的保证。我们不承诺本应用无错误、不中断、绝对安全，或缺陷会被修复。本条款中的任何内容均不会剥夺您在强制性消费者保护法下享有的权利。';
+
+  @override
+  String get termsS6Heading => '6. 责任限制';
+
+  @override
+  String get termsS6Body =>
+      '在法律允许的最大范围内，我们不对因您使用本应用而产生的间接、附带或后果性损害、数据或利润损失，或您基于本应用作出的饮食或健康决定承担责任。我们的总责任不超过以下两项中的较高者：(A) 您在过去 12 个月内为本应用支付的金额，或 (B) 10 美元（\$10 USD）。\n\n本条款中的任何内容均不排除或限制依法不得排除或限制的责任，包括因过失导致的死亡或人身伤害责任、欺诈责任，或您在强制性消费者保护法下享有的任何权利。某些地区不允许某些排除条款，因此这些限制仅在您当地法律允许的范围内适用。';
+
+  @override
+  String get termsS7Heading => '7. 您自己的饮食决定';
+
+  @override
+  String get termsS7Body =>
+      '重新引入食物可能伴随风险，包括可能出现过敏反应。本应用仅是一个记录工具：它不会告诉您应该吃什么，您关于饮食的一切决定均由您自己作出。请与合资格的医疗保健专业人员讨论相关事宜。本节不限制您依法不可放弃的任何权利。';
+
+  @override
+  String get termsS8Heading => '8. 应用与条款的更新';
+
+  @override
+  String get termsS8Body =>
+      '本应用可能随时更新、更改或停止提供。本条款亦可能变更，顶部日期显示最近一次更新。如果我们作出重大变更，本应用会要求您在继续使用前查看并接受新条款。';
+
+  @override
+  String get termsS9Heading => '9. 停止使用';
+
+  @override
+  String get termsS9Body =>
+      '您可以随时停止使用本应用。删除本应用会移除其存储在您手机上的数据。本应用的数据不包含在设备备份中，因此无法从设备备份中恢复（请参阅隐私政策）。您导出、保存或分享的文件在删除本应用或数据时不会被删除，由您自行管理。即使本应用日后停止服务，也不会影响已保存在您设备上的数据。';
+
+  @override
+  String get termsS10Heading => '10. 适用法律';
+
+  @override
+  String get termsS10Body =>
+      '本条款受马来西亚法律管辖，但您所在国家/地区的强制性消费者保护法律优先适用并赋予您额外权利的情况除外。';
+
+  @override
+  String get termsS11Heading => '11. 联系方式';
+
+  @override
+  String termsS11Body(String contactEmail) {
+    return '如果您对本条款有任何疑问，请通过 $contactEmail 联系我们。';
+  }
+
+  @override
+  String get privacyS1Heading => '1. 简而言之';
+
+  @override
+  String privacyS1Body(String appName, String contactEmail, String publisher) {
+    return '$appName 由 $publisher（“我们”）发布；您可以通过 $contactEmail 联系我们。\n\n截至本版本，$appName 不使用后端服务器，也无需创建账号，且本应用本身不访问互联网。您输入的一切内容均存储在您的设备本地。本政策说明您的数据当前存放于何处以及您如何控制它们。如果未来版本发生变更（例如新增联网功能），我们会先更新本政策，并请您在继续使用前重新查看。';
+  }
+
+  @override
+  String get privacyS2Heading => '2. 您输入的数据';
+
+  @override
+  String get privacyS2Body =>
+      '本应用会保存您添加的食物、打卡记录、备注和设置（包括您接受这些文件的记录及时间）。有关您感受的打卡记录和备注可能涉及健康信息，请将其视为敏感数据。本应用不会请求或使用您的位置、姓名或联系方式，也不会从其他来源获取健康档案。本应用内不含任何分析、广告或追踪工具，也不会通过互联网发送您的记录。除非您主动通过电子邮件发送或分享给我们，否则我们绝不会收到您的任何记录。';
+
+  @override
+  String get privacyS3Heading => '3. 一切留在本地';
+
+  @override
+  String get privacyS3Body =>
+      '在本版本中，您输入的所有内容均保存在设备上的本地数据库中。没有后端服务器，本应用也不会自动将您的数据同步至云端或任何第三方。\n\n提醒功能由您手机的操作系统在本地处理，不涉及任何推送通知服务器，您的打卡提醒直接在您的设备上生成。\n\n您的手机、操作系统以及下载本应用的应用商店均独立于本应用运行。例如，如果您在设备上开启了崩溃或使用情况分析功能，平台提供商（如 Google 或 Apple）可能会依据其自身的隐私政策接收崩溃信息。本应用不会自行发送此类信息，我们也无法控制。';
+
+  @override
+  String get privacyS4Heading => '4. 迁移您的数据';
+
+  @override
+  String get privacyS4Body =>
+      '本应用自身允许数据离开手机的方式仅为：导出或分享备份或电子表格文件（在“设置”的“数据与备份”部分，仅在您按下按钮时发生），以及您选择发送给我们的任何电子邮件（见第 5 节）。导入备份只会读取您选择的文件，不会上传任何内容。\n\n导出文件可能包含您记录的敏感信息（例如身体反应和感受），因此请慎重考虑保存或分享的位置。一旦您创建了文件，您须对文件的保存与分享位置承担全部责任。\n\n为了分享文件，本应用会先在自身的私有存储空间中写入一个临时副本。本应用会在启动时、生成新副本前以及您使用“删除所有数据”时删除旧的临时副本。您已保存到设备或发送到其他应用的文件不受本应用控制，“删除所有数据”不会将其移除。';
+
+  @override
+  String get privacyS5Heading => '5. 联系支持团队';
+
+  @override
+  String privacyS5Body(String contactEmail) {
+    return '如果您发送电子邮件至 $contactEmail（例如使用“发送反馈”按钮），我们会收到您的电子邮件地址及您在邮件中选择包含的内容。为协助排查问题，本应用会在草稿中预填您的操作系统名称和应用版本，您可以在发送前将其删除。请勿在邮件中包含您希望保密的健康详情。\n\n我们的电子邮件服务由 Google (Gmail) 提供，后者依据其自身条款处理邮件。我们仅将支持邮件用于回复您及改进本应用。我们会在问题解决后最多保留 12 个月，随后予以删除。您可以随时写信至同一地址，要求我们提供您发送邮件的副本、更正或删除相关邮件。';
+  }
+
+  @override
+  String get privacyS6Heading => '6. 一切由您掌控';
+
+  @override
+  String get privacyS6Body =>
+      '由于您的数据存放在您的设备上，您对其拥有直接控制权：\n\n• 直接在应用内查看或编辑任何内容。\n• 随时在“设置”中导出完整副本。\n• 在“设置”中使用“删除所有数据”以清除应用中的记录和设置。随后本应用会重建数据库文件，确保已删除的条目不会残留。您已导出或分享至别处的备份文件不受影响。\n• 卸载本应用以移除手机上的数据。重要提示：由于没有云同步，除非您先导出，否则卸载将永久删除您的食物日志。\n\n设备备份：本应用在 Android 和 iPhone 上均选择退出设备备份，因此其数据不包含在 Google、iCloud 或电脑备份中。如果您丢失、重置或更换手机，无法从设备备份中恢复您的日志。请使用“设置”中的“备份所有数据”保留自己的副本，并将该文件存放在安全位置。';
+
+  @override
+  String get privacyS7Heading => '7. 年龄要求';
+
+  @override
+  String privacyS7Body(String contactEmail) {
+    return '本应用并非为 16 岁以下儿童设计。在初始设置时，本应用会询问您的出生年份和月份以进行检查。该信息仅用于该次一次性检查，绝不会保存；本应用仅保留是否通过检查的“是/否”记录。该检查属用户自行声明，我们无法核实。本应用没有用户账号或用户标识符，我们也不会刻意收集任何 16 岁以下人士的个人数据。如果您认为有儿童向我们发送了电子邮件，请联系 $contactEmail，我们会将其删除。';
+  }
+
+  @override
+  String get privacyS8Heading => '8. 保障安全';
+
+  @override
+  String get privacyS8Body =>
+      '您的日志存储在设备上本应用的私有存储空间内的数据库文件中。它受您操作系统的应用沙盒保护、锁屏和设备加密保护，但本应用未对该文件单独进行加密。因此，您数据的安全性很大程度上取决于您手机自身的安全。我们用心构建本应用，但无法保证丢失、共享或受损设备上的数据，或您导出、分享的文件的安全性。';
+
+  @override
+  String get privacyS9Heading => '9. 您的权利';
+
+  @override
+  String privacyS9Body(String contactEmail) {
+    return '对于本应用内的数据，您可以如上所述自行查看、修改、导出和删除。对于您发送给我们的电子邮件，您可以写信至 $contactEmail 请求访问、更正或删除。如果您所在地区的隐私法赋予您其他权利（例如向当地数据保护机构投诉的权利），本政策中的任何内容均不会限制这些权利。';
+  }
+
+  @override
+  String get privacyS10Heading => '10. 政策更新';
+
+  @override
+  String get privacyS10Body =>
+      '本政策可能会不时更改。顶部日期显示最近一次更新时间。如果变更是重大的，本应用会要求您在继续使用前重新查看。您随时可以在“关于”界面查看本政策。';
+
+  @override
+  String get privacyS11Heading => '11. 有疑问？';
+
+  @override
+  String privacyS11Body(String contactEmail) {
+    return '如果您对自己的隐私有任何疑问，可以发送电子邮件至 $contactEmail。';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3450,9 +3609,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String get legalEnglishOnlyNotice => '本法律文件目前僅提供英文版本。';
-
-  @override
   String get commonListSeparator => '、';
 
   @override
@@ -3473,4 +3629,166 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get licensesOtherGroup => '其他';
+
+  @override
+  String get termsS1Heading => '1. 同意條款';
+
+  @override
+  String termsS1Body(String appName, String publisher) {
+    return '下載或使用 $appName（以下簡稱「本應用程式」），即表示您同意本服務條款。如您不同意，請勿使用本應用程式。本應用程式由 $publisher（「我們」）發布。\n\n您必須年滿 16 歲方可使用本應用程式。在初始設定時，本應用程式會詢問您的出生年份與月份；若顯示您未滿 16 歲，將無法繼續。由於本應用程式從不詢問您的具體出生日期，此項檢查採取保守方式：僅在您年滿 16 歲的生日月份完全結束後方可通過。該檢查屬使用者自行聲明，繼續使用即表示您確認自己已年滿 16 歲。本應用程式不會儲存您輸入的內容，僅記錄是否已通過檢查。';
+  }
+
+  @override
+  String get termsS2Heading => '2. 非醫療器材（僅供參考）';
+
+  @override
+  String termsS2Body(String appName) {
+    return '$appName 僅用於個人紀錄保存，協助您在食物重新引入階段追蹤食物並記錄自身感受。\n\n本應用程式不提供醫療建議、診斷或治療，也不會治療、治癒或監測任何健康狀況。$appName 未經 FDA、任何衛生部或其他監管機構審查或核准，亦非醫療器材。\n\n在改變飲食之前（尤其是如果您有已知的過敏或不耐受情況），請務必諮詢合資格的醫療保健專業人員。如果發生醫療緊急情況或過敏反應，請立即停止使用本應用程式並尋求醫療救助。請勿在緊急健康情況下依賴本應用程式。';
+  }
+
+  @override
+  String get termsS3Heading => '3. 不保證準確性';
+
+  @override
+  String get termsS3Body =>
+      '本應用程式未經過任何臨床或飲食委員會的評估。我們不保證本應用程式或其教育內容完全準確、完整或適合您的具體情況。請結合您自身的判斷及醫療保健專業人員的建議。';
+
+  @override
+  String get termsS4Heading => '4. 您的責任';
+
+  @override
+  String get termsS4Body =>
+      '您須對以下事項負責：(a) 您在應用程式內輸入資訊的準確性；(b) 您自身的飲食及生活方式決定；以及 (c) 妥善保護您的手機以及任何匯出或分享的檔案，因為您的資料儲存在裝置本機。您也同意不向他人將本應用程式虛假表述為經過認證的醫療工具。';
+
+  @override
+  String get termsS5Heading => '5. 免責聲明';
+
+  @override
+  String get termsS5Body =>
+      '在法律允許的範圍內，本應用程式按「現狀」與「可用」基礎提供，不附帶任何明示或暗示的保證。我們不承諾本應用程式無錯誤、不中斷、絕對安全，或缺陷會被修復。本條款中的任何內容均不會剝奪您在強制性消費者保護法下享有的權利。';
+
+  @override
+  String get termsS6Heading => '6. 責任限制';
+
+  @override
+  String get termsS6Body =>
+      '在法律允許的最大範圍內，我們不對因您使用本應用程式而產生的間接、附帶或後果性損害、資料或利潤損失，或您基於本應用程式作出的飲食或健康決定承擔責任。我們的總責任不超過以下兩項中的較高者：(A) 您在過去 12 個月內為本應用程式支付的金額，或 (B) 10 美元（\$10 USD）。\n\n本條款中的任何內容均不排除或限制依法不得排除或限制的責任，包括因過失導致的死亡或人身傷害責任、詐欺責任，或您在強制性消費者保護法下享有的任何權利。某些地區不允許某些排除條款，因此這些限制僅在您當地法律允許的範圍內適用。';
+
+  @override
+  String get termsS7Heading => '7. 您自己的飲食決定';
+
+  @override
+  String get termsS7Body =>
+      '重新引入食物可能伴隨風險，包括可能出現過敏反應。本應用程式僅是一個記錄工具：它不會告訴您應該吃什麼，您關於飲食的一切決定均由您自己作出。請與合資格的醫療保健專業人員討論相關事宜。本節不限制您依法不可放棄的任何權利。';
+
+  @override
+  String get termsS8Heading => '8. 應用程式與條款的更新';
+
+  @override
+  String get termsS8Body =>
+      '本應用程式可能隨時更新、更改或停止提供。本條款亦可能變更，頂部日期顯示最近一次更新。如果我們作出重大變更，本應用程式會要求您在繼續使用前查看並接受新條款。';
+
+  @override
+  String get termsS9Heading => '9. 停止使用';
+
+  @override
+  String get termsS9Body =>
+      '您可以隨時停止使用本應用程式。刪除本應用程式會移除其儲存在您手機上的資料。本應用程式的資料不包含在裝置備份中，因此無法從裝置備份中還原（請參閱隱私權政策）。您匯出、儲存或分享的檔案在刪除本應用程式或資料時不會被刪除，由您自行管理。即使本應用程式日後停止服務，也不會影響已儲存在您裝置上的資料。';
+
+  @override
+  String get termsS10Heading => '10. 準據法';
+
+  @override
+  String get termsS10Body =>
+      '本條款受馬來西亞法律管轄，但您所在國家/地區的強制性消費者保護法律優先適用並賦予您額外權利的情況除外。';
+
+  @override
+  String get termsS11Heading => '11. 聯絡方式';
+
+  @override
+  String termsS11Body(String contactEmail) {
+    return '如果您對本條款有任何疑問，請透過 $contactEmail 聯絡我們。';
+  }
+
+  @override
+  String get privacyS1Heading => '1. 簡而言之';
+
+  @override
+  String privacyS1Body(String appName, String contactEmail, String publisher) {
+    return '$appName 由 $publisher（「我們」）發布；您可以透過 $contactEmail 聯絡我們。\n\n截至本版本，$appName 不使用後端伺服器，也無需建立帳號，且本應用程式本身不存取網際網路。您輸入的一切內容均儲存在您的裝置本機。本政策說明您的資料目前存放於何處以及您如何控制它們。如果未來版本發生變更（例如新增聯網功能），我們會先更新本政策，並請您在繼續使用前重新查看。';
+  }
+
+  @override
+  String get privacyS2Heading => '2. 您輸入的資料';
+
+  @override
+  String get privacyS2Body =>
+      '本應用程式會儲存您新增的食物、打卡紀錄、備註與設定（包括您接受這些文件的紀錄及時間）。有關您感受的打卡紀錄與備註可能涉及健康資訊，請將其視為敏感資料。本應用程式不會請求或使用您的位置、姓名或聯絡方式，也不會從其他來源取得健康檔案。本應用程式內不含任何分析、廣告或追蹤工具，也不會透過網際網路傳送您的紀錄。除非您主動透過電子郵件寄送或分享給我們，否則我們絕不會收到您的任何紀錄。';
+
+  @override
+  String get privacyS3Heading => '3. 一切留在本機';
+
+  @override
+  String get privacyS3Body =>
+      '在本版本中，您輸入的所有內容均儲存在裝置上的本機資料庫中。沒有後端伺服器，本應用程式也不會自動將您的資料同步至雲端或任何第三方。\n\n提醒功能由您手機的作業系統在本機處理，不涉及任何推播通知伺服器，您的打卡提醒直接在您的裝置上產生。\n\n您的手機、作業系統以及下載本應用程式的應用程式商店均獨立於本應用程式執行。例如，如果您在裝置上開啟了當機或使用情況分析功能，平台提供商（如 Google 或 Apple）可能會依據其自身的隱私權政策接收當機資訊。本應用程式不會自行傳送此類資訊，我們也無法控制。';
+
+  @override
+  String get privacyS4Heading => '4. 移轉您的資料';
+
+  @override
+  String get privacyS4Body =>
+      '本應用程式自身允許資料離開手機的方式僅為：匯出或分享備份或試算表檔案（在「設定」的「資料與備份」部分，僅在您按下按鈕時發生），以及您選擇寄送給我們的任何電子郵件（見第 5 節）。匯入備份只會讀取您選擇的檔案，不會上傳任何內容。\n\n匯出檔案可能包含您記錄的敏感資訊（例如身體反應與感受），因此請慎重考慮儲存或分享的位置。一旦您建立了檔案，您須對檔案的儲存與分享位置承擔全部責任。\n\n為了分享檔案，本應用程式會先在自身的私有儲存空間中寫入一個暫存副本。本應用程式會在啟動時、產生新副本前以及您使用「刪除所有資料」時刪除舊的暫存副本。您已儲存到裝置或傳送到其他應用程式的檔案不受本應用程式控制，「刪除所有資料」不會將其移除。';
+
+  @override
+  String get privacyS5Heading => '5. 聯絡支援團隊';
+
+  @override
+  String privacyS5Body(String contactEmail) {
+    return '如果您寄送電子郵件至 $contactEmail（例如使用「傳送意見回饋」按鈕），我們會收到您的電子郵件地址及您在郵件中選擇包含的內容。為協助排查問題，本應用程式會在草稿中預填您的作業系統名稱與應用程式版本，您可以在寄送前將其刪除。請勿在郵件中包含您希望保密的健康詳情。\n\n我們的電子郵件服務由 Google (Gmail) 提供，後者依據其自身條款處理郵件。我們僅將支援郵件用於回覆您及改進本應用程式。我們會在問題解決後最多保留 12 個月，隨後予以刪除。您可以隨時寫信至同一地址，要求我們提供您寄送郵件的副本、更正或刪除相關郵件。';
+  }
+
+  @override
+  String get privacyS6Heading => '6. 一切由您掌控';
+
+  @override
+  String get privacyS6Body =>
+      '由於您的資料存放在您的裝置上，您對其擁有直接控制權：\n\n• 直接在應用程式內檢視或編輯任何內容。\n• 隨時在「設定」中匯出完整副本。\n• 在「設定」中使用「刪除所有資料」以清除應用程式中的紀錄與設定。隨後本應用程式會重建資料庫檔案，確保已刪除的項目不會殘留。您已匯出或分享至別處的備份檔案不受影響。\n• 解除安裝本應用程式以移除手機上的資料。重要提示：由於沒有雲端同步，除非您先匯出，否則解除安裝將永久刪除您的食物日誌。\n\n裝置備份：本應用程式在 Android 與 iPhone 上均選擇退出裝置備份，因此其資料不包含在 Google、iCloud 或電腦備份中。如果您遺失、重設或更換手機，無法從裝置備份中還原您的日誌。請使用「設定」中的「備份所有資料」保留自己的副本，並將該檔案存放在安全位置。';
+
+  @override
+  String get privacyS7Heading => '7. 年齡要求';
+
+  @override
+  String privacyS7Body(String contactEmail) {
+    return '本應用程式並非為 16 歲以下兒童設計。在初始設定時，本應用程式會詢問您的出生年份與月份以進行檢查。該資訊僅用於該次一次性檢查，絕不會儲存；本應用程式僅保留是否通過檢查的「是/否」紀錄。該檢查屬使用者自行聲明，我們無法核實。本應用程式沒有使用者帳號或使用者識別碼，我們也不會刻意收集任何 16 歲以下人士的個人資料。如果您認為有兒童向我們寄送了電子郵件，請聯絡 $contactEmail，我們會將其刪除。';
+  }
+
+  @override
+  String get privacyS8Heading => '8. 保障安全';
+
+  @override
+  String get privacyS8Body =>
+      '您的日誌儲存在裝置上本應用程式的私有儲存空間內的資料庫檔案中。它受您作業系統的應用程式沙盒保護、螢幕鎖定與裝置加密保護，但本應用程式未對該檔案單獨進行加密。因此，您資料的安全性很大程度上取決於您手機自身的安全。我們用心建構本應用程式，但無法保證遺失、共享或受損裝置上的資料，或您匯出、分享的檔案的安全性。';
+
+  @override
+  String get privacyS9Heading => '9. 您的權利';
+
+  @override
+  String privacyS9Body(String contactEmail) {
+    return '對於本應用程式內的資料，您可以如上所述自行檢視、修改、匯出與刪除。對於您寄送給我們的電子郵件，您可以寫信至 $contactEmail 請求存取、更正或刪除。如果您所在地區的隱私權法賦予您其他權利（例如向當地資料保護機構申訴的權利），本政策中的任何內容均不會限制這些權利。';
+  }
+
+  @override
+  String get privacyS10Heading => '10. 政策更新';
+
+  @override
+  String get privacyS10Body =>
+      '本政策可能會不時更改。頂部日期顯示最近一次更新時間。如果變更是重大的，本應用程式會要求您在繼續使用前重新查看。您隨時可以在「關於」畫面檢視本政策。';
+
+  @override
+  String get privacyS11Heading => '11. 有疑問？';
+
+  @override
+  String privacyS11Body(String contactEmail) {
+    return '如果您對自己的隱私權有任何疑問，可以寄送電子郵件至 $contactEmail。';
+  }
 }

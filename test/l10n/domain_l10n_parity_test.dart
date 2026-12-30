@@ -135,6 +135,8 @@ void main() {
       'onboardingTrustNotMedical',
       'aboutNotCertifiedTitle',
       'aboutUncertifiedNotice',
+      'termsS2Body',
+      'termsS3Body',
     };
 
     for (final entry in map.entries) {
@@ -153,6 +155,8 @@ void main() {
       'onboardingTrustNotMedical',
       'aboutNotCertifiedTitle',
       'aboutUncertifiedNotice',
+      'termsS2Body',
+      'termsS3Body',
     };
     final flagPattern = RegExp(r'[\u{1F1E6}-\u{1F1FF}]', unicode: true);
     final clinicalByFile = <String, RegExp>{

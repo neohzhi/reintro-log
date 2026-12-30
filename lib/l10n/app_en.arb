@@ -2688,10 +2688,6 @@
       }
     }
   },
-  "legalEnglishOnlyNotice": "This legal document is currently provided in English only.",
-  "@legalEnglishOnlyNotice": {
-    "description": "Notice banner shown on non-English locales explaining that the legal document text is currently provided in English only"
-  },
   "commonListSeparator": ", ",
   "@commonListSeparator": {
     "description": "Separator used to join localized items in screen-reader summary lists"
@@ -2735,5 +2731,241 @@
   "licensesOtherGroup": "Other",
   "@licensesOtherGroup": {
     "description": "Group heading for license entries without a valid package name"
+  },
+  "termsS1Heading": "1. Agreeing to the Terms",
+  "@termsS1Heading": {
+    "description": "Localized legal copy for termsS1Heading"
+  },
+  "termsS1Body": "By downloading or using {appName} (the \"App\"), you agree to these Terms of Service. If you don't agree, please don't use the App. The App is published by {publisher} (\"we\", \"us\", or \"our\").\n\nYou must be at least 16 years old to use the App. At setup the App asks for your birth month and year and will not let you continue if they show you are under 16. Because the App never asks for your day of birth, the check is cautious: you pass once your 16th birthday month has fully ended. The check is self-declared, and by continuing you confirm that you are at least 16. The App does not save what you enter, only that the check was passed.",
+  "@termsS1Body": {
+    "description": "Localized legal copy for termsS1Body",
+    "placeholders": {
+      "appName": {
+        "type": "String",
+        "example": "Reintro Log"
+      },
+      "publisher": {
+        "type": "String",
+        "example": "Neoh Kai Zhi"
+      }
+    }
+  },
+  "termsS2Heading": "2. Not a Medical Device (Informational Only)",
+  "@termsS2Heading": {
+    "description": "Localized legal copy for termsS2Heading"
+  },
+  "termsS2Body": "{appName} is strictly for personal record-keeping. It helps you track foods and log how you feel during a reintroduction phase.\n\nTHE APP DOES NOT PROVIDE MEDICAL ADVICE, DIAGNOSIS, OR TREATMENT. It does not treat, cure, or monitor any medical condition. {appName} is not reviewed or approved by the FDA, any Ministry of Health, or any other regulator. It is not a medical device.\n\nAlways talk to a qualified healthcare professional before changing your diet, especially if you have known allergies or intolerances. If you experience a medical emergency or allergic reaction, stop using the App and get medical help immediately. Do not rely on this App for urgent health situations.",
+  "@termsS2Body": {
+    "description": "Localized legal copy for termsS2Body",
+    "placeholders": {
+      "appName": {
+        "type": "String",
+        "example": "Reintro Log"
+      }
+    }
+  },
+  "termsS3Heading": "3. No Guarantee of Accuracy",
+  "@termsS3Heading": {
+    "description": "Localized legal copy for termsS3Heading"
+  },
+  "termsS3Body": "The App hasn't been evaluated by any clinical or dietary board. There is no guarantee that the App or its educational content is entirely accurate, complete, or suitable for your specific situation. Please use your own judgment and your healthcare professional's advice.",
+  "@termsS3Body": {
+    "description": "Localized legal copy for termsS3Body"
+  },
+  "termsS4Heading": "4. Your Responsibilities",
+  "@termsS4Heading": {
+    "description": "Localized legal copy for termsS4Heading"
+  },
+  "termsS4Body": "You are responsible for: (a) the accuracy of what you type into the App; (b) your own diet and lifestyle decisions; and (c) keeping your phone and any files you export or share secure, since your data lives locally on your device. You also agree not to misrepresent the App to others as a certified medical tool.",
+  "@termsS4Body": {
+    "description": "Localized legal copy for termsS4Body"
+  },
+  "termsS5Heading": "5. No Warranties",
+  "@termsS5Heading": {
+    "description": "Localized legal copy for termsS5Heading"
+  },
+  "termsS5Body": "TO THE EXTENT PERMITTED BY LAW, THE APP IS PROVIDED \"AS IS\" AND \"AS AVAILABLE,\" WITHOUT WARRANTIES OF ANY KIND, EXPRESS OR IMPLIED. WE DO NOT PROMISE THAT THE APP WILL BE ERROR-FREE, UNINTERRUPTED, OR COMPLETELY SECURE, OR THAT DEFECTS WILL BE FIXED. NOTHING IN THESE TERMS REMOVES RIGHTS THAT YOU HAVE UNDER MANDATORY CONSUMER PROTECTION LAW.",
+  "@termsS5Body": {
+    "description": "Localized legal copy for termsS5Body"
+  },
+  "termsS6Heading": "6. Limiting Liability",
+  "@termsS6Heading": {
+    "description": "Localized legal copy for termsS6Heading"
+  },
+  "termsS6Body": "TO THE MAXIMUM EXTENT ALLOWED BY LAW, WE ARE NOT LIABLE FOR INDIRECT, INCIDENTAL, OR CONSEQUENTIAL DAMAGES, FOR LOSS OF DATA OR PROFITS, OR FOR DECISIONS YOU MAKE ABOUT YOUR DIET OR HEALTH BASED ON YOUR USE OF THE APP. OUR TOTAL LIABILITY SHALL NOT EXCEED THE GREATER OF (A) WHAT YOU PAID FOR THE APP IN THE PAST 12 MONTHS, OR (B) $10 USD.\n\nNOTHING IN THESE TERMS EXCLUDES OR LIMITS LIABILITY THAT CANNOT BE EXCLUDED OR LIMITED BY LAW, INCLUDING LIABILITY FOR DEATH OR PERSONAL INJURY CAUSED BY NEGLIGENCE, FOR FRAUD, OR FOR ANY RIGHT YOU HAVE UNDER MANDATORY CONSUMER PROTECTION LAW. Some regions do not allow certain exclusions, so these limits apply to you only to the extent your local law permits.",
+  "@termsS6Body": {
+    "description": "Localized legal copy for termsS6Body"
+  },
+  "termsS7Heading": "7. Your Own Dietary Decisions",
+  "@termsS7Heading": {
+    "description": "Localized legal copy for termsS7Heading"
+  },
+  "termsS7Body": "Reintroducing foods can carry risks, including the possibility of an allergic reaction. The App is a record-keeping tool: it does not tell you what to eat, and the decisions you make about your diet are yours. Please discuss them with a qualified healthcare professional. This section does not limit any right you have that cannot be waived by law.",
+  "@termsS7Body": {
+    "description": "Localized legal copy for termsS7Body"
+  },
+  "termsS8Heading": "8. Updates to the App and Terms",
+  "@termsS8Heading": {
+    "description": "Localized legal copy for termsS8Heading"
+  },
+  "termsS8Body": "The App may be updated, changed, or discontinued at any time. These Terms may also change; the date at the top shows the latest update. If we make a material change, the App will ask you to review and accept the new Terms before you continue using it.",
+  "@termsS8Body": {
+    "description": "Localized legal copy for termsS8Body"
+  },
+  "termsS9Heading": "9. Stopping Use",
+  "@termsS9Heading": {
+    "description": "Localized legal copy for termsS9Heading"
+  },
+  "termsS9Body": "You can stop using the App at any time. Deleting the App removes the data it stores on your phone. The App's data is not included in device backups, so it cannot be restored from them (see the Privacy Policy). Files you exported, saved, or shared are not removed when you delete the App or your data; they are yours to manage. If the App is ever discontinued, it won't affect the data already saved on your device.",
+  "@termsS9Body": {
+    "description": "Localized legal copy for termsS9Body"
+  },
+  "termsS10Heading": "10. Governing Law",
+  "@termsS10Heading": {
+    "description": "Localized legal copy for termsS10Heading"
+  },
+  "termsS10Body": "These Terms are governed by the laws of Malaysia, except where the mandatory consumer protection laws of your own country override this and give you additional rights.",
+  "@termsS10Body": {
+    "description": "Localized legal copy for termsS10Body"
+  },
+  "termsS11Heading": "11. Contact",
+  "@termsS11Heading": {
+    "description": "Localized legal copy for termsS11Heading"
+  },
+  "termsS11Body": "If you have questions about these Terms, reach out at {contactEmail}.",
+  "@termsS11Body": {
+    "description": "Localized legal copy for termsS11Body",
+    "placeholders": {
+      "contactEmail": {
+        "type": "String",
+        "example": "neohkaizhi.dev@gmail.com"
+      }
+    }
+  },
+  "privacyS1Heading": "1. The Short Version",
+  "@privacyS1Heading": {
+    "description": "Localized legal copy for privacyS1Heading"
+  },
+  "privacyS1Body": "{appName} is published by {publisher} (\"we\", \"us\", or \"our\"); you can reach us at {contactEmail}.\n\nAs of this version, {appName} does not use a backend server or require an account, and the App itself does not use the internet. Everything you enter is stored locally on your device. This policy explains where your data lives today and how you control it. If a future version changes this (for example, by adding an online feature), we'll update this policy first and ask you to review it before you continue.",
+  "@privacyS1Body": {
+    "description": "Localized legal copy for privacyS1Body",
+    "placeholders": {
+      "appName": {
+        "type": "String",
+        "example": "Reintro Log"
+      },
+      "contactEmail": {
+        "type": "String",
+        "example": "neohkaizhi.dev@gmail.com"
+      },
+      "publisher": {
+        "type": "String",
+        "example": "Neoh Kai Zhi"
+      }
+    }
+  },
+  "privacyS2Heading": "2. The Data You Enter",
+  "@privacyS2Heading": {
+    "description": "Localized legal copy for privacyS2Heading"
+  },
+  "privacyS2Body": "The App saves the foods you add, your check-ins, your notes, and your settings (including a record that you accepted these documents, and when). Check-ins and notes about how you feel may be health-related, so treat them as sensitive. The App does not ask for or use your location, your name, or your contact details, and it does not pull health records from other sources. There are no analytics, advertising, or tracking tools built into the App, and nothing in it sends your entries over the internet. We never receive your entries unless you choose to email or share them with us.",
+  "@privacyS2Body": {
+    "description": "Localized legal copy for privacyS2Body"
+  },
+  "privacyS3Heading": "3. Everything Stays Local",
+  "@privacyS3Heading": {
+    "description": "Localized legal copy for privacyS3Heading"
+  },
+  "privacyS3Body": "In this version, everything you type stays in a local database on your device. There is no backend server, and the App does not automatically sync your data to the cloud or to anyone else.\n\nReminders are handled locally by your phone’s operating system. No push-notification servers are involved, and your check-in alerts are created on your device.\n\nYour phone, your operating system, and the app store you downloaded the App from run separately from the App. For example, if you have switched on crash or usage diagnostics on your device, the platform provider (such as Google or Apple) may receive crash information under its own privacy policy. The App does not send this itself and we do not control it.",
+  "@privacyS3Body": {
+    "description": "Localized legal copy for privacyS3Body"
+  },
+  "privacyS4Heading": "4. Moving Your Data",
+  "@privacyS4Heading": {
+    "description": "Localized legal copy for privacyS4Heading"
+  },
+  "privacyS4Body": "The ways the App itself lets data leave your phone are: exporting or sharing a backup or spreadsheet file (from the Data & Backup section of Settings), which happens only when you press the button, and any email you choose to send us (see section 5). Importing a backup only reads a file you choose; nothing is uploaded.\n\nExport files can include sensitive details you've logged, such as reactions and how you were feeling, so think about where you save or share them. Once you create a file, you are completely responsible for where you save or share it.\n\nTo share a file, the App first writes a temporary copy in its own private storage. The App removes old temporary copies when it starts, before it makes a new one, and when you use Delete All Data. Files you save to your device or send to other apps are outside the App's control and are not removed by Delete All Data.",
+  "@privacyS4Body": {
+    "description": "Localized legal copy for privacyS4Body"
+  },
+  "privacyS5Heading": "5. Reaching Out to Support",
+  "@privacyS5Heading": {
+    "description": "Localized legal copy for privacyS5Heading"
+  },
+  "privacyS5Body": "If you email {contactEmail} (for example, using the \"Send Feedback\" button), we receive your email address and whatever you choose to include in the message. The App pre-fills your operating system name and app version into the draft to help with troubleshooting; you can delete this before sending. Please don't include health details you'd rather keep private.\n\nOur email is provided by Google (Gmail), which processes messages under its own terms. We use support emails only to respond to you and to improve the App. We keep them until the issue is resolved and then for up to 12 months, after which we delete them. You can ask us at any time to give you a copy of, correct, or delete emails you sent us by writing to the same address.",
+  "@privacyS5Body": {
+    "description": "Localized legal copy for privacyS5Body",
+    "placeholders": {
+      "contactEmail": {
+        "type": "String",
+        "example": "neohkaizhi.dev@gmail.com"
+      }
+    }
+  },
+  "privacyS6Heading": "6. You Are in Control",
+  "@privacyS6Heading": {
+    "description": "Localized legal copy for privacyS6Heading"
+  },
+  "privacyS6Body": "Because your data lives on your device, you have direct control over it:\n\n• View or edit anything right inside the App.\n• Export a full copy at any time from Settings.\n• Use \"Delete All Data\" in Settings to erase your journal and settings from the App. The App then rebuilds its database file so deleted entries are not left behind in it. Backup files you exported or shared elsewhere are not touched.\n• Uninstall the App to remove its data from your phone. Important: because there is no cloud sync, uninstalling will permanently delete your food logs unless you export them first.\n\nDevice backups: the App opts out of device backup on both Android and iPhone, so its data is not included in Google, iCloud or computer backups. If you lose, reset or replace your phone, your journal cannot be restored from a device backup. Use \"Back Up All Data\" in Settings to keep your own copy, and store that file somewhere safe.",
+  "@privacyS6Body": {
+    "description": "Localized legal copy for privacyS6Body"
+  },
+  "privacyS7Heading": "7. Age Requirements",
+  "@privacyS7Heading": {
+    "description": "Localized legal copy for privacyS7Heading"
+  },
+  "privacyS7Body": "This App is not designed for children under 16. At setup, the App asks for your birth month and year to check this. That information is used only for that one-time check and is never saved; the App only keeps a yes/no record that the check was passed. The check is self-declared and we cannot verify it. The App has no user accounts or user identifiers, and we do not knowingly collect personal data from anyone under 16. If you believe a child has emailed us, please contact {contactEmail} and we will delete it.",
+  "@privacyS7Body": {
+    "description": "Localized legal copy for privacyS7Body",
+    "placeholders": {
+      "contactEmail": {
+        "type": "String",
+        "example": "neohkaizhi.dev@gmail.com"
+      }
+    }
+  },
+  "privacyS8Heading": "8. Keeping Things Secure",
+  "@privacyS8Heading": {
+    "description": "Localized legal copy for privacyS8Heading"
+  },
+  "privacyS8Body": "Your journal is stored in a database file inside the App's private storage on your device. It is protected by your operating system's app protections, your lock screen, and device encryption, but the file itself is not separately encrypted by the App. The safety of your data therefore depends heavily on your phone's own security. The App is built carefully, but we cannot guarantee the safety of data on a device that is lost, shared, or compromised, or of files you export or share.",
+  "@privacyS8Body": {
+    "description": "Localized legal copy for privacyS8Body"
+  },
+  "privacyS9Heading": "9. Your Rights",
+  "@privacyS9Heading": {
+    "description": "Localized legal copy for privacyS9Heading"
+  },
+  "privacyS9Body": "For the data in the App, you can see, change, export, and delete it yourself, as described above. For emails you send us, you can ask for access, correction, or deletion by writing to {contactEmail}. If privacy law where you live gives you other rights (for example, the right to complain to your local data protection authority), nothing in this policy limits them.",
+  "@privacyS9Body": {
+    "description": "Localized legal copy for privacyS9Body",
+    "placeholders": {
+      "contactEmail": {
+        "type": "String",
+        "example": "neohkaizhi.dev@gmail.com"
+      }
+    }
+  },
+  "privacyS10Heading": "10. Policy Updates",
+  "@privacyS10Heading": {
+    "description": "Localized legal copy for privacyS10Heading"
+  },
+  "privacyS10Body": "This policy may change occasionally. The date at the top shows when it was last updated. If a change is material, the App will ask you to review it before you continue. You can always review it from the About screen.",
+  "@privacyS10Body": {
+    "description": "Localized legal copy for privacyS10Body"
+  },
+  "privacyS11Heading": "11. Questions?",
+  "@privacyS11Heading": {
+    "description": "Localized legal copy for privacyS11Heading"
+  },
+  "privacyS11Body": "If you have any questions about your privacy, you can email {contactEmail}.",
+  "@privacyS11Body": {
+    "description": "Localized legal copy for privacyS11Body",
+    "placeholders": {
+      "contactEmail": {
+        "type": "String",
+        "example": "neohkaizhi.dev@gmail.com"
+      }
+    }
   }
 }
