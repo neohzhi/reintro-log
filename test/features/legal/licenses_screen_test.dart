@@ -89,86 +89,86 @@ void main() {
     expect(grouped.other.length, 1);
   });
 
-  testWidgets('opens LicensesScreen from AboutScreen and shows license detail', (
-    tester,
-  ) async {
-    LicenseRegistry.addLicense(() async* {
-      yield const LicenseEntryWithLineBreaks(
-        <String>['test-sample-pkg'],
-        'Sample license body for widget test.',
+  testWidgets(
+    'opens LicensesScreen from AboutScreen and shows license detail',
+    (tester) async {
+      LicenseRegistry.addLicense(() async* {
+        yield const LicenseEntryWithLineBreaks(<String>[
+          'test-sample-pkg',
+        ], 'Sample license body for widget test.');
+      });
+
+      final storage = StorageService(
+        database: AppDatabase.forTesting(NativeDatabase.memory()),
       );
-    });
+      await storage.init();
+      addTearDown(storage.close);
 
-    final storage = StorageService(
-      database: AppDatabase.forTesting(NativeDatabase.memory()),
-    );
-    await storage.init();
-    addTearDown(storage.close);
-
-    final router = GoRouter(
-      initialLocation: '/settings/about',
-      routes: [
-        GoRoute(
-          path: '/settings/about',
-          builder: (_, _) => const AboutScreen(),
-        ),
-        GoRoute(
-          path: '/legal/licenses',
-          name: legalLicensesRouteName,
-          builder: (_, _) => const LicensesScreen(),
-        ),
-      ],
-    );
-    addTearDown(router.dispose);
-
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          storageServiceProvider.overrideWithValue(storage),
-          settingsRepositoryProvider.overrideWithValue(
-            SettingsRepositoryImpl(storage.settingsDao),
+      final router = GoRouter(
+        initialLocation: '/settings/about',
+        routes: [
+          GoRoute(
+            path: '/settings/about',
+            builder: (_, _) => const AboutScreen(),
           ),
-          packageInfoProvider.overrideWith(
-            (_) async => PackageInfo(
-              appName: 'Reintro Log',
-              packageName: 'com.neohkaizhi.reintro_log',
-              version: '1.0.0',
-              buildNumber: '1',
-            ),
+          GoRoute(
+            path: '/legal/licenses',
+            name: legalLicensesRouteName,
+            builder: (_, _) => const LicensesScreen(),
           ),
         ],
-        child: MaterialApp.router(
-          theme: AppTheme.light(),
-          localizationsDelegates: kTestLocalizationsDelegates,
-          supportedLocales: kSupportedLocales,
-          routerConfig: router,
+      );
+      addTearDown(router.dispose);
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            storageServiceProvider.overrideWithValue(storage),
+            settingsRepositoryProvider.overrideWithValue(
+              SettingsRepositoryImpl(storage.settingsDao),
+            ),
+            packageInfoProvider.overrideWith(
+              (_) async => PackageInfo(
+                appName: 'Reintro Log',
+                packageName: 'com.neohkaizhi.reintro_log',
+                version: '1.0.0',
+                buildNumber: '1',
+              ),
+            ),
+          ],
+          child: MaterialApp.router(
+            theme: AppTheme.light(),
+            localizationsDelegates: kTestLocalizationsDelegates,
+            supportedLocales: kSupportedLocales,
+            routerConfig: router,
+          ),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
+      );
+      await tester.pumpAndSettle();
 
-    final licensesRow = find.text('Open-Source Licenses');
-    await tester.scrollUntilVisible(licensesRow, 300);
-    await tester.pumpAndSettle();
-    await tester.tap(licensesRow);
-    await tester.pumpAndSettle();
+      final licensesRow = find.text('Open-Source Licenses');
+      await tester.scrollUntilVisible(licensesRow, 300);
+      await tester.pumpAndSettle();
+      await tester.tap(licensesRow);
+      await tester.pumpAndSettle();
 
-    expect(find.byType(LicensesScreen), findsOneWidget);
-    expect(tester.takeException(), isNull);
+      expect(find.byType(LicensesScreen), findsOneWidget);
+      expect(tester.takeException(), isNull);
 
-    final pkgTile = find.text('test-sample-pkg');
-    await tester.scrollUntilVisible(
-      pkgTile,
-      300,
-      scrollable: find.byType(Scrollable),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(pkgTile);
-    await tester.pumpAndSettle();
+      final pkgTile = find.text('test-sample-pkg');
+      await tester.scrollUntilVisible(
+        pkgTile,
+        300,
+        scrollable: find.byType(Scrollable),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(pkgTile);
+      await tester.pumpAndSettle();
 
-    expect(find.text('Sample license body for widget test.'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
+      expect(find.text('Sample license body for widget test.'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   for (final locale in kSupportedLocales) {
     for (final dark in [false, true]) {
