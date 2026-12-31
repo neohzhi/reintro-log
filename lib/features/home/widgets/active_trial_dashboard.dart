@@ -5,6 +5,7 @@ import 'package:reintro_log/core/animation/motion.dart';
 import 'package:reintro_log/core/l10n/domain_l10n.dart';
 import 'package:reintro_log/core/utils/display_format_utils.dart';
 import 'package:reintro_log/core/widgets/glass_card.dart';
+import 'package:reintro_log/core/widgets/title_trailing.dart';
 import 'package:reintro_log/domain/entities/active_trial.dart';
 import 'package:reintro_log/domain/entities/trial_stage.dart';
 import 'package:reintro_log/domain/entities/wellness_checkin.dart';
@@ -112,45 +113,38 @@ class ActiveTrialDashboard extends StatelessWidget {
         if (trial.fiveDayWindowStartedAt != null)
           EntranceFade(
             delay: AppMotion.staggerFor(2),
-            child: Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 12),
-              child: Consumer(
-                builder: (context, ref, _) {
-                  final observing =
-                      trial.stage == TrialStage.fiveDayObservation;
-                  final elapsedDays = observing
-                      ? ref.watch(
-                          trialCountdownProvider.select(
-                            (rem) => DayProgressTimeline.elapsedDaysFor(
-                              remaining: rem,
-                              total: trial.stageDuration,
-                            ),
+            child: Consumer(
+              builder: (context, ref, _) {
+                final observing = trial.stage == TrialStage.fiveDayObservation;
+                final elapsedDays = observing
+                    ? ref.watch(
+                        trialCountdownProvider.select(
+                          (rem) => DayProgressTimeline.elapsedDaysFor(
+                            remaining: rem,
+                            total: trial.stageDuration,
                           ),
-                        )
-                      : 5;
-                  return DayProgressTimeline(
-                    remaining: Duration.zero,
-                    total: observing
-                        ? trial.stageDuration
-                        : const Duration(days: 5),
-                    elapsedDaysOverride: elapsedDays,
-                  );
-                },
-              ),
+                        ),
+                      )
+                    : 5;
+                return DayProgressTimeline(
+                  remaining: Duration.zero,
+                  total: observing
+                      ? trial.stageDuration
+                      : const Duration(days: 5),
+                  elapsedDaysOverride: elapsedDays,
+                );
+              },
             ),
           ),
         if (!isComplete)
           EntranceFade(
             delay: AppMotion.staggerFor(3),
-            child: Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 16, 0),
-              child: _StageCheckInsSection(
-                checkIns: trial.currentStageCheckIns,
-                onTap: () => CurrentStageCheckInsSheet.show(
-                  context,
-                  foodId: trial.foodId,
-                  foodName: foodName,
-                ),
+            child: _StageCheckInsSection(
+              checkIns: trial.currentStageCheckIns,
+              onTap: () => CurrentStageCheckInsSheet.show(
+                context,
+                foodId: trial.foodId,
+                foodName: foodName,
               ),
             ),
           ),
@@ -182,30 +176,28 @@ class _StageCheckInsSection extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        l10n.homeStageCheckInsTitle,
-                        style: textTheme.labelLarge,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Flexible(
-                      child: Text(
-                        l10n.homeLoggedCount(checkIns.length),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: textTheme.labelMedium?.copyWith(
-                          color: colorScheme.onSurfaceVariant,
+                TitleTrailing(
+                  label: Text(
+                    l10n.homeStageCheckInsTitle,
+                    style: textTheme.labelLarge,
+                  ),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Flexible(
+                        child: Text(
+                          l10n.homeLoggedCount(checkIns.length),
+                          style: textTheme.labelMedium?.copyWith(
+                            color: colorScheme.onSurfaceVariant,
+                          ),
                         ),
                       ),
-                    ),
-                    if (checkIns.isNotEmpty) ...[
-                      const SizedBox(width: 4),
-                      const Icon(Icons.chevron_right, size: 20),
+                      if (checkIns.isNotEmpty) ...[
+                        const SizedBox(width: 4),
+                        const Icon(Icons.chevron_right, size: 20),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
                 if (checkIns.isEmpty) ...[
                   const SizedBox(height: 8),

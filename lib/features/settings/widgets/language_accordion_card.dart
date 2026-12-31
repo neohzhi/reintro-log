@@ -9,6 +9,7 @@ import 'package:reintro_log/core/l10n/locale_controller.dart';
 import 'package:reintro_log/core/l10n/locale_engine.dart';
 import 'package:reintro_log/core/utils/a11y_announce.dart';
 import 'package:reintro_log/core/widgets/glass_card.dart';
+import 'package:reintro_log/core/widgets/title_trailing.dart';
 
 /// Calm inline expandable accordion card for selecting the app language.
 ///
@@ -97,36 +98,32 @@ class _LanguageAccordionCardState extends ConsumerState<LanguageAccordionCard> {
                           ),
                           const SizedBox(width: 16),
                           Expanded(
-                            child: Text(
-                              l10n.settingsLanguageTitle,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: textTheme.titleMedium?.copyWith(
-                                fontWeight: FontWeight.w600,
-                                color: colorScheme.onSurface,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Flexible(
-                            child: Container(
-                              padding: const EdgeInsetsDirectional.symmetric(
-                                horizontal: 10,
-                                vertical: 5,
-                              ),
-                              decoration: BoxDecoration(
-                                color: colorScheme.primary.withValues(
-                                  alpha: 0.12,
+                            child: TitleTrailing(
+                              label: Text(
+                                l10n.settingsLanguageTitle,
+                                style: textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                  color: colorScheme.onSurface,
                                 ),
-                                borderRadius: BorderRadius.circular(999),
                               ),
-                              child: Text(
-                                activeEndonym,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: textTheme.labelMedium?.copyWith(
-                                  color: colorScheme.primary,
-                                  fontWeight: FontWeight.w700,
+                              trailing: Container(
+                                padding: const EdgeInsetsDirectional.symmetric(
+                                  horizontal: 10,
+                                  vertical: 5,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: colorScheme.primary.withValues(
+                                    alpha: 0.12,
+                                  ),
+                                  borderRadius: BorderRadius.circular(999),
+                                ),
+                                child: Text(
+                                  activeEndonym,
+                                  textAlign: TextAlign.center,
+                                  style: textTheme.labelMedium?.copyWith(
+                                    color: colorScheme.primary,
+                                    fontWeight: FontWeight.w700,
+                                  ),
                                 ),
                               ),
                             ),

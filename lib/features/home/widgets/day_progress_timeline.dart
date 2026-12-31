@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:reintro_log/core/animation/motion.dart';
 import 'package:reintro_log/core/l10n/domain_l10n.dart';
 import 'package:reintro_log/core/widgets/glass_card.dart';
+import 'package:reintro_log/core/widgets/title_trailing.dart';
 
 class DayProgressTimeline extends StatelessWidget {
   final Duration remaining;
@@ -52,27 +53,21 @@ class DayProgressTimeline extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Wrap(
-              spacing: 8,
-              runSpacing: 4,
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                Text(
-                  windowFinished
-                      ? l10n.dayProgressCompleteTitle
-                      : l10n.dayProgressTitle(currentDay, 5),
-                  style: textTheme.labelLarge,
+            TitleTrailing(
+              label: Text(
+                windowFinished
+                    ? l10n.dayProgressCompleteTitle
+                    : l10n.dayProgressTitle(currentDay, 5),
+                style: textTheme.labelLarge,
+              ),
+              trailing: Text(
+                windowFinished
+                    ? l10n.dayProgressAllObserved
+                    : l10n.dayProgressRemaining(remainingDays),
+                style: textTheme.labelMedium?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
                 ),
-                Text(
-                  windowFinished
-                      ? l10n.dayProgressAllObserved
-                      : l10n.dayProgressRemaining(remainingDays),
-                  style: textTheme.labelMedium?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ],
+              ),
             ),
             const SizedBox(height: 12),
             Semantics(
