@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:reintro_log/app/theme/app_theme.dart';
-import 'package:reintro_log/core/animation/motion.dart';
 import 'package:reintro_log/core/l10n/domain_l10n.dart';
 import 'package:reintro_log/core/utils/clears_selection_on_tab_change.dart';
 import 'package:reintro_log/core/utils/debounced_search.dart';
@@ -33,8 +32,6 @@ class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
         ClearsSelectionOnTabChange<ManageCategoriesScreen>,
         DebouncedSearch<ManageCategoriesScreen> {
   final _deletingCategoryIds = <String>{};
-
-  final _enteredCategoryIds = EnteredIdTracker();
 
   final _categoryIndex = MemoizedSearchIndex<FoodCategory>();
 
@@ -295,57 +292,45 @@ class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
 
                               // Same subtree whether or not selecting (see
                               // FoodVaultScreen's itemBuilder).
-                              return EntranceFade(
-                                key: ValueKey(
-                                  'category-entrance-${category.id}',
-                                ),
-                                play:
-                                    index < 8 &&
-                                    _enteredCategoryIds.markAndCheckFirstTime(
-                                      category.id,
-                                    ),
-                                delay: index < 8
-                                    ? AppMotion.staggerFor(index)
-                                    : Duration.zero,
-                                child: Semantics(
-                                  onDismiss: (deleting || isSelecting)
-                                      ? null
-                                      : () => _confirmDelete(
-                                          category.id,
-                                          category.name,
-                                        ),
-                                  // Long-press is the only way into
-                                  // multi-select; expose it as a labeled
-                                  // action. Rename and Delete are already
-                                  // real buttons on the row.
-                                  customSemanticsActions: isSelecting
-                                      ? null
-                                      : {
-                                          CustomSemanticsAction(
-                                            label: l10n.commonSelect,
-                                          ): () =>
-                                              _toggleSelected(category.id),
-                                        },
-                                  child: Dismissible(
-                                    key: ValueKey(
-                                      'category-swipe-${category.id}',
-                                    ),
-                                    direction: isSelecting
-                                        ? DismissDirection.none
-                                        : DismissDirection.endToStart,
-                                    background: const SwipeToDeleteBackground(
-                                      borderRadius: BorderRadius.zero,
-                                    ),
-                                    confirmDismiss: isSelecting
-                                        ? null
-                                        : (deleting
-                                              ? (_) async => false
-                                              : (_) => _confirmDelete(
-                                                  category.id,
-                                                  category.name,
-                                                )),
-                                    child: row,
+                              return Semantics(
+                                key: ValueKey('category-row-${category.id}'),
+                                onDismiss: (deleting || isSelecting)
+                                    ? null
+                                    : () => _confirmDelete(
+                                        category.id,
+                                        category.name,
+                                      ),
+                                // Long-press is the only way into
+                                // multi-select; expose it as a labeled
+                                // action. Rename and Delete are already
+                                // real buttons on the row.
+                                customSemanticsActions: isSelecting
+                                    ? null
+                                    : {
+                                        CustomSemanticsAction(
+                                          label: l10n.commonSelect,
+                                        ): () =>
+                                            _toggleSelected(category.id),
+                                      },
+                                child: Dismissible(
+                                  key: ValueKey(
+                                    'category-swipe-${category.id}',
                                   ),
+                                  direction: isSelecting
+                                      ? DismissDirection.none
+                                      : DismissDirection.endToStart,
+                                  background: const SwipeToDeleteBackground(
+                                    borderRadius: BorderRadius.zero,
+                                  ),
+                                  confirmDismiss: isSelecting
+                                      ? null
+                                      : (deleting
+                                            ? (_) async => false
+                                            : (_) => _confirmDelete(
+                                                category.id,
+                                                category.name,
+                                              )),
+                                  child: row,
                                 ),
                               );
                             },

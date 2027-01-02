@@ -33,8 +33,6 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen>
   final Set<String> _selectedIds = {};
   final Set<String> _deletingEntryIds = {};
 
-  final _enteredEntryIds = EnteredIdTracker();
-
   bool _isBulkDeleting = false;
 
   @override
@@ -319,42 +317,35 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen>
 
                   // Same subtree whether or not selecting (see
                   // FoodVaultScreen's itemBuilder).
-                  return EntranceFade(
-                    key: ValueKey('history-entrance-$id'),
-                    play:
-                        index < 8 && _enteredEntryIds.markAndCheckFirstTime(id),
-                    delay: index < 8
-                        ? AppMotion.staggerFor(index)
-                        : Duration.zero,
-                    child: Semantics(
-                      onDismiss: isSelecting ? null : () => confirmAndDelete(),
-                      // Labeled actions for screen reader users; swipe and
-                      // long-press have no other discoverable equivalent.
-                      customSemanticsActions: isSelecting
-                          ? null
-                          : {
-                              CustomSemanticsAction(
-                                label: l10n.commonSelect,
-                              ): () =>
-                                  _toggleSelected(id),
-                              CustomSemanticsAction(
-                                label: l10n.foodDetailDeleteTrialAction,
-                              ): () =>
-                                  confirmAndDelete(),
-                            },
-                      child: Dismissible(
-                        key: ValueKey(id),
-                        direction: isSelecting
-                            ? DismissDirection.none
-                            : DismissDirection.endToStart,
-                        background: const SwipeToDeleteBackground(
-                          borderRadius: BorderRadius.zero,
-                        ),
-                        confirmDismiss: isSelecting
-                            ? null
-                            : (_) => confirmAndDelete(),
-                        child: row,
+                  return Semantics(
+                    key: ValueKey('history-row-$id'),
+                    onDismiss: isSelecting ? null : () => confirmAndDelete(),
+                    // Labeled actions for screen reader users; swipe and
+                    // long-press have no other discoverable equivalent.
+                    customSemanticsActions: isSelecting
+                        ? null
+                        : {
+                            CustomSemanticsAction(
+                              label: l10n.commonSelect,
+                            ): () =>
+                                _toggleSelected(id),
+                            CustomSemanticsAction(
+                              label: l10n.foodDetailDeleteTrialAction,
+                            ): () =>
+                                confirmAndDelete(),
+                          },
+                    child: Dismissible(
+                      key: ValueKey(id),
+                      direction: isSelecting
+                          ? DismissDirection.none
+                          : DismissDirection.endToStart,
+                      background: const SwipeToDeleteBackground(
+                        borderRadius: BorderRadius.zero,
                       ),
+                      confirmDismiss: isSelecting
+                          ? null
+                          : (_) => confirmAndDelete(),
+                      child: row,
                     ),
                   );
                 },

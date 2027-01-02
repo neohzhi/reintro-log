@@ -36,6 +36,9 @@ class AppMotion {
 ///
 /// Pass [play] = false to render the settled state for rows rebuilt for
 /// unrelated reasons (see [EnteredIdTracker]).
+///
+/// Not for content that is ready when a page is pushed: the route transition
+/// is already its entrance, and fading it again makes it appear late.
 class EntranceFade extends StatefulWidget {
   final Widget child;
   final Duration delay;
