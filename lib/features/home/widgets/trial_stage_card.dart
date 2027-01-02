@@ -19,6 +19,7 @@ class TrialStageCard extends StatelessWidget {
   final VoidCallback onLogCheckIn;
 
   final List<WellnessCheckIn> currentStageCheckIns;
+  final List<TrialStage> earlierBadReactionStages;
 
   const TrialStageCard({
     super.key,
@@ -31,6 +32,7 @@ class TrialStageCard extends StatelessWidget {
     required this.onAdvance,
     required this.onLogCheckIn,
     required this.currentStageCheckIns,
+    this.earlierBadReactionStages = const [],
   });
 
   @override
@@ -117,6 +119,14 @@ class TrialStageCard extends StatelessWidget {
               const SizedBox(height: 16),
               _CautionWarning(accentColor: accentColor),
             ],
+            if (earlierBadReactionStages.isNotEmpty) ...[
+              SizedBox(
+                height: (!inProgress && readyToAdvance && hasBadKeptActive)
+                    ? 8
+                    : 16,
+              ),
+              _EarlierReactionCaution(stages: earlierBadReactionStages),
+            ],
             if (!inProgress) ...[
               const SizedBox(height: 24),
               PressableScale(
@@ -145,22 +155,33 @@ class TrialStageCard extends StatelessWidget {
                 ),
               ),
             ],
-            const SizedBox(height: 12),
+            SizedBox(height: inProgress ? 24 : 12),
             PressableScale(
               child: SizedBox(
                 width: double.infinity,
-                child: OutlinedButton.icon(
-                  onPressed: onLogCheckIn,
-                  icon: const Icon(Icons.add, size: 18),
-                  label: Text(
-                    l10n.homeLogCheckInCta,
-                    textAlign: TextAlign.center,
-                  ),
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size.fromHeight(48),
-                    textStyle: const TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                ),
+                child: inProgress
+                    ? FilledButton.icon(
+                        onPressed: onLogCheckIn,
+                        icon: const Icon(Icons.add, size: 18),
+                        label: Text(
+                          l10n.homeLogCheckInCta,
+                          textAlign: TextAlign.center,
+                        ),
+                      )
+                    : OutlinedButton.icon(
+                        onPressed: onLogCheckIn,
+                        icon: const Icon(Icons.add, size: 18),
+                        label: Text(
+                          l10n.homeLogCheckInCta,
+                          textAlign: TextAlign.center,
+                        ),
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size.fromHeight(48),
+                          textStyle: const TextStyle(
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
               ),
             ),
           ],
@@ -216,76 +237,72 @@ class _CautionWarning extends StatelessWidget {
   }
 }
 
-class _InProgressIndicator extends StatefulWidget {
-  const _InProgressIndicator();
+class _EarlierReactionCaution extends StatelessWidget {
+  final List<TrialStage> stages;
+
+  const _EarlierReactionCaution({required this.stages});
 
   @override
-  State<_InProgressIndicator> createState() => _InProgressIndicatorState();
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final l10n = context.l10n;
+    final accentColor = AppTheme.warningText(
+      theme.brightness,
+      highContrast: MediaQuery.highContrastOf(context),
+    );
+    final backgroundColor = Color.alphaBlend(
+      accentColor.withValues(alpha: 0.08),
+      colorScheme.surface,
+    );
+    final message = stages.length == 1
+        ? l10n.homeEarlierReactionSingleStage(stages.single.ordinal)
+        : l10n.homeEarlierReactionMultipleStages(
+            stages.map((s) => '${s.ordinal}').join(l10n.commonListSeparator),
+          );
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsetsDirectional.symmetric(
+        horizontal: 14,
+        vertical: 10,
+      ),
+      decoration: BoxDecoration(
+        color: backgroundColor,
+        borderRadius: BorderRadius.circular(AppTheme.radiusControl),
+        border: Border.all(color: accentColor.withValues(alpha: 0.35)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(Icons.info_outline, color: accentColor, size: 18),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              message,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: colorScheme.onSurface,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
-class _InProgressIndicatorState extends State<_InProgressIndicator>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 900),
-  );
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (MediaQuery.disableAnimationsOf(context)) {
-      _controller.value = 1;
-      _controller.stop();
-    } else if (!_controller.isAnimating) {
-      _controller.repeat(reverse: true);
-    }
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
+class _InProgressIndicator extends StatelessWidget {
+  const _InProgressIndicator();
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final onSurfaceVariant = Theme.of(context).colorScheme.onSurfaceVariant;
-    final reducedMotion = MediaQuery.disableAnimationsOf(context);
 
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        reducedMotion
-            ? Container(
-                width: 8,
-                height: 8,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: onSurfaceVariant,
-                ),
-              )
-            : FadeTransition(
-                opacity: Tween<double>(begin: 0.25, end: 1).animate(
-                  CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
-                ),
-                child: Container(
-                  width: 8,
-                  height: 8,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: onSurfaceVariant,
-                  ),
-                ),
-              ),
-        const SizedBox(width: 8),
-        Flexible(
-          child: Text(
-            context.l10n.homeTimerInProgress,
-            style: textTheme.bodyMedium?.copyWith(color: onSurfaceVariant),
-          ),
-        ),
-      ],
+    return Text(
+      context.l10n.homeTimerInProgress,
+      style: textTheme.bodyMedium?.copyWith(color: onSurfaceVariant),
+      textAlign: TextAlign.center,
     );
   }
 }

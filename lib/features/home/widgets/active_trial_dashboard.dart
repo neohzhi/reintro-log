@@ -106,6 +106,7 @@ class ActiveTrialDashboard extends StatelessWidget {
                       onAdvance: onAdvanceStage,
                       onLogCheckIn: onLogCheckIn,
                       currentStageCheckIns: trial.currentStageCheckIns,
+                      earlierBadReactionStages: trial.earlierBadReactionStages,
                     ),
                   ),
           ),

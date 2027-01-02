@@ -3,94 +3,86 @@ import 'package:material_ui/material_ui.dart';
 import 'package:reintro_log/app/router.dart';
 import 'package:reintro_log/core/l10n/domain_l10n.dart';
 
-class ConsentLegalLinksText extends StatelessWidget {
-  final TextStyle? style;
-
-  const ConsentLegalLinksText({super.key, this.style});
-
-  static const _termsToken = '__REINTRO_TERMS__';
-  static const _privacyToken = '__REINTRO_PRIVACY__';
+/// Dedicated >=48dp interactive rows linking to Terms of Service and Privacy
+/// Policy, placed below the agreement checkbox for clear touch separation.
+class ConsentLegalLinkRows extends StatelessWidget {
+  const ConsentLegalLinkRows({super.key});
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final baseStyle = style ?? Theme.of(context).textTheme.bodyMedium;
-    final linkStyle = baseStyle?.copyWith(
-      color: Theme.of(context).colorScheme.primary,
-      fontWeight: FontWeight.w700,
-      decoration: TextDecoration.underline,
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _LegalLinkRow(
+          icon: Icons.description_outlined,
+          label: l10n.aboutTermsNavTitle,
+          onTap: () => context.pushNamed(legalTermsRouteName),
+        ),
+        const Divider(height: 1, indent: 16, endIndent: 16),
+        _LegalLinkRow(
+          icon: Icons.privacy_tip_outlined,
+          label: l10n.aboutPrivacyNavTitle,
+          onTap: () => context.pushNamed(legalPrivacyRouteName),
+        ),
+      ],
     );
-
-    final template = l10n.consentAgreementTemplate(_termsToken, _privacyToken);
-    final spans = <InlineSpan>[];
-    final tokenPattern = RegExp('($_termsToken|$_privacyToken)');
-    var cursor = 0;
-
-    for (final match in tokenPattern.allMatches(template)) {
-      if (match.start > cursor) {
-        spans.add(TextSpan(text: template.substring(cursor, match.start)));
-      }
-      final token = match.group(0);
-      if (token == _termsToken) {
-        spans.add(
-          WidgetSpan(
-            alignment: PlaceholderAlignment.baseline,
-            baseline: TextBaseline.alphabetic,
-            child: _LegalLinkSpan(
-              text: l10n.aboutTermsNavTitle,
-              style: linkStyle,
-              onTap: () => context.pushNamed(legalTermsRouteName),
-            ),
-          ),
-        );
-      } else if (token == _privacyToken) {
-        spans.add(
-          WidgetSpan(
-            alignment: PlaceholderAlignment.baseline,
-            baseline: TextBaseline.alphabetic,
-            child: _LegalLinkSpan(
-              text: l10n.aboutPrivacyNavTitle,
-              style: linkStyle,
-              onTap: () => context.pushNamed(legalPrivacyRouteName),
-            ),
-          ),
-        );
-      }
-      cursor = match.end;
-    }
-    if (cursor < template.length) {
-      spans.add(TextSpan(text: template.substring(cursor)));
-    }
-
-    return Text.rich(TextSpan(style: baseStyle, children: spans));
   }
 }
 
-class _LegalLinkSpan extends StatelessWidget {
-  final String text;
-  final TextStyle? style;
+class _LegalLinkRow extends StatelessWidget {
+  final IconData icon;
+  final String label;
   final VoidCallback onTap;
 
-  const _LegalLinkSpan({
-    required this.text,
-    required this.style,
+  const _LegalLinkRow({
+    required this.icon,
+    required this.label,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final textTheme = theme.textTheme;
+
     return Semantics(
       link: true,
-      label: text,
+      button: true,
+      label: label,
       child: InkWell(
         onTap: onTap,
-        mouseCursor: SystemMouseCursors.click,
-        child: Padding(
-          padding: const EdgeInsetsDirectional.symmetric(
-            vertical: 4,
-            horizontal: 2,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Padding(
+            padding: const EdgeInsetsDirectional.symmetric(
+              horizontal: 16,
+              vertical: 12,
+            ),
+            child: ExcludeSemantics(
+              child: Row(
+                children: [
+                  Icon(icon, size: 20, color: colorScheme.primary),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      label,
+                      style: textTheme.bodyMedium?.copyWith(
+                        color: colorScheme.primary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  Icon(
+                    Icons.chevron_right,
+                    size: 20,
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                ],
+              ),
+            ),
           ),
-          child: ExcludeSemantics(child: Text(text, style: style)),
         ),
       ),
     );

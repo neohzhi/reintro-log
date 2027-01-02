@@ -51,6 +51,23 @@ class ActiveTrial {
     return matches;
   }
 
+  /// Distinct earlier stages (in ascending stage order) that have a
+  /// "Felt Bad" check-in during this active trial.
+  List<TrialStage> get earlierBadReactionStages {
+    final earlier = <TrialStage>{};
+    for (final c in checkIns) {
+      if (c.mood == CheckInMood.bad &&
+          c.stage != null &&
+          c.stage!.ordinal < stage.ordinal) {
+        earlier.add(c.stage!);
+      }
+    }
+    return [
+      for (final s in TrialStage.values)
+        if (earlier.contains(s)) s,
+    ];
+  }
+
   ActiveTrial copyWith({
     TrialStage? stage,
     DateTime? stageStartedAt,

@@ -26,9 +26,11 @@ class ButtonSpinner extends StatelessWidget {
         child: SizedBox(
           width: size,
           height: size,
-          child: CircularProgressIndicator(
+          child: CircularProgressIndicator.adaptive(
             strokeWidth: strokeWidth,
-            color: Theme.of(context).colorScheme.primary,
+            valueColor: AlwaysStoppedAnimation<Color>(
+              Theme.of(context).colorScheme.primary,
+            ),
           ),
         ),
       ),

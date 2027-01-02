@@ -42,103 +42,122 @@ class _OnboardingFirstTrialScreenState
         for (final c in categories) c.id: c.name,
     };
 
-    return PopScope(
-      canPop: false,
-      child: Scaffold(
-        body: SafeArea(
-          child: Column(
-            children: [
-              Align(
-                alignment: AlignmentDirectional.topEnd,
-                child: Padding(
-                  padding: const EdgeInsetsDirectional.only(end: 8, top: 4),
-                  child: TextButton(
-                    onPressed: (_finishing || _startingFoodId != null)
-                        ? null
-                        : _skip,
-                    style: TextButton.styleFrom(
-                      foregroundColor: colorScheme.onSurfaceVariant,
+    return Scaffold(
+      body: SafeArea(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(8, 4, 8, 0),
+              child: Row(
+                children: [
+                  if (Navigator.of(context).canPop())
+                    BackButton(
+                      onPressed: (_finishing || _startingFoodId != null)
+                          ? null
+                          : () => Navigator.of(context).maybePop(),
                     ),
-                    child: Text(l10n.firstTrialSkipCta),
-                  ),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsetsDirectional.fromSTEB(24, 4, 24, 16),
-                child: Column(
-                  children: [
-                    Semantics(
-                      excludeSemantics: true,
-                      child: SvgPicture.asset(
-                        illustrationAssetPath(
-                          context,
-                          'onboarding_start_trial',
+                  Expanded(
+                    child: Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: TextButton(
+                        onPressed: (_finishing || _startingFoodId != null)
+                            ? null
+                            : _skip,
+                        style: TextButton.styleFrom(
+                          foregroundColor: colorScheme.onSurfaceVariant,
                         ),
-                        width: 96,
-                        height: 96,
+                        child: Text(
+                          l10n.firstTrialSkipCta,
+                          textAlign: TextAlign.end,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
                     ),
-                    const SizedBox(height: 16),
-                    SemanticHeading(
-                      child: Text(
-                        l10n.firstTrialTitle,
-                        style: textTheme.headlineMedium,
-                        textAlign: TextAlign.center,
-                      ),
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(24, 4, 24, 16),
+              child: Column(
+                children: [
+                  Semantics(
+                    excludeSemantics: true,
+                    child: SvgPicture.asset(
+                      illustrationAssetPath(context, 'onboarding_start_trial'),
+                      width: 96,
+                      height: 96,
                     ),
-                    const SizedBox(height: 8),
-                    Text(
-                      l10n.firstTrialBody,
-                      style: textTheme.bodyMedium?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
-                      ),
+                  ),
+                  const SizedBox(height: 16),
+                  SemanticHeading(
+                    child: Text(
+                      l10n.firstTrialTitle,
+                      style: textTheme.headlineMedium,
                       textAlign: TextAlign.center,
                     ),
-                  ],
-                ),
-              ),
-              Expanded(
-                child: foodsAsync.when(
-                  loading: () => const LoadingStateView(),
-                  error: (e, st) => ErrorStateView(
-                    error: e,
-                    onRetry: () => ref.invalidate(allFoodsProvider),
                   ),
-                  data: (foods) => foods.isEmpty
-                      ? Center(
-                          child: Padding(
-                            padding: const EdgeInsetsDirectional.all(24),
-                            child: Text(
-                              l10n.firstTrialEmptyFallback,
-                              style: textTheme.bodyMedium?.copyWith(
-                                color: colorScheme.onSurfaceVariant,
-                              ),
-                              textAlign: TextAlign.center,
-                            ),
-                          ),
-                        )
-                      : ListView.builder(
-                          padding: EdgeInsetsDirectional.only(
-                            top: 4,
-                            bottom: 8 + MediaQuery.paddingOf(context).bottom,
-                          ),
-                          itemCount: foods.length,
-                          itemBuilder: (context, index) {
-                            final food = foods[index];
-                            return FoodPickerTile(
-                              food: food,
-                              categoryName: categoriesById[food.categoryId],
-                              isLoading: _startingFoodId == food.id,
-                              onTap: (_finishing || _startingFoodId != null)
-                                  ? () {}
-                                  : () => _startFirstTrial(food),
-                            );
-                          },
-                        ),
-                ),
+                  const SizedBox(height: 8),
+                  Text(
+                    l10n.firstTrialBody,
+                    style: textTheme.bodyMedium?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                ],
               ),
-            ],
-          ),
+            ),
+            Expanded(
+              child: foodsAsync.when(
+                loading: () => const LoadingStateView(),
+                error: (e, st) => ErrorStateView(
+                  error: e,
+                  onRetry: () => ref.invalidate(allFoodsProvider),
+                ),
+                data: (foods) => foods.isEmpty
+                    ? Center(
+                        child: Padding(
+                          padding: const EdgeInsetsDirectional.all(24),
+                          child: Text(
+                            l10n.firstTrialEmptyFallback,
+                            style: textTheme.bodyMedium?.copyWith(
+                              color: colorScheme.onSurfaceVariant,
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
+                      )
+                    : ListView.separated(
+                        padding: EdgeInsetsDirectional.only(
+                          top: 4,
+                          bottom: 8 + MediaQuery.paddingOf(context).bottom,
+                        ),
+                        itemCount: foods.length,
+                        separatorBuilder: (context, _) => Divider(
+                          height: 1,
+                          thickness: 1,
+                          indent: 16,
+                          endIndent: 16,
+                          color: colorScheme.outlineVariant.withValues(
+                            alpha: 0.4,
+                          ),
+                        ),
+                        itemBuilder: (context, index) {
+                          final food = foods[index];
+                          return FoodPickerTile(
+                            food: food,
+                            categoryName: categoriesById[food.categoryId],
+                            isLoading: _startingFoodId == food.id,
+                            onTap: (_finishing || _startingFoodId != null)
+                                ? null
+                                : () => _startFirstTrial(food),
+                          );
+                        },
+                      ),
+              ),
+            ),
+          ],
         ),
       ),
     );

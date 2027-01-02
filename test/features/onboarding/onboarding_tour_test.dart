@@ -10,7 +10,10 @@ import 'package:reintro_log/core/services/storage_service.dart';
 import 'package:reintro_log/data/drift/app_database.dart';
 import 'package:reintro_log/data/repositories/settings_repository_impl.dart';
 import 'package:reintro_log/domain/entities/app_settings.dart';
+import 'package:reintro_log/features/onboarding/screens/onboarding_first_trial_screen.dart';
+import 'package:reintro_log/features/onboarding/screens/onboarding_starter_kit_screen.dart';
 import 'package:reintro_log/features/onboarding/screens/onboarding_tour_screen.dart';
+import 'package:reintro_log/data/repositories/food_repository_impl.dart';
 
 import '../../l10n/test_l10n_app.dart';
 
@@ -41,7 +44,11 @@ Future<void> _pumpTour(
 }
 
 void main() {
-  const titles = ['Guided Trials', 'Wellness Check-Ins', 'Discover Patterns'];
+  const titles = [
+    'Guided Trials',
+    'Wellness Check-Ins',
+    'Review Trial Outcomes',
+  ];
 
   final scenarios = <String, (ThemeData, double, Size)>{
     'light, 1x text, small phone': (AppTheme.light(), 1, const Size(320, 568)),
@@ -86,13 +93,102 @@ void main() {
     handle.dispose();
   });
 
-  testWidgets('Back does not leave the first-run flow', (tester) async {
+  testWidgets('first-run tour shows Continue without duplicate Skip (P1-6)', (
+    tester,
+  ) async {
     await _pumpTour(tester, theme: AppTheme.light());
 
-    await tester.binding.handlePopRoute();
+    expect(find.text('Skip'), findsNothing);
+    expect(find.text('Continue'), findsOneWidget);
+    expect(find.text('Get Started'), findsNothing);
+  });
+
+  testWidgets('Back steps cleanly through onboarding flow (P1-8)', (
+    tester,
+  ) async {
+    final storage = StorageService(
+      database: AppDatabase.forTesting(NativeDatabase.memory()),
+    );
+    await storage.init();
+    addTearDown(storage.close);
+
+    final router = GoRouter(
+      initialLocation: '/onboarding/tour',
+      routes: [
+        GoRoute(
+          path: '/onboarding/tour',
+          builder: (_, _) => const OnboardingTourScreen(),
+        ),
+        GoRoute(
+          path: '/onboarding/starter-kit',
+          builder: (_, _) => const OnboardingStarterKitScreen(),
+        ),
+        GoRoute(
+          path: '/onboarding/first-trial',
+          builder: (_, _) => const OnboardingFirstTrialScreen(),
+        ),
+      ],
+    );
+
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          storageServiceProvider.overrideWithValue(storage),
+          foodRepositoryProvider.overrideWithValue(
+            FoodRepositoryImpl(storage.foodDao),
+          ),
+          settingsRepositoryProvider.overrideWithValue(
+            SettingsRepositoryImpl(storage.settingsDao),
+          ),
+        ],
+        child: MaterialApp.router(
+          theme: AppTheme.light(),
+          localizationsDelegates: kTestLocalizationsDelegates,
+          supportedLocales: kSupportedLocales,
+          routerConfig: router,
+        ),
+      ),
+    );
     await tester.pumpAndSettle();
 
-    expect(find.text('Guided Trials'), findsOneWidget);
+    // Tour -> Starter Kit via Continue.
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+    expect(find.byType(OnboardingStarterKitScreen), findsOneWidget);
+
+    // Select a starter food and proceed to First Trial.
+    final milkChip = find.text(enL10n.starterFoodMilk);
+    await tester.scrollUntilVisible(
+      milkChip,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(milkChip);
+    await tester.pumpAndSettle();
+    final continueBtn = find.text(enL10n.starterKitContinueCta(1));
+    await tester.scrollUntilVisible(
+      continueBtn,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(continueBtn);
+    await tester.pumpAndSettle();
+    expect(find.byType(OnboardingFirstTrialScreen), findsOneWidget);
+
+    // Back -> Starter Kit.
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byType(OnboardingStarterKitScreen), findsOneWidget);
+
+    // Back -> Tour.
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byType(OnboardingTourScreen), findsOneWidget);
   });
 
   group('replay from Settings', () {
@@ -183,14 +279,12 @@ void main() {
       expect(find.text('open replay'), findsOneWidget);
     });
 
-    testWidgets('Skip and Back both return to Settings', (tester) async {
+    testWidgets('replay hides Skip and Back returns to Settings', (
+      tester,
+    ) async {
       await pumpReplay(tester);
-      await tester.tap(find.text('Skip'));
-      await tester.pumpAndSettle();
-      expect(find.text('open replay'), findsOneWidget);
+      expect(find.text('Skip'), findsNothing);
 
-      await tester.tap(find.text('open replay'));
-      await tester.pumpAndSettle();
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(find.text('open replay'), findsOneWidget);

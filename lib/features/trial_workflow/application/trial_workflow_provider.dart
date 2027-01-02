@@ -122,14 +122,17 @@ class TrialWorkflowNotifier extends Notifier<AsyncValue<void>> {
     }
   });
 
-  Future<void> advanceStage() => _runExclusive(() async {
+  Future<ActiveTrial?> advanceStage() => _runExclusive<ActiveTrial?>(() async {
     final trial = ref.read(activeTrialProvider).value;
-    if (trial == null) return;
-    if (!trial.stageComplete && trial.stageDuration > Duration.zero) return;
+    if (trial == null) return null;
+    if (!trial.stageComplete && trial.stageDuration > Duration.zero) {
+      return null;
+    }
 
     final next = trial.stage.next;
-    if (next == null) return;
+    if (next == null) return null;
 
+    final previous = trial;
     final settings = await ref.read(settingsRepositoryProvider).getSettings();
     final now = DateTime.now();
     final duration = settings.effectiveDuration(next.defaultDuration);
@@ -156,7 +159,25 @@ class TrialWorkflowNotifier extends Notifier<AsyncValue<void>> {
       await notificationService.cancelDailyReminder();
       await notificationService.cancelStageComplete();
     }
+    return previous;
   });
+
+  /// Restores [snapshot]'s stage and timer state after an accidental advance,
+  /// preserving any check-ins recorded since the snapshot was taken.
+  Future<bool> restoreStage(ActiveTrial snapshot) async {
+    final restored = await _runExclusive<bool>(() async {
+      final current = await ref.read(activeTrialProvider.future);
+      if (current == null || current.foodId != snapshot.foodId) return false;
+
+      await ref
+          .read(activeTrialProvider.notifier)
+          .save(snapshot.copyWith(checkIns: current.checkIns));
+      await _cancelAllTrialNotifications();
+      await rescheduleActiveTrialNotifications();
+      return true;
+    });
+    return restored ?? false;
+  }
 
   /// Closes the trial atomically in one transaction: sets the food's outcome
   /// status, appends a history entry (including [finalCheckIn] when ending from

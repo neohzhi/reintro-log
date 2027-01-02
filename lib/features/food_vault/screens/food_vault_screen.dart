@@ -249,7 +249,7 @@ class _FoodVaultScreenState extends ConsumerState<FoodVaultScreen>
                                     query: searchQuery,
                                     filter: _filter,
                                   ))
-                          : ListView.builder(
+                          : ListView.separated(
                               keyboardDismissBehavior:
                                   ScrollViewKeyboardDismissBehavior.onDrag,
                               padding: EdgeInsets.fromLTRB(
@@ -259,6 +259,16 @@ class _FoodVaultScreenState extends ConsumerState<FoodVaultScreen>
                                 fabScrollClearance(context),
                               ),
                               itemCount: filtered.length,
+                              separatorBuilder: (context, _) => Divider(
+                                height: 1,
+                                thickness: 1,
+                                indent: 16,
+                                endIndent: 16,
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .outlineVariant
+                                    .withValues(alpha: 0.4),
+                              ),
                               itemBuilder: (context, index) {
                                 final food = filtered[index];
                                 final selected = validSelectedIds.contains(
@@ -313,55 +323,50 @@ class _FoodVaultScreenState extends ConsumerState<FoodVaultScreen>
                                   delay: index < 8
                                       ? AppMotion.staggerFor(index)
                                       : Duration.zero,
-                                  child: Padding(
-                                    // Applied outside the Dismissible so the margin
-                                    // doesn't slide with the swipe (see
-                                    // FoodListTile.defaultMargin).
-                                    padding: FoodListTile.defaultMargin,
-                                    child: Semantics(
-                                      onDismiss: isSelecting
-                                          ? null
-                                          : () => _confirmDelete(food),
-                                      // Explicit, labeled actions in the screen
-                                      // reader's actions menu: swipe, long-press
-                                      // and the overflow menu are otherwise
-                                      // invisible to TalkBack/VoiceOver users.
-                                      customSemanticsActions: isSelecting
-                                          ? null
-                                          : {
-                                              CustomSemanticsAction(
-                                                label: l10n.commonSelect,
-                                              ): () =>
-                                                  _toggleSelected(food.id),
-                                              CustomSemanticsAction(
-                                                label: l10n.commonEdit,
-                                              ): () {
-                                                unfocusSearch();
-                                                showDialog<void>(
-                                                  context: context,
-                                                  builder: (context) =>
-                                                      AddFoodDialog(
-                                                        existing: food,
-                                                      ),
-                                                );
-                                              },
-                                              CustomSemanticsAction(
-                                                label: l10n.commonDelete,
-                                              ): () =>
-                                                  _confirmDelete(food),
+                                  child: Semantics(
+                                    onDismiss: isSelecting
+                                        ? null
+                                        : () => _confirmDelete(food),
+                                    // Explicit, labeled actions in the screen
+                                    // reader's actions menu: swipe, long-press
+                                    // and the overflow menu are otherwise
+                                    // invisible to TalkBack/VoiceOver users.
+                                    customSemanticsActions: isSelecting
+                                        ? null
+                                        : {
+                                            CustomSemanticsAction(
+                                              label: l10n.commonSelect,
+                                            ): () =>
+                                                _toggleSelected(food.id),
+                                            CustomSemanticsAction(
+                                              label: l10n.commonEdit,
+                                            ): () {
+                                              unfocusSearch();
+                                              showDialog<void>(
+                                                context: context,
+                                                builder: (context) =>
+                                                    AddFoodDialog(
+                                                      existing: food,
+                                                    ),
+                                              );
                                             },
-                                      child: Dismissible(
-                                        key: ValueKey('food-swipe-${food.id}'),
-                                        direction: isSelecting
-                                            ? DismissDirection.none
-                                            : DismissDirection.endToStart,
-                                        background:
-                                            const SwipeToDeleteBackground(),
-                                        confirmDismiss: isSelecting
-                                            ? null
-                                            : (_) => _confirmDelete(food),
-                                        child: tile,
+                                            CustomSemanticsAction(
+                                              label: l10n.commonDelete,
+                                            ): () =>
+                                                _confirmDelete(food),
+                                          },
+                                    child: Dismissible(
+                                      key: ValueKey('food-swipe-${food.id}'),
+                                      direction: isSelecting
+                                          ? DismissDirection.none
+                                          : DismissDirection.endToStart,
+                                      background: const SwipeToDeleteBackground(
+                                        borderRadius: BorderRadius.zero,
                                       ),
+                                      confirmDismiss: isSelecting
+                                          ? null
+                                          : (_) => _confirmDelete(food),
+                                      child: tile,
                                     ),
                                   ),
                                 );
@@ -432,7 +437,7 @@ class _FoodVaultScreenState extends ConsumerState<FoodVaultScreen>
               ? const SizedBox(
                   width: 20,
                   height: 20,
-                  child: CircularProgressIndicator(strokeWidth: 2),
+                  child: CircularProgressIndicator.adaptive(strokeWidth: 2),
                 )
               : const Icon(Icons.delete_outline),
           tooltip: l10n.commonDeleteSelectedTooltip,

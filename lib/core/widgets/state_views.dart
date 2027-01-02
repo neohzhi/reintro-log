@@ -19,7 +19,7 @@ class LoadingStateView extends StatelessWidget {
         child: Semantics(
           label: context.l10n.commonLoading,
           liveRegion: true,
-          child: const CircularProgressIndicator(),
+          child: const CircularProgressIndicator.adaptive(),
         ),
       ),
     );

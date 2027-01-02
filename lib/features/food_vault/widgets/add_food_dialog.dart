@@ -176,7 +176,9 @@ class _AddFoodDialogState extends ConsumerState<AddFoodDialog>
                         child: SizedBox(
                           height: 20,
                           width: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2.5),
+                          child: CircularProgressIndicator.adaptive(
+                            strokeWidth: 2.5,
+                          ),
                         ),
                       ),
                       error: (e, st) => InlineErrorRow(

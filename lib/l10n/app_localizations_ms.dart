@@ -39,6 +39,9 @@ class AppLocalizationsMs extends AppLocalizations {
   String get commonDone => 'Selesai';
 
   @override
+  String get commonContinue => 'Teruskan';
+
+  @override
   String get commonSkip => 'Langkau';
 
   @override
@@ -141,16 +144,17 @@ class AppLocalizationsMs extends AppLocalizations {
   }
 
   @override
-  String get stagePromptHalfTeaspoon => 'Cuba ½ sudu teh';
+  String get stagePromptHalfTeaspoon => 'Bahagian rujukan: ½ sudu teh';
 
   @override
-  String get stagePromptOneTeaspoon => 'Cuba 1 sudu teh';
+  String get stagePromptOneTeaspoon => 'Bahagian rujukan: 1 sudu teh';
 
   @override
-  String get stagePromptOneAndHalfTeaspoon => 'Cuba 1½ sudu teh';
+  String get stagePromptOneAndHalfTeaspoon => 'Bahagian rujukan: 1½ sudu teh';
 
   @override
-  String get stagePromptFiveDayObservation => 'Cuba hidangan biasa';
+  String get stagePromptFiveDayObservation =>
+      'Bahagian rujukan: hidangan biasa';
 
   @override
   String get stagePromptComplete => 'Percubaan Makanan Selesai';
@@ -223,10 +227,10 @@ class AppLocalizationsMs extends AppLocalizations {
   }
 
   @override
-  String get intensityLevel1 => 'Ringan';
+  String get intensityLevel1 => 'Sedikit';
 
   @override
-  String get intensityLevel2 => 'Sedikit';
+  String get intensityLevel2 => 'Ringan';
 
   @override
   String get intensityLevel3 => 'Sederhana';
@@ -685,7 +689,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get foodDeleteActiveTrialBlocked =>
-      'Makanan ini mempunyai percubaan aktif — tamatkan atau buang percubaan itu terlebih dahulu.';
+      'Makanan ini mempunyai percubaan aktif. Tamatkan atau buang percubaan itu terlebih dahulu.';
 
   @override
   String foodDeleteError(String name) {
@@ -713,7 +717,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String foodBulkDeleteSkipped(int count) {
-    return '$count makanan mempunyai percubaan aktif — tamatkan atau buang percubaan itu terlebih dahulu.';
+    return '$count makanan mempunyai percubaan aktif. Tamatkan atau buang percubaan itu terlebih dahulu.';
   }
 
   @override
@@ -812,7 +816,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get categoryDeleteInUse =>
-      'Kategori ini masih mengandungi makanan — alih atau padam makanan itu terlebih dahulu.';
+      'Kategori ini masih mengandungi makanan. Alih atau padam makanan itu terlebih dahulu.';
 
   @override
   String categoryDeleteError(String name) {
@@ -826,7 +830,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String categoryBulkDeleteSkipped(int count) {
-    return '$count kategori masih mengandungi makanan — alih atau padam makanan itu terlebih dahulu.';
+    return '$count kategori masih mengandungi makanan. Alih atau padam makanan itu terlebih dahulu.';
   }
 
   @override
@@ -1015,6 +1019,20 @@ class AppLocalizationsMs extends AppLocalizations {
       'Tidak dapat menamatkan percubaan. Sila cuba lagi.';
 
   @override
+  String get checkInEmergencyGuidance =>
+      'Jika anda sukar bernafas, mengalami bengkak pada muka atau tekak, atau rasa hendak pengsan, dapatkan bantuan kecemasan dengan segera.';
+
+  @override
+  String get checkInSaveAndEndTrialCta => 'Simpan & Tamatkan Percubaan';
+
+  @override
+  String get checkInEndTrialConfirmTitle => 'Tamatkan percubaan ini?';
+
+  @override
+  String get checkInEndTrialConfirmMessage =>
+      'Ini akan menyimpan semakan anda, menutup percubaan aktif dan menandakan makanan ini sebagai Perlu Semakan.';
+
+  @override
   String get intensitySemanticsUnset => 'Tahap keamatan, pilihan';
 
   @override
@@ -1053,7 +1071,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String timelineSheetTitle(String foodName) {
-    return '$foodName — Sejarah Semakan';
+    return '$foodName: Sejarah Semakan';
   }
 
   @override
@@ -1119,7 +1137,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get trialHistoryDetailDeletedFood =>
-      'Dipadam dari Peti Makanan — sejarah dikekalkan';
+      'Dipadam dari Peti Makanan, sejarah dikekalkan';
 
   @override
   String get trialHistoryDetailLoadError =>
@@ -1140,7 +1158,7 @@ class AppLocalizationsMs extends AppLocalizations {
       'Percubaan yang selesai akan dipaparkan di sini bersama keputusannya.';
 
   @override
-  String get historyFoodDeletedKept => 'Makanan dipadam — sejarah dikekalkan';
+  String get historyFoodDeletedKept => 'Makanan dipadam, sejarah dikekalkan';
 
   @override
   String get historyDeleteTrialConfirmTitle => 'Padam percubaan ini?';
@@ -1342,7 +1360,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get onboardingAgeGateHint =>
-      'Tidak disimpan — hanya untuk semakan umur.';
+      'Tidak disimpan. Hanya untuk semakan umur.';
 
   @override
   String get onboardingAgeGateUnderageBody =>
@@ -1353,6 +1371,11 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get onboardingBirthYearSemantics => 'Tahun lahir';
+
+  @override
+  String onboardingBirthYearRangeError(int minYear, int maxYear) {
+    return 'Masukkan tahun antara $minYear hingga $maxYear.';
+  }
 
   @override
   String get onboardingAgreeCheckboxSemantics =>
@@ -1401,10 +1424,10 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get tourFeatureCheckInsBody =>
-      'Rekod keadaan anda dalam beberapa saat: perasaan, pemerhatian, keamatan dan masa — semuanya pilihan.';
+      'Rekod keadaan anda dalam beberapa saat: perasaan, pemerhatian, keamatan dan masa, semuanya pilihan.';
 
   @override
-  String get tourFeaturePatternsTitle => 'Kenal Pasti Corak';
+  String get tourFeaturePatternsTitle => 'Semak Keputusan Percubaan';
 
   @override
   String get tourFeaturePatternsBody =>
@@ -1541,7 +1564,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get firstTrialEmptyFallback =>
-      'Tiada makanan untuk dipilih lagi — anda boleh memulakan percubaan bila-bila masa dari skrin Utama.';
+      'Tiada makanan untuk dipilih lagi. Anda boleh memulakan percubaan bila-bila masa dari skrin Utama.';
 
   @override
   String get aboutVersionUnavailable => 'Versi tidak tersedia';
@@ -1559,11 +1582,11 @@ class AppLocalizationsMs extends AppLocalizations {
       'Reintro Log membantu anda memperkenalkan semula makanan selepas diet penyingkiran: ikuti sukatan berperingkat, rekod semakan, dan lihat makanan yang serasi dengan anda.';
 
   @override
-  String get aboutMissionTitle => 'Misi Kami';
+  String get aboutMissionTitle => 'Cara data anda kekal setempat';
 
   @override
   String get aboutMissionBody =>
-      'Reintro Log menjadikan penjejakan pengenalan semula makanan mudah dan tenang. Ia kekal ringkas dan peribadi, dengan sejarah serta semakan disimpan pada peranti anda.';
+      'Reintro Log menyimpan senarai makanan, pemasa peringkat dan semakan anda pada peranti anda tanpa akaun atau penyegerakan awan.';
 
   @override
   String get aboutNotCertifiedTitle => 'Bukan peranti perubatan yang diperakui';
@@ -1653,10 +1676,6 @@ class AppLocalizationsMs extends AppLocalizations {
   String get notifPrimerNotNowCta => 'Bukan Sekarang';
 
   @override
-  String get notifPrimerDiscardHint =>
-      'Ketik Benarkan atau Bukan Sekarang untuk meneruskan.';
-
-  @override
   String get notifChannelStageName => 'Pemasa Peringkat Tamat';
 
   @override
@@ -1675,11 +1694,11 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get notifStageCompleteBodyFallback =>
-      'Pemasa peringkat anda telah tamat — masa untuk semakan ringkas!';
+      'Pemasa peringkat anda telah tamat. Masa untuk semakan ringkas.';
 
   @override
   String notifStageCompleteBody(String stagePrompt) {
-    return '$stagePrompt selesai — masa untuk semakan ringkas!';
+    return 'Pemasa peringkat selesai ($stagePrompt). Masa untuk semakan ringkas.';
   }
 
   @override
@@ -1771,7 +1790,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String homeStageCheckInSummary(String mood, String when) {
-    return '$mood — $when';
+    return '$mood, $when';
   }
 
   @override
@@ -1892,7 +1911,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get termsS7Body =>
-      'Memperkenalkan semula makanan boleh membawa risiko, termasuk kemungkinan tindak balas alahan. Aplikasi ini ialah alat penyimpanan rekod: ia tidak memberitahu anda apa yang perlu dimakan, dan keputusan yang anda buat mengenai diet anda adalah milik anda sendiri. Sila bincangkannya dengan profesional penjagaan kesihatan yang bertauliah. Bahagian ini tidak mengehadkan sebarang hak anda yang tidak boleh diketepikan oleh undang-undang.';
+      'Memperkenalkan semula makanan boleh membawa risiko, termasuk kemungkinan tindak balas alahan. Aplikasi ini ialah alat penyimpanan rekod: jumlah peringkat dan pemasa terbina dalam hanyalah templat pengelogan umum, bukan arahan pemakanan atau perubatan yang diperibadikan, dan keputusan yang anda buat mengenai diet anda adalah milik anda sendiri. Sila bincangkannya dengan profesional penjagaan kesihatan yang bertauliah. Bahagian ini tidak mengehadkan sebarang hak anda yang tidak boleh diketepikan oleh undang-undang.';
 
   @override
   String get termsS8Heading => '8. Kemas Kini kepada Aplikasi dan Terma';
@@ -2004,4 +2023,36 @@ class AppLocalizationsMs extends AppLocalizations {
   String privacyS11Body(String contactEmail) {
     return 'Jika anda mempunyai sebarang soalan tentang privasi anda, anda boleh menghantar e-mel ke $contactEmail.';
   }
+
+  @override
+  String get commonUndo => 'Buat Asal';
+
+  @override
+  String get homeStageReferenceNote =>
+      'Laraskan mengikut pelan pengamal kesihatan anda.';
+
+  @override
+  String homeStageAdvancedSnack(int stageNumber, String stageLabel) {
+    return 'Dialih ke Peringkat $stageNumber: $stageLabel.';
+  }
+
+  @override
+  String get homeStageAdvancedCompleteSnack => 'Semua peringkat selesai.';
+
+  @override
+  String get homeUndoAdvanceError =>
+      'Tidak dapat memulihkan peringkat sebelumnya.';
+
+  @override
+  String homeEarlierReactionSingleStage(int stageNumber) {
+    return 'Tindak balas awal direkodkan dalam Peringkat $stageNumber.';
+  }
+
+  @override
+  String homeEarlierReactionMultipleStages(String stages) {
+    return 'Tindak balas awal direkodkan dalam Peringkat $stages.';
+  }
+
+  @override
+  String get onboardingBirthYearHint => 'cth. 1990';
 }

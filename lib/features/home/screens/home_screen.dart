@@ -1,3 +1,6 @@
+import 'dart:async' show unawaited;
+
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -7,6 +10,7 @@ import 'package:reintro_log/core/widgets/app_popup_menu.dart';
 import 'package:reintro_log/core/widgets/app_snack_bar.dart';
 import 'package:reintro_log/core/widgets/confirm_dialog.dart';
 import 'package:reintro_log/core/widgets/state_views.dart';
+import 'package:reintro_log/domain/entities/active_trial.dart';
 import 'package:reintro_log/domain/entities/food.dart';
 import 'package:reintro_log/domain/entities/trial_stage.dart';
 import 'package:reintro_log/features/food_vault/application/food_vault_provider.dart';
@@ -104,6 +108,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     setState(() => _trialActionInProgress = true);
     try {
       await ref.read(trialWorkflowProvider.notifier).startCurrentStageTimer();
+      if (mounted) unawaited(HapticFeedback.lightImpact());
     } catch (e) {
       if (mounted) {
         AppSnackBar.error(context, context.l10n.homeStartTimerError, error: e);
@@ -117,7 +122,28 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     if (_trialActionInProgress) return;
     setState(() => _trialActionInProgress = true);
     try {
-      await ref.read(trialWorkflowProvider.notifier).advanceStage();
+      final previous = await ref
+          .read(trialWorkflowProvider.notifier)
+          .advanceStage();
+      if (previous != null && mounted) {
+        unawaited(HapticFeedback.mediumImpact());
+        final l10n = context.l10n;
+        final nextStage = previous.stage.next;
+        final message = nextStage == TrialStage.complete
+            ? l10n.homeStageAdvancedCompleteSnack
+            : l10n.homeStageAdvancedSnack(
+                nextStage!.ordinal,
+                localizedStageShortLabel(nextStage, l10n),
+              );
+        AppSnackBar.success(
+          context,
+          message,
+          action: SnackBarAction(
+            label: l10n.commonUndo,
+            onPressed: () => _undoAdvanceStage(previous),
+          ),
+        );
+      }
     } catch (e) {
       if (mounted) {
         AppSnackBar.error(
@@ -125,6 +151,25 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           context.l10n.homeAdvanceStageError,
           error: e,
         );
+      }
+    } finally {
+      if (mounted) setState(() => _trialActionInProgress = false);
+    }
+  }
+
+  Future<void> _undoAdvanceStage(ActiveTrial previous) async {
+    if (_trialActionInProgress) return;
+    setState(() => _trialActionInProgress = true);
+    try {
+      final restored = await ref
+          .read(trialWorkflowProvider.notifier)
+          .restoreStage(previous);
+      if (restored && mounted) {
+        unawaited(HapticFeedback.lightImpact());
+      }
+    } catch (e) {
+      if (mounted) {
+        AppSnackBar.error(context, context.l10n.homeUndoAdvanceError, error: e);
       }
     } finally {
       if (mounted) setState(() => _trialActionInProgress = false);
@@ -180,6 +225,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     setState(() => _trialActionInProgress = true);
     try {
       await ref.read(trialWorkflowProvider.notifier).endTrial(outcome);
+      if (mounted) unawaited(HapticFeedback.mediumImpact());
     } catch (e) {
       if (mounted) {
         AppSnackBar.error(context, context.l10n.homeUpdateTrialError, error: e);

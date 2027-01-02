@@ -11,7 +11,6 @@ import 'package:reintro_log/core/widgets/app_snack_bar.dart';
 import 'package:reintro_log/core/widgets/confirm_delete_trial.dart';
 import 'package:reintro_log/core/widgets/confirm_dialog.dart';
 import 'package:reintro_log/core/widgets/empty_state.dart';
-import 'package:reintro_log/core/widgets/glass_card.dart';
 import 'package:reintro_log/core/widgets/state_views.dart';
 import 'package:reintro_log/core/widgets/status_pill.dart';
 import 'package:reintro_log/core/widgets/swipe_to_delete_background.dart';
@@ -113,7 +112,9 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen>
                         ? const SizedBox(
                             width: 20,
                             height: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2),
+                            child: CircularProgressIndicator.adaptive(
+                              strokeWidth: 2,
+                            ),
                           )
                         : const Icon(Icons.delete_outline),
                     tooltip: l10n.commonDeleteSelectedTooltip,
@@ -158,7 +159,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen>
                   body: l10n.historyEmptyBody,
                 );
               }
-              return ListView.builder(
+              return ListView.separated(
                 padding: EdgeInsetsDirectional.fromSTEB(
                   0,
                   8,
@@ -166,6 +167,14 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen>
                   MediaQuery.paddingOf(context).bottom + 16,
                 ),
                 itemCount: items.length,
+                separatorBuilder: (context, _) => Divider(
+                  height: 1,
+                  thickness: 1,
+                  indent: 16,
+                  endIndent: 16,
+                  color: Theme.of(context).colorScheme.outlineVariant
+                      .withValues(alpha: 0.4),
+                ),
                 itemBuilder: (context, index) {
                   final item = items[index];
                   final id = item.entry.id;
@@ -173,8 +182,8 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen>
                       item.food?.name ?? l10n.commonDeletedFoodName;
                   final selected = validSelectedIds.contains(id);
 
-                  final row = GlassCard(
-                    margin: EdgeInsets.zero,
+                  final row = Material(
+                    type: MaterialType.transparency,
                     child: ListTile(
                       dense: !largeScale,
                       visualDensity: largeScale
@@ -199,7 +208,11 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen>
                             foodName,
                             overflow: TextOverflow.ellipsis,
                             style: Theme.of(context).textTheme.titleMedium
-                                ?.copyWith(color: glassCardTextColor(context)),
+                                ?.copyWith(
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onSurface,
+                                ),
                           ),
                           _CheckInCountBadge(count: item.entry.checkIns.length),
                         ],
@@ -256,11 +269,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen>
                           .colorScheme
                           .primaryContainer
                           .withValues(alpha: 0.3),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(
-                          AppTheme.radiusControl,
-                        ),
-                      ),
+                      shape: const RoundedRectangleBorder(),
                       onTap: isSelecting
                           ? () => _toggleSelected(id)
                           : () => TrialHistoryDetailSheet.show(
@@ -271,11 +280,6 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen>
                             ),
                       onLongPress: () => _toggleSelected(id),
                     ),
-                  );
-
-                  const rowPadding = EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 5,
                   );
 
                   Future<bool> confirmAndDelete() async {
@@ -322,37 +326,34 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen>
                     delay: index < 8
                         ? AppMotion.staggerFor(index)
                         : Duration.zero,
-                    child: Padding(
-                      padding: rowPadding,
-                      child: Semantics(
-                        onDismiss: isSelecting
-                            ? null
-                            : () => confirmAndDelete(),
-                        // Labeled actions for screen reader users; swipe and
-                        // long-press have no other discoverable equivalent.
-                        customSemanticsActions: isSelecting
-                            ? null
-                            : {
-                                CustomSemanticsAction(
-                                  label: l10n.commonSelect,
-                                ): () =>
-                                    _toggleSelected(id),
-                                CustomSemanticsAction(
-                                  label: l10n.foodDetailDeleteTrialAction,
-                                ): () =>
-                                    confirmAndDelete(),
-                              },
-                        child: Dismissible(
-                          key: ValueKey(id),
-                          direction: isSelecting
-                              ? DismissDirection.none
-                              : DismissDirection.endToStart,
-                          background: const SwipeToDeleteBackground(),
-                          confirmDismiss: isSelecting
-                              ? null
-                              : (_) => confirmAndDelete(),
-                          child: row,
+                    child: Semantics(
+                      onDismiss: isSelecting ? null : () => confirmAndDelete(),
+                      // Labeled actions for screen reader users; swipe and
+                      // long-press have no other discoverable equivalent.
+                      customSemanticsActions: isSelecting
+                          ? null
+                          : {
+                              CustomSemanticsAction(
+                                label: l10n.commonSelect,
+                              ): () =>
+                                  _toggleSelected(id),
+                              CustomSemanticsAction(
+                                label: l10n.foodDetailDeleteTrialAction,
+                              ): () =>
+                                  confirmAndDelete(),
+                            },
+                      child: Dismissible(
+                        key: ValueKey(id),
+                        direction: isSelecting
+                            ? DismissDirection.none
+                            : DismissDirection.endToStart,
+                        background: const SwipeToDeleteBackground(
+                          borderRadius: BorderRadius.zero,
                         ),
+                        confirmDismiss: isSelecting
+                            ? null
+                            : (_) => confirmAndDelete(),
+                        child: row,
                       ),
                     ),
                   );

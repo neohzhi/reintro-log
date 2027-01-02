@@ -149,6 +149,30 @@ void main() {
     });
 
     testWidgets(
+      'uses opaque scaffoldBackgroundColor in light and dark modes (P0-1)',
+      (tester) async {
+        for (final brightness in [Brightness.light, Brightness.dark]) {
+          tester.binding.platformDispatcher.platformBrightnessTestValue =
+              brightness;
+          addTearDown(
+            tester.binding.platformDispatcher.clearPlatformBrightnessTestValue,
+          );
+
+          await tester.pumpWidget(
+            StartupErrorApp(error: StateError('db fail'), onRetry: () async {}),
+          );
+          await tester.pumpAndSettle();
+
+          final scaffoldContext = tester.element(find.byType(Scaffold));
+          final theme = Theme.of(scaffoldContext);
+          expect(theme.scaffoldBackgroundColor.a, 1.0);
+          expect(theme.scaffoldBackgroundColor, theme.colorScheme.surface);
+          expect(theme.canvasColor, theme.colorScheme.surface);
+        }
+      },
+    );
+
+    testWidgets(
       'resolves OS locale when locale is null and updates on live OS locale change',
       (tester) async {
         tester.binding.platformDispatcher.localesTestValue = const [

@@ -36,6 +36,10 @@
   "@commonDone": {
     "description": "Generic done button"
   },
+  "commonContinue": "Continue",
+  "@commonContinue": {
+    "description": "Generic continue button label"
+  },
   "commonSkip": "Skip",
   "@commonSkip": {
     "description": "Generic skip button"
@@ -176,21 +180,21 @@
       }
     }
   },
-  "stagePromptHalfTeaspoon": "Try ½ teaspoon",
+  "stagePromptHalfTeaspoon": "Reference portion: ½ teaspoon",
   "@stagePromptHalfTeaspoon": {
-    "description": "Instruction prompt for stage 1"
+    "description": "Reference portion label for stage 1"
   },
-  "stagePromptOneTeaspoon": "Try 1 teaspoon",
+  "stagePromptOneTeaspoon": "Reference portion: 1 teaspoon",
   "@stagePromptOneTeaspoon": {
-    "description": "Instruction prompt for stage 2"
+    "description": "Reference portion label for stage 2"
   },
-  "stagePromptOneAndHalfTeaspoon": "Try 1½ teaspoons",
+  "stagePromptOneAndHalfTeaspoon": "Reference portion: 1½ teaspoons",
   "@stagePromptOneAndHalfTeaspoon": {
-    "description": "Instruction prompt for stage 3"
+    "description": "Reference portion label for stage 3"
   },
-  "stagePromptFiveDayObservation": "Try a normal serving",
+  "stagePromptFiveDayObservation": "Reference portion: normal serving",
   "@stagePromptFiveDayObservation": {
-    "description": "Instruction prompt for stage 4"
+    "description": "Reference portion label for stage 4"
   },
   "stagePromptComplete": "Food Trial Complete",
   "@stagePromptComplete": {
@@ -296,11 +300,11 @@
       }
     }
   },
-  "intensityLevel1": "Mild",
+  "intensityLevel1": "Slight",
   "@intensityLevel1": {
     "description": "Intensity rating level 1"
   },
-  "intensityLevel2": "Slight",
+  "intensityLevel2": "Mild",
   "@intensityLevel2": {
     "description": "Intensity rating level 2"
   },
@@ -972,7 +976,7 @@
   "@foodVaultEmptyReviewBody": {
     "description": "Empty state body for needs review filter"
   },
-  "foodDeleteActiveTrialBlocked": "This food has an active trial running — end or discard that trial first.",
+  "foodDeleteActiveTrialBlocked": "This food has an active trial running. End or discard that trial first.",
   "@foodDeleteActiveTrialBlocked": {
     "description": "Notice when trying to delete a food with an active trial"
   },
@@ -1020,7 +1024,7 @@
       }
     }
   },
-  "foodBulkDeleteSkipped": "{count, plural, =1{1 food has an active trial running — end or discard that trial first.} other{{count} foods have an active trial running — end or discard that trial first.}}",
+  "foodBulkDeleteSkipped": "{count, plural, =1{1 food has an active trial running. End or discard that trial first.} other{{count} foods have an active trial running. End or discard that trial first.}}",
   "@foodBulkDeleteSkipped": {
     "description": "Snackbar when bulk delete skips foods with active trials",
     "placeholders": {
@@ -1156,7 +1160,7 @@
   "@categoryDeleteConfirmMessage": {
     "description": "Confirm dialog message for deleting category"
   },
-  "categoryDeleteInUse": "This category still has foods in it — move or delete those first.",
+  "categoryDeleteInUse": "This category still has foods in it. Move or delete those first.",
   "@categoryDeleteInUse": {
     "description": "Snackbar when trying to delete a non-empty category"
   },
@@ -1180,7 +1184,7 @@
       }
     }
   },
-  "categoryBulkDeleteSkipped": "{count, plural, =1{1 category still has foods in it — move or delete those first.} other{{count} categories still have foods in them — move or delete those first.}}",
+  "categoryBulkDeleteSkipped": "{count, plural, =1{1 category still has foods in it. Move or delete those first.} other{{count} categories still have foods in them. Move or delete those first.}}",
   "@categoryBulkDeleteSkipped": {
     "description": "Snackbar when bulk category delete skips non-empty categories",
     "placeholders": {
@@ -1470,6 +1474,22 @@
   "@checkInEndTrialError": {
     "description": "Error snackbar when ending trial from check-in fails"
   },
+  "checkInEmergencyGuidance": "If you have trouble breathing, swelling of the face or throat, or feel faint, seek emergency care right away.",
+  "@checkInEmergencyGuidance": {
+    "description": "Calm inline emergency guidance shown when Felt Bad is selected during check-in"
+  },
+  "checkInSaveAndEndTrialCta": "Save & End Trial",
+  "@checkInSaveAndEndTrialCta": {
+    "description": "Primary submit button label when the end-trial switch is enabled during a Felt Bad check-in"
+  },
+  "checkInEndTrialConfirmTitle": "End this trial?",
+  "@checkInEndTrialConfirmTitle": {
+    "description": "Title of confirmation dialog before saving a check-in that ends the active trial"
+  },
+  "checkInEndTrialConfirmMessage": "This will save your check-in, close the active trial, and mark this food as Needs Review.",
+  "@checkInEndTrialConfirmMessage": {
+    "description": "Body of confirmation dialog before saving a check-in that ends the active trial and marks the food Needs Review"
+  },
   "intensitySemanticsUnset": "Intensity, optional",
   "@intensitySemanticsUnset": {
     "description": "Container semantics when no intensity is selected"
@@ -1534,7 +1554,7 @@
   "@currentStageCheckInsEmptyBody": {
     "description": "Empty state body inside current stage check-ins sheet"
   },
-  "timelineSheetTitle": "{foodName} — Check-In History",
+  "timelineSheetTitle": "{foodName}: Check-In History",
   "@timelineSheetTitle": {
     "description": "Title of check-in timeline sheet",
     "placeholders": {
@@ -1628,7 +1648,7 @@
   "@editCheckInSaveError": {
     "description": "Error message when saving edited check-in fails"
   },
-  "trialHistoryDetailDeletedFood": "Removed from Food Vault — history preserved",
+  "trialHistoryDetailDeletedFood": "Removed from Food Vault, history preserved",
   "@trialHistoryDetailDeletedFood": {
     "description": "Subtitle when food was deleted but trial history remains"
   },
@@ -1652,7 +1672,7 @@
   "@historyEmptyBody": {
     "description": "Empty state body for trial history screen"
   },
-  "historyFoodDeletedKept": "Food deleted — history kept",
+  "historyFoodDeletedKept": "Food deleted, history kept",
   "@historyFoodDeletedKept": {
     "description": "Subtitle on history row when food was deleted"
   },
@@ -1982,7 +2002,7 @@
       }
     }
   },
-  "onboardingAgeGateHint": "Not saved — only used for the age check.",
+  "onboardingAgeGateHint": "Not saved. Only used for the age check.",
   "@onboardingAgeGateHint": {
     "description": "Privacy note under age gate"
   },
@@ -1997,6 +2017,18 @@
   "onboardingBirthYearSemantics": "Birth year",
   "@onboardingBirthYearSemantics": {
     "description": "Semantics label for birth year picker wheel"
+  },
+  "onboardingBirthYearRangeError": "Enter a year between {minYear} and {maxYear}.",
+  "@onboardingBirthYearRangeError": {
+    "description": "Validation error shown when an entered birth year is outside the supported range",
+    "placeholders": {
+      "minYear": {
+        "type": "int"
+      },
+      "maxYear": {
+        "type": "int"
+      }
+    }
   },
   "onboardingAgreeCheckboxSemantics": "Agree to Terms of Service and Privacy Policy",
   "@onboardingAgreeCheckboxSemantics": {
@@ -2064,7 +2096,7 @@
   "@tourFeatureCheckInsBody": {
     "description": "Tour feature 2 description"
   },
-  "tourFeaturePatternsTitle": "Discover Patterns",
+  "tourFeaturePatternsTitle": "Review Trial Outcomes",
   "@tourFeaturePatternsTitle": {
     "description": "Tour feature 3 title"
   },
@@ -2258,7 +2290,7 @@
   "@firstTrialSkipCta": {
     "description": "Skip button on first trial onboarding screen"
   },
-  "firstTrialEmptyFallback": "No foods to pick from yet — you can start a trial anytime from the Home screen.",
+  "firstTrialEmptyFallback": "No foods to pick from yet. You can start a trial anytime from the Home screen.",
   "@firstTrialEmptyFallback": {
     "description": "Fallback when food list is unexpectedly empty on first trial screen"
   },
@@ -2284,11 +2316,11 @@
   "@aboutWhatItDoesBody": {
     "description": "Description of what the app does"
   },
-  "aboutMissionTitle": "Our Mission",
+  "aboutMissionTitle": "How your data stays local",
   "@aboutMissionTitle": {
     "description": "Mission section title on About screen"
   },
-  "aboutMissionBody": "Reintro Log makes food reintroduction tracking simple and stress-free. It stays straightforward and private, keeping your history and check-ins on your device.",
+  "aboutMissionBody": "Reintro Log stores your food list, stage timers, and check-ins on your device with no account or cloud sync.",
   "@aboutMissionBody": {
     "description": "Mission description on About screen"
   },
@@ -2400,10 +2432,6 @@
   "@notifPrimerNotNowCta": {
     "description": "Secondary CTA in notification primer sheet"
   },
-  "notifPrimerDiscardHint": "Tap Enable or Not Now to continue.",
-  "@notifPrimerDiscardHint": {
-    "description": "Discard guard hint inside notification primer sheet"
-  },
   "notifChannelStageName": "Stage Timer Complete",
   "@notifChannelStageName": {
     "description": "Android notification channel name for stage timers"
@@ -2424,17 +2452,17 @@
   "@notifStageCompleteTitle": {
     "description": "Notification title when a stage timer ends"
   },
-  "notifStageCompleteBodyFallback": "Your stage timer finished—time for a quick check-in!",
+  "notifStageCompleteBodyFallback": "Your stage timer finished. Time for a quick check-in.",
   "@notifStageCompleteBodyFallback": {
     "description": "Notification body when stage prompt is empty"
   },
-  "notifStageCompleteBody": "{stagePrompt} is done—time for a quick check-in!",
+  "notifStageCompleteBody": "Stage timer finished ({stagePrompt}). Time for a quick check-in.",
   "@notifStageCompleteBody": {
     "description": "Notification body when a named stage timer finishes",
     "placeholders": {
       "stagePrompt": {
         "type": "String",
-        "example": "Try ½ teaspoon"
+        "example": "Reference portion: ½ teaspoon"
       }
     }
   },
@@ -2564,7 +2592,7 @@
       }
     }
   },
-  "homeStageCheckInSummary": "{mood} — {when}",
+  "homeStageCheckInSummary": "{mood}, {when}",
   "@homeStageCheckInSummary": {
     "description": "Latest stage check-in summary combining mood label and formatted timestamp",
     "placeholders": {
@@ -2800,7 +2828,7 @@
   "@termsS7Heading": {
     "description": "Localized legal copy for termsS7Heading"
   },
-  "termsS7Body": "Reintroducing foods can carry risks, including the possibility of an allergic reaction. The App is a record-keeping tool: it does not tell you what to eat, and the decisions you make about your diet are yours. Please discuss them with a qualified healthcare professional. This section does not limit any right you have that cannot be waived by law.",
+  "termsS7Body": "Reintroducing foods can carry risks, including the possibility of an allergic reaction. The App is a record-keeping tool: built-in stage amounts and timers are general logging templates, not personalized dietary or medical directives, and the decisions you make about your diet are yours. Please discuss them with a qualified healthcare professional. This section does not limit any right you have that cannot be waived by law.",
   "@termsS7Body": {
     "description": "Localized legal copy for termsS7Body"
   },
@@ -2967,5 +2995,59 @@
         "example": "neohkaizhi.dev@gmail.com"
       }
     }
+  },
+  "commonUndo": "Undo",
+  "@commonUndo": {
+    "description": "Undo action label on snackbars"
+  },
+  "homeStageReferenceNote": "Adjust per your clinician's plan.",
+  "@homeStageReferenceNote": {
+    "description": "Neutral guidance shown below the reference stage portion on Home"
+  },
+  "homeStageAdvancedSnack": "Moved to Stage {stageNumber}: {stageLabel}.",
+  "@homeStageAdvancedSnack": {
+    "description": "Snackbar shown after advancing to the next trial stage",
+    "placeholders": {
+      "stageNumber": {
+        "type": "int",
+        "example": "2"
+      },
+      "stageLabel": {
+        "type": "String",
+        "example": "1 Teaspoon"
+      }
+    }
+  },
+  "homeStageAdvancedCompleteSnack": "All stages complete.",
+  "@homeStageAdvancedCompleteSnack": {
+    "description": "Snackbar shown after advancing from the final timed stage to completion"
+  },
+  "homeUndoAdvanceError": "Could not restore the previous stage.",
+  "@homeUndoAdvanceError": {
+    "description": "Error snackbar when undoing a stage advance fails"
+  },
+  "homeEarlierReactionSingleStage": "Earlier reaction logged in Stage {stageNumber}.",
+  "@homeEarlierReactionSingleStage": {
+    "description": "Secondary caution shown when one earlier stage had a Felt Bad check-in",
+    "placeholders": {
+      "stageNumber": {
+        "type": "int",
+        "example": "1"
+      }
+    }
+  },
+  "homeEarlierReactionMultipleStages": "Earlier reactions logged in Stages {stages}.",
+  "@homeEarlierReactionMultipleStages": {
+    "description": "Secondary caution shown when multiple earlier stages had a Felt Bad check-in",
+    "placeholders": {
+      "stages": {
+        "type": "String",
+        "example": "1, 2"
+      }
+    }
+  },
+  "onboardingBirthYearHint": "e.g. 1990",
+  "@onboardingBirthYearHint": {
+    "description": "Hint text shown inside the birth year numeric text field"
   }
 }

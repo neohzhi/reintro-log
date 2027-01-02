@@ -451,7 +451,7 @@ class _NotificationsSectionBodyState
           child: SizedBox(
             height: 20,
             width: 20,
-            child: CircularProgressIndicator(strokeWidth: 2),
+            child: CircularProgressIndicator.adaptive(strokeWidth: 2),
           ),
         ),
       ),
@@ -702,9 +702,11 @@ class _ActionRow extends StatelessWidget {
                 SizedBox(
                   height: 24,
                   width: 24,
-                  child: CircularProgressIndicator(
+                  child: CircularProgressIndicator.adaptive(
                     strokeWidth: 2,
-                    color: color ?? colorScheme.primary,
+                    valueColor: AlwaysStoppedAnimation<Color>(
+                      color ?? colorScheme.primary,
+                    ),
                   ),
                 )
               else

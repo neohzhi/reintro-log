@@ -1,3 +1,6 @@
+import 'dart:async' show unawaited;
+
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -138,34 +141,7 @@ class _CheckInSheetState extends ConsumerState<CheckInSheet> {
                 ],
                 SectionLabel(l10n.checkInHowFeeling),
                 const SizedBox(height: 12),
-                IntrinsicHeight(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      for (final (i, option) in CheckInMood.values.indexed) ...[
-                        if (i > 0) const SizedBox(width: 12),
-                        Expanded(
-                          child: MoodOptionButton(
-                            icon: option.icon,
-                            label: DisplayFormat.moodLabel(option, l10n),
-                            selected: mood == option,
-                            selectedColor: AppTheme.moodColor(
-                              colorScheme,
-                              option,
-                            ),
-                            selectedLabelColor: AppTheme.moodTextColor(
-                              Theme.of(context).brightness,
-                              colorScheme,
-                              option,
-                              highContrast: MediaQuery.highContrastOf(context),
-                            ),
-                            onTap: () => _selectMood(option),
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
+                _MoodSelector(selectedMood: mood, onSelect: _selectMood),
                 AnimatedSize(
                   duration: animDuration,
                   curve: Curves.easeOutCubic,
@@ -174,9 +150,16 @@ class _CheckInSheetState extends ConsumerState<CheckInSheet> {
                       ? const SizedBox(width: double.infinity)
                       : Padding(
                           padding: const EdgeInsets.only(top: 20),
-                          child: _EndTrialSwitchCard(
-                            value: _endTrial,
-                            onChanged: (v) => setState(() => _endTrial = v),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              const _EmergencyGuidanceBanner(),
+                              const SizedBox(height: 12),
+                              _EndTrialSwitchCard(
+                                value: _endTrial,
+                                onChanged: (v) => setState(() => _endTrial = v),
+                              ),
+                            ],
                           ),
                         ),
                 ),
@@ -217,6 +200,9 @@ class _CheckInSheetState extends ConsumerState<CheckInSheet> {
                 const SizedBox(height: 32),
                 CheckInActionBar(
                   saving: _submitting,
+                  saveLabel: (mood == CheckInMood.bad && _endTrial)
+                      ? l10n.checkInSaveAndEndTrialCta
+                      : null,
                   onCancel: _isDirty ? _confirmDiscard : () => context.pop(),
                   onSave: mood == null ? null : _submit,
                 ),
@@ -261,11 +247,19 @@ class _CheckInSheetState extends ConsumerState<CheckInSheet> {
   }
 
   Future<void> _submit() async {
-    if (_selectedMood == null) return;
-    await _performSubmission(
-      mood: _selectedMood!,
-      endTrial: _selectedMood == CheckInMood.bad && _endTrial,
-    );
+    if (_selectedMood == null || _submitting) return;
+    final endTrial = _selectedMood == CheckInMood.bad && _endTrial;
+    if (endTrial) {
+      final l10n = context.l10n;
+      final confirmed = await confirmDestructiveAction(
+        context,
+        title: l10n.checkInEndTrialConfirmTitle,
+        message: l10n.checkInEndTrialConfirmMessage,
+        confirmLabel: l10n.checkInSaveAndEndTrialCta,
+      );
+      if (!confirmed || !mounted) return;
+    }
+    await _performSubmission(mood: _selectedMood!, endTrial: endTrial);
   }
 
   Future<void> _performSubmission({
@@ -291,7 +285,10 @@ class _CheckInSheetState extends ConsumerState<CheckInSheet> {
             timeAfterEating: includeReactionDetails ? _timeAfterEating : null,
             endTrial: endTrial,
           );
-      if (mounted) context.pop();
+      if (mounted) {
+        unawaited(HapticFeedback.mediumImpact());
+        context.pop();
+      }
     } catch (e) {
       if (mounted) {
         setState(() => _submitting = false);
@@ -372,8 +369,166 @@ class _NotesSection extends StatelessWidget {
         PersonalNotesField(
           controller: controller,
           hintText: l10n.checkInNotesHint,
+          showLabel: false,
         ),
       ],
+    );
+  }
+}
+
+class _MoodSelector extends StatelessWidget {
+  final CheckInMood? selectedMood;
+  final ValueChanged<CheckInMood> onSelect;
+
+  const _MoodSelector({required this.selectedMood, required this.onSelect});
+
+  static const double _gap = 12;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final highContrast = MediaQuery.highContrastOf(context);
+    final scaler = MediaQuery.textScalerOf(context);
+    final direction = Directionality.of(context);
+    final labelStyle = theme.textTheme.titleSmall?.copyWith(
+      fontWeight: FontWeight.bold,
+    );
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final maxWidth = constraints.maxWidth;
+        final columnWidth = (maxWidth - _gap * 2) / 3;
+        final innerWidth = columnWidth - 20;
+        final shouldStack =
+            maxWidth.isFinite &&
+            (columnWidth < 96 ||
+                scaler.scale(1.0) >= 1.75 ||
+                _anyWordExceeds(
+                  innerWidth: innerWidth,
+                  style: labelStyle,
+                  scaler: scaler,
+                  direction: direction,
+                  labels: [
+                    for (final option in CheckInMood.values)
+                      DisplayFormat.moodLabel(option, l10n),
+                  ],
+                ));
+
+        MoodOptionButton buildOption(CheckInMood option) => MoodOptionButton(
+          icon: option.icon,
+          label: DisplayFormat.moodLabel(option, l10n),
+          selected: selectedMood == option,
+          selectedColor: AppTheme.moodColor(colorScheme, option),
+          selectedLabelColor: AppTheme.moodTextColor(
+            theme.brightness,
+            colorScheme,
+            option,
+            highContrast: highContrast,
+          ),
+          compactHorizontal: shouldStack,
+          onTap: () => onSelect(option),
+        );
+
+        if (shouldStack) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final (i, option) in CheckInMood.values.indexed) ...[
+                if (i > 0) const SizedBox(height: 10),
+                buildOption(option),
+              ],
+            ],
+          );
+        }
+
+        return IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final (i, option) in CheckInMood.values.indexed) ...[
+                if (i > 0) const SizedBox(width: _gap),
+                Expanded(child: buildOption(option)),
+              ],
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  static bool _anyWordExceeds({
+    required double innerWidth,
+    required TextStyle? style,
+    required TextScaler scaler,
+    required TextDirection direction,
+    required List<String> labels,
+  }) {
+    if (innerWidth <= 0) return true;
+    for (final label in labels) {
+      for (final word in label.split(RegExp(r'\s+'))) {
+        if (word.isEmpty) continue;
+        final painter = TextPainter(
+          text: TextSpan(text: word, style: style),
+          textDirection: direction,
+          textScaler: scaler,
+          maxLines: 1,
+        )..layout();
+        final width = painter.width;
+        painter.dispose();
+        if (width > innerWidth) return true;
+      }
+    }
+    return false;
+  }
+}
+
+class _EmergencyGuidanceBanner extends StatelessWidget {
+  const _EmergencyGuidanceBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final accentColor = AppTheme.destructiveText(
+      theme.brightness,
+      highContrast: MediaQuery.highContrastOf(context),
+    );
+    final backgroundColor = Color.alphaBlend(
+      accentColor.withValues(alpha: 0.10),
+      colorScheme.surface,
+    );
+
+    return Semantics(
+      liveRegion: true,
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsetsDirectional.symmetric(
+          horizontal: 14,
+          vertical: 12,
+        ),
+        decoration: BoxDecoration(
+          color: backgroundColor,
+          borderRadius: BorderRadius.circular(AppTheme.radiusControl),
+          border: Border.all(color: accentColor.withValues(alpha: 0.45)),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(Icons.warning_amber_rounded, color: accentColor, size: 22),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                context.l10n.checkInEmergencyGuidance,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: colorScheme.onSurface,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

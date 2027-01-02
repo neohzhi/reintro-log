@@ -29,7 +29,7 @@ class OnboardingTourScreen extends StatelessWidget {
 
   void _finish(BuildContext context) {
     if (!replay) {
-      context.go('/onboarding/starter-kit');
+      context.push('/onboarding/starter-kit');
     } else if (context.canPop()) {
       context.pop();
     } else {
@@ -40,7 +40,6 @@ class OnboardingTourScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     final features = [
       _TourFeature(
@@ -60,85 +59,68 @@ class OnboardingTourScreen extends StatelessWidget {
       ),
     ];
 
-    return PopScope(
-      canPop: replay,
-      child: Scaffold(
-        body: SafeArea(
-          child: Column(
-            children: [
-              Align(
-                alignment: AlignmentDirectional.topEnd,
-                child: Padding(
-                  padding: const EdgeInsetsDirectional.only(end: 8, top: 4),
-                  child: TextButton(
-                    onPressed: () => _finish(context),
-                    style: TextButton.styleFrom(
-                      foregroundColor: colorScheme.onSurfaceVariant,
-                    ),
-                    child: Text(l10n.commonSkip),
-                  ),
-                ),
-              ),
-              Expanded(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsetsDirectional.fromSTEB(20, 4, 20, 16),
-                  child: EntranceFade(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        SemanticHeading(
-                          child: Text(
-                            l10n.tourTitle,
-                            style: textTheme.headlineMedium?.copyWith(
-                              fontWeight: FontWeight.w700,
-                            ),
-                            textAlign: TextAlign.center,
+    return Scaffold(
+      body: SafeArea(
+        child: Column(
+          children: [
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsetsDirectional.fromSTEB(20, 20, 20, 16),
+                child: EntranceFade(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SemanticHeading(
+                        child: Text(
+                          l10n.tourTitle,
+                          style: textTheme.headlineMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
                           ),
+                          textAlign: TextAlign.center,
                         ),
-                        const SizedBox(height: 16),
-                        Center(
-                          child: OnboardingPreview(
-                            label: l10n.tourPreviewSemantics,
-                            child: const GuidedTrialsPreview(),
-                          ),
+                      ),
+                      const SizedBox(height: 16),
+                      Center(
+                        child: OnboardingPreview(
+                          label: l10n.tourPreviewSemantics,
+                          child: const GuidedTrialsPreview(),
                         ),
-                        const SizedBox(height: 20),
-                        GlassCard(
-                          margin: EdgeInsets.zero,
-                          child: Padding(
-                            padding: const EdgeInsetsDirectional.all(16),
-                            child: Column(
-                              children: [
-                                for (final (i, feature)
-                                    in features.indexed) ...[
-                                  if (i > 0) const SizedBox(height: 14),
-                                  _FeatureRow(feature: feature),
-                                ],
+                      ),
+                      const SizedBox(height: 20),
+                      GlassCard(
+                        margin: EdgeInsets.zero,
+                        child: Padding(
+                          padding: const EdgeInsetsDirectional.all(16),
+                          child: Column(
+                            children: [
+                              for (final (i, feature) in features.indexed) ...[
+                                if (i > 0) const SizedBox(height: 14),
+                                _FeatureRow(feature: feature),
                               ],
-                            ),
+                            ],
                           ),
                         ),
-                        if (replay) const _ReplayConsentNote(),
-                      ],
-                    ),
+                      ),
+                      if (replay) const _ReplayConsentNote(),
+                    ],
                   ),
                 ),
               ),
-              Padding(
-                padding: const EdgeInsetsDirectional.fromSTEB(24, 8, 24, 24),
-                child: SizedBox(
-                  width: double.infinity,
-                  child: FilledButton(
-                    onPressed: () => _finish(context),
-                    child: Text(
-                      replay ? l10n.commonDone : l10n.onboardingGetStartedCta,
-                      textAlign: TextAlign.center,
-                    ),
+            ),
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(24, 8, 24, 24),
+              child: SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  onPressed: () => _finish(context),
+                  child: Text(
+                    replay ? l10n.commonDone : l10n.commonContinue,
+                    textAlign: TextAlign.center,
                   ),
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

@@ -12,7 +12,6 @@ import 'package:reintro_log/core/widgets/confirm_dialog.dart';
 import 'package:reintro_log/core/widgets/dismiss_keyboard_on_tap.dart';
 import 'package:reintro_log/core/widgets/empty_state.dart';
 import 'package:reintro_log/core/widgets/fab_scroll_clearance.dart';
-import 'package:reintro_log/core/widgets/glass_card.dart';
 import 'package:reintro_log/core/widgets/highlighted_text.dart';
 import 'package:reintro_log/core/widgets/state_views.dart';
 import 'package:reintro_log/core/widgets/swipe_to_delete_background.dart';
@@ -170,7 +169,7 @@ class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
                             title: l10n.categoriesNoSearchTitle,
                             body: l10n.categoriesNoSearchBody(searchQuery),
                           )
-                        : ListView.builder(
+                        : ListView.separated(
                             keyboardDismissBehavior:
                                 ScrollViewKeyboardDismissBehavior.onDrag,
                             padding: EdgeInsets.fromLTRB(
@@ -180,6 +179,16 @@ class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
                               fabScrollClearance(context),
                             ),
                             itemCount: filtered.length,
+                            separatorBuilder: (context, _) => Divider(
+                              height: 1,
+                              thickness: 1,
+                              indent: 16,
+                              endIndent: 16,
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .outlineVariant
+                                  .withValues(alpha: 0.4),
+                            ),
                             itemBuilder: (context, index) {
                               final category = filtered[index];
                               final deleting = _deletingCategoryIds.contains(
@@ -202,9 +211,12 @@ class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
                                 category.id,
                               );
 
-                              final card = GlassCard(
-                                margin: EdgeInsets.zero,
+                              final row = Material(
+                                type: MaterialType.transparency,
                                 child: ListTile(
+                                  contentPadding: const EdgeInsets.symmetric(
+                                    horizontal: 16,
+                                  ),
                                   dense: true,
                                   visualDensity: VisualDensity.compact,
                                   minVerticalPadding: 15,
@@ -220,11 +232,7 @@ class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
                                       .colorScheme
                                       .primaryContainer
                                       .withValues(alpha: 0.3),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(
-                                      AppTheme.radiusControl,
-                                    ),
-                                  ),
+                                  shape: const RoundedRectangleBorder(),
                                   title: HighlightedText(
                                     text: category.name,
                                     query: query,
@@ -260,7 +268,7 @@ class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
                                                       height: 18,
                                                       width: 18,
                                                       child:
-                                                          CircularProgressIndicator(
+                                                          CircularProgressIndicator.adaptive(
                                                             strokeWidth: 2,
                                                           ),
                                                     )
@@ -299,52 +307,44 @@ class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
                                 delay: index < 8
                                     ? AppMotion.staggerFor(index)
                                     : Duration.zero,
-                                child: Padding(
-                                  // Applied outside the Dismissible so the card's
-                                  // margin doesn't slide with the swipe and
-                                  // expose the delete background through the gap.
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 16,
-                                    vertical: 6,
-                                  ),
-                                  child: Semantics(
-                                    onDismiss: (deleting || isSelecting)
-                                        ? null
-                                        : () => _confirmDelete(
-                                            category.id,
-                                            category.name,
-                                          ),
-                                    // Long-press is the only way into
-                                    // multi-select; expose it as a labeled
-                                    // action. Rename and Delete are already
-                                    // real buttons on the row.
-                                    customSemanticsActions: isSelecting
-                                        ? null
-                                        : {
-                                            CustomSemanticsAction(
-                                              label: l10n.commonSelect,
-                                            ): () =>
-                                                _toggleSelected(category.id),
-                                          },
-                                    child: Dismissible(
-                                      key: ValueKey(
-                                        'category-swipe-${category.id}',
-                                      ),
-                                      direction: isSelecting
-                                          ? DismissDirection.none
-                                          : DismissDirection.endToStart,
-                                      background:
-                                          const SwipeToDeleteBackground(),
-                                      confirmDismiss: isSelecting
-                                          ? null
-                                          : (deleting
-                                                ? (_) async => false
-                                                : (_) => _confirmDelete(
-                                                    category.id,
-                                                    category.name,
-                                                  )),
-                                      child: card,
+                                child: Semantics(
+                                  onDismiss: (deleting || isSelecting)
+                                      ? null
+                                      : () => _confirmDelete(
+                                          category.id,
+                                          category.name,
+                                        ),
+                                  // Long-press is the only way into
+                                  // multi-select; expose it as a labeled
+                                  // action. Rename and Delete are already
+                                  // real buttons on the row.
+                                  customSemanticsActions: isSelecting
+                                      ? null
+                                      : {
+                                          CustomSemanticsAction(
+                                            label: l10n.commonSelect,
+                                          ): () =>
+                                              _toggleSelected(category.id),
+                                        },
+                                  child: Dismissible(
+                                    key: ValueKey(
+                                      'category-swipe-${category.id}',
                                     ),
+                                    direction: isSelecting
+                                        ? DismissDirection.none
+                                        : DismissDirection.endToStart,
+                                    background: const SwipeToDeleteBackground(
+                                      borderRadius: BorderRadius.zero,
+                                    ),
+                                    confirmDismiss: isSelecting
+                                        ? null
+                                        : (deleting
+                                              ? (_) async => false
+                                              : (_) => _confirmDelete(
+                                                  category.id,
+                                                  category.name,
+                                                )),
+                                    child: row,
                                   ),
                                 ),
                               );
@@ -412,7 +412,7 @@ class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
               ? const SizedBox(
                   width: 20,
                   height: 20,
-                  child: CircularProgressIndicator(strokeWidth: 2),
+                  child: CircularProgressIndicator.adaptive(strokeWidth: 2),
                 )
               : const Icon(Icons.delete_outline),
           tooltip: l10n.commonDeleteSelectedTooltip,

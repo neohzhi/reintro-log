@@ -7,9 +7,10 @@ import 'package:reintro_log/core/widgets/empty_state.dart';
 import 'package:reintro_log/core/widgets/semantic_heading.dart';
 import 'package:reintro_log/core/widgets/state_views.dart';
 import 'package:reintro_log/domain/entities/trial_history.dart';
+import 'package:reintro_log/domain/entities/wellness_checkin.dart';
 import 'package:reintro_log/features/food_vault/application/food_vault_provider.dart';
 import 'package:reintro_log/features/wellness_checkin/widgets/checkin_timeline_sheet.dart'
-    show StageGroup, groupCheckInsByStage;
+    show CheckInCard, groupCheckInsByStage;
 
 class TrialHistoryDetailSheet extends ConsumerWidget {
   final String foodId;
@@ -176,7 +177,17 @@ class TrialHistoryDetailSheet extends ConsumerWidget {
                       ),
                     );
                   }
-                  return ListView(
+                  final items = <Object>[];
+                  for (final (label, checkIns) in groupCheckInsByStage(
+                    resolved.checkIns,
+                    l10n,
+                  )) {
+                    items.add(label);
+                    final sorted = [...checkIns]
+                      ..sort((a, b) => b.timestamp.compareTo(a.timestamp));
+                    items.addAll(sorted);
+                  }
+                  return ListView.builder(
                     controller: scrollController,
                     padding: EdgeInsetsDirectional.fromSTEB(
                       16,
@@ -184,17 +195,30 @@ class TrialHistoryDetailSheet extends ConsumerWidget {
                       16,
                       16 + bottomInset,
                     ),
-                    children: [
-                      for (final (label, checkIns) in groupCheckInsByStage(
-                        resolved.checkIns,
-                        l10n,
-                      ))
-                        StageGroup(
-                          foodId: foodId,
-                          label: label,
-                          checkIns: checkIns,
-                        ),
-                    ],
+                    itemCount: items.length,
+                    itemBuilder: (context, index) {
+                      final item = items[index];
+                      if (item is String) {
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 6),
+                          child: SemanticHeading(
+                            child: Text(
+                              item,
+                              style: Theme.of(context).textTheme.labelLarge
+                                  ?.copyWith(
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .onSurfaceVariant,
+                                  ),
+                            ),
+                          ),
+                        );
+                      }
+                      return CheckInCard(
+                        foodId: foodId,
+                        checkIn: item as WellnessCheckIn,
+                      );
+                    },
                   );
                 },
               ),

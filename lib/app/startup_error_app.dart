@@ -56,6 +56,8 @@ class StartupErrorApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = _tryLookup();
+    final lightBase = AppTheme.light();
+    final darkBase = AppTheme.dark();
     return MaterialApp(
       onGenerateTitle: (context) =>
           Localizations.of<AppLocalizations>(
@@ -74,8 +76,14 @@ class StartupErrorApp extends StatelessWidget {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      theme: AppTheme.light(),
-      darkTheme: AppTheme.dark(),
+      theme: lightBase.copyWith(
+        scaffoldBackgroundColor: lightBase.colorScheme.surface,
+        canvasColor: lightBase.colorScheme.surface,
+      ),
+      darkTheme: darkBase.copyWith(
+        scaffoldBackgroundColor: darkBase.colorScheme.surface,
+        canvasColor: darkBase.colorScheme.surface,
+      ),
       home: _StartupErrorScreen(error: error, onRetry: onRetry, l10n: l10n),
     );
   }
@@ -176,7 +184,9 @@ class _StartupErrorScreenState extends State<_StartupErrorScreen> {
                         ? const SizedBox(
                             height: 20,
                             width: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2),
+                            child: CircularProgressIndicator.adaptive(
+                              strokeWidth: 2,
+                            ),
                           )
                         : Text(l10n?.startupErrorTryAgain ?? 'Try again'),
                   ),

@@ -2,7 +2,6 @@ import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoPage;
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:reintro_log/core/animation/motion.dart';
 import 'package:reintro_log/core/services/storage_service.dart';
 import 'package:reintro_log/core/widgets/app_background.dart';
 import 'package:reintro_log/features/food_vault/screens/food_detail_screen.dart';
@@ -31,85 +30,43 @@ const legalLicensesRouteName = 'legal-licenses';
 /// redirect closes once onboarding is done.
 const replayIntroPath = '/replay-intro';
 
-/// Standard push transition: a soft fade with a short upward drift. Collapses
-/// to an instant cut under Reduced Motion.
+/// Standard platform-native push transition.
 ///
-/// On iOS it is a [CupertinoPage] instead, because a custom transition has no
-/// edge-swipe back gesture. Reduced Motion keeps the instant cut there too
-/// (Cupertino's slide ignores it); the app bar's back button still works.
+/// On iOS/macOS this always returns a [CupertinoPage] (even under Reduced
+/// Motion) so the iOS edge-swipe back gesture remains active. On Android and
+/// other platforms it returns a [MaterialPage], delegating to [AppTheme]'s
+/// `PageTransitionsTheme` (including predictive back on Android).
 Page<T> _fadeThroughPage<T>({
   required BuildContext context,
   required GoRouterState state,
   required Widget child,
 }) {
-  if (Theme.of(context).platform == TargetPlatform.iOS &&
-      !MediaQuery.disableAnimationsOf(context)) {
+  final platform = Theme.of(context).platform;
+  if (platform == TargetPlatform.iOS || platform == TargetPlatform.macOS) {
     return CupertinoPage<T>(key: state.pageKey, child: child);
   }
-  return CustomTransitionPage<T>(
-    key: state.pageKey,
-    child: child,
-    transitionDuration: AppMotion.normal,
-    reverseTransitionDuration: AppMotion.normal,
-    transitionsBuilder: (context, animation, secondaryAnimation, child) {
-      if (MediaQuery.disableAnimationsOf(context)) return child;
-
-      final curved = CurvedAnimation(
-        parent: animation,
-        curve: AppMotion.entranceCurve,
-        reverseCurve: AppMotion.exitCurve,
-      );
-      // The outgoing page fades back slightly so the incoming one reads as
-      // arriving in front of it.
-      final outgoingFade = CurvedAnimation(
-        parent: secondaryAnimation,
-        curve: AppMotion.entranceCurve,
-      );
-      return FadeTransition(
-        opacity: outgoingFade.drive(Tween(begin: 1.0, end: 0.94)),
-        child: FadeTransition(
-          opacity: curved,
-          child: SlideTransition(
-            position: curved.drive(
-              Tween<Offset>(begin: const Offset(0, 0.035), end: Offset.zero),
-            ),
-            child: child,
-          ),
-        ),
-      );
-    },
-  );
+  return MaterialPage<T>(key: state.pageKey, child: child);
 }
 
-/// Transition for modal-style screens (the check-in flow): slides up from the
-/// bottom with a fade.
-CustomTransitionPage<T> _modalPage<T>({
+/// Native fullscreen modal presentation (used by `/checkin`), which renders a
+/// close button in [AppBar] and respects `PopScope` discard confirmation.
+Page<T> _modalPage<T>({
   required BuildContext context,
   required GoRouterState state,
   required Widget child,
 }) {
-  return CustomTransitionPage<T>(
+  final platform = Theme.of(context).platform;
+  if (platform == TargetPlatform.iOS || platform == TargetPlatform.macOS) {
+    return CupertinoPage<T>(
+      key: state.pageKey,
+      fullscreenDialog: true,
+      child: child,
+    );
+  }
+  return MaterialPage<T>(
     key: state.pageKey,
+    fullscreenDialog: true,
     child: child,
-    transitionDuration: AppMotion.normal,
-    reverseTransitionDuration: AppMotion.fast,
-    transitionsBuilder: (context, animation, secondaryAnimation, child) {
-      if (MediaQuery.disableAnimationsOf(context)) return child;
-      final curved = CurvedAnimation(
-        parent: animation,
-        curve: AppMotion.entranceCurve,
-        reverseCurve: AppMotion.exitCurve,
-      );
-      return FadeTransition(
-        opacity: curved,
-        child: SlideTransition(
-          position: curved.drive(
-            Tween<Offset>(begin: const Offset(0, 0.08), end: Offset.zero),
-          ),
-          child: child,
-        ),
-      );
-    },
   );
 }
 

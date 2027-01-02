@@ -184,6 +184,7 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
 
+      NotificationPrimerChoice? choice;
       await tester.pumpWidget(
         MaterialApp(
           theme: AppTheme.light(),
@@ -197,7 +198,9 @@ void main() {
           home: Scaffold(
             body: Builder(
               builder: (context) => ElevatedButton(
-                onPressed: () => showNotificationPermissionPrimer(context),
+                onPressed: () async {
+                  choice = await showNotificationPermissionPrimer(context);
+                },
                 child: const Text('Show'),
               ),
             ),
@@ -209,14 +212,11 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
 
-      // Tapping outside barrier triggers discard guard hint instead of closing.
+      // Tapping outside barrier dismisses cleanly as Not Now.
       await tester.tapAt(const Offset(10, 10));
-      await tester.pump(const Duration(milliseconds: 200));
-      expect(find.text('Tap Enable or Not Now to continue.'), findsOneWidget);
-
-      await tester.ensureVisible(find.text(enL10n.notifPrimerNotNowCta));
-      await tester.tap(find.text(enL10n.notifPrimerNotNowCta));
       await tester.pumpAndSettle();
+      expect(find.text(enL10n.notifPrimerNotNowCta), findsNothing);
+      expect(choice, NotificationPrimerChoice.notNow);
     },
   );
 }

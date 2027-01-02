@@ -10,9 +10,12 @@ import 'package:reintro_log/app/theme/app_theme.dart';
 import 'package:reintro_log/core/animation/motion.dart';
 import 'package:reintro_log/core/l10n/domain_l10n.dart';
 import 'package:reintro_log/core/providers/repository_providers.dart';
+import 'package:reintro_log/core/utils/a11y_announce.dart';
 import 'package:reintro_log/core/utils/display_format_utils.dart';
+import 'package:reintro_log/core/widgets/app_select_field.dart';
 import 'package:reintro_log/core/widgets/app_snack_bar.dart';
 import 'package:reintro_log/core/widgets/button_spinner.dart';
+import 'package:reintro_log/core/widgets/dismiss_keyboard_on_tap.dart';
 import 'package:reintro_log/core/widgets/empty_state.dart'
     show illustrationAssetPath;
 import 'package:reintro_log/core/widgets/glass_card.dart';
@@ -60,6 +63,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       context: context,
       isScrollControlled: true,
       backgroundColor: Theme.of(context).colorScheme.surface,
+      sheetAnimationStyle: MediaQuery.disableAnimationsOf(context)
+          ? AnimationStyle.noAnimation
+          : null,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
           top: Radius.circular(AppTheme.radiusHero),
@@ -85,6 +91,13 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
     final canContinue = _agreedToTerms && _isOldEnough && !_continuing;
+    final ageGateText = _birthYear == null
+        ? l10n.onboardingAgeGateLabel
+        : l10n.onboardingAgeGateValue(
+            l10n.onboardingAgeGateLabel,
+            DisplayFormat.monthName(_birthMonth!, locale),
+            _birthYear!,
+          );
 
     // Someone who already finished onboarding, sent back only because
     // `LegalCopy.legalVersion` changed; swaps the "Welcome" framing for an
@@ -189,43 +202,43 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                         children: [
                           GlassCard(
                             margin: EdgeInsets.zero,
-                            child: InkWell(
-                              borderRadius: BorderRadius.circular(
-                                AppTheme.radiusHero,
-                              ),
+                            child: Semantics(
+                              button: true,
+                              enabled: !_continuing,
+                              label: ageGateText,
                               onTap: _continuing ? null : _pickBirthYear,
-                              child: Padding(
-                                padding: const EdgeInsetsDirectional.symmetric(
-                                  horizontal: 16,
-                                  vertical: 14,
-                                ),
-                                child: Row(
-                                  children: [
-                                    Icon(
-                                      Icons.cake,
-                                      color: colorScheme.onSurfaceVariant,
+                              child: ExcludeSemantics(
+                                child: InkWell(
+                                  borderRadius: BorderRadius.circular(
+                                    AppTheme.radiusHero,
+                                  ),
+                                  onTap: _continuing ? null : _pickBirthYear,
+                                  child: Padding(
+                                    padding:
+                                        const EdgeInsetsDirectional.symmetric(
+                                          horizontal: 16,
+                                          vertical: 14,
+                                        ),
+                                    child: Row(
+                                      children: [
+                                        Icon(
+                                          Icons.cake,
+                                          color: colorScheme.onSurfaceVariant,
+                                        ),
+                                        const SizedBox(width: 12),
+                                        Expanded(
+                                          child: Text(
+                                            ageGateText,
+                                            style: textTheme.bodyMedium,
+                                          ),
+                                        ),
+                                        Icon(
+                                          Icons.chevron_right,
+                                          color: colorScheme.onSurfaceVariant,
+                                        ),
+                                      ],
                                     ),
-                                    const SizedBox(width: 12),
-                                    Expanded(
-                                      child: Text(
-                                        _birthYear == null
-                                            ? l10n.onboardingAgeGateLabel
-                                            : l10n.onboardingAgeGateValue(
-                                                l10n.onboardingAgeGateLabel,
-                                                DisplayFormat.monthName(
-                                                  _birthMonth!,
-                                                  locale,
-                                                ),
-                                                _birthYear!,
-                                              ),
-                                        style: textTheme.bodyMedium,
-                                      ),
-                                    ),
-                                    Icon(
-                                      Icons.chevron_right,
-                                      color: colorScheme.onSurfaceVariant,
-                                    ),
-                                  ],
+                                  ),
                                 ),
                               ),
                             ),
@@ -280,34 +293,47 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                           const SizedBox(height: 8),
                           GlassCard(
                             margin: EdgeInsets.zero,
-                            child: Padding(
-                              padding: const EdgeInsetsDirectional.symmetric(
-                                horizontal: 12,
-                                vertical: 8,
-                              ),
-                              child: Row(
-                                crossAxisAlignment: CrossAxisAlignment.center,
-                                children: [
-                                  Semantics(
-                                    label:
-                                        l10n.onboardingAgreeCheckboxSemantics,
-                                    child: Checkbox(
-                                      value: _agreedToTerms,
-                                      onChanged: _continuing
-                                          ? null
-                                          : (value) => setState(
-                                              () => _agreedToTerms =
-                                                  value ?? false,
-                                            ),
-                                    ),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Padding(
+                                  padding:
+                                      const EdgeInsetsDirectional.symmetric(
+                                        horizontal: 12,
+                                        vertical: 8,
+                                      ),
+                                  child: Row(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.center,
+                                    children: [
+                                      Semantics(
+                                        label: l10n
+                                            .onboardingAgreeCheckboxSemantics,
+                                        child: Checkbox(
+                                          value: _agreedToTerms,
+                                          onChanged: _continuing
+                                              ? null
+                                              : (value) => setState(
+                                                  () => _agreedToTerms =
+                                                      value ?? false,
+                                                ),
+                                        ),
+                                      ),
+                                      Expanded(
+                                        child: Text(
+                                          l10n.consentAgreementTemplate(
+                                            l10n.aboutTermsNavTitle,
+                                            l10n.aboutPrivacyNavTitle,
+                                          ),
+                                          style: textTheme.bodyMedium,
+                                        ),
+                                      ),
+                                    ],
                                   ),
-                                  Expanded(
-                                    child: ConsentLegalLinksText(
-                                      style: textTheme.bodyMedium,
-                                    ),
-                                  ),
-                                ],
-                              ),
+                                ),
+                                const Divider(height: 1),
+                                const ConsentLegalLinkRows(),
+                              ],
                             ),
                           ),
                           AnimatedSize(
@@ -445,9 +471,11 @@ class _TrustBadge extends StatelessWidget {
   }
 }
 
-/// Month and year wheels. Row 0 of each is a blank "—": the age check starts
-/// unanswered, and Done stays disabled until both wheels have a real value.
-/// Owns its controllers so they outlive the sheet's exit animation.
+/// Platform-adaptive birth month and year picker.
+///
+/// Uses [CupertinoPicker] wheels on iOS/macOS (with row 0 blank "—") and
+/// [AppSelectField] + numeric year input on Android and other platforms.
+/// Always starts unanswered, and Done stays disabled until both are valid.
 class _BirthSheet extends StatefulWidget {
   const _BirthSheet({required this.initialMonth, required this.initialYear});
 
@@ -463,22 +491,33 @@ class _BirthSheet extends StatefulWidget {
 
 class _BirthSheetState extends State<_BirthSheet> {
   late final int _thisYear;
+  late final int _minYear;
   late final List<int> _years;
   late int _month; // 0 = not chosen
   late int _year; // 0 = not chosen
   late final FixedExtentScrollController _monthController;
   late final FixedExtentScrollController _yearController;
+  late final TextEditingController _yearTextController;
+  String? _yearInputError;
 
   @override
   void initState() {
     super.initState();
     _thisYear = DateTime.now().year;
+    _minYear = _thisYear - 119;
     _years = List<int>.generate(120, (i) => _thisYear - i);
     _month = widget.initialMonth;
     _year = widget.initialYear;
-    _monthController = FixedExtentScrollController(initialItem: _month);
+    _monthController = FixedExtentScrollController(
+      initialItem: _month.clamp(0, 12),
+    );
     _yearController = FixedExtentScrollController(
-      initialItem: _year == 0 ? 0 : _thisYear - _year + 1,
+      initialItem: _year == 0
+          ? 0
+          : (_thisYear - _year + 1).clamp(0, _years.length),
+    );
+    _yearTextController = TextEditingController(
+      text: _year == 0 ? '' : '$_year',
     );
   }
 
@@ -486,7 +525,56 @@ class _BirthSheetState extends State<_BirthSheet> {
   void dispose() {
     _monthController.dispose();
     _yearController.dispose();
+    _yearTextController.dispose();
     super.dispose();
+  }
+
+  void _onYearTextChanged(String raw, BuildContext context) {
+    final text = raw.trim();
+    if (text.length < 4) {
+      setState(() {
+        _year = 0;
+        _yearInputError = null;
+      });
+      return;
+    }
+    final parsed = int.tryParse(text);
+    if (parsed != null && parsed >= _minYear && parsed <= _thisYear) {
+      setState(() {
+        _year = parsed;
+        _yearInputError = null;
+      });
+    } else {
+      final error = context.l10n.onboardingBirthYearRangeError(
+        _minYear,
+        _thisYear,
+      );
+      final changed = error != _yearInputError;
+      setState(() {
+        _year = 0;
+        _yearInputError = error;
+      });
+      if (changed) {
+        announceValidationErrors(context, [error]);
+      }
+    }
+  }
+
+  void _handleYearSubmitted(BuildContext context, {required bool answered}) {
+    if (answered) {
+      Navigator.of(context).pop((_month, _year));
+      return;
+    }
+    if (_yearTextController.text.trim().isNotEmpty && _year == 0) {
+      final error = context.l10n.onboardingBirthYearRangeError(
+        _minYear,
+        _thisYear,
+      );
+      setState(() => _yearInputError = error);
+      announceValidationErrors(context, [error]);
+      return;
+    }
+    FocusManager.instance.primaryFocus?.unfocus();
   }
 
   Widget _blank(BuildContext context) => Center(
@@ -503,85 +591,144 @@ class _BirthSheetState extends State<_BirthSheet> {
     final locale = Localizations.localeOf(context);
     final textTheme = Theme.of(context).textTheme;
     final screenHeight = MediaQuery.sizeOf(context).height;
+    final platform = Theme.of(context).platform;
+    final useCupertino =
+        platform == TargetPlatform.iOS || platform == TargetPlatform.macOS;
     // 40dp at 1x; grows with text size so wheel rows aren't clipped, while
-    // clamped to 40% of viewport height so landscape / 2.6x never overflows.
-    final pickerItemExtent = MediaQuery.textScalerOf(context).scale(24) + 16;
-    final wheelHeight = math.min(pickerItemExtent * 4.5, screenHeight * 0.4);
+    // clamped for extreme Dynamic Type and short landscape viewports.
+    final pickerItemExtent =
+        MediaQuery.textScalerOf(context).scale(24).clamp(24.0, 56.0) + 16;
+    final wheelHeight = math.min(
+      math.min(pickerItemExtent * 4.5, screenHeight * 0.45),
+      math.max(pickerItemExtent * 2.2, screenHeight * 0.4),
+    );
     final answered = _month != 0 && _year != 0;
+    final viewInsetsBottom = MediaQuery.viewInsetsOf(context).bottom;
+
     return SafeArea(
       child: ConstrainedBox(
         constraints: BoxConstraints(maxHeight: screenHeight * 0.85),
-        child: SingleChildScrollView(
-          padding: const EdgeInsetsDirectional.all(20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(l10n.onboardingAgeGateLabel, style: textTheme.titleMedium),
-              const SizedBox(height: 12),
-              SizedBox(
-                height: wheelHeight,
-                child: Row(
-                  children: [
-                    Expanded(
-                      flex: 3,
-                      child: Semantics(
-                        label: l10n.onboardingBirthMonthSemantics,
-                        child: CupertinoPicker(
-                          itemExtent: pickerItemExtent,
-                          scrollController: _monthController,
-                          onSelectedItemChanged: (index) =>
-                              setState(() => _month = index),
-                          children: [
-                            _blank(context),
-                            for (var m = 1; m <= 12; m++)
-                              Center(
-                                child: Text(
-                                  DisplayFormat.monthName(m, locale),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    Expanded(
-                      flex: 2,
-                      child: Semantics(
-                        label: l10n.onboardingBirthYearSemantics,
-                        child: CupertinoPicker(
-                          itemExtent: pickerItemExtent,
-                          scrollController: _yearController,
-                          onSelectedItemChanged: (index) => setState(
-                            () => _year = index == 0 ? 0 : _years[index - 1],
-                          ),
-                          children: [
-                            _blank(context),
-                            ..._years.map(
-                              (year) => Center(child: Text('$year')),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 16),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size(64, 48),
+        child: DismissKeyboardOnTap(
+          child: SingleChildScrollView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            padding: EdgeInsetsDirectional.fromSTEB(
+              20,
+              20,
+              20,
+              20 + (useCupertino ? 0 : viewInsetsBottom),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SemanticHeading(
+                  child: Text(
+                    l10n.onboardingAgeGateLabel,
+                    style: textTheme.titleMedium,
+                    textAlign: TextAlign.center,
                   ),
-                  // Disabled until both wheels show a real value.
-                  onPressed: answered
-                      ? () => Navigator.of(context).pop((_month, _year))
-                      : null,
-                  child: Text(l10n.commonDone),
                 ),
-              ),
-            ],
+                const SizedBox(height: 16),
+                if (useCupertino)
+                  SizedBox(
+                    height: wheelHeight,
+                    child: Row(
+                      children: [
+                        Expanded(
+                          flex: 3,
+                          child: Semantics(
+                            label: l10n.onboardingBirthMonthSemantics,
+                            child: CupertinoPicker(
+                              itemExtent: pickerItemExtent,
+                              scrollController: _monthController,
+                              onSelectedItemChanged: (index) =>
+                                  setState(() => _month = index),
+                              children: [
+                                _blank(context),
+                                for (var m = 1; m <= 12; m++)
+                                  Center(
+                                    child: Text(
+                                      DisplayFormat.monthName(m, locale),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        Expanded(
+                          flex: 2,
+                          child: Semantics(
+                            label: l10n.onboardingBirthYearSemantics,
+                            child: CupertinoPicker(
+                              itemExtent: pickerItemExtent,
+                              scrollController: _yearController,
+                              onSelectedItemChanged: (index) => setState(
+                                () =>
+                                    _year = index == 0 ? 0 : _years[index - 1],
+                              ),
+                              children: [
+                                _blank(context),
+                                ..._years.map(
+                                  (year) => Center(child: Text('$year')),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                else ...[
+                  AppSelectField<int>(
+                    labelText: l10n.onboardingBirthMonthSemantics,
+                    hintText: l10n.commonNotSelected,
+                    value: _month == 0 ? null : _month,
+                    options: [
+                      for (var m = 1; m <= 12; m++)
+                        AppSelectOption(
+                          value: m,
+                          label: DisplayFormat.monthName(m, locale),
+                        ),
+                    ],
+                    onChanged: (value) => setState(() => _month = value),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: _yearTextController,
+                    keyboardType: TextInputType.number,
+                    textInputAction: TextInputAction.done,
+                    inputFormatters: [
+                      FilteringTextInputFormatter.digitsOnly,
+                      LengthLimitingTextInputFormatter(4),
+                    ],
+                    decoration: InputDecoration(
+                      labelText: l10n.onboardingBirthYearSemantics,
+                      hintText: l10n.onboardingBirthYearHint,
+                      errorText: _yearInputError,
+                    ),
+                    onChanged: (raw) => _onYearTextChanged(raw, context),
+                    onSubmitted: (_) =>
+                        _handleYearSubmitted(context, answered: answered),
+                  ),
+                ],
+                const SizedBox(height: 16),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(64, 48),
+                    ),
+                    // Disabled until both month and year have a valid value.
+                    onPressed: answered
+                        ? () => Navigator.of(context).pop((_month, _year))
+                        : null,
+                    child: Text(l10n.commonDone),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

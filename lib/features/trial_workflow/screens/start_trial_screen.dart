@@ -179,7 +179,7 @@ class _StartTrialScreenState extends ConsumerState<StartTrialScreen>
                           query: searchQuery,
                           hasCategoryFilter: _selectedCategoryId != null,
                         )
-                      : ListView.builder(
+                      : ListView.separated(
                           keyboardDismissBehavior:
                               ScrollViewKeyboardDismissBehavior.onDrag,
                           padding: EdgeInsets.only(
@@ -187,6 +187,14 @@ class _StartTrialScreenState extends ConsumerState<StartTrialScreen>
                             bottom: 8 + MediaQuery.paddingOf(context).bottom,
                           ),
                           itemCount: visible.length,
+                          separatorBuilder: (context, _) => Divider(
+                            height: 1,
+                            thickness: 1,
+                            indent: 16,
+                            endIndent: 16,
+                            color: Theme.of(context).colorScheme.outlineVariant
+                                .withValues(alpha: 0.4),
+                          ),
                           itemBuilder: (context, index) {
                             final food = visible[index];
                             return FoodPickerTile(
@@ -194,7 +202,9 @@ class _StartTrialScreenState extends ConsumerState<StartTrialScreen>
                               categoryName: categoriesById[food.categoryId],
                               highlightQuery: query,
                               isLoading: _startingFoodId == food.id,
-                              onTap: () => _onFoodTapped(food),
+                              onTap: _startingFoodId != null
+                                  ? null
+                                  : () => _onFoodTapped(food),
                             );
                           },
                         ),

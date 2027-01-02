@@ -39,6 +39,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get commonDone => '完成';
 
   @override
+  String get commonContinue => '继续';
+
+  @override
   String get commonSkip => '跳过';
 
   @override
@@ -139,16 +142,16 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get stagePromptHalfTeaspoon => '尝试 ½ 茶匙';
+  String get stagePromptHalfTeaspoon => '参考份量：½ 茶匙';
 
   @override
-  String get stagePromptOneTeaspoon => '尝试 1 茶匙';
+  String get stagePromptOneTeaspoon => '参考份量：1 茶匙';
 
   @override
-  String get stagePromptOneAndHalfTeaspoon => '尝试 1½ 茶匙';
+  String get stagePromptOneAndHalfTeaspoon => '参考份量：1½ 茶匙';
 
   @override
-  String get stagePromptFiveDayObservation => '尝试正常份量';
+  String get stagePromptFiveDayObservation => '参考份量：正常份量';
 
   @override
   String get stagePromptComplete => '食物试吃已完成';
@@ -655,7 +658,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get foodVaultEmptyReviewBody => '中途结束或需要留意的试吃食物会显示在这里。';
 
   @override
-  String get foodDeleteActiveTrialBlocked => '该食物正在试吃中——请先结束或放弃当前试吃。';
+  String get foodDeleteActiveTrialBlocked => '该食物正在试吃中，请先结束或放弃当前试吃。';
 
   @override
   String foodDeleteError(String name) {
@@ -682,7 +685,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String foodBulkDeleteSkipped(int count) {
-    return '有 $count 种食物正在试吃中——请先结束或放弃对应试吃。';
+    return '有 $count 种食物正在试吃中，请先结束或放弃对应试吃。';
   }
 
   @override
@@ -773,7 +776,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get categoryDeleteConfirmMessage => '此操作无法撤销。';
 
   @override
-  String get categoryDeleteInUse => '该分类下仍有食物——请先移动或删除这些食物。';
+  String get categoryDeleteInUse => '该分类下仍有食物，请先移动或删除这些食物。';
 
   @override
   String categoryDeleteError(String name) {
@@ -787,7 +790,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String categoryBulkDeleteSkipped(int count) {
-    return '有 $count 个分类下仍有食物——请先移动或删除对应食物。';
+    return '有 $count 个分类下仍有食物，请先移动或删除对应食物。';
   }
 
   @override
@@ -965,6 +968,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get checkInEndTrialError => '无法结束试吃，请重试。';
 
   @override
+  String get checkInEmergencyGuidance => '如果出现呼吸困难、面部或喉咙肿胀，或感觉快要晕倒，请立即寻求急救帮助。';
+
+  @override
+  String get checkInSaveAndEndTrialCta => '保存并结束试吃';
+
+  @override
+  String get checkInEndTrialConfirmTitle => '结束本次试吃？';
+
+  @override
+  String get checkInEndTrialConfirmMessage => '这将保存您的记录，结束当前试吃，并将此食物标记为需要留意。';
+
+  @override
   String get intensitySemanticsUnset => '强度，可选';
 
   @override
@@ -1001,7 +1016,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String timelineSheetTitle(String foodName) {
-    return '$foodName — 记录时间轴';
+    return '$foodName：记录时间轴';
   }
 
   @override
@@ -1060,7 +1075,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get editCheckInSaveError => '无法保存这条记录，请重试。';
 
   @override
-  String get trialHistoryDetailDeletedFood => '已从食物库删除 — 历史记录已保留';
+  String get trialHistoryDetailDeletedFood => '已从食物库删除，历史记录已保留';
 
   @override
   String get trialHistoryDetailLoadError => '无法加载此次试吃的历史。';
@@ -1078,7 +1093,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get historyEmptyBody => '完成的试吃及其结果会显示在这里。';
 
   @override
-  String get historyFoodDeletedKept => '食物已删除 — 历史已保留';
+  String get historyFoodDeletedKept => '食物已删除，历史已保留';
 
   @override
   String get historyDeleteTrialConfirmTitle => '删除这次试吃记录？';
@@ -1267,7 +1282,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get onboardingAgeGateHint => '不会保存——仅用于年龄确认。';
+  String get onboardingAgeGateHint => '不会保存，仅用于年龄确认。';
 
   @override
   String get onboardingAgeGateUnderageBody =>
@@ -1278,6 +1293,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get onboardingBirthYearSemantics => '出生年份';
+
+  @override
+  String onboardingBirthYearRangeError(int minYear, int maxYear) {
+    return '请输入 $minYear 至 $maxYear 之间的年份。';
+  }
 
   @override
   String get onboardingAgreeCheckboxSemantics => '同意服务条款和隐私政策';
@@ -1324,7 +1344,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get tourFeatureCheckInsBody => '几秒钟即可记下状态：心情、身体感受、强度与时间，全部可选填。';
 
   @override
-  String get tourFeaturePatternsTitle => '发现自身规律';
+  String get tourFeaturePatternsTitle => '查看试吃结果';
 
   @override
   String get tourFeaturePatternsBody => '统计图表将已完成的试吃转化为清晰的通过结果与平均强度。';
@@ -1455,7 +1475,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get firstTrialSkipCta => '稍后再开始';
 
   @override
-  String get firstTrialEmptyFallback => '暂时没有可选食物——您随时可以从首页开始试吃。';
+  String get firstTrialEmptyFallback => '暂时没有可选食物。您随时可以从首页开始试吃。';
 
   @override
   String get aboutVersionUnavailable => '版本不可用';
@@ -1473,11 +1493,11 @@ class AppLocalizationsZh extends AppLocalizations {
       'Reintro Log 帮助您在排除饮食后逐步重新引入食物：按阶段尝试份量、记录身体感受，找出适合自己的食物。';
 
   @override
-  String get aboutMissionTitle => '我们的理念';
+  String get aboutMissionTitle => '数据如何保存在本地';
 
   @override
   String get aboutMissionBody =>
-      'Reintro Log 让食物重新引入记录变得简单轻松。应用保持纯粹且私密，所有历史与记录仅存储在您的设备上。';
+      'Reintro Log 将您的食物列表、阶段计时器和打卡记录存储在您的设备上，无需账号，也不使用云同步。';
 
   @override
   String get aboutNotCertifiedTitle => '非认证医疗器械';
@@ -1559,9 +1579,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get notifPrimerNotNowCta => '暂不开启';
 
   @override
-  String get notifPrimerDiscardHint => '请点击“开启”或“暂不开启”以继续。';
-
-  @override
   String get notifChannelStageName => '阶段计时完成';
 
   @override
@@ -1577,11 +1594,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get notifStageCompleteTitle => '阶段已完成';
 
   @override
-  String get notifStageCompleteBodyFallback => '阶段计时已结束，来快速记录一下感受吧！';
+  String get notifStageCompleteBodyFallback => '阶段计时已结束。现在可以进行简短记录。';
 
   @override
   String notifStageCompleteBody(String stagePrompt) {
-    return '“$stagePrompt”已完成，来快速记录一下感受吧！';
+    return '阶段计时已结束（$stagePrompt）。现在可以进行简短记录。';
   }
 
   @override
@@ -1667,7 +1684,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String homeStageCheckInSummary(String mood, String when) {
-    return '$mood — $when';
+    return '$mood，$when';
   }
 
   @override
@@ -1786,7 +1803,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get termsS7Body =>
-      '重新引入食物可能伴随风险，包括可能出现过敏反应。本应用仅是一个记录工具：它不会告诉您应该吃什么，您关于饮食的一切决定均由您自己作出。请与合资格的医疗保健专业人员讨论相关事宜。本节不限制您依法不可放弃的任何权利。';
+      '重新引入食物可能伴随风险，包括可能出现过敏反应。本应用仅是一个记录工具：内置的阶段份量与计时器只是通用记录模板，并非个性化的饮食或医疗指令，您关于饮食的一切决定均由您自己作出。请与合资格的医疗保健专业人员讨论相关事宜。本节不限制您依法不可放弃的任何权利。';
 
   @override
   String get termsS8Heading => '8. 应用与条款的更新';
@@ -1898,6 +1915,36 @@ class AppLocalizationsZh extends AppLocalizations {
   String privacyS11Body(String contactEmail) {
     return '如果您对自己的隐私有任何疑问，可以发送电子邮件至 $contactEmail。';
   }
+
+  @override
+  String get commonUndo => '撤销';
+
+  @override
+  String get homeStageReferenceNote => '请按您的医疗保健专业人员的计划调整。';
+
+  @override
+  String homeStageAdvancedSnack(int stageNumber, String stageLabel) {
+    return '已进入第 $stageNumber 阶段：$stageLabel。';
+  }
+
+  @override
+  String get homeStageAdvancedCompleteSnack => '所有阶段已完成。';
+
+  @override
+  String get homeUndoAdvanceError => '无法恢复上一阶段。';
+
+  @override
+  String homeEarlierReactionSingleStage(int stageNumber) {
+    return '第 $stageNumber 阶段已记录较早的不适反应。';
+  }
+
+  @override
+  String homeEarlierReactionMultipleStages(String stages) {
+    return '第 $stages 阶段已记录较早的不适反应。';
+  }
+
+  @override
+  String get onboardingBirthYearHint => '例如 1990';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -1930,6 +1977,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get commonDone => '完成';
+
+  @override
+  String get commonContinue => '繼續';
 
   @override
   String get commonSkip => '略過';
@@ -2032,16 +2082,16 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String get stagePromptHalfTeaspoon => '嘗試 ½ 茶匙';
+  String get stagePromptHalfTeaspoon => '參考份量：½ 茶匙';
 
   @override
-  String get stagePromptOneTeaspoon => '嘗試 1 茶匙';
+  String get stagePromptOneTeaspoon => '參考份量：1 茶匙';
 
   @override
-  String get stagePromptOneAndHalfTeaspoon => '嘗試 1½ 茶匙';
+  String get stagePromptOneAndHalfTeaspoon => '參考份量：1½ 茶匙';
 
   @override
-  String get stagePromptFiveDayObservation => '嘗試正常份量';
+  String get stagePromptFiveDayObservation => '參考份量：正常份量';
 
   @override
   String get stagePromptComplete => '食物試吃已完成';
@@ -2548,7 +2598,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get foodVaultEmptyReviewBody => '中途結束或需要留意的試吃食物會顯示在這裡。';
 
   @override
-  String get foodDeleteActiveTrialBlocked => '該食物正在試吃中——請先結束或放棄目前的試吃。';
+  String get foodDeleteActiveTrialBlocked => '該食物正在試吃中，請先結束或放棄目前的試吃。';
 
   @override
   String foodDeleteError(String name) {
@@ -2575,7 +2625,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String foodBulkDeleteSkipped(int count) {
-    return '有 $count 種食物正在試吃中——請先結束或放棄對應試吃。';
+    return '有 $count 種食物正在試吃中，請先結束或放棄對應試吃。';
   }
 
   @override
@@ -2666,7 +2716,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get categoryDeleteConfirmMessage => '此操作無法復原。';
 
   @override
-  String get categoryDeleteInUse => '該分類下仍有食物——請先移動或刪除這些食物。';
+  String get categoryDeleteInUse => '該分類下仍有食物，請先移動或刪除這些食物。';
 
   @override
   String categoryDeleteError(String name) {
@@ -2680,7 +2730,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String categoryBulkDeleteSkipped(int count) {
-    return '有 $count 個分類下仍有食物——請先移動或刪除對應食物。';
+    return '有 $count 個分類下仍有食物，請先移動或刪除對應食物。';
   }
 
   @override
@@ -2858,6 +2908,18 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get checkInEndTrialError => '無法結束試吃，請重試。';
 
   @override
+  String get checkInEmergencyGuidance => '如果出現呼吸困難、臉部或喉嚨腫脹，或感覺快要暈倒，請立即尋求急救協助。';
+
+  @override
+  String get checkInSaveAndEndTrialCta => '儲存並結束試吃';
+
+  @override
+  String get checkInEndTrialConfirmTitle => '結束本次試吃？';
+
+  @override
+  String get checkInEndTrialConfirmMessage => '這將儲存您的記錄，結束目前試吃，並將此食物標記為需要留意。';
+
+  @override
   String get intensitySemanticsUnset => '強度，選填';
 
   @override
@@ -2894,7 +2956,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String timelineSheetTitle(String foodName) {
-    return '$foodName — 記錄時間軸';
+    return '$foodName：記錄時間軸';
   }
 
   @override
@@ -2953,7 +3015,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get editCheckInSaveError => '無法儲存這筆記錄，請重試。';
 
   @override
-  String get trialHistoryDetailDeletedFood => '已從食物庫刪除 — 歷史記錄已保留';
+  String get trialHistoryDetailDeletedFood => '已從食物庫刪除，歷史記錄已保留';
 
   @override
   String get trialHistoryDetailLoadError => '無法載入此次試吃的歷史。';
@@ -2971,7 +3033,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get historyEmptyBody => '完成的試吃及其結果會顯示在這裡。';
 
   @override
-  String get historyFoodDeletedKept => '食物已刪除 — 歷史已保留';
+  String get historyFoodDeletedKept => '食物已刪除，歷史已保留';
 
   @override
   String get historyDeleteTrialConfirmTitle => '刪除這次試吃記錄？';
@@ -3160,7 +3222,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String get onboardingAgeGateHint => '不會儲存——僅用於年齡確認。';
+  String get onboardingAgeGateHint => '不會儲存，僅用於年齡確認。';
 
   @override
   String get onboardingAgeGateUnderageBody =>
@@ -3171,6 +3233,11 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get onboardingBirthYearSemantics => '出生年份';
+
+  @override
+  String onboardingBirthYearRangeError(int minYear, int maxYear) {
+    return '請輸入 $minYear 至 $maxYear 之間的年份。';
+  }
 
   @override
   String get onboardingAgreeCheckboxSemantics => '同意服務條款與隱私權政策';
@@ -3217,7 +3284,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get tourFeatureCheckInsBody => '幾秒鐘即可記下狀態：心情、身體感受、強度與時間，全部可選填。';
 
   @override
-  String get tourFeaturePatternsTitle => '發現自身規律';
+  String get tourFeaturePatternsTitle => '檢視試吃結果';
 
   @override
   String get tourFeaturePatternsBody => '統計圖表將已完成的試吃轉化為清晰的通過結果與平均強度。';
@@ -3348,7 +3415,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get firstTrialSkipCta => '稍後再開始';
 
   @override
-  String get firstTrialEmptyFallback => '暫時沒有可選食物——您隨時可以從首頁開始試吃。';
+  String get firstTrialEmptyFallback => '暫時沒有可選食物。您隨時可以從首頁開始試吃。';
 
   @override
   String get aboutVersionUnavailable => '版本無法使用';
@@ -3366,11 +3433,11 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
       'Reintro Log 協助您在排除飲食後逐步重新引入食物：按階段嘗試份量、記錄身體感受，找出適合自己的食物。';
 
   @override
-  String get aboutMissionTitle => '我們的理念';
+  String get aboutMissionTitle => '資料如何儲存在本機';
 
   @override
   String get aboutMissionBody =>
-      'Reintro Log 讓食物重新引入記錄變得簡單輕鬆。應用程式保持純粹且私密，所有歷史與記錄僅儲存在您的裝置上。';
+      'Reintro Log 將您的食物清單、階段計時器與打卡紀錄儲存在您的裝置上，無需帳號，也不使用雲端同步。';
 
   @override
   String get aboutNotCertifiedTitle => '非認證醫療器材';
@@ -3452,9 +3519,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get notifPrimerNotNowCta => '暫不開啟';
 
   @override
-  String get notifPrimerDiscardHint => '請點擊「開啟」或「暫不開啟」以繼續。';
-
-  @override
   String get notifChannelStageName => '階段計時完成';
 
   @override
@@ -3470,11 +3534,11 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get notifStageCompleteTitle => '階段已完成';
 
   @override
-  String get notifStageCompleteBodyFallback => '階段計時已結束，來快速記錄一下感受吧！';
+  String get notifStageCompleteBodyFallback => '階段計時已結束。現在可以進行簡短紀錄。';
 
   @override
   String notifStageCompleteBody(String stagePrompt) {
-    return '「$stagePrompt」已完成，來快速記錄一下感受吧！';
+    return '階段計時已結束（$stagePrompt）。現在可以進行簡短紀錄。';
   }
 
   @override
@@ -3560,7 +3624,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String homeStageCheckInSummary(String mood, String when) {
-    return '$mood — $when';
+    return '$mood，$when';
   }
 
   @override
@@ -3679,7 +3743,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get termsS7Body =>
-      '重新引入食物可能伴隨風險，包括可能出現過敏反應。本應用程式僅是一個記錄工具：它不會告訴您應該吃什麼，您關於飲食的一切決定均由您自己作出。請與合資格的醫療保健專業人員討論相關事宜。本節不限制您依法不可放棄的任何權利。';
+      '重新引入食物可能伴隨風險，包括可能出現過敏反應。本應用程式僅是一個記錄工具：內建的階段份量與計時器只是通用記錄範本，並非個人化的飲食或醫療指令，您關於飲食的一切決定均由您自己作出。請與合資格的醫療保健專業人員討論相關事宜。本節不限制您依法不可放棄的任何權利。';
 
   @override
   String get termsS8Heading => '8. 應用程式與條款的更新';
@@ -3791,4 +3855,34 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String privacyS11Body(String contactEmail) {
     return '如果您對自己的隱私權有任何疑問，可以寄送電子郵件至 $contactEmail。';
   }
+
+  @override
+  String get commonUndo => '復原';
+
+  @override
+  String get homeStageReferenceNote => '請按您的醫療保健專業人員的計畫調整。';
+
+  @override
+  String homeStageAdvancedSnack(int stageNumber, String stageLabel) {
+    return '已進入第 $stageNumber 階段：$stageLabel。';
+  }
+
+  @override
+  String get homeStageAdvancedCompleteSnack => '所有階段已完成。';
+
+  @override
+  String get homeUndoAdvanceError => '無法恢復上一階段。';
+
+  @override
+  String homeEarlierReactionSingleStage(int stageNumber) {
+    return '第 $stageNumber 階段已記錄較早的不適反應。';
+  }
+
+  @override
+  String homeEarlierReactionMultipleStages(String stages) {
+    return '第 $stages 階段已記錄較早的不適反應。';
+  }
+
+  @override
+  String get onboardingBirthYearHint => '例如 1990';
 }

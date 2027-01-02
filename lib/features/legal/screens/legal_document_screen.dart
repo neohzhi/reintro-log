@@ -4,7 +4,6 @@ import 'package:reintro_log/core/constants/legal_copy.dart';
 import 'package:reintro_log/core/l10n/domain_l10n.dart';
 import 'package:reintro_log/core/utils/display_format_utils.dart';
 import 'package:reintro_log/core/widgets/app_snack_bar.dart';
-import 'package:reintro_log/core/widgets/glass_card.dart';
 import 'package:reintro_log/core/widgets/semantic_heading.dart';
 import 'package:reintro_log/features/legal/localized_legal_content.dart';
 import 'package:reintro_log/l10n/app_localizations.dart';
@@ -91,59 +90,58 @@ class LegalDocumentScreen extends StatelessWidget {
         ],
       ),
       body: SelectionArea(
-        child: ListView(
+        child: ListView.builder(
           padding: EdgeInsetsDirectional.fromSTEB(
             16,
             8,
             16,
             MediaQuery.paddingOf(context).bottom + 32,
           ),
-          children: [
-            Padding(
-              padding: const EdgeInsetsDirectional.symmetric(
-                horizontal: 4,
-                vertical: 8,
-              ),
-              child: Text(
-                l10n.legalLastUpdated(
-                  DisplayFormat.longDate(LegalCopy.lastUpdatedDate, locale),
+          itemCount: sections.length + 1,
+          itemBuilder: (context, index) {
+            if (index == 0) {
+              return Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(4, 8, 4, 12),
+                child: Text(
+                  l10n.legalLastUpdated(
+                    DisplayFormat.longDate(LegalCopy.lastUpdatedDate, locale),
+                  ),
+                  style: textTheme.labelMedium?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                  ),
                 ),
-                style: textTheme.labelMedium?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
+              );
+            }
+            final sectionIndex = index - 1;
+            final section = sections[sectionIndex];
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (sectionIndex > 0)
+                  Divider(
+                    height: 32,
+                    thickness: 1,
+                    color: colorScheme.outlineVariant.withValues(alpha: 0.4),
+                  ),
+                SemanticHeading(
+                  child: Text(
+                    section.heading,
+                    style: textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                 ),
-              ),
-            ),
-            GlassCard(
-              margin: const EdgeInsetsDirectional.only(top: 4),
-              child: Padding(
-                padding: const EdgeInsetsDirectional.all(20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    for (var i = 0; i < sections.length; i++) ...[
-                      if (i > 0) const SizedBox(height: 20),
-                      SemanticHeading(
-                        child: Text(
-                          sections[i].heading,
-                          style: textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        sections[i].body,
-                        style: textTheme.bodyMedium?.copyWith(
-                          color: colorScheme.onSurfaceVariant,
-                          height: 1.5,
-                        ),
-                      ),
-                    ],
-                  ],
+                const SizedBox(height: 8),
+                Text(
+                  section.body,
+                  style: textTheme.bodyMedium?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                    height: 1.5,
+                  ),
                 ),
-              ),
-            ),
-          ],
+              ],
+            );
+          },
         ),
       ),
     );

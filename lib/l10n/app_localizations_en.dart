@@ -39,6 +39,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonDone => 'Done';
 
   @override
+  String get commonContinue => 'Continue';
+
+  @override
   String get commonSkip => 'Skip';
 
   @override
@@ -140,16 +143,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get stagePromptHalfTeaspoon => 'Try ½ teaspoon';
+  String get stagePromptHalfTeaspoon => 'Reference portion: ½ teaspoon';
 
   @override
-  String get stagePromptOneTeaspoon => 'Try 1 teaspoon';
+  String get stagePromptOneTeaspoon => 'Reference portion: 1 teaspoon';
 
   @override
-  String get stagePromptOneAndHalfTeaspoon => 'Try 1½ teaspoons';
+  String get stagePromptOneAndHalfTeaspoon => 'Reference portion: 1½ teaspoons';
 
   @override
-  String get stagePromptFiveDayObservation => 'Try a normal serving';
+  String get stagePromptFiveDayObservation =>
+      'Reference portion: normal serving';
 
   @override
   String get stagePromptComplete => 'Food Trial Complete';
@@ -222,10 +226,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get intensityLevel1 => 'Mild';
+  String get intensityLevel1 => 'Slight';
 
   @override
-  String get intensityLevel2 => 'Slight';
+  String get intensityLevel2 => 'Mild';
 
   @override
   String get intensityLevel3 => 'Moderate';
@@ -706,7 +710,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get foodDeleteActiveTrialBlocked =>
-      'This food has an active trial running — end or discard that trial first.';
+      'This food has an active trial running. End or discard that trial first.';
 
   @override
   String foodDeleteError(String name) {
@@ -750,8 +754,8 @@ class AppLocalizationsEn extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count foods have an active trial running — end or discard that trial first.',
-      one: '1 food has an active trial running — end or discard that trial first.',
+          '$count foods have an active trial running. End or discard that trial first.',
+      one: '1 food has an active trial running. End or discard that trial first.',
     );
     return '$_temp0';
   }
@@ -849,7 +853,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get categoryDeleteInUse =>
-      'This category still has foods in it — move or delete those first.';
+      'This category still has foods in it. Move or delete those first.';
 
   @override
   String categoryDeleteError(String name) {
@@ -873,8 +877,8 @@ class AppLocalizationsEn extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count categories still have foods in them — move or delete those first.',
-      one: '1 category still has foods in it — move or delete those first.',
+          '$count categories still have foods in them. Move or delete those first.',
+      one: '1 category still has foods in it. Move or delete those first.',
     );
     return '$_temp0';
   }
@@ -1060,6 +1064,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get checkInEndTrialError => 'Couldn\'t end trial. Please try again.';
 
   @override
+  String get checkInEmergencyGuidance =>
+      'If you have trouble breathing, swelling of the face or throat, or feel faint, seek emergency care right away.';
+
+  @override
+  String get checkInSaveAndEndTrialCta => 'Save & End Trial';
+
+  @override
+  String get checkInEndTrialConfirmTitle => 'End this trial?';
+
+  @override
+  String get checkInEndTrialConfirmMessage =>
+      'This will save your check-in, close the active trial, and mark this food as Needs Review.';
+
+  @override
   String get intensitySemanticsUnset => 'Intensity, optional';
 
   @override
@@ -1097,7 +1115,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String timelineSheetTitle(String foodName) {
-    return '$foodName — Check-In History';
+    return '$foodName: Check-In History';
   }
 
   @override
@@ -1161,7 +1179,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trialHistoryDetailDeletedFood =>
-      'Removed from Food Vault — history preserved';
+      'Removed from Food Vault, history preserved';
 
   @override
   String get trialHistoryDetailLoadError =>
@@ -1182,7 +1200,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Finished trials appear here with their outcome.';
 
   @override
-  String get historyFoodDeletedKept => 'Food deleted — history kept';
+  String get historyFoodDeletedKept => 'Food deleted, history kept';
 
   @override
   String get historyDeleteTrialConfirmTitle => 'Delete this trial?';
@@ -1425,8 +1443,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get onboardingAgeGateHint =>
-      'Not saved — only used for the age check.';
+  String get onboardingAgeGateHint => 'Not saved. Only used for the age check.';
 
   @override
   String get onboardingAgeGateUnderageBody =>
@@ -1437,6 +1454,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingBirthYearSemantics => 'Birth year';
+
+  @override
+  String onboardingBirthYearRangeError(int minYear, int maxYear) {
+    return 'Enter a year between $minYear and $maxYear.';
+  }
 
   @override
   String get onboardingAgreeCheckboxSemantics =>
@@ -1488,7 +1510,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Log how you feel in seconds: mood, observations, intensity and timing, all optional.';
 
   @override
-  String get tourFeaturePatternsTitle => 'Discover Patterns';
+  String get tourFeaturePatternsTitle => 'Review Trial Outcomes';
 
   @override
   String get tourFeaturePatternsBody =>
@@ -1631,7 +1653,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get firstTrialEmptyFallback =>
-      'No foods to pick from yet — you can start a trial anytime from the Home screen.';
+      'No foods to pick from yet. You can start a trial anytime from the Home screen.';
 
   @override
   String get aboutVersionUnavailable => 'Version unavailable';
@@ -1649,11 +1671,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Reintro Log helps you reintroduce foods after an elimination diet: step through staged portions, log check-ins, and see what works for you.';
 
   @override
-  String get aboutMissionTitle => 'Our Mission';
+  String get aboutMissionTitle => 'How your data stays local';
 
   @override
   String get aboutMissionBody =>
-      'Reintro Log makes food reintroduction tracking simple and stress-free. It stays straightforward and private, keeping your history and check-ins on your device.';
+      'Reintro Log stores your food list, stage timers, and check-ins on your device with no account or cloud sync.';
 
   @override
   String get aboutNotCertifiedTitle => 'Not a certified medical device';
@@ -1743,9 +1765,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notifPrimerNotNowCta => 'Not Now';
 
   @override
-  String get notifPrimerDiscardHint => 'Tap Enable or Not Now to continue.';
-
-  @override
   String get notifChannelStageName => 'Stage Timer Complete';
 
   @override
@@ -1764,11 +1783,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notifStageCompleteBodyFallback =>
-      'Your stage timer finished—time for a quick check-in!';
+      'Your stage timer finished. Time for a quick check-in.';
 
   @override
   String notifStageCompleteBody(String stagePrompt) {
-    return '$stagePrompt is done—time for a quick check-in!';
+    return 'Stage timer finished ($stagePrompt). Time for a quick check-in.';
   }
 
   @override
@@ -1860,7 +1879,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String homeStageCheckInSummary(String mood, String when) {
-    return '$mood — $when';
+    return '$mood, $when';
   }
 
   @override
@@ -1980,7 +1999,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get termsS7Body =>
-      'Reintroducing foods can carry risks, including the possibility of an allergic reaction. The App is a record-keeping tool: it does not tell you what to eat, and the decisions you make about your diet are yours. Please discuss them with a qualified healthcare professional. This section does not limit any right you have that cannot be waived by law.';
+      'Reintroducing foods can carry risks, including the possibility of an allergic reaction. The App is a record-keeping tool: built-in stage amounts and timers are general logging templates, not personalized dietary or medical directives, and the decisions you make about your diet are yours. Please discuss them with a qualified healthcare professional. This section does not limit any right you have that cannot be waived by law.';
 
   @override
   String get termsS8Heading => '8. Updates to the App and Terms';
@@ -2092,4 +2111,34 @@ class AppLocalizationsEn extends AppLocalizations {
   String privacyS11Body(String contactEmail) {
     return 'If you have any questions about your privacy, you can email $contactEmail.';
   }
+
+  @override
+  String get commonUndo => 'Undo';
+
+  @override
+  String get homeStageReferenceNote => 'Adjust per your clinician\'s plan.';
+
+  @override
+  String homeStageAdvancedSnack(int stageNumber, String stageLabel) {
+    return 'Moved to Stage $stageNumber: $stageLabel.';
+  }
+
+  @override
+  String get homeStageAdvancedCompleteSnack => 'All stages complete.';
+
+  @override
+  String get homeUndoAdvanceError => 'Could not restore the previous stage.';
+
+  @override
+  String homeEarlierReactionSingleStage(int stageNumber) {
+    return 'Earlier reaction logged in Stage $stageNumber.';
+  }
+
+  @override
+  String homeEarlierReactionMultipleStages(String stages) {
+    return 'Earlier reactions logged in Stages $stages.';
+  }
+
+  @override
+  String get onboardingBirthYearHint => 'e.g. 1990';
 }

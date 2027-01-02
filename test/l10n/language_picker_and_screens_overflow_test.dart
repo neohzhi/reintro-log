@@ -296,7 +296,6 @@ void main() {
         expect(tester.takeException(), isNull, reason: '$tag $mode Home empty');
 
         // HomeScreen (active 5-day observation dashboard).
-        // Use bounded pumps because `_InProgressIndicator` repeats indefinitely.
         await tester.pumpWidget(
           buildHost(
             locale: locale,

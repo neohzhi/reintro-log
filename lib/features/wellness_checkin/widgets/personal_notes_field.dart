@@ -10,6 +10,7 @@ class PersonalNotesField extends StatelessWidget {
   final String? hintText;
   final int minLines;
   final int maxLines;
+  final bool showLabel;
 
   const PersonalNotesField({
     super.key,
@@ -17,6 +18,7 @@ class PersonalNotesField extends StatelessWidget {
     this.hintText,
     this.minLines = 3,
     this.maxLines = 8,
+    this.showLabel = true,
   });
 
   static const double _counterThreshold = 0.8;
@@ -33,7 +35,7 @@ class PersonalNotesField extends StatelessWidget {
       maxLengthEnforcement: MaxLengthEnforcement.enforced,
       buildCounter: _buildCounter,
       decoration: InputDecoration(
-        labelText: context.l10n.checkInNotesLabel,
+        labelText: showLabel ? context.l10n.checkInNotesLabel : null,
         hintText: hintText,
         alignLabelWithHint: true,
       ),

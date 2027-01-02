@@ -116,7 +116,40 @@ class CheckInTimelineSheet extends ConsumerWidget {
                       ),
                     );
                   }
-                  return ListView(
+                  final items = <_TimelineItem>[];
+                  if (hasLiveTrialForFood) {
+                    items.add(
+                      _CurrentTrialHeaderItem(
+                        l10n.timelineCurrentTrialTitle(
+                          DisplayFormat.date(
+                            activeTrial.trialStartedAt,
+                            locale,
+                          ),
+                        ),
+                      ),
+                    );
+                    final stageGroups = groupCheckInsByStage(
+                      activeTrial.checkIns,
+                      l10n,
+                    );
+                    if (stageGroups.isEmpty) {
+                      items.add(const _CurrentTrialEmptyItem());
+                    } else {
+                      for (final (label, groupCheckIns) in stageGroups) {
+                        items.add(_StageHeaderItem(label));
+                        final sorted = [...groupCheckIns]
+                          ..sort((a, b) => b.timestamp.compareTo(a.timestamp));
+                        for (final checkIn in sorted) {
+                          items.add(_CheckInItem(checkIn));
+                        }
+                      }
+                    }
+                  }
+                  for (final entry in sortedPastEntries) {
+                    items.add(_PastTrialItem(entry));
+                  }
+
+                  return ListView.builder(
                     controller: scrollController,
                     padding: EdgeInsetsDirectional.fromSTEB(
                       16,
@@ -124,21 +157,54 @@ class CheckInTimelineSheet extends ConsumerWidget {
                       16,
                       16 + bottomInset,
                     ),
-                    children: [
-                      if (hasLiveTrialForFood)
-                        _CurrentTrialSection(
-                          foodId: foodId,
-                          title: l10n.timelineCurrentTrialTitle(
-                            DisplayFormat.date(
-                              activeTrial.trialStartedAt,
-                              locale,
-                            ),
-                          ),
-                          checkIns: activeTrial.checkIns,
+                    itemCount: items.length,
+                    itemBuilder: (context, index) => switch (items[index]) {
+                      _CurrentTrialHeaderItem(:final title) => Padding(
+                        padding: const EdgeInsetsDirectional.fromSTEB(
+                          4,
+                          0,
+                          4,
+                          8,
                         ),
-                      for (final entry in sortedPastEntries)
-                        _PastTrialSection(foodId: foodId, entry: entry),
-                    ],
+                        child: Text(
+                          title,
+                          style: Theme.of(context).textTheme.titleSmall
+                              ?.copyWith(
+                                color: Theme.of(context).colorScheme.primary,
+                                fontWeight: FontWeight.bold,
+                              ),
+                        ),
+                      ),
+                      _CurrentTrialEmptyItem() => Padding(
+                        padding: const EdgeInsetsDirectional.only(bottom: 16),
+                        child: InlineEmptyState(
+                          icon: Icons.favorite_border,
+                          label: l10n.timelineCurrentTrialEmpty,
+                        ),
+                      ),
+                      _StageHeaderItem(:final label) => Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 6),
+                        child: SemanticHeading(
+                          child: Text(
+                            label,
+                            style: Theme.of(context).textTheme.labelLarge
+                                ?.copyWith(
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onSurfaceVariant,
+                                ),
+                          ),
+                        ),
+                      ),
+                      _CheckInItem(:final checkIn) => CheckInCard(
+                        foodId: foodId,
+                        checkIn: checkIn,
+                      ),
+                      _PastTrialItem(:final entry) => _PastTrialSection(
+                        foodId: foodId,
+                        entry: entry,
+                      ),
+                    },
                   );
                 },
               ),
@@ -181,54 +247,32 @@ List<(String, List<WellnessCheckIn>)> groupCheckInsByStage(
   return groups;
 }
 
-/// The open trial's check-ins, always expanded at the top since it's what the
-/// person is logging against.
-class _CurrentTrialSection extends StatelessWidget {
-  final String foodId;
+sealed class _TimelineItem {
+  const _TimelineItem();
+}
+
+class _CurrentTrialHeaderItem extends _TimelineItem {
   final String title;
-  final List<WellnessCheckIn> checkIns;
+  const _CurrentTrialHeaderItem(this.title);
+}
 
-  const _CurrentTrialSection({
-    required this.foodId,
-    required this.title,
-    required this.checkIns,
-  });
+class _CurrentTrialEmptyItem extends _TimelineItem {
+  const _CurrentTrialEmptyItem();
+}
 
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final stageGroups = groupCheckInsByStage(checkIns, l10n);
+class _StageHeaderItem extends _TimelineItem {
+  final String label;
+  const _StageHeaderItem(this.label);
+}
 
-    return Padding(
-      padding: const EdgeInsetsDirectional.only(bottom: 8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(4, 0, 4, 8),
-            child: Text(
-              title,
-              style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                color: Theme.of(context).colorScheme.primary,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ),
-          if (stageGroups.isEmpty)
-            Padding(
-              padding: const EdgeInsetsDirectional.only(bottom: 8),
-              child: InlineEmptyState(
-                icon: Icons.favorite_border,
-                label: l10n.timelineCurrentTrialEmpty,
-              ),
-            )
-          else
-            for (final (label, groupCheckIns) in stageGroups)
-              StageGroup(foodId: foodId, label: label, checkIns: groupCheckIns),
-        ],
-      ),
-    );
-  }
+class _CheckInItem extends _TimelineItem {
+  final WellnessCheckIn checkIn;
+  const _CheckInItem(this.checkIn);
+}
+
+class _PastTrialItem extends _TimelineItem {
+  final TrialHistoryEntry entry;
+  const _PastTrialItem(this.entry);
 }
 
 /// A closed trial's check-ins in a collapsed accordion, keeping the current
@@ -414,8 +458,10 @@ class _CheckInCardState extends ConsumerState<CheckInCard> {
           direction: DismissDirection.endToStart,
           confirmDismiss: (_) => confirmAndDelete(),
           background: const SwipeToDeleteBackground(margin: EdgeInsets.zero),
-          child: GlassCard(
-            margin: EdgeInsets.zero,
+          child: Material(
+            color: colorScheme.surfaceContainerLow,
+            borderRadius: BorderRadius.circular(AppTheme.radiusControl),
+            clipBehavior: Clip.antiAlias,
             child: InkWell(
               onTap: () => showDialog<void>(
                 context: context,

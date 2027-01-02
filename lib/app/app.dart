@@ -34,19 +34,22 @@ Future<Widget> buildApp({LocaleController? localeController}) async {
   }
 
   final storageService = StorageService();
-  try {
-    // Fatal if it fails: without the database there is nothing to show.
-    await storageService.init();
-
-    final notificationService = NotificationService(
-      resolveLocale: () => effectiveLocaleController.resolvedLocale,
-    );
+  final notificationService = NotificationService(
+    resolveLocale: () => effectiveLocaleController.resolvedLocale,
+  );
+  Future<void> initNotifications() async {
     try {
       await notificationService.init();
     } catch (error, stack) {
       // Notifications are optional: never stop the journal from opening.
       reportError(error, stack, source: 'notifications.init');
     }
+  }
+
+  try {
+    // Fatal if storageService.init() fails; notifications are optional and
+    // run in parallel to reduce cold-start latency.
+    await Future.wait<void>([storageService.init(), initNotifications()]);
 
     final foodRepository = FoodRepositoryImpl(storageService.foodDao);
     final trialRepository = TrialRepositoryImpl(
@@ -135,19 +138,16 @@ class ReintroLogApp extends ConsumerWidget {
         },
         routerConfig: router,
         builder: (context, child) {
-          // Slightly larger base text, stacked on the user's OS text scale. Large
-          // Text adds a further boost.
+          // Pass the native platform TextScaler through unmodified (preserving
+          // Android 14+ non-linear scaling and largest iOS Dynamic Type sizes).
+          // Only apply the opt-in in-app Large Text boost when enabled.
           final mediaQuery = MediaQuery.of(context);
-          final systemScaleFactor = mediaQuery.textScaler.scale(1.0);
-          final boost = 1.05 * (largeText ? 1.2 : 1.0);
-          // Clamped so a large OS scale combined with the app's own boost can't
-          // exceed ~2x the boosted baseline and break fixed-size elements such as
-          // the countdown ring.
-          final combinedScaler = TextScaler.linear(systemScaleFactor * boost)
-              .clamp(minScaleFactor: 0.8, maxScaleFactor: 2.6);
+          final textScaler = largeText
+              ? _MultipliedTextScaler(mediaQuery.textScaler, 1.2)
+              : mediaQuery.textScaler;
           return MediaQuery(
             data: mediaQuery.copyWith(
-              textScaler: combinedScaler,
+              textScaler: textScaler,
               // Propagate the in-app Increase Contrast toggle so widgets calling
               // MediaQuery.highContrastOf(context) stay in sync with AppTheme.
               highContrast: highContrast,
@@ -163,4 +163,31 @@ class ReintroLogApp extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// Applies a constant [multiplier] on top of a base [TextScaler] while
+/// preserving non-linear platform scaling curves (Android 14+ / iOS Dynamic Type).
+class _MultipliedTextScaler extends TextScaler {
+  const _MultipliedTextScaler(this.base, this.multiplier);
+
+  final TextScaler base;
+  final double multiplier;
+
+  @override
+  double scale(double fontSize) => base.scale(fontSize) * multiplier;
+
+  @override
+  @Deprecated('Use scale instead.')
+  double get textScaleFactor => base.scale(14.0) / 14.0 * multiplier;
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    return other is _MultipliedTextScaler &&
+        other.base == base &&
+        other.multiplier == multiplier;
+  }
+
+  @override
+  int get hashCode => Object.hash(base, multiplier);
 }

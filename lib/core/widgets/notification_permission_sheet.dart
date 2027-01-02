@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:reintro_log/core/l10n/domain_l10n.dart';
 import 'package:reintro_log/core/providers/notification_permission_provider.dart';
 import 'package:reintro_log/core/providers/service_providers.dart';
-import 'package:reintro_log/core/widgets/dialog_discard_guard.dart';
 import 'package:reintro_log/core/widgets/empty_state.dart'
     show illustrationAssetPath;
 import 'package:reintro_log/core/widgets/glass_card.dart';
@@ -64,32 +63,15 @@ Future<NotificationPrimerChoice> showNotificationPermissionPrimer(
     useRootNavigator: true,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
-    // Must stay true so barrier taps reach PopScope(canPop: false) and trigger
-    // DialogDiscardGuardMixin's shake + hint banner instead of silently failing.
     isDismissible: true,
-    enableDrag: false,
+    enableDrag: true,
     builder: (context) => const _NotificationPrimerSheet(),
   );
   return result ?? NotificationPrimerChoice.notNow;
 }
 
-class _NotificationPrimerSheet extends StatefulWidget {
+class _NotificationPrimerSheet extends StatelessWidget {
   const _NotificationPrimerSheet();
-
-  @override
-  State<_NotificationPrimerSheet> createState() =>
-      _NotificationPrimerSheetState();
-}
-
-class _NotificationPrimerSheetState extends State<_NotificationPrimerSheet>
-    with DialogDiscardGuardMixin<_NotificationPrimerSheet> {
-  // Always blocks back and outside taps: the person must choose Enable or Not
-  // Now.
-  @override
-  bool get hasUnsavedChanges => true;
-
-  @override
-  String get discardHintMessage => context.l10n.notifPrimerDiscardHint;
 
   @override
   Widget build(BuildContext context) {
@@ -98,89 +80,86 @@ class _NotificationPrimerSheetState extends State<_NotificationPrimerSheet>
     final l10n = context.l10n;
     final maxHeight = MediaQuery.sizeOf(context).height * 0.85;
 
-    return buildDiscardGuard(
-      dialog: SafeArea(
-        child: Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 16),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(maxHeight: maxHeight),
-            child: GlassCard(
-              margin: EdgeInsets.zero,
-              child: SingleChildScrollView(
-                padding: const EdgeInsetsDirectional.fromSTEB(24, 28, 24, 24),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      width: 56,
-                      height: 56,
-                      decoration: BoxDecoration(
-                        color: colorScheme.primary.withValues(alpha: 0.12),
-                        shape: BoxShape.circle,
-                      ),
-                      child: Center(
-                        child: ExcludeSemantics(
-                          child: SvgPicture.asset(
-                            illustrationAssetPath(context, 'notification_bell'),
-                            width: 32,
-                            height: 32,
-                          ),
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 16),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: maxHeight),
+          child: GlassCard(
+            margin: EdgeInsets.zero,
+            child: SingleChildScrollView(
+              padding: const EdgeInsetsDirectional.fromSTEB(24, 28, 24, 24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: 56,
+                    height: 56,
+                    decoration: BoxDecoration(
+                      color: colorScheme.primary.withValues(alpha: 0.12),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Center(
+                      child: ExcludeSemantics(
+                        child: SvgPicture.asset(
+                          illustrationAssetPath(context, 'notification_bell'),
+                          width: 32,
+                          height: 32,
                         ),
                       ),
                     ),
-                    const SizedBox(height: 20),
-                    SemanticHeading(
+                  ),
+                  const SizedBox(height: 20),
+                  SemanticHeading(
+                    child: Text(
+                      l10n.notifPrimerTitle,
+                      style: textTheme.headlineSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    l10n.notifPrimerBody,
+                    style: textTheme.bodyMedium?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
+                      height: 1.4,
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton(
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size(64, 52),
+                      ),
+                      onPressed: () =>
+                          Navigator.of(context)
+                              .pop(NotificationPrimerChoice.enable),
                       child: Text(
-                        l10n.notifPrimerTitle,
-                        style: textTheme.headlineSmall?.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
+                        l10n.notifPrimerEnableCta,
+                        textAlign: TextAlign.center,
                       ),
                     ),
-                    discardHintBanner,
-                    const SizedBox(height: 12),
-                    Text(
-                      l10n.notifPrimerBody,
-                      style: textTheme.bodyMedium?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
-                        height: 1.4,
+                  ),
+                  const SizedBox(height: 8),
+                  SizedBox(
+                    width: double.infinity,
+                    child: TextButton(
+                      style: TextButton.styleFrom(
+                        minimumSize: const Size(64, 48),
+                      ),
+                      onPressed: () =>
+                          Navigator.of(context)
+                              .pop(NotificationPrimerChoice.notNow),
+                      child: Text(
+                        l10n.notifPrimerNotNowCta,
+                        textAlign: TextAlign.center,
                       ),
                     ),
-                    const SizedBox(height: 24),
-                    SizedBox(
-                      width: double.infinity,
-                      child: FilledButton(
-                        style: FilledButton.styleFrom(
-                          minimumSize: const Size(64, 52),
-                        ),
-                        onPressed: () =>
-                            Navigator.of(context)
-                                .pop(NotificationPrimerChoice.enable),
-                        child: Text(
-                          l10n.notifPrimerEnableCta,
-                          textAlign: TextAlign.center,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    SizedBox(
-                      width: double.infinity,
-                      child: TextButton(
-                        style: TextButton.styleFrom(
-                          minimumSize: const Size(64, 48),
-                        ),
-                        onPressed: () =>
-                            Navigator.of(context)
-                                .pop(NotificationPrimerChoice.notNow),
-                        child: Text(
-                          l10n.notifPrimerNotNowCta,
-                          textAlign: TextAlign.center,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           ),

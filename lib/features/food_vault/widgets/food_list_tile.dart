@@ -1,8 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:reintro_log/app/theme/app_theme.dart';
 import 'package:reintro_log/core/l10n/domain_l10n.dart';
 import 'package:reintro_log/core/widgets/app_popup_menu.dart';
-import 'package:reintro_log/core/widgets/glass_card.dart';
 import 'package:reintro_log/core/widgets/highlighted_text.dart';
 import 'package:reintro_log/core/widgets/status_pill.dart';
 import 'package:reintro_log/domain/entities/food.dart';
@@ -23,13 +21,8 @@ class FoodListTile extends StatelessWidget {
 
   final String? highlightQuery;
 
-  /// Tighter than the GlassCard default (16h/8v) so more rows fit. Callers
-  /// inside a Dismissible zero it and apply the inset as outer Padding, so it
-  /// doesn't slide with the swipe and expose the scaffold behind.
-  static const defaultMargin = EdgeInsetsDirectional.symmetric(
-    horizontal: 16,
-    vertical: 5,
-  );
+  /// Optional outer margin; defaults to zero for flat separated lists.
+  static const defaultMargin = EdgeInsetsDirectional.zero;
   final EdgeInsetsGeometry margin;
 
   const FoodListTile({
@@ -61,7 +54,7 @@ class FoodListTile extends StatelessWidget {
             child: SizedBox(
               height: 16,
               width: 16,
-              child: CircularProgressIndicator(strokeWidth: 2),
+              child: CircularProgressIndicator.adaptive(strokeWidth: 2),
             ),
           )
         : (onEdit != null || onDelete != null)
@@ -97,60 +90,63 @@ class FoodListTile extends StatelessWidget {
             child: Icon(Icons.chevron_right),
           );
 
-    return GlassCard(
-      margin: margin,
-      child: ListTile(
-        dense: !largeScale,
-        visualDensity: largeScale
-            ? VisualDensity.standard
-            : VisualDensity.compact,
-        leading: isSelecting
-            ? Checkbox(value: selected, onChanged: (_) => onTap())
-            : null,
-        selected: selected,
-        selectedTileColor: Theme.of(context).colorScheme.primaryContainer
-            .withValues(alpha: 0.3),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppTheme.radiusControl),
-        ),
-        title: HighlightedText(
-          text: food.name,
-          query: highlightQuery,
-          style: Theme.of(context).textTheme.titleMedium
-              ?.copyWith(color: glassCardTextColor(context)),
-        ),
-        subtitle: (categoryName == null && !largeScale)
-            ? null
-            : Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (categoryName != null)
-                    HighlightedText(
-                      text: categoryName!,
-                      query: highlightQuery,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+    final colorScheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: margin,
+      child: Material(
+        type: MaterialType.transparency,
+        child: ListTile(
+          contentPadding: const EdgeInsetsDirectional.symmetric(horizontal: 16),
+          dense: !largeScale,
+          visualDensity: largeScale
+              ? VisualDensity.standard
+              : VisualDensity.compact,
+          leading: isSelecting
+              ? Checkbox(value: selected, onChanged: (_) => onTap())
+              : null,
+          selected: selected,
+          selectedTileColor: colorScheme.primaryContainer.withValues(
+            alpha: 0.3,
+          ),
+          shape: const RoundedRectangleBorder(),
+          title: HighlightedText(
+            text: food.name,
+            query: highlightQuery,
+            style: Theme.of(context).textTheme.titleMedium
+                ?.copyWith(color: colorScheme.onSurface),
+          ),
+          subtitle: (categoryName == null && !largeScale)
+              ? null
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (categoryName != null)
+                      HighlightedText(
+                        text: categoryName!,
+                        query: highlightQuery,
+                        style: Theme.of(context).textTheme.bodySmall
+                            ?.copyWith(color: colorScheme.onSurfaceVariant),
                       ),
-                    ),
-                  if (largeScale) ...[
-                    if (categoryName != null) const SizedBox(height: 6),
-                    StatusPill(status: food.status),
+                    if (largeScale) ...[
+                      if (categoryName != null) const SizedBox(height: 6),
+                      StatusPill(status: food.status),
+                    ],
                   ],
-                ],
-              ),
-        trailing: largeScale
-            ? (isSelecting ? null : actionTrailing)
-            : Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  StatusPill(status: food.status),
-                  actionTrailing,
-                ],
-              ),
-        onTap: onTap,
-        onLongPress: onLongPress,
-        minVerticalPadding: 10,
+                ),
+          trailing: largeScale
+              ? (isSelecting ? null : actionTrailing)
+              : Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    StatusPill(status: food.status),
+                    actionTrailing,
+                  ],
+                ),
+          onTap: onTap,
+          onLongPress: onLongPress,
+          minVerticalPadding: 10,
+        ),
       ),
     );
   }

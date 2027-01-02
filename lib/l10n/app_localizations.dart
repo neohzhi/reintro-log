@@ -158,6 +158,12 @@ abstract class AppLocalizations {
   /// **'Done'**
   String get commonDone;
 
+  /// Generic continue button label
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get commonContinue;
+
   /// Generic skip button
   ///
   /// In en, this message translates to:
@@ -350,28 +356,28 @@ abstract class AppLocalizations {
   /// **'Status: {label}'**
   String statusSemantics(String label);
 
-  /// Instruction prompt for stage 1
+  /// Reference portion label for stage 1
   ///
   /// In en, this message translates to:
-  /// **'Try ½ teaspoon'**
+  /// **'Reference portion: ½ teaspoon'**
   String get stagePromptHalfTeaspoon;
 
-  /// Instruction prompt for stage 2
+  /// Reference portion label for stage 2
   ///
   /// In en, this message translates to:
-  /// **'Try 1 teaspoon'**
+  /// **'Reference portion: 1 teaspoon'**
   String get stagePromptOneTeaspoon;
 
-  /// Instruction prompt for stage 3
+  /// Reference portion label for stage 3
   ///
   /// In en, this message translates to:
-  /// **'Try 1½ teaspoons'**
+  /// **'Reference portion: 1½ teaspoons'**
   String get stagePromptOneAndHalfTeaspoon;
 
-  /// Instruction prompt for stage 4
+  /// Reference portion label for stage 4
   ///
   /// In en, this message translates to:
-  /// **'Try a normal serving'**
+  /// **'Reference portion: normal serving'**
   String get stagePromptFiveDayObservation;
 
   /// Prompt when all stages are complete
@@ -509,13 +515,13 @@ abstract class AppLocalizations {
   /// Intensity rating level 1
   ///
   /// In en, this message translates to:
-  /// **'Mild'**
+  /// **'Slight'**
   String get intensityLevel1;
 
   /// Intensity rating level 2
   ///
   /// In en, this message translates to:
-  /// **'Slight'**
+  /// **'Mild'**
   String get intensityLevel2;
 
   /// Intensity rating level 3
@@ -1301,7 +1307,7 @@ abstract class AppLocalizations {
   /// Notice when trying to delete a food with an active trial
   ///
   /// In en, this message translates to:
-  /// **'This food has an active trial running — end or discard that trial first.'**
+  /// **'This food has an active trial running. End or discard that trial first.'**
   String get foodDeleteActiveTrialBlocked;
 
   /// Error snackbar when deleting a food fails
@@ -1337,7 +1343,7 @@ abstract class AppLocalizations {
   /// Snackbar when bulk delete skips foods with active trials
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 food has an active trial running — end or discard that trial first.} other{{count} foods have an active trial running — end or discard that trial first.}}'**
+  /// **'{count, plural, =1{1 food has an active trial running. End or discard that trial first.} other{{count} foods have an active trial running. End or discard that trial first.}}'**
   String foodBulkDeleteSkipped(int count);
 
   /// Error snackbar when bulk deleting foods fails
@@ -1505,7 +1511,7 @@ abstract class AppLocalizations {
   /// Snackbar when trying to delete a non-empty category
   ///
   /// In en, this message translates to:
-  /// **'This category still has foods in it — move or delete those first.'**
+  /// **'This category still has foods in it. Move or delete those first.'**
   String get categoryDeleteInUse;
 
   /// Error snackbar when deleting a category fails
@@ -1523,7 +1529,7 @@ abstract class AppLocalizations {
   /// Snackbar when bulk category delete skips non-empty categories
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 category still has foods in it — move or delete those first.} other{{count} categories still have foods in them — move or delete those first.}}'**
+  /// **'{count, plural, =1{1 category still has foods in it. Move or delete those first.} other{{count} categories still have foods in them. Move or delete those first.}}'**
   String categoryBulkDeleteSkipped(int count);
 
   /// Error snackbar when bulk category delete fails
@@ -1826,6 +1832,30 @@ abstract class AppLocalizations {
   /// **'Couldn\'t end trial. Please try again.'**
   String get checkInEndTrialError;
 
+  /// Calm inline emergency guidance shown when Felt Bad is selected during check-in
+  ///
+  /// In en, this message translates to:
+  /// **'If you have trouble breathing, swelling of the face or throat, or feel faint, seek emergency care right away.'**
+  String get checkInEmergencyGuidance;
+
+  /// Primary submit button label when the end-trial switch is enabled during a Felt Bad check-in
+  ///
+  /// In en, this message translates to:
+  /// **'Save & End Trial'**
+  String get checkInSaveAndEndTrialCta;
+
+  /// Title of confirmation dialog before saving a check-in that ends the active trial
+  ///
+  /// In en, this message translates to:
+  /// **'End this trial?'**
+  String get checkInEndTrialConfirmTitle;
+
+  /// Body of confirmation dialog before saving a check-in that ends the active trial and marks the food Needs Review
+  ///
+  /// In en, this message translates to:
+  /// **'This will save your check-in, close the active trial, and mark this food as Needs Review.'**
+  String get checkInEndTrialConfirmMessage;
+
   /// Container semantics when no intensity is selected
   ///
   /// In en, this message translates to:
@@ -1883,7 +1913,7 @@ abstract class AppLocalizations {
   /// Title of check-in timeline sheet
   ///
   /// In en, this message translates to:
-  /// **'{foodName} — Check-In History'**
+  /// **'{foodName}: Check-In History'**
   String timelineSheetTitle(String foodName);
 
   /// Error when check-in history fails to load
@@ -1991,7 +2021,7 @@ abstract class AppLocalizations {
   /// Subtitle when food was deleted but trial history remains
   ///
   /// In en, this message translates to:
-  /// **'Removed from Food Vault — history preserved'**
+  /// **'Removed from Food Vault, history preserved'**
   String get trialHistoryDetailDeletedFood;
 
   /// Error when trial history detail fails to load
@@ -2027,7 +2057,7 @@ abstract class AppLocalizations {
   /// Subtitle on history row when food was deleted
   ///
   /// In en, this message translates to:
-  /// **'Food deleted — history kept'**
+  /// **'Food deleted, history kept'**
   String get historyFoodDeletedKept;
 
   /// Confirm dialog title for deleting a single trial
@@ -2336,7 +2366,7 @@ abstract class AppLocalizations {
   /// Privacy note under age gate
   ///
   /// In en, this message translates to:
-  /// **'Not saved — only used for the age check.'**
+  /// **'Not saved. Only used for the age check.'**
   String get onboardingAgeGateHint;
 
   /// Shown if age check evaluates under 16
@@ -2356,6 +2386,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Birth year'**
   String get onboardingBirthYearSemantics;
+
+  /// Validation error shown when an entered birth year is outside the supported range
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a year between {minYear} and {maxYear}.'**
+  String onboardingBirthYearRangeError(int minYear, int maxYear);
 
   /// Semantics label for consent checkbox
   ///
@@ -2444,7 +2480,7 @@ abstract class AppLocalizations {
   /// Tour feature 3 title
   ///
   /// In en, this message translates to:
-  /// **'Discover Patterns'**
+  /// **'Review Trial Outcomes'**
   String get tourFeaturePatternsTitle;
 
   /// Tour feature 3 description
@@ -2666,7 +2702,7 @@ abstract class AppLocalizations {
   /// Fallback when food list is unexpectedly empty on first trial screen
   ///
   /// In en, this message translates to:
-  /// **'No foods to pick from yet — you can start a trial anytime from the Home screen.'**
+  /// **'No foods to pick from yet. You can start a trial anytime from the Home screen.'**
   String get firstTrialEmptyFallback;
 
   /// Shown when package version fails to load
@@ -2696,13 +2732,13 @@ abstract class AppLocalizations {
   /// Mission section title on About screen
   ///
   /// In en, this message translates to:
-  /// **'Our Mission'**
+  /// **'How your data stays local'**
   String get aboutMissionTitle;
 
   /// Mission description on About screen
   ///
   /// In en, this message translates to:
-  /// **'Reintro Log makes food reintroduction tracking simple and stress-free. It stays straightforward and private, keeping your history and check-ins on your device.'**
+  /// **'Reintro Log stores your food list, stage timers, and check-ins on your device with no account or cloud sync.'**
   String get aboutMissionBody;
 
   /// Regulatory disclaimer heading on About screen
@@ -2849,12 +2885,6 @@ abstract class AppLocalizations {
   /// **'Not Now'**
   String get notifPrimerNotNowCta;
 
-  /// Discard guard hint inside notification primer sheet
-  ///
-  /// In en, this message translates to:
-  /// **'Tap Enable or Not Now to continue.'**
-  String get notifPrimerDiscardHint;
-
   /// Android notification channel name for stage timers
   ///
   /// In en, this message translates to:
@@ -2888,13 +2918,13 @@ abstract class AppLocalizations {
   /// Notification body when stage prompt is empty
   ///
   /// In en, this message translates to:
-  /// **'Your stage timer finished—time for a quick check-in!'**
+  /// **'Your stage timer finished. Time for a quick check-in.'**
   String get notifStageCompleteBodyFallback;
 
   /// Notification body when a named stage timer finishes
   ///
   /// In en, this message translates to:
-  /// **'{stagePrompt} is done—time for a quick check-in!'**
+  /// **'Stage timer finished ({stagePrompt}). Time for a quick check-in.'**
   String notifStageCompleteBody(String stagePrompt);
 
   /// Notification title for daily check-in reminder
@@ -3050,7 +3080,7 @@ abstract class AppLocalizations {
   /// Latest stage check-in summary combining mood label and formatted timestamp
   ///
   /// In en, this message translates to:
-  /// **'{mood} — {when}'**
+  /// **'{mood}, {when}'**
   String homeStageCheckInSummary(String mood, String when);
 
   /// Subtitle inside edit check-in dialog combining mood and timestamp
@@ -3228,7 +3258,7 @@ abstract class AppLocalizations {
   /// Localized legal copy for termsS7Body
   ///
   /// In en, this message translates to:
-  /// **'Reintroducing foods can carry risks, including the possibility of an allergic reaction. The App is a record-keeping tool: it does not tell you what to eat, and the decisions you make about your diet are yours. Please discuss them with a qualified healthcare professional. This section does not limit any right you have that cannot be waived by law.'**
+  /// **'Reintroducing foods can carry risks, including the possibility of an allergic reaction. The App is a record-keeping tool: built-in stage amounts and timers are general logging templates, not personalized dietary or medical directives, and the decisions you make about your diet are yours. Please discuss them with a qualified healthcare professional. This section does not limit any right you have that cannot be waived by law.'**
   String get termsS7Body;
 
   /// Localized legal copy for termsS8Heading
@@ -3410,6 +3440,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'If you have any questions about your privacy, you can email {contactEmail}.'**
   String privacyS11Body(String contactEmail);
+
+  /// Undo action label on snackbars
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get commonUndo;
+
+  /// Neutral guidance shown below the reference stage portion on Home
+  ///
+  /// In en, this message translates to:
+  /// **'Adjust per your clinician\'s plan.'**
+  String get homeStageReferenceNote;
+
+  /// Snackbar shown after advancing to the next trial stage
+  ///
+  /// In en, this message translates to:
+  /// **'Moved to Stage {stageNumber}: {stageLabel}.'**
+  String homeStageAdvancedSnack(int stageNumber, String stageLabel);
+
+  /// Snackbar shown after advancing from the final timed stage to completion
+  ///
+  /// In en, this message translates to:
+  /// **'All stages complete.'**
+  String get homeStageAdvancedCompleteSnack;
+
+  /// Error snackbar when undoing a stage advance fails
+  ///
+  /// In en, this message translates to:
+  /// **'Could not restore the previous stage.'**
+  String get homeUndoAdvanceError;
+
+  /// Secondary caution shown when one earlier stage had a Felt Bad check-in
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier reaction logged in Stage {stageNumber}.'**
+  String homeEarlierReactionSingleStage(int stageNumber);
+
+  /// Secondary caution shown when multiple earlier stages had a Felt Bad check-in
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier reactions logged in Stages {stages}.'**
+  String homeEarlierReactionMultipleStages(String stages);
+
+  /// Hint text shown inside the birth year numeric text field
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 1990'**
+  String get onboardingBirthYearHint;
 }
 
 class _AppLocalizationsDelegate

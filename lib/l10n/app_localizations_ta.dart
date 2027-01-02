@@ -39,6 +39,9 @@ class AppLocalizationsTa extends AppLocalizations {
   String get commonDone => 'முடிந்தது';
 
   @override
+  String get commonContinue => 'தொடரவும்';
+
+  @override
   String get commonSkip => 'தவிர்';
 
   @override
@@ -141,16 +144,16 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get stagePromptHalfTeaspoon => '½ தேக்கரண்டி முயற்சிக்கவும்';
+  String get stagePromptHalfTeaspoon => 'குறிப்பு அளவு: ½ தேக்கரண்டி';
 
   @override
-  String get stagePromptOneTeaspoon => '1 தேக்கரண்டி முயற்சிக்கவும்';
+  String get stagePromptOneTeaspoon => 'குறிப்பு அளவு: 1 தேக்கரண்டி';
 
   @override
-  String get stagePromptOneAndHalfTeaspoon => '1½ தேக்கரண்டி முயற்சிக்கவும்';
+  String get stagePromptOneAndHalfTeaspoon => 'குறிப்பு அளவு: 1½ தேக்கரண்டி';
 
   @override
-  String get stagePromptFiveDayObservation => 'வழக்கமான அளவு முயற்சிக்கவும்';
+  String get stagePromptFiveDayObservation => 'குறிப்பு அளவு: வழக்கமான அளவு';
 
   @override
   String get stagePromptComplete => 'உணவு முயற்சி முடிந்தது';
@@ -223,10 +226,10 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get intensityLevel1 => 'லேசானது';
+  String get intensityLevel1 => 'சிறியது';
 
   @override
-  String get intensityLevel2 => 'சிறியது';
+  String get intensityLevel2 => 'லேசானது';
 
   @override
   String get intensityLevel3 => 'மிதமானது';
@@ -687,7 +690,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get foodDeleteActiveTrialBlocked =>
-      'இந்த உணவில் நடப்பு முயற்சி உள்ளது — முதலில் அதை முடிக்கவும் அல்லது விலக்கவும்.';
+      'இந்த உணவில் நடப்பு முயற்சி உள்ளது. முதலில் அதை முடிக்கவும் அல்லது விலக்கவும்.';
 
   @override
   String foodDeleteError(String name) {
@@ -731,8 +734,8 @@ class AppLocalizationsTa extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count உணவுகளில் நடப்பு முயற்சிகள் உள்ளன — முதலில் அவற்றை முடிக்கவும் அல்லது விலக்கவும்.',
-      one: '1 உணவில் நடப்பு முயற்சி உள்ளது — முதலில் அதை முடிக்கவும் அல்லது விலக்கவும்.',
+          '$count உணவுகளில் நடப்பு முயற்சிகள் உள்ளன. முதலில் அவற்றை முடிக்கவும் அல்லது விலக்கவும்.',
+      one: '1 உணவில் நடப்பு முயற்சி உள்ளது. முதலில் அதை முடிக்கவும் அல்லது விலக்கவும்.',
     );
     return '$_temp0';
   }
@@ -832,7 +835,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get categoryDeleteInUse =>
-      'இந்த வகையில் இன்னும் உணவுகள் உள்ளன — முதலில் அவற்றை மாற்றவும் அல்லது நீக்கவும்.';
+      'இந்த வகையில் இன்னும் உணவுகள் உள்ளன. முதலில் அவற்றை மாற்றவும் அல்லது நீக்கவும்.';
 
   @override
   String categoryDeleteError(String name) {
@@ -856,8 +859,8 @@ class AppLocalizationsTa extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count வகைகளில் இன்னும் உணவுகள் உள்ளன — முதலில் அவற்றை மாற்றவும் அல்லது நீக்கவும்.',
-      one: '1 வகையில் இன்னும் உணவுகள் உள்ளன — முதலில் அவற்றை மாற்றவும் அல்லது நீக்கவும்.',
+          '$count வகைகளில் இன்னும் உணவுகள் உள்ளன. முதலில் அவற்றை மாற்றவும் அல்லது நீக்கவும்.',
+      one: '1 வகையில் இன்னும் உணவுகள் உள்ளன. முதலில் அவற்றை மாற்றவும் அல்லது நீக்கவும்.',
     );
     return '$_temp0';
   }
@@ -1049,6 +1052,20 @@ class AppLocalizationsTa extends AppLocalizations {
       'முயற்சியை முடிக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.';
 
   @override
+  String get checkInEmergencyGuidance =>
+      'மூச்சு விடுவதில் சிரமம், முகம் அல்லது தொண்டை வீக்கம், அல்லது மயக்கம் ஏற்படும் உணர்வு இருந்தால் உடனடியாக அவசர உதவியை நாடுங்கள்.';
+
+  @override
+  String get checkInSaveAndEndTrialCta => 'சேமித்து முயற்சியை முடி';
+
+  @override
+  String get checkInEndTrialConfirmTitle => 'இந்த முயற்சியை முடிக்கவா?';
+
+  @override
+  String get checkInEndTrialConfirmMessage =>
+      'இது உங்கள் பதிவைச் சேமித்து, நடப்பு முயற்சியை முடித்து, இந்த உணவை மதிப்பாய்வு தேவை எனக் குறிக்கும்.';
+
+  @override
   String get intensitySemanticsUnset => 'தீவிரம், விருப்பம்';
 
   @override
@@ -1086,7 +1103,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String timelineSheetTitle(String foodName) {
-    return '$foodName — பதிவு வரலாறு';
+    return '$foodName: பதிவு வரலாறு';
   }
 
   @override
@@ -1151,7 +1168,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get trialHistoryDetailDeletedFood =>
-      'உணவுப் பெட்டகத்திலிருந்து நீக்கப்பட்டது — வரலாறு காக்கப்பட்டது';
+      'உணவுப் பெட்டகத்திலிருந்து நீக்கப்பட்டது, வரலாறு காக்கப்பட்டது';
 
   @override
   String get trialHistoryDetailLoadError =>
@@ -1172,7 +1189,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get historyFoodDeletedKept =>
-      'உணவு நீக்கப்பட்டது — வரலாறு காக்கப்பட்டது';
+      'உணவு நீக்கப்பட்டது, வரலாறு காக்கப்பட்டது';
 
   @override
   String get historyDeleteTrialConfirmTitle => 'இந்த முயற்சியை நீக்கவா?';
@@ -1418,7 +1435,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get onboardingAgeGateHint =>
-      'சேமிக்கப்படாது — வயதுச் சரிபார்ப்புக்கு மட்டுமே.';
+      'சேமிக்கப்படாது. வயதுச் சரிபார்ப்புக்கு மட்டுமே.';
 
   @override
   String get onboardingAgeGateUnderageBody =>
@@ -1429,6 +1446,11 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get onboardingBirthYearSemantics => 'பிறந்த ஆண்டு';
+
+  @override
+  String onboardingBirthYearRangeError(int minYear, int maxYear) {
+    return '$minYear முதல் $maxYear வரை உள்ள ஆண்டை உள்ளிடவும்.';
+  }
 
   @override
   String get onboardingAgreeCheckboxSemantics =>
@@ -1480,7 +1502,7 @@ class AppLocalizationsTa extends AppLocalizations {
       'நீங்கள் எப்படி உணர்கிறீர்கள் என்பதை நொடிகளில் பதிவு செய்யுங்கள்: மனநிலை, அவதானிப்புகள், தீவிரம் மற்றும் நேரம் அனைத்தும் விருப்பமானவை.';
 
   @override
-  String get tourFeaturePatternsTitle => 'முறைகளைக் கண்டறியுங்கள்';
+  String get tourFeaturePatternsTitle => 'முயற்சி முடிவுகளைப் பார்க்கவும்';
 
   @override
   String get tourFeaturePatternsBody =>
@@ -1623,7 +1645,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get firstTrialEmptyFallback =>
-      'தேர்ந்தெடுக்க உணவுகள் இன்னும் இல்லை — முகப்புத் திரையிலிருந்து எப்போது வேண்டுமானாலும் முயற்சியைத் தொடங்கலாம்.';
+      'தேர்ந்தெடுக்க உணவுகள் இன்னும் இல்லை. முகப்புத் திரையிலிருந்து எப்போது வேண்டுமானாலும் முயற்சியைத் தொடங்கலாம்.';
 
   @override
   String get aboutVersionUnavailable => 'பதிப்பு கிடைக்கவில்லை';
@@ -1641,11 +1663,11 @@ class AppLocalizationsTa extends AppLocalizations {
       'தவிர்ப்பு உணவுக்குப் பிறகு உணவுகளை மீண்டும் அறிமுகப்படுத்த Reintro Log உதவுகிறது: நிலை வாரியான அளவுகளைப் பின்பற்றி, பதிவுகள் செய்து, உங்களுக்குப் பொருந்துவதை அறியலாம்.';
 
   @override
-  String get aboutMissionTitle => 'எங்கள் நோக்கம்';
+  String get aboutMissionTitle => 'உங்கள் தரவு உள்ளூரிலேயே இருக்கும் விதம்';
 
   @override
   String get aboutMissionBody =>
-      'உணவு மீண்டும் அறிமுகக் கண்காணிப்பை எளிதாகவும் மன அழுத்தமின்றியும் மாற்றுவதே Reintro Log இன் நோக்கம். உங்கள் வரலாறும் பதிவுகளும் சாதனத்திலேயே தனிப்பட்டதாக இருக்கும்.';
+      'கணக்கு அல்லது கிளவுட் ஒத்திசைவு இல்லாமல், Reintro Log உங்கள் உணவுப் பட்டியல், நிலை டைமர்கள் மற்றும் பதிவுகளை உங்கள் சாதனத்திலேயே சேமிக்கிறது.';
 
   @override
   String get aboutNotCertifiedTitle =>
@@ -1736,10 +1758,6 @@ class AppLocalizationsTa extends AppLocalizations {
   String get notifPrimerNotNowCta => 'இப்போது வேண்டாம்';
 
   @override
-  String get notifPrimerDiscardHint =>
-      'தொடர இயக்கு அல்லது இப்போது வேண்டாம் என்பதைத் தட்டவும்.';
-
-  @override
   String get notifChannelStageName => 'நிலை டைமர் முடிந்தது';
 
   @override
@@ -1758,11 +1776,11 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get notifStageCompleteBodyFallback =>
-      'உங்கள் நிலை டைமர் முடிந்தது — சுருக்கமான பதிவு செய்ய நேரம்!';
+      'உங்கள் நிலை டைமர் முடிந்தது. சுருக்கமான பதிவு செய்ய நேரம்.';
 
   @override
   String notifStageCompleteBody(String stagePrompt) {
-    return '$stagePrompt முடிந்தது — சுருக்கமான பதிவு செய்ய நேரம்!';
+    return 'நிலை டைமர் முடிந்தது ($stagePrompt). சுருக்கமான பதிவு செய்ய நேரம்.';
   }
 
   @override
@@ -1854,7 +1872,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String homeStageCheckInSummary(String mood, String when) {
-    return '$mood — $when';
+    return '$mood, $when';
   }
 
   @override
@@ -1974,7 +1992,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get termsS7Body =>
-      'உணவுகளை மறுஅறிமுகம் செய்வது ஒவ்வாமை எதிர்வினை உட்பட சில அபாயங்களைக் கொண்டிருக்கலாம். இந்தச் செயலி ஒரு பதிவேடு பராமரிப்புக் கருவியாகும்: இது நீங்கள் என்ன சாப்பிட வேண்டும் என்று சொல்லாது; உங்கள் உணவு குறித்த முடிவுகள் உங்களுடையதே. அவற்றைத் தகுதிவாய்ந்த சுகாதார நிபுணருடன் விவாதிக்கவும். சட்டத்தால் தள்ளுபடி செய்ய முடியாத எந்த உரிமையையும் இந்தப் பிரிவு வரம்பிடாது.';
+      'உணவுகளை மறுஅறிமுகம் செய்வது ஒவ்வாமை எதிர்வினை உட்பட சில அபாயங்களைக் கொண்டிருக்கலாம். இந்தச் செயலி ஒரு பதிவேடு பராமரிப்புக் கருவியாகும்: இதில் உள்ள நிலை அளவுகளும் டைமர்களும் பொதுவான பதிவு வார்ப்புருக்கள் மட்டுமே, தனிப்பயனாக்கப்பட்ட உணவு அல்லது மருத்துவ வழிகாட்டுதல்கள் அல்ல; உங்கள் உணவு குறித்த முடிவுகள் உங்களுடையதே. அவற்றைத் தகுதிவாய்ந்த சுகாதார நிபுணருடன் விவாதிக்கவும். சட்டத்தால் தள்ளுபடி செய்ய முடியாத எந்த உரிமையையும் இந்தப் பிரிவு வரம்பிடாது.';
 
   @override
   String get termsS8Heading => '8. செயலி மற்றும் விதிமுறைகளின் புதுப்பிப்புகள்';
@@ -2032,7 +2050,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get privacyS4Body =>
-      'தரவு உங்கள் தொலைபேசியை விட்டு வெளியேறச் செயலி அனுமதிக்கும் வழிகள்: காப்புப்பிரதி அல்லது விரிதாள் கோப்பை ஏற்றுமதி செய்தல் அல்லது பகிர்தல் (அமைப்புகளின் தரவு & காப்புப்பிரதி பிரிவிலிருந்து — நீங்கள் பொத்தானை அழுத்தும்போது மட்டுமே இது நடக்கும்), மற்றும் நீங்கள் எங்களுக்கு அனுப்பத் தேர்வு செய்யும் மின்னஞ்சல் (பிரிவு 5-ஐப் பார்க்கவும்). காப்புப்பிரதியை இறக்குமதி செய்வது நீங்கள் தேர்ந்தெடுக்கும் கோப்பை மட்டுமே படிக்கும்; எதுவும் பதிவேற்றப்படாது.\n\nஏற்றுமதி கோப்புகளில் எதிர்வினைகள் மற்றும் உங்கள் உணர்வுகள் போன்ற முக்கியமான விவரங்கள் இருக்கலாம்; எனவே அவற்றை எங்கே சேமிக்கிறீர்கள் அல்லது பகிர்கிறீர்கள் என்பதைக் கவனமாகச் சிந்திக்கவும். நீங்கள் ஒரு கோப்பை உருவாக்கியவுடன், அதை எங்கே சேமிக்கிறீர்கள் அல்லது பகிர்கிறீர்கள் என்பதற்கு நீங்களே முழுப் பொறுப்பு.\n\nஒரு கோப்பைப் பகிர, செயலி முதலில் தனது தனிப்பட்ட சேமிப்பகத்தில் தற்காலிக நகலை எழுதுகிறது. செயலி தொடங்கும் போது, புதிய நகலை உருவாக்கும் முன்பு, மற்றும் \"அனைத்துத் தரவையும் நீக்கு\" என்பதைப் பயன்படுத்தும்போது பழைய தற்காலிக நகல்களை நீக்குகிறது. உங்கள் சாதனத்தில் சேமித்த அல்லது பிற செயலிகளுக்கு அனுப்பிய கோப்புகள் செயலியின் கட்டுப்பாட்டிற்கு அப்பாற்பட்டவை, \"அனைத்துத் தரவையும் நீக்கு\" மூலம் நீக்கப்படாது.';
+      'தரவு உங்கள் தொலைபேசியை விட்டு வெளியேறச் செயலி அனுமதிக்கும் வழிகள்: காப்புப்பிரதி அல்லது விரிதாள் கோப்பை ஏற்றுமதி செய்தல் அல்லது பகிர்தல் (அமைப்புகளின் தரவு & காப்புப்பிரதி பிரிவிலிருந்து, நீங்கள் பொத்தானை அழுத்தும்போது மட்டுமே இது நடக்கும்), மற்றும் நீங்கள் எங்களுக்கு அனுப்பத் தேர்வு செய்யும் மின்னஞ்சல் (பிரிவு 5-ஐப் பார்க்கவும்). காப்புப்பிரதியை இறக்குமதி செய்வது நீங்கள் தேர்ந்தெடுக்கும் கோப்பை மட்டுமே படிக்கும்; எதுவும் பதிவேற்றப்படாது.\n\nஏற்றுமதி கோப்புகளில் எதிர்வினைகள் மற்றும் உங்கள் உணர்வுகள் போன்ற முக்கியமான விவரங்கள் இருக்கலாம்; எனவே அவற்றை எங்கே சேமிக்கிறீர்கள் அல்லது பகிர்கிறீர்கள் என்பதைக் கவனமாகச் சிந்திக்கவும். நீங்கள் ஒரு கோப்பை உருவாக்கியவுடன், அதை எங்கே சேமிக்கிறீர்கள் அல்லது பகிர்கிறீர்கள் என்பதற்கு நீங்களே முழுப் பொறுப்பு.\n\nஒரு கோப்பைப் பகிர, செயலி முதலில் தனது தனிப்பட்ட சேமிப்பகத்தில் தற்காலிக நகலை எழுதுகிறது. செயலி தொடங்கும் போது, புதிய நகலை உருவாக்கும் முன்பு, மற்றும் \"அனைத்துத் தரவையும் நீக்கு\" என்பதைப் பயன்படுத்தும்போது பழைய தற்காலிக நகல்களை நீக்குகிறது. உங்கள் சாதனத்தில் சேமித்த அல்லது பிற செயலிகளுக்கு அனுப்பிய கோப்புகள் செயலியின் கட்டுப்பாட்டிற்கு அப்பாற்பட்டவை, \"அனைத்துத் தரவையும் நீக்கு\" மூலம் நீக்கப்படாது.';
 
   @override
   String get privacyS5Heading => '5. ஆதரவைத் தொடர்பு கொள்ளுதல்';
@@ -2086,4 +2104,35 @@ class AppLocalizationsTa extends AppLocalizations {
   String privacyS11Body(String contactEmail) {
     return 'உங்கள் தனியுரிமை குறித்து ஏதேனும் கேள்விகள் இருந்தால், $contactEmail என்ற முகவரிக்கு மின்னஞ்சல் அனுப்பலாம்.';
   }
+
+  @override
+  String get commonUndo => 'செயல்தவிர்';
+
+  @override
+  String get homeStageReferenceNote =>
+      'உங்கள் சுகாதார நிபுணரின் திட்டத்திற்கு ஏற்ப மாற்றிக்கொள்ளவும்.';
+
+  @override
+  String homeStageAdvancedSnack(int stageNumber, String stageLabel) {
+    return 'நிலை $stageNumber: $stageLabelக்கு நகர்த்தப்பட்டது.';
+  }
+
+  @override
+  String get homeStageAdvancedCompleteSnack => 'அனைத்து நிலைகளும் முடிந்தன.';
+
+  @override
+  String get homeUndoAdvanceError => 'முந்தைய நிலையை மீட்டெடுக்க முடியவில்லை.';
+
+  @override
+  String homeEarlierReactionSingleStage(int stageNumber) {
+    return 'நிலை $stageNumber இல் முந்தைய எதிர்வினை பதிவு செய்யப்பட்டுள்ளது.';
+  }
+
+  @override
+  String homeEarlierReactionMultipleStages(String stages) {
+    return 'நிலைகள் $stages இல் முந்தைய எதிர்வினைகள் பதிவு செய்யப்பட்டுள்ளன.';
+  }
+
+  @override
+  String get onboardingBirthYearHint => 'எ.கா. 1990';
 }

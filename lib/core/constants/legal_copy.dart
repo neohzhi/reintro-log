@@ -92,11 +92,12 @@ class LegalCopy {
     LegalSection(
       '7. Your Own Dietary Decisions',
       'Reintroducing foods can carry risks, including the possibility of an '
-          'allergic reaction. The App is a record-keeping tool: it does not '
-          'tell you what to eat, and the decisions you make about your diet '
-          'are yours. Please discuss them with a qualified healthcare '
-          'professional. This section does not limit any right you have that '
-          'cannot be waived by law.',
+          'allergic reaction. The App is a record-keeping tool: built-in '
+          'stage amounts and timers are general logging templates, not '
+          'personalized dietary or medical directives, and the decisions you '
+          'make about your diet are yours. Please discuss them with a '
+          'qualified healthcare professional. This section does not limit any '
+          'right you have that cannot be waived by law.',
     ),
     LegalSection(
       '8. Updates to the App and Terms',

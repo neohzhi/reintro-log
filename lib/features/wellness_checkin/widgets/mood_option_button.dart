@@ -10,6 +10,7 @@ class MoodOptionButton extends StatelessWidget {
   final Color? selectedColor;
   final Color? selectedLabelColor;
   final VoidCallback onTap;
+  final bool compactHorizontal;
 
   const MoodOptionButton({
     super.key,
@@ -19,6 +20,7 @@ class MoodOptionButton extends StatelessWidget {
     required this.onTap,
     this.selectedColor,
     this.selectedLabelColor,
+    this.compactHorizontal = false,
   });
 
   @override
@@ -27,6 +29,22 @@ class MoodOptionButton extends StatelessWidget {
     final activeColor = selectedColor ?? colorScheme.primary;
     final activeLabelColor = selectedLabelColor ?? activeColor;
     final reducedMotion = MediaQuery.disableAnimationsOf(context);
+    final labelStyle = Theme.of(context).textTheme.titleSmall?.copyWith(
+      fontWeight: selected ? FontWeight.bold : FontWeight.normal,
+      color: selected ? activeLabelColor : null,
+    );
+    final iconWidget = AnimatedScale(
+      scale: selected ? 1.08 : 1.0,
+      duration: reducedMotion
+          ? Duration.zero
+          : const Duration(milliseconds: 150),
+      curve: Curves.easeOut,
+      child: Icon(
+        icon,
+        size: compactHorizontal ? 28 : 32,
+        color: selected ? activeColor : null,
+      ),
+    );
 
     return Semantics(
       button: true,
@@ -53,40 +71,47 @@ class MoodOptionButton extends StatelessWidget {
             child: InkWell(
               onTap: onTap,
               borderRadius: BorderRadius.circular(AppTheme.radiusCard),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 8,
-                  vertical: 20,
-                ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    AnimatedScale(
-                      scale: selected ? 1.08 : 1.0,
-                      duration: reducedMotion
-                          ? Duration.zero
-                          : const Duration(milliseconds: 150),
-                      curve: Curves.easeOut,
-                      child: Icon(
-                        icon,
-                        size: 32,
-                        color: selected ? activeColor : null,
+              child: compactHorizontal
+                  ? ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 56),
+                      child: Padding(
+                        padding: const EdgeInsetsDirectional.symmetric(
+                          horizontal: 16,
+                          vertical: 14,
+                        ),
+                        child: Row(
+                          children: [
+                            iconWidget,
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Text(
+                                label,
+                                style: labelStyle,
+                                textAlign: TextAlign.start,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    )
+                  : Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 20,
+                      ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          iconWidget,
+                          const SizedBox(height: 8),
+                          Text(
+                            label,
+                            style: labelStyle,
+                            textAlign: TextAlign.center,
+                          ),
+                        ],
                       ),
                     ),
-                    const SizedBox(height: 8),
-                    Text(
-                      label,
-                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                        fontWeight: selected
-                            ? FontWeight.bold
-                            : FontWeight.normal,
-                        color: selected ? activeLabelColor : null,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                  ],
-                ),
-              ),
             ),
           ),
         ),

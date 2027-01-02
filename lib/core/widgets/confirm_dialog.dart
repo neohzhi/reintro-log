@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoDialogAction;
 import 'package:material_ui/material_ui.dart';
 import 'package:reintro_log/app/theme/app_theme.dart';
 import 'package:reintro_log/core/l10n/domain_l10n.dart';
@@ -9,34 +10,56 @@ Future<bool> _showConfirmDialog(
   required String message,
   required String cancelLabel,
   required String confirmLabel,
+  bool isDestructive = false,
   Color? confirmColor,
   Color? confirmForegroundColor,
 }) async {
-  final confirmed = await showDialog<bool>(
+  final platform = Theme.of(context).platform;
+  final useCupertino =
+      platform == TargetPlatform.iOS || platform == TargetPlatform.macOS;
+
+  final confirmed = await showAdaptiveDialog<bool>(
     context: context,
-    builder: (context) => AlertDialog(
-      title: Text(title),
-      content: Text(message),
-      actionsPadding: compactDialogActionsPadding,
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(false),
-          child: Text(cancelLabel),
-        ),
-        FilledButton(
-          style: confirmColor == null
-              ? compactDialogFilledButtonStyle(context)
-              : compactDialogFilledButtonStyle(context).copyWith(
-                  backgroundColor: WidgetStateProperty.all(confirmColor),
-                  foregroundColor: WidgetStateProperty.all(
-                    confirmForegroundColor ?? Colors.white,
-                  ),
-                ),
-          onPressed: () => Navigator.of(context).pop(true),
-          child: Text(confirmLabel),
-        ),
-      ],
-    ),
+    builder: (context) => useCupertino
+        ? AlertDialog.adaptive(
+            title: Text(title),
+            content: Text(message),
+            actions: [
+              CupertinoDialogAction(
+                onPressed: () => Navigator.of(context).pop(false),
+                child: Text(cancelLabel),
+              ),
+              CupertinoDialogAction(
+                isDestructiveAction: isDestructive,
+                isDefaultAction: !isDestructive,
+                onPressed: () => Navigator.of(context).pop(true),
+                child: Text(confirmLabel),
+              ),
+            ],
+          )
+        : AlertDialog(
+            title: Text(title),
+            content: Text(message),
+            actionsPadding: compactDialogActionsPadding,
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(false),
+                child: Text(cancelLabel),
+              ),
+              FilledButton(
+                style: confirmColor == null
+                    ? compactDialogFilledButtonStyle(context)
+                    : compactDialogFilledButtonStyle(context).copyWith(
+                        backgroundColor: WidgetStateProperty.all(confirmColor),
+                        foregroundColor: WidgetStateProperty.all(
+                          confirmForegroundColor ?? Colors.white,
+                        ),
+                      ),
+                onPressed: () => Navigator.of(context).pop(true),
+                child: Text(confirmLabel),
+              ),
+            ],
+          ),
   );
   return confirmed ?? false;
 }
@@ -59,6 +82,7 @@ Future<bool> confirmDestructiveAction(
     message: message,
     cancelLabel: cancelLabel ?? l10n.commonCancel,
     confirmLabel: confirmLabel ?? l10n.commonDelete,
+    isDestructive: true,
     confirmColor: AppTheme.destructiveText(
       Brightness.light,
       highContrast: highContrast,
@@ -83,5 +107,6 @@ Future<bool> confirmAction(
     message: message,
     cancelLabel: cancelLabel ?? context.l10n.commonCancel,
     confirmLabel: confirmLabel,
+    isDestructive: false,
   );
 }

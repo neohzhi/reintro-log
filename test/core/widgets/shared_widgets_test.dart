@@ -58,8 +58,9 @@ void main() {
         );
 
         // A disabled filled button is pale grey, so onPrimary would vanish.
-        expect(spinner.color, theme.colorScheme.primary);
-        expect(_contrast(spinner.color!, behind), greaterThanOrEqualTo(3));
+        final indicatorColor = spinner.color ?? spinner.valueColor?.value;
+        expect(indicatorColor, theme.colorScheme.primary);
+        expect(_contrast(indicatorColor!, behind), greaterThanOrEqualTo(3));
       });
     }
   });

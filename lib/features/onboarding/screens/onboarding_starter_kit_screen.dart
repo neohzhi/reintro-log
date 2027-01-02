@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
@@ -87,8 +89,8 @@ class OnboardingStarterKitScreen extends ConsumerStatefulWidget {
 
 class _OnboardingStarterKitScreenState
     extends ConsumerState<OnboardingStarterKitScreen> {
-  final Set<String> _addedKeys = {};
-  final Set<String> _pendingKeys = {};
+  final Set<String> _selectedKeys = {};
+  final Map<String, String> _persistedSuggestionFoodIds = {};
   final Set<String> _customAddedNames = {};
 
   bool _finishing = false;
@@ -99,297 +101,243 @@ class _OnboardingStarterKitScreenState
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
     final existingFoodsAsync = ref.watch(allFoodsProvider);
-    final liveFoodNames = (existingFoodsAsync.value ?? const [])
+    final liveFoods = existingFoodsAsync.value ?? const [];
+    final liveFoodNames = liveFoods
         .map((f) => f.name.trim().toLowerCase())
         .toSet();
 
-    final addedFoodNames = <String>{
-      ...liveFoodNames,
+    final deselectedPersistedIds = {
+      for (final entry in _persistedSuggestionFoodIds.entries)
+        if (!_selectedKeys.contains(entry.key)) entry.value,
+    };
+    final effectiveLiveFoodNames = liveFoods
+        .where((f) => !deselectedPersistedIds.contains(f.id))
+        .map((f) => f.name.trim().toLowerCase())
+        .toSet();
+
+    final selectedFoodNames = <String>{
+      ...effectiveLiveFoodNames,
       for (final s in _foodSuggestions)
-        if (_addedKeys.contains(s.id)) s.foodName(l10n).trim().toLowerCase(),
+        if (_selectedKeys.contains(s.id)) s.foodName(l10n).trim().toLowerCase(),
       ..._customAddedNames,
     };
-    final suggestionAddedCount = _foodSuggestions
+    final suggestionSelectedCount = _foodSuggestions
         .where(
           (s) =>
-              _addedKeys.contains(s.id) ||
-              liveFoodNames.contains(s.foodName(l10n).trim().toLowerCase()),
+              _selectedKeys.contains(s.id) ||
+              (liveFoodNames.contains(s.foodName(l10n).trim().toLowerCase()) &&
+                  !_persistedSuggestionFoodIds.containsKey(s.id)),
         )
         .length;
-    final addedCount = addedFoodNames.length;
+    final addedCount = selectedFoodNames.length;
     final totalSuggestions = _foodSuggestions.length;
 
-    return PopScope(
-      canPop: false,
-      child: Scaffold(
-        body: SafeArea(
-          child: Column(
-            children: [
-              Align(
-                alignment: AlignmentDirectional.topEnd,
-                child: Padding(
-                  padding: const EdgeInsetsDirectional.only(end: 8, top: 4),
-                  child: TextButton(
-                    onPressed: _finishing ? null : _skipToHome,
-                    style: TextButton.styleFrom(
-                      foregroundColor: colorScheme.onSurfaceVariant,
+    return Scaffold(
+      body: SafeArea(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(8, 4, 8, 0),
+              child: Row(
+                children: [
+                  if (Navigator.of(context).canPop())
+                    BackButton(
+                      onPressed: _finishing
+                          ? null
+                          : () => Navigator.of(context).maybePop(),
                     ),
-                    child: Text(l10n.commonSkip),
+                  Expanded(
+                    child: Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: TextButton(
+                        onPressed: _finishing ? null : _skipToHome,
+                        style: TextButton.styleFrom(
+                          foregroundColor: colorScheme.onSurfaceVariant,
+                        ),
+                        child: Text(
+                          l10n.commonSkip,
+                          textAlign: TextAlign.end,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ),
                   ),
-                ),
+                ],
               ),
-              Expanded(
-                child: ListView(
-                  padding: const EdgeInsetsDirectional.fromSTEB(24, 4, 24, 24),
-                  children: [
-                    Semantics(
-                      excludeSemantics: true,
-                      child: SvgPicture.asset(
-                        illustrationAssetPath(context, 'starter_kit'),
-                        width: 96,
-                        height: 96,
-                      ),
+            ),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsetsDirectional.fromSTEB(24, 4, 24, 24),
+                children: [
+                  Semantics(
+                    excludeSemantics: true,
+                    child: SvgPicture.asset(
+                      illustrationAssetPath(context, 'starter_kit'),
+                      width: 96,
+                      height: 96,
                     ),
-                    const SizedBox(height: 16),
-                    SemanticHeading(
-                      child: Text(
-                        l10n.starterKitTitle,
-                        style: textTheme.headlineMedium,
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      l10n.starterKitBody,
-                      style: textTheme.bodyMedium?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
-                      ),
+                  ),
+                  const SizedBox(height: 16),
+                  SemanticHeading(
+                    child: Text(
+                      l10n.starterKitTitle,
+                      style: textTheme.headlineMedium,
                       textAlign: TextAlign.center,
                     ),
-                    const SizedBox(height: 24),
-                    GlassCard(
-                      margin: EdgeInsets.zero,
-                      child: Padding(
-                        padding: const EdgeInsetsDirectional.all(20),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    l10n.starterKitSectionLabel,
-                                    style: textTheme.labelLarge?.copyWith(
-                                      color: glassCardTextColor(context),
-                                      fontWeight: FontWeight.w700,
-                                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    l10n.starterKitBody,
+                    style: textTheme.bodyMedium?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 24),
+                  GlassCard(
+                    margin: EdgeInsets.zero,
+                    child: Padding(
+                      padding: const EdgeInsetsDirectional.all(20),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  l10n.starterKitSectionLabel,
+                                  style: textTheme.labelLarge?.copyWith(
+                                    color: glassCardTextColor(context),
+                                    fontWeight: FontWeight.w700,
                                   ),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Flexible(
+                                child: Text(
+                                  l10n.starterKitProgressLabel(
+                                    suggestionSelectedCount,
+                                    totalSuggestions,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: textTheme.bodySmall?.copyWith(
+                                    color: colorScheme.onSurfaceVariant,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 12),
+                          Text(
+                            l10n.starterKitSectionHint,
+                            style: textTheme.bodySmall?.copyWith(
+                              color: colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: _foodSuggestions.map((suggestion) {
+                              final key = suggestion.id;
+                              final displayFoodName = suggestion.foodName(l10n);
+                              final normalizedName = displayFoodName
+                                  .trim()
+                                  .toLowerCase();
+                              final isAlreadyPersistedExternally =
+                                  liveFoodNames.contains(normalizedName) &&
+                                  !_persistedSuggestionFoodIds.containsKey(key);
+                              final selected =
+                                  _selectedKeys.contains(key) ||
+                                  isAlreadyPersistedExternally;
+
+                              return SelectablePill(
+                                label: displayFoodName,
+                                selected: selected,
+                                exclusive: false,
+                                onSelected:
+                                    (_finishing || isAlreadyPersistedExternally)
+                                    ? null
+                                    : (isNowSelected) => setState(() {
+                                        if (isNowSelected) {
+                                          _selectedKeys.add(key);
+                                        } else {
+                                          _selectedKeys.remove(key);
+                                        }
+                                      }),
+                              );
+                            }).toList(),
+                          ),
+                          const SizedBox(height: 16),
+                          SizedBox(
+                            width: double.infinity,
+                            child: OutlinedButton.icon(
+                              onPressed: _finishing ? null : _addOwn,
+                              icon: const Icon(Icons.add, size: 18),
+                              label: Text(l10n.starterKitAddOwnCta),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  AnimatedSwitcher(
+                    duration: AppMotion.resolve(context, AppMotion.normal),
+                    child: addedCount > 0
+                        ? Padding(
+                            key: const ValueKey('count'),
+                            padding: const EdgeInsetsDirectional.symmetric(
+                              vertical: 4,
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(
+                                  Icons.check_circle,
+                                  size: 18,
+                                  color: colorScheme.primary,
                                 ),
                                 const SizedBox(width: 8),
                                 Flexible(
                                   child: Text(
-                                    l10n.starterKitProgressLabel(
-                                      suggestionAddedCount,
-                                      totalSuggestions,
+                                    l10n.starterKitCountLabel(addedCount),
+                                    style: textTheme.bodyMedium?.copyWith(
+                                      color: colorScheme.primary,
                                     ),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: textTheme.bodySmall?.copyWith(
-                                      color: colorScheme.onSurfaceVariant,
-                                      fontWeight: FontWeight.w600,
-                                    ),
+                                    textAlign: TextAlign.center,
                                   ),
                                 ),
                               ],
                             ),
-                            const SizedBox(height: 12),
-                            Text(
-                              l10n.starterKitSectionHint,
-                              style: textTheme.bodySmall?.copyWith(
-                                color: colorScheme.onSurfaceVariant,
-                              ),
-                            ),
-                            const SizedBox(height: 12),
-                            Wrap(
-                              spacing: 8,
-                              runSpacing: 8,
-                              children: _foodSuggestions.map((suggestion) {
-                                final key = suggestion.id;
-                                final displayFoodName = suggestion.foodName(
-                                  l10n,
-                                );
-                                final normalizedName = displayFoodName
-                                    .trim()
-                                    .toLowerCase();
-                                final added =
-                                    _addedKeys.contains(key) ||
-                                    liveFoodNames.contains(normalizedName);
-                                final pending = _pendingKeys.contains(key);
-
-                                final chip = SelectablePill(
-                                  label: displayFoodName,
-                                  selected: added,
-                                  exclusive: true,
-                                  onSelected: (pending || added || _finishing)
-                                      ? null
-                                      : (_) => _addSuggestion(suggestion),
-                                );
-                                if (!pending) return chip;
-                                return Stack(
-                                  alignment: Alignment.center,
-                                  children: [
-                                    Opacity(opacity: 0.4, child: chip),
-                                    const SizedBox(
-                                      width: 16,
-                                      height: 16,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                      ),
-                                    ),
-                                  ],
-                                );
-                              }).toList(),
-                            ),
-                            const SizedBox(height: 16),
-                            SizedBox(
-                              width: double.infinity,
-                              child: OutlinedButton.icon(
-                                onPressed: _finishing ? null : _addOwn,
-                                icon: const Icon(Icons.add, size: 18),
-                                label: Text(l10n.starterKitAddOwnCta),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    AnimatedSwitcher(
-                      duration: AppMotion.resolve(context, AppMotion.normal),
-                      child: addedCount > 0
-                          ? Padding(
-                              key: const ValueKey('count'),
-                              padding: const EdgeInsetsDirectional.symmetric(
-                                vertical: 4,
-                              ),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(
-                                    Icons.check_circle,
-                                    size: 18,
-                                    color: colorScheme.primary,
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Flexible(
-                                    child: Text(
-                                      l10n.starterKitCountLabel(addedCount),
-                                      style: textTheme.bodyMedium?.copyWith(
-                                        color: colorScheme.primary,
-                                      ),
-                                      textAlign: TextAlign.center,
-                                    ),
-                                  ),
-                                ],
-                              ),
+                          )
+                        : const SizedBox(key: ValueKey('no-count'), height: 0),
+                  ),
+                  const SizedBox(height: 12),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton(
+                      onPressed: _finishing ? null : _finish,
+                      child: _finishing
+                          ? ButtonSpinner(
+                              semanticLabel: l10n.starterKitFinishingSemantics,
+                              size: 24,
                             )
-                          : const SizedBox(
-                              key: ValueKey('no-count'),
-                              height: 0,
+                          : Text(
+                              l10n.starterKitContinueCta(addedCount),
+                              textAlign: TextAlign.center,
                             ),
                     ),
-                    const SizedBox(height: 12),
-                    SizedBox(
-                      width: double.infinity,
-                      child: FilledButton(
-                        onPressed: _finishing ? null : _finish,
-                        child: _finishing
-                            ? ButtonSpinner(
-                                semanticLabel:
-                                    l10n.starterKitFinishingSemantics,
-                                size: 24,
-                              )
-                            : Text(
-                                l10n.starterKitContinueCta(addedCount),
-                                textAlign: TextAlign.center,
-                              ),
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
-  }
-
-  Future<void> _addSuggestion(_FoodSuggestion suggestion) async {
-    final l10n = context.l10n;
-    final key = suggestion.id;
-    final foodName = suggestion.foodName(l10n);
-    final categoryName = suggestion.categoryName(l10n);
-
-    setState(() => _pendingKeys.add(key));
-    try {
-      final notifier = ref.read(foodVaultProvider.notifier);
-      final categoryId = (await notifier.getOrCreateCategory(categoryName)).id;
-
-      final foods = await ref.read(allFoodsProvider.future);
-      final normalizedFoodName = foodName.trim().toLowerCase();
-      final existingFood = foods
-          .where((f) => f.name.trim().toLowerCase() == normalizedFoodName)
-          .toList();
-
-      if (existingFood.isEmpty) {
-        final addedFood = await notifier.addFood(
-          name: foodName,
-          categoryId: categoryId,
-        );
-        if (mounted) {
-          setState(() => _addedKeys.add(key));
-          AppSnackBar.success(
-            context,
-            context.l10n.starterKitAddedSnack(foodName),
-            action: SnackBarAction(
-              label: context.l10n.starterKitUndo,
-              onPressed: () async {
-                if (!mounted) return;
-                try {
-                  await ref
-                      .read(foodVaultProvider.notifier)
-                      .deleteFood(addedFood.id);
-                  if (mounted) {
-                    setState(() => _addedKeys.remove(key));
-                  }
-                } catch (e) {
-                  if (mounted) {
-                    AppSnackBar.error(
-                      context,
-                      context.l10n.starterKitUndoError(foodName),
-                      error: e,
-                    );
-                  }
-                }
-              },
-            ),
-          );
-        }
-      } else if (mounted) {
-        setState(() => _addedKeys.add(key));
-      }
-    } catch (e) {
-      if (mounted) {
-        AppSnackBar.error(
-          context,
-          context.l10n.starterKitAddError(foodName),
-          error: e,
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _pendingKeys.remove(key));
-    }
   }
 
   Future<void> _addOwn() async {
@@ -442,21 +390,42 @@ class _OnboardingStarterKitScreenState
     final l10n = context.l10n;
     setState(() => _finishing = true);
     try {
-      final liveFoodNames = (ref.read(allFoodsProvider).value ?? const [])
-          .map((f) => f.name.trim().toLowerCase())
-          .toSet();
-      final addedFoodNames = <String>{
-        ...liveFoodNames,
-        for (final s in _foodSuggestions)
-          if (_addedKeys.contains(s.id)) s.foodName(l10n).trim().toLowerCase(),
-        ..._customAddedNames,
-      };
-      final addedCount = addedFoodNames.length;
+      final notifier = ref.read(foodVaultProvider.notifier);
 
-      if (addedCount > 0) {
+      for (final entry in _persistedSuggestionFoodIds.entries.toList()) {
+        if (!_selectedKeys.contains(entry.key)) {
+          await notifier.deleteFood(entry.value);
+          _persistedSuggestionFoodIds.remove(entry.key);
+        }
+      }
+
+      final existingFoods = await ref.read(allFoodsProvider.future);
+      final existingByName = {
+        for (final f in existingFoods) f.name.trim().toLowerCase(): f,
+      };
+      final categoryIds = <String, String>{};
+
+      for (final suggestion in _foodSuggestions) {
+        if (!_selectedKeys.contains(suggestion.id)) continue;
+        final foodName = suggestion.foodName(l10n);
+        final normalized = foodName.trim().toLowerCase();
+        if (existingByName.containsKey(normalized)) continue;
+
+        final categoryName = suggestion.categoryName(l10n);
+        final categoryId = categoryIds[categoryName] ??=
+            (await notifier.getOrCreateCategory(categoryName)).id;
+        final addedFood = await notifier.addFood(
+          name: foodName,
+          categoryId: categoryId,
+        );
+        _persistedSuggestionFoodIds[suggestion.id] = addedFood.id;
+        existingByName[normalized] = addedFood;
+      }
+
+      if (existingByName.isNotEmpty) {
         if (!mounted) return;
         ScaffoldMessenger.of(context).hideCurrentSnackBar();
-        context.go('/onboarding/first-trial');
+        unawaited(context.push('/onboarding/first-trial'));
         return;
       }
       await ref.read(settingsProvider.notifier).completeOnboarding();

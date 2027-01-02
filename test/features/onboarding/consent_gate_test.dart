@@ -6,6 +6,7 @@ import 'package:reintro_log/app/theme/app_theme.dart';
 import 'package:reintro_log/core/l10n/locale_engine.dart';
 import 'package:reintro_log/core/providers/repository_providers.dart';
 import 'package:reintro_log/core/services/storage_service.dart';
+import 'package:reintro_log/core/widgets/app_select_field.dart';
 import 'package:reintro_log/data/drift/app_database.dart';
 import 'package:reintro_log/data/repositories/settings_repository_impl.dart';
 import 'package:reintro_log/features/onboarding/screens/onboarding_screen.dart';
@@ -24,8 +25,16 @@ void main() {
 
   tearDown(() async => storage.close());
 
-  Future<void> pumpGate(WidgetTester tester, {double textScale = 1}) async {
-    tester.view.physicalSize = const Size(360, 640);
+  Future<void> pumpGate(
+    WidgetTester tester, {
+    double textScale = 1,
+    TargetPlatform platform = TargetPlatform.android,
+    Size size = const Size(360, 640),
+    bool highContrast = false,
+    bool disableAnimations = false,
+    ThemeData? theme,
+  }) async {
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 
@@ -38,19 +47,24 @@ void main() {
           ),
         ],
         child: MaterialApp(
-          theme: AppTheme.light(),
+          theme: (theme ?? AppTheme.light(highContrast: highContrast)).copyWith(
+            platform: platform,
+          ),
           localizationsDelegates: kTestLocalizationsDelegates,
           supportedLocales: kSupportedLocales,
           builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(context)
-                .copyWith(textScaler: TextScaler.linear(textScale)),
+            data: MediaQuery.of(context).copyWith(
+              textScaler: TextScaler.linear(textScale),
+              highContrast: highContrast,
+              disableAnimations: disableAnimations,
+            ),
             child: child!,
           ),
           home: const OnboardingScreen(),
         ),
       ),
     );
-    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
   }
 
   final getStarted = find.widgetWithText(FilledButton, 'Get Started');
@@ -82,8 +96,8 @@ void main() {
   // Wheel row height at text scale 1.0 (24 * 1.0 + 16).
   const rowExtent = 40.0;
 
-  /// Moves a wheel down [rows] rows from where it is. Row 0 is the blank "-";
-  /// month row 1 is January; year row 1 is this year, row 2 last year, etc.
+  /// Moves an iOS wheel down [rows] rows from where it is. Row 0 is the blank
+  /// "-"; month row 1 is January; year row 1 is this year, etc.
   Future<void> spin(
     WidgetTester tester, {
     required int wheel,
@@ -99,15 +113,23 @@ void main() {
   const monthWheel = 0;
   const yearWheel = 1;
 
-  /// Answers the age check as "January, [yearsOld] years ago" and taps Done.
+  /// Selects January in the Android shared AppSelectField dialog.
+  Future<void> selectJanuaryDropdown(WidgetTester tester) async {
+    await tester.tap(find.byType(AppSelectField<int>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('January').last);
+    await tester.pumpAndSettle();
+  }
+
+  /// Answers the Android Material age check as "January, [yearsOld] years ago".
   Future<void> answerAge(WidgetTester tester, {required int yearsOld}) async {
     await openBirthSheet(tester);
-    await spin(tester, wheel: monthWheel, rows: 1); // January
-    await spin(
-      tester,
-      wheel: yearWheel,
-      rows: yearsOld + 1,
-    ); // this year - yearsOld
+    await selectJanuaryDropdown(tester);
+    await tester.enterText(
+      find.byType(TextField),
+      '${DateTime.now().year - yearsOld}',
+    );
+    await tester.pump();
     await tester.tap(done);
     await tester.pumpAndSettle();
   }
@@ -148,12 +170,129 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('the wheels start blank and Done needs both to be moved', (
+  testWidgets(
+    'legal links are dedicated >=48dp rows below checkbox with no overlap (P0-2)',
+    (tester) async {
+      await pumpGate(tester, textScale: 2);
+
+      final checkboxRect = tester.getRect(find.byType(Checkbox));
+      final termsFinder = find.ancestor(
+        of: find.text(enL10n.aboutTermsNavTitle),
+        matching: find.byType(InkWell),
+      );
+      final privacyFinder = find.ancestor(
+        of: find.text(enL10n.aboutPrivacyNavTitle),
+        matching: find.byType(InkWell),
+      );
+
+      expect(termsFinder, findsOneWidget);
+      expect(privacyFinder, findsOneWidget);
+
+      final termsRect = tester.getRect(termsFinder);
+      final privacyRect = tester.getRect(privacyFinder);
+
+      expect(termsRect.height, greaterThanOrEqualTo(48));
+      expect(privacyRect.height, greaterThanOrEqualTo(48));
+      expect(termsRect.top, greaterThanOrEqualTo(checkboxRect.bottom));
+      expect(privacyRect.top, greaterThanOrEqualTo(termsRect.bottom));
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'Android birth sheet uses Material controls and validates year (P1-5)',
+    (tester) async {
+      await pumpGate(tester, platform: TargetPlatform.android);
+      await openBirthSheet(tester);
+
+      expect(find.byType(ListWheelScrollView), findsNothing);
+      expect(find.byType(AppSelectField<int>), findsOneWidget);
+      expect(find.byType(TextField), findsOneWidget);
+
+      // Nothing is pre-selected: Done stays disabled.
+      expect(doneAction(tester), isNull);
+
+      await selectJanuaryDropdown(tester);
+      expect(doneAction(tester), isNull, reason: 'month only');
+
+      // Reopening the dialog after selection works cleanly.
+      await tester.tap(find.byType(AppSelectField<int>));
+      await tester.pumpAndSettle();
+      final dialog = tester.widget<Dialog>(find.byType(Dialog));
+      expect(dialog.backgroundColor!.a, 1.0);
+      await tester.tap(find.text('February').last);
+      await tester.pumpAndSettle();
+
+      final minYear = DateTime.now().year - 119;
+      final maxYear = DateTime.now().year;
+
+      // Submitting an incomplete 3-digit year shows the validation error.
+      await tester.enterText(find.byType(TextField), '200');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pump();
+      expect(
+        find.text(enL10n.onboardingBirthYearRangeError(minYear, maxYear)),
+        findsOneWidget,
+      );
+      expect(doneAction(tester), isNull, reason: 'incomplete year');
+
+      await tester.enterText(find.byType(TextField), '${maxYear + 1}');
+      await tester.pump();
+      expect(
+        find.text(enL10n.onboardingBirthYearRangeError(minYear, maxYear)),
+        findsOneWidget,
+      );
+      expect(doneAction(tester), isNull, reason: 'invalid future year');
+
+      await tester.enterText(find.byType(TextField), '${maxYear - 30}');
+      await tester.pump();
+      expect(
+        find.text(enL10n.onboardingBirthYearRangeError(minYear, maxYear)),
+        findsNothing,
+      );
+      expect(doneAction(tester), isNotNull, reason: 'valid month and year');
+    },
+  );
+
+  testWidgets(
+    'Android birth sheet handles 3.0x text, high contrast dark, reduced motion, and landscape',
+    (tester) async {
+      await pumpGate(
+        tester,
+        platform: TargetPlatform.android,
+        size: const Size(640, 360),
+        textScale: 3.0,
+        highContrast: true,
+        disableAnimations: true,
+        theme: AppTheme.dark(highContrast: true),
+      );
+      await tester.ensureVisible(ageCard);
+      await tester.pump();
+      await tester.tap(ageCard);
+      await tester.pump();
+
+      expect(tester.takeException(), isNull);
+      expect(find.byType(AppSelectField<int>), findsOneWidget);
+      expect(find.text(enL10n.onboardingBirthYearHint), findsOneWidget);
+
+      await tester.ensureVisible(find.byType(AppSelectField<int>));
+      await tester.tap(find.byType(AppSelectField<int>));
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+      expect(find.byType(Dialog), findsOneWidget);
+      final dialog = tester.widget<Dialog>(find.byType(Dialog));
+      final shape = dialog.shape as RoundedRectangleBorder;
+      expect(shape.side.width, 1.5);
+    },
+  );
+
+  testWidgets('iOS birth sheet keeps Cupertino wheels starting blank', (
     tester,
   ) async {
-    await pumpGate(tester);
+    await pumpGate(tester, platform: TargetPlatform.iOS);
     await openBirthSheet(tester);
 
+    expect(find.byType(ListWheelScrollView), findsNWidgets(2));
     // Nothing is pre-selected: tapping Done straight away must not pass.
     expect(doneAction(tester), isNull);
 

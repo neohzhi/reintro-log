@@ -110,7 +110,7 @@ class CurrentStageCheckInsSheet extends ConsumerWidget {
                       title: l10n.currentStageCheckInsEmptyTitle,
                       body: l10n.currentStageCheckInsEmptyBody,
                     )
-                  : ListView(
+                  : ListView.builder(
                       controller: scrollController,
                       padding: EdgeInsetsDirectional.fromSTEB(
                         16,
@@ -118,10 +118,9 @@ class CurrentStageCheckInsSheet extends ConsumerWidget {
                         16,
                         16 + MediaQuery.paddingOf(context).bottom,
                       ),
-                      children: [
-                        for (final checkIn in checkIns)
-                          CheckInCard(foodId: foodId, checkIn: checkIn),
-                      ],
+                      itemCount: checkIns.length,
+                      itemBuilder: (context, index) =>
+                          CheckInCard(foodId: foodId, checkIn: checkIns[index]),
                     ),
             ),
           ],

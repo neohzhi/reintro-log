@@ -115,7 +115,7 @@ class _LicensesScreenState extends State<LicensesScreen> {
             return Center(
               child: Semantics(
                 liveRegion: true,
-                child: CircularProgressIndicator(
+                child: CircularProgressIndicator.adaptive(
                   semanticsLabel: l10n.commonLoading,
                 ),
               ),

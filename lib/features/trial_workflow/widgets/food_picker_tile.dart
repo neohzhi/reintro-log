@@ -1,12 +1,11 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:reintro_log/core/widgets/glass_card.dart';
 import 'package:reintro_log/core/widgets/highlighted_text.dart';
 import 'package:reintro_log/core/widgets/status_pill.dart';
 import 'package:reintro_log/domain/entities/food.dart';
 
 class FoodPickerTile extends StatelessWidget {
   final Food food;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   /// Category name shown as a subtitle, so it's clear why a food matched when
   /// the search hit the category.
@@ -35,18 +34,15 @@ class FoodPickerTile extends StatelessWidget {
         ? const SizedBox(
             height: 16,
             width: 16,
-            child: CircularProgressIndicator(strokeWidth: 2),
+            child: CircularProgressIndicator.adaptive(strokeWidth: 2),
           )
         : const Icon(Icons.chevron_right, size: 20);
 
-    return GlassCard(
-      margin: const EdgeInsetsDirectional.symmetric(
-        horizontal: 16,
-        vertical: 3,
-      ),
+    return Material(
+      type: MaterialType.transparency,
       child: ListTile(
         contentPadding: const EdgeInsetsDirectional.symmetric(
-          horizontal: 14,
+          horizontal: 16,
           vertical: 4,
         ),
         minTileHeight: 48,

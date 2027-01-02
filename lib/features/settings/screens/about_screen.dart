@@ -60,7 +60,7 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
                   loading: () => const SizedBox(
                     height: 16,
                     width: 16,
-                    child: CircularProgressIndicator(strokeWidth: 2),
+                    child: CircularProgressIndicator.adaptive(strokeWidth: 2),
                   ),
                   error: (e, st) => Text(
                     l10n.aboutVersionUnavailable,

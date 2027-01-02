@@ -8,7 +8,6 @@ import 'package:reintro_log/core/widgets/app_snack_bar.dart';
 import 'package:reintro_log/core/widgets/confirm_delete_food.dart';
 import 'package:reintro_log/core/widgets/confirm_delete_trial.dart';
 import 'package:reintro_log/core/widgets/empty_state.dart';
-import 'package:reintro_log/core/widgets/glass_card.dart';
 import 'package:reintro_log/core/widgets/notification_permission_sheet.dart';
 import 'package:reintro_log/core/widgets/semantic_heading.dart';
 import 'package:reintro_log/core/widgets/state_views.dart';
@@ -62,7 +61,9 @@ class _FoodDetailScreenState extends ConsumerState<FoodDetailScreen> {
                       ? const SizedBox(
                           height: 20,
                           width: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
+                          child: CircularProgressIndicator.adaptive(
+                            strokeWidth: 2,
+                          ),
                         )
                       : const Icon(Icons.delete_outline),
                   tooltip: hasActiveTrial
@@ -156,183 +157,237 @@ class _FoodDetailBodyState extends ConsumerState<_FoodDetailBody> {
 
     final l10n = context.l10n;
     final locale = Localizations.localeOf(context);
-    return ListView(
-      padding: EdgeInsetsDirectional.fromSTEB(
-        16,
-        16,
-        16,
-        MediaQuery.paddingOf(context).bottom + 32,
-      ),
-      children: [
-        Text(food.name, style: textTheme.headlineMedium),
-        if (categoryName != null) ...[
-          const SizedBox(height: 4),
-          Text(categoryName, style: textTheme.bodyLarge),
-        ],
-        const SizedBox(height: 10),
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: StatusPill(status: food.status),
-        ),
-        const SizedBox(height: 24),
-        SizedBox(
-          width: double.infinity,
-          child: FilledButton(
-            onPressed: canStartTrial ? () => _startTrial(food) : null,
-            child: _startingTrial
-                // A spinner needs a label, or the disabled button is announced
-                // with no name.
-                ? Semantics(
-                    label: l10n.foodDetailStartingTrialSemantics,
-                    child: const ExcludeSemantics(
-                      child: SizedBox(
-                        height: 24,
-                        width: 24,
-                        child: CircularProgressIndicator(strokeWidth: 2),
+    final bottomPadding = MediaQuery.paddingOf(context).bottom + 32;
+    return CustomScrollView(
+      slivers: [
+        SliverPadding(
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 16, 0),
+          sliver: SliverToBoxAdapter(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(food.name, style: textTheme.headlineMedium),
+                if (categoryName != null) ...[
+                  const SizedBox(height: 4),
+                  Text(categoryName, style: textTheme.bodyLarge),
+                ],
+                const SizedBox(height: 10),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: StatusPill(status: food.status),
+                ),
+                const SizedBox(height: 24),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                    onPressed: canStartTrial ? () => _startTrial(food) : null,
+                    child: _startingTrial
+                        // A spinner needs a label, or the disabled button is announced
+                        // with no name.
+                        ? Semantics(
+                            label: l10n.foodDetailStartingTrialSemantics,
+                            child: const ExcludeSemantics(
+                              child: SizedBox(
+                                height: 24,
+                                width: 24,
+                                child: CircularProgressIndicator.adaptive(
+                                  strokeWidth: 2,
+                                ),
+                              ),
+                            ),
+                          )
+                        : Text(
+                            activeTrial == null
+                                ? l10n.homeStartTrialCta
+                                : isThisFoodsTrial
+                                ? l10n.foodDetailTrialOngoing
+                                : l10n.foodDetailFinishCurrentFirst,
+                            textAlign: TextAlign.center,
+                          ),
+                  ),
+                ),
+                const SizedBox(height: 32),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    SemanticHeading(
+                      child: Text(
+                        l10n.foodDetailHistoryTitle,
+                        style: textTheme.titleLarge,
                       ),
                     ),
-                  )
-                : Text(
-                    activeTrial == null
-                        ? l10n.homeStartTrialCta
-                        : isThisFoodsTrial
-                        ? l10n.foodDetailTrialOngoing
-                        : l10n.foodDetailFinishCurrentFirst,
-                    textAlign: TextAlign.center,
-                  ),
+                    TextButton(
+                      onPressed: () => CheckInTimelineSheet.show(
+                        context,
+                        foodId: food.id,
+                        foodName: food.name,
+                      ),
+                      child: Text(l10n.foodDetailViewFullHistory),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+              ],
+            ),
           ),
         ),
-        const SizedBox(height: 32),
-        Wrap(
-          spacing: 8,
-          runSpacing: 4,
-          alignment: WrapAlignment.spaceBetween,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            SemanticHeading(
-              child: Text(
-                l10n.foodDetailHistoryTitle,
-                style: textTheme.titleLarge,
+        ...historyAsync.when<List<Widget>>(
+          loading: () => [
+            SliverPadding(
+              padding: EdgeInsetsDirectional.fromSTEB(
+                16,
+                16,
+                16,
+                bottomPadding,
               ),
-            ),
-            TextButton(
-              onPressed: () => CheckInTimelineSheet.show(
-                context,
-                foodId: food.id,
-                foodName: food.name,
+              sliver: SliverToBoxAdapter(
+                child: Center(
+                  child: Semantics(
+                    label: l10n.foodDetailLoadingHistorySemantics,
+                    liveRegion: true,
+                    child: const CircularProgressIndicator.adaptive(),
+                  ),
+                ),
               ),
-              child: Text(l10n.foodDetailViewFullHistory),
             ),
           ],
-        ),
-        const SizedBox(height: 12),
-        historyAsync.when(
-          loading: () => Center(
-            child: Padding(
-              padding: const EdgeInsetsDirectional.symmetric(vertical: 16),
-              child: Semantics(
-                label: l10n.foodDetailLoadingHistorySemantics,
-                liveRegion: true,
-                child: const CircularProgressIndicator(),
+          error: (e, st) => [
+            SliverPadding(
+              padding: EdgeInsetsDirectional.fromSTEB(16, 0, 16, bottomPadding),
+              sliver: SliverToBoxAdapter(
+                child: InlineErrorRow(
+                  error: e,
+                  message: l10n.foodDetailHistoryLoadError,
+                  onRetry: () => ref.invalidate(foodHistoryProvider(food.id)),
+                ),
               ),
             ),
-          ),
-          error: (e, st) => InlineErrorRow(
-            error: e,
-            message: l10n.foodDetailHistoryLoadError,
-            onRetry: () => ref.invalidate(foodHistoryProvider(food.id)),
-          ),
+          ],
           data: (entries) {
             if (entries.isEmpty) {
-              return EmptyStateView(
-                icon: Icons.history,
-                illustrationAsset: 'empty_food_trials',
-                title: l10n.foodDetailNoPastTrialsTitle,
-                body: l10n.foodDetailNoPastTrialsBody,
-              );
+              return [
+                SliverPadding(
+                  padding: EdgeInsetsDirectional.fromSTEB(
+                    16,
+                    0,
+                    16,
+                    bottomPadding,
+                  ),
+                  sliver: SliverToBoxAdapter(
+                    child: EmptyStateView(
+                      icon: Icons.history,
+                      illustrationAsset: 'empty_food_trials',
+                      title: l10n.foodDetailNoPastTrialsTitle,
+                      body: l10n.foodDetailNoPastTrialsBody,
+                    ),
+                  ),
+                ),
+              ];
             }
-            return Column(
-              children: entries.map((entry) {
-                // Shared by the swipe's confirmDismiss and the accessible
-                // Semantics.onDismiss action.
-                Future<bool> confirmAndDelete() async {
-                  if (_deletingEntryIds.contains(entry.id)) return false;
-                  final confirmed = await confirmDeleteTrial(
-                    context,
-                    food.name,
-                  );
-                  if (!confirmed || !mounted) return false;
-                  setState(() => _deletingEntryIds.add(entry.id));
-                  try {
-                    // Awaited here rather than in onDismissed (see
-                    // CheckInCard.build).
-                    await ref
-                        .read(trialWorkflowProvider.notifier)
-                        .deleteHistoryEntry(entry);
-                    if (!mounted) return false;
-                    try {
-                      final _ = await ref.refresh(
-                        foodHistoryProvider(food.id).future,
-                      );
-                    } catch (_) {}
-                    return true;
-                  } catch (e) {
-                    if (mounted && context.mounted) {
-                      AppSnackBar.error(
+            return [
+              SliverPadding(
+                padding: EdgeInsetsDirectional.only(bottom: bottomPadding),
+                sliver: SliverList.separated(
+                  itemCount: entries.length,
+                  separatorBuilder: (context, _) => Divider(
+                    height: 1,
+                    thickness: 1,
+                    indent: 16,
+                    endIndent: 16,
+                    color: Theme.of(context).colorScheme.outlineVariant
+                        .withValues(alpha: 0.4),
+                  ),
+                  itemBuilder: (context, index) {
+                    final entry = entries[index];
+                    // Shared by the swipe's confirmDismiss and the accessible
+                    // Semantics.onDismiss action.
+                    Future<bool> confirmAndDelete() async {
+                      if (_deletingEntryIds.contains(entry.id)) return false;
+                      final confirmed = await confirmDeleteTrial(
                         context,
-                        context.l10n.historyDeleteTrialError,
-                        error: e,
+                        food.name,
                       );
-                    }
-                    return false;
-                  } finally {
-                    if (mounted) {
-                      setState(() => _deletingEntryIds.remove(entry.id));
-                    }
-                  }
-                }
-
-                return Padding(
-                  padding: const EdgeInsetsDirectional.symmetric(vertical: 6),
-                  child: Semantics(
-                    onDismiss: () => confirmAndDelete(),
-                    customSemanticsActions: {
-                      CustomSemanticsAction(
-                        label: l10n.foodDetailDeleteTrialAction,
-                      ): () =>
-                          confirmAndDelete(),
-                    },
-                    child: Dismissible(
-                      key: ValueKey(entry.id),
-                      direction: DismissDirection.endToStart,
-                      background: const SwipeToDeleteBackground(),
-                      confirmDismiss: (_) => confirmAndDelete(),
-                      child: GlassCard(
-                        margin: EdgeInsets.zero,
-                        child: ListTile(
-                          title: Text(
-                            DisplayFormat.outcomeLabel(entry.outcome, l10n),
-                          ),
-                          subtitle: Text(
-                            l10n.commonDateRange(
-                              DisplayFormat.date(entry.startedAt, locale),
-                              DisplayFormat.date(entry.endedAt, locale),
-                            ),
-                          ),
-                          trailing: const Icon(Icons.chevron_right),
-                          onTap: () => TrialHistoryDetailSheet.show(
+                      if (!confirmed || !mounted) return false;
+                      setState(() => _deletingEntryIds.add(entry.id));
+                      try {
+                        // Awaited here rather than in onDismissed (see
+                        // CheckInCard.build).
+                        await ref
+                            .read(trialWorkflowProvider.notifier)
+                            .deleteHistoryEntry(entry);
+                        if (!mounted) return false;
+                        try {
+                          final _ = await ref.refresh(
+                            foodHistoryProvider(food.id).future,
+                          );
+                        } catch (_) {}
+                        return true;
+                      } catch (e) {
+                        if (mounted && context.mounted) {
+                          AppSnackBar.error(
                             context,
-                            foodId: food.id,
-                            foodName: food.name,
-                            trialId: entry.id,
+                            context.l10n.historyDeleteTrialError,
+                            error: e,
+                          );
+                        }
+                        return false;
+                      } finally {
+                        if (mounted) {
+                          setState(() => _deletingEntryIds.remove(entry.id));
+                        }
+                      }
+                    }
+
+                    return Semantics(
+                      onDismiss: () => confirmAndDelete(),
+                      customSemanticsActions: {
+                        CustomSemanticsAction(
+                          label: l10n.foodDetailDeleteTrialAction,
+                        ): () =>
+                            confirmAndDelete(),
+                      },
+                      child: Dismissible(
+                        key: ValueKey(entry.id),
+                        direction: DismissDirection.endToStart,
+                        background: const SwipeToDeleteBackground(
+                          borderRadius: BorderRadius.zero,
+                        ),
+                        confirmDismiss: (_) => confirmAndDelete(),
+                        child: Material(
+                          type: MaterialType.transparency,
+                          child: ListTile(
+                            contentPadding:
+                                const EdgeInsetsDirectional.symmetric(
+                                  horizontal: 16,
+                                  vertical: 4,
+                                ),
+                            title: Text(
+                              DisplayFormat.outcomeLabel(entry.outcome, l10n),
+                            ),
+                            subtitle: Text(
+                              l10n.commonDateRange(
+                                DisplayFormat.date(entry.startedAt, locale),
+                                DisplayFormat.date(entry.endedAt, locale),
+                              ),
+                            ),
+                            trailing: const Icon(Icons.chevron_right),
+                            onTap: () => TrialHistoryDetailSheet.show(
+                              context,
+                              foodId: food.id,
+                              foodName: food.name,
+                              trialId: entry.id,
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                  ),
-                );
-              }).toList(),
-            );
+                    );
+                  },
+                ),
+              ),
+            ];
           },
         ),
       ],

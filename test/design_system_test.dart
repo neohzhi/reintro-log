@@ -1,3 +1,5 @@
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show CupertinoPageTransitionsBuilder;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:reintro_log/app/theme/app_theme.dart';
@@ -19,8 +21,20 @@ void main() {
       expect(lightTheme.colorScheme.brightness, Brightness.light);
       expect(darkTheme.colorScheme.brightness, Brightness.dark);
       expect(lightTheme.colorScheme.error, AppTheme.destructive);
+      expect(lightTheme.scaffoldBackgroundColor, Colors.transparent);
+      expect(darkTheme.scaffoldBackgroundColor, Colors.transparent);
+      expect(lightTheme.canvasColor, lightTheme.colorScheme.surface);
+      expect(darkTheme.canvasColor, darkTheme.colorScheme.surface);
       expect(lightTheme.textTheme.titleLarge?.fontWeight, FontWeight.w700);
       expect(darkTheme.textTheme.titleLarge?.fontWeight, FontWeight.w700);
+      expect(
+        lightTheme.pageTransitionsTheme.builders[TargetPlatform.android],
+        isA<PredictiveBackPageTransitionsBuilder>(),
+      );
+      expect(
+        lightTheme.pageTransitionsTheme.builders[TargetPlatform.iOS],
+        isA<CupertinoPageTransitionsBuilder>(),
+      );
     });
 
     testWidgets('StatusPill renders with correct label and semantics', (

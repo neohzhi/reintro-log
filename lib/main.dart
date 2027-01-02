@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:reintro_log/app/bootstrap.dart';
 import 'package:reintro_log/core/l10n/locale_controller.dart';
@@ -11,7 +10,6 @@ import 'package:reintro_log/core/utils/error_reporting.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   installGlobalErrorHandlers();
-  await initializeDateFormatting();
 
   final localeController = LocaleController();
   await localeController.load();
